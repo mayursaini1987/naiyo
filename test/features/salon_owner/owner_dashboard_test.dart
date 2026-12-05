@@ -1,0 +1,94 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:get/get.dart';
+import 'package:naiyo/app/bindings/initial_binding.dart';
+import 'package:naiyo/app/routes/app_pages.dart';
+import 'package:naiyo/app/routes/app_routes.dart';
+import 'package:naiyo/core/theme/app_theme.dart';
+
+void main() {
+  tearDown(Get.reset);
+
+  Widget buildOwnerApp() {
+    return GetMaterialApp(
+      theme: AppTheme.light,
+      initialBinding: InitialBinding(),
+      initialRoute: AppRoutes.ownerShell,
+      getPages: AppPages.routes,
+    );
+  }
+
+  void setMobileViewport(WidgetTester tester) {
+    tester.view.physicalSize = const Size(412, 920);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.reset);
+  }
+
+  testWidgets('Owner Dashboard renders studio status, staff, controls, and nav',
+      (WidgetTester tester) async {
+    setMobileViewport(tester);
+    await tester.pumpWidget(buildOwnerApp());
+    await tester.pumpAndSettle();
+
+    expect(find.text('Verified Studio'), findsOneWidget);
+    expect(find.text('Maison Noir'), findsOneWidget);
+    expect(find.text('P'), findsOneWidget);
+
+    expect(find.text('Studio Online'), findsOneWidget);
+    expect(find.text('Accepting Bookings'), findsOneWidget);
+    expect(find.text('3 chairs active · Next slot 4:30 PM'), findsOneWidget);
+
+    expect(find.text('Staff Availability'), findsOneWidget);
+    expect(find.text('3 of 3 on floor'), findsOneWidget);
+    expect(find.text('Julien'), findsOneWidget);
+    expect(find.text('Elena'), findsOneWidget);
+    expect(find.text('Marcus'), findsOneWidget);
+    expect(find.text('Add'), findsOneWidget);
+
+    expect(find.text('Studio Controls'), findsOneWidget);
+    expect(find.text('Edit Services'), findsOneWidget);
+    expect(find.text('12 active items'), findsOneWidget);
+    expect(find.text('Service Score'), findsOneWidget);
+    expect(find.text('98%'), findsOneWidget);
+    expect(find.text('4.9★ · 240 reviews'), findsOneWidget);
+    expect(find.text('Add Staff'), findsOneWidget);
+    expect(find.text('ID & selfie check'), findsOneWidget);
+    expect(find.text('Verification'), findsOneWidget);
+    expect(find.text('Done'), findsOneWidget);
+    expect(find.text('GST & bank clear'), findsOneWidget);
+
+    expect(find.text('Home'), findsOneWidget);
+    expect(find.text('Booking'), findsOneWidget);
+    expect(find.text('Insights'), findsOneWidget);
+    expect(find.text('More'), findsOneWidget);
+  });
+
+  testWidgets('Toggling studio availability, staff status, and P avatar works',
+      (WidgetTester tester) async {
+    setMobileViewport(tester);
+    await tester.pumpWidget(buildOwnerApp());
+    await tester.pumpAndSettle();
+
+    // Toggle Studio Online OFF
+    await tester.tap(find.byKey(const Key('studio_availability_toggle')));
+    await tester.pumpAndSettle();
+    expect(find.text('Studio Offline'), findsOneWidget);
+    expect(find.text('Bookings Paused'), findsOneWidget);
+
+    // Toggle back ON
+    await tester.tap(find.byKey(const Key('studio_availability_toggle')));
+    await tester.pumpAndSettle();
+    expect(find.text('Accepting Bookings'), findsOneWidget);
+
+    // Toggle Julien off floor
+    await tester.tap(find.text('Julien'));
+    await tester.pumpAndSettle();
+    expect(find.text('2 of 3 on floor'), findsOneWidget);
+    expect(find.text('2 chairs active · Next slot 4:30 PM'), findsOneWidget);
+
+    // Tap P avatar to jump to More tab
+    await tester.tap(find.text('P'));
+    await tester.pumpAndSettle();
+    expect(find.text('Salon Owner More Module'), findsOneWidget);
+  });
+}

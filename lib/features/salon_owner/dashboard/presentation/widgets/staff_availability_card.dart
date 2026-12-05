@@ -1,0 +1,162 @@
+import 'dart:math' as math;
+
+import 'package:flutter/material.dart';
+import 'package:naiyo/core/theme/app_colors.dart';
+import 'package:naiyo/features/salon_owner/dashboard/domain/entities/staff_member_status.dart';
+
+/// Displays staff avatar circles with floor status indicators and an Add button.
+class StaffAvailabilityCard extends StatelessWidget {
+  const StaffAvailabilityCard({
+    super.key,
+    required this.staff,
+    required this.onToggleStaff,
+    required this.onAddStaff,
+  });
+
+  final List<StaffMemberStatus> staff;
+  final ValueChanged<String> onToggleStaff;
+  final VoidCallback onAddStaff;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 18),
+      decoration: BoxDecoration(
+        color: AppColors.surface,
+        borderRadius: BorderRadius.circular(24),
+      ),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        children: [
+          ...staff.map(
+            (member) => Expanded(
+              child: InkWell(
+                borderRadius: BorderRadius.circular(16),
+                onTap: () => onToggleStaff(member.id),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    SizedBox(
+                      width: 54,
+                      height: 54,
+                      child: Stack(
+                        children: [
+                          Container(
+                            width: 54,
+                            height: 54,
+                            decoration: BoxDecoration(
+                              shape: BoxShape.circle,
+                              border: Border.all(
+                                color: AppColors.border,
+                                width: 1.2,
+                              ),
+                            ),
+                          ),
+                          Positioned(
+                            right: 2,
+                            bottom: 2,
+                            child: Container(
+                              width: 11,
+                              height: 11,
+                              decoration: BoxDecoration(
+                                color: member.isOnFloor
+                                    ? AppColors.verifiedGreen
+                                    : AppColors.mutedBrown,
+                                shape: BoxShape.circle,
+                                border: Border.all(
+                                  color: Colors.white,
+                                  width: 1.8,
+                                ),
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(height: 8),
+                    Text(
+                      member.name,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        fontSize: 12.5,
+                        fontWeight: FontWeight.w600,
+                        color: AppColors.espresso,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+          Expanded(
+            child: InkWell(
+              borderRadius: BorderRadius.circular(16),
+              onTap: onAddStaff,
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  SizedBox(
+                    width: 54,
+                    height: 54,
+                    child: CustomPaint(
+                      painter: _DashedCirclePainter(),
+                      child: Container(
+                        margin: const EdgeInsets.all(1.5),
+                        decoration: const BoxDecoration(
+                          color: AppColors.creamBadge,
+                          shape: BoxShape.circle,
+                        ),
+                        child: const Icon(
+                          Icons.add_rounded,
+                          size: 22,
+                          color: AppColors.espresso,
+                        ),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                  const Text(
+                    'Add',
+                    style: TextStyle(
+                      fontSize: 12.5,
+                      fontWeight: FontWeight.w500,
+                      color: AppColors.mutedBrown,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _DashedCirclePainter extends CustomPainter {
+  @override
+  void paint(Canvas canvas, Size size) {
+    final center = Offset(size.width / 2, size.height / 2);
+    final radius = (size.width / 2) - 1;
+    final paint = Paint()
+      ..color = AppColors.mutedBrown.withValues(alpha: 0.45)
+      ..strokeWidth = 1.2
+      ..style = PaintingStyle.stroke;
+
+    const dashCount = 20;
+    const sweep = (2 * math.pi) / dashCount;
+    for (var i = 0; i < dashCount; i++) {
+      canvas.drawArc(
+        Rect.fromCircle(center: center, radius: radius),
+        i * sweep,
+        sweep * 0.55,
+        false,
+        paint,
+      );
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
+}

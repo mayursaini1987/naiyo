@@ -1,0 +1,228 @@
+import 'package:flutter/material.dart';
+import 'package:get/get.dart';
+import 'package:naiyo/app/routes/app_routes.dart';
+import 'package:naiyo/core/theme/app_colors.dart';
+import 'package:naiyo/features/customer/booking/presentation/viewmodels/customer_booking_viewmodel.dart';
+
+/// Displays the confirmed Booking ID and QR ticket to be scanned by the barber at the salon.
+class BookingQrTicketView extends GetView<CustomerBookingViewModel> {
+  const BookingQrTicketView({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: AppColors.sandBackground,
+      appBar: AppBar(
+        backgroundColor: AppColors.sandBackground,
+        title: const Text('Booking Confirmed'),
+      ),
+      body: SafeArea(
+        child: Obx(() {
+          final ticket = controller.confirmedTicket.value;
+          if (ticket == null) {
+            return const Center(child: Text('No ticket available.'));
+          }
+
+          return SingleChildScrollView(
+            padding: const EdgeInsets.all(20),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Container(
+                  padding: const EdgeInsets.all(22),
+                  decoration: BoxDecoration(
+                    color: AppColors.surface,
+                    borderRadius: BorderRadius.circular(26),
+                  ),
+                  child: Column(
+                    children: [
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 12,
+                          vertical: 6,
+                        ),
+                        decoration: BoxDecoration(
+                          color: AppColors.verifiedBg,
+                          borderRadius: BorderRadius.circular(16),
+                        ),
+                        child: Text(
+                          'Booking ID: ${ticket.bookingId}',
+                          style: const TextStyle(
+                            fontSize: 12.5,
+                            fontWeight: FontWeight.w700,
+                            color: AppColors.verifiedGreen,
+                          ),
+                        ),
+                      ),
+                      const SizedBox(height: 14),
+                      Text(
+                        ticket.studioName,
+                        textAlign: TextAlign.center,
+                        style: const TextStyle(
+                          fontFamily: 'Georgia',
+                          fontFamilyFallback: ['Times New Roman', 'serif'],
+                          fontSize: 21,
+                          fontWeight: FontWeight.w700,
+                          color: AppColors.espresso,
+                        ),
+                      ),
+                      const SizedBox(height: 4),
+                      Text(
+                        '${ticket.dateLabel} · ${ticket.timeSlot}',
+                        style: const TextStyle(color: AppColors.mutedBrown),
+                      ),
+                      const SizedBox(height: 20),
+                      Container(
+                        width: 170,
+                        height: 170,
+                        padding: const EdgeInsets.all(14),
+                        decoration: BoxDecoration(
+                          color: AppColors.creamBadge,
+                          borderRadius: BorderRadius.circular(20),
+                          border: Border.all(color: AppColors.border),
+                        ),
+                        child: CustomPaint(
+                          painter: _QrTicketPainter(ticket.qrPayload),
+                        ),
+                      ),
+                      const SizedBox(height: 14),
+                      const Text(
+                        'Show this QR ticket to your barber on arrival to start the live service timer.',
+                        textAlign: TextAlign.center,
+                        style: TextStyle(
+                          fontSize: 12.5,
+                          color: AppColors.mutedBrown,
+                        ),
+                      ),
+                      const SizedBox(height: 18),
+                      const Divider(height: 1, color: AppColors.dividerWarm),
+                      const SizedBox(height: 14),
+                      _TicketRow(label: 'Service', value: ticket.serviceName),
+                      const SizedBox(height: 8),
+                      _TicketRow(label: 'Barber', value: ticket.barberName),
+                      const SizedBox(height: 8),
+                      _TicketRow(
+                        label: 'Paid Upfront',
+                        value: '\$${ticket.totalAmount.toStringAsFixed(2)}',
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: 24),
+                ElevatedButton(
+                  onPressed: () => Get.toNamed(
+                    AppRoutes.customerServiceSession,
+                    arguments: ticket,
+                  ),
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: AppColors.espresso,
+                    foregroundColor: Colors.white,
+                    minimumSize: const Size.fromHeight(52),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(28),
+                    ),
+                  ),
+                  child: const Text('Open Chair Sync Pass'),
+                ),
+                const SizedBox(height: 10),
+                OutlinedButton(
+                  onPressed: () => Get.offAllNamed(AppRoutes.customerShell),
+                  style: OutlinedButton.styleFrom(
+                    foregroundColor: AppColors.espresso,
+                    side: const BorderSide(color: AppColors.espresso),
+                    minimumSize: const Size.fromHeight(52),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(28),
+                    ),
+                  ),
+                  child: const Text('Back to Home'),
+                ),
+              ],
+            ),
+          );
+        }),
+      ),
+    );
+  }
+}
+
+class _TicketRow extends StatelessWidget {
+  const _TicketRow({required this.label, required this.value});
+
+  final String label;
+  final String value;
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      children: [
+        Text(
+          label,
+          style: const TextStyle(color: AppColors.mutedBrown, fontSize: 13.5),
+        ),
+        const SizedBox(width: 12),
+        Expanded(
+          child: Text(
+            value,
+            textAlign: TextAlign.end,
+            style: const TextStyle(
+              color: AppColors.espresso,
+              fontWeight: FontWeight.w700,
+              fontSize: 13.5,
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+/// Deterministic QR-style matrix visual derived from the booking payload.
+class _QrTicketPainter extends CustomPainter {
+  const _QrTicketPainter(this.payload);
+
+  final String payload;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    const grid = 15;
+    final cell = size.width / grid;
+    final paint = Paint()..color = AppColors.espresso;
+    final hashSeed = payload.codeUnits.fold<int>(0, (acc, c) => acc * 31 + c);
+
+    for (var r = 0; r < grid; r++) {
+      for (var c = 0; c < grid; c++) {
+        final inTopLeftFinder = r < 4 && c < 4;
+        final inTopRightFinder = r < 4 && c >= grid - 4;
+        final inBottomLeftFinder = r >= grid - 4 && c < 4;
+
+        final isFinderBorder = (inTopLeftFinder &&
+                (r == 0 || r == 3 || c == 0 || c == 3 || (r == 1 && c == 1) || (r == 2 && c == 2))) ||
+            (inTopRightFinder &&
+                (r == 0 || r == 3 || c == grid - 1 || c == grid - 4 || (r == 1 && c == grid - 2))) ||
+            (inBottomLeftFinder &&
+                (r == grid - 1 || r == grid - 4 || c == 0 || c == 3 || (r == grid - 2 && c == 1)));
+
+        final isDataModule = !inTopLeftFinder &&
+            !inTopRightFinder &&
+            !inBottomLeftFinder &&
+            ((hashSeed + r * 17 + c * 29) % 3 == 0);
+
+        if (isFinderBorder || isDataModule) {
+          canvas.drawRRect(
+            RRect.fromRectAndRadius(
+              Rect.fromLTWH(c * cell + 0.8, r * cell + 0.8, cell - 1.6, cell - 1.6),
+              const Radius.circular(1.5),
+            ),
+            paint,
+          );
+        }
+      }
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant _QrTicketPainter oldDelegate) {
+    return oldDelegate.payload != payload;
+  }
+}

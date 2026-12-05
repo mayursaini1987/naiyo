@@ -1,0 +1,14 @@
+/// Global application constants and storage keys.
+abstract final class AppConstants {
+  static const String appName = 'NAIYO';
+  static const String tagline = 'Smart Grooming & Salon Booking';
+  static const int ownerVerificationSlaHours = 24;
+
+  // Storage keys
+  static const String keyAuthToken = 'auth_token';
+  static const String keyUserRole = 'user_role';
+  static const String keyOnboardingComplete = 'onboarding_complete';
+  static const String keyUserId = 'user_id';
+  static const String keyUserName = 'user_name';
+  static const String keyUserPhone = 'user_phone';
+}

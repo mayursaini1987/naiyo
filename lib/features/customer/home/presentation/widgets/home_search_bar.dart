@@ -1,0 +1,155 @@
+import 'package:flutter/material.dart';
+import 'package:naiyo/core/theme/app_colors.dart';
+
+/// Zomato-style search bar with live suggestions and a circular filter trigger.
+class HomeSearchBar extends StatelessWidget {
+  const HomeSearchBar({
+    super.key,
+    required this.controller,
+    required this.suggestions,
+    required this.hasActiveFilters,
+    required this.onChanged,
+    required this.onClear,
+    required this.onSuggestionTap,
+    required this.onFilterTap,
+  });
+
+  final TextEditingController controller;
+  final List<String> suggestions;
+  final bool hasActiveFilters;
+  final ValueChanged<String> onChanged;
+  final VoidCallback onClear;
+  final ValueChanged<String> onSuggestionTap;
+  final VoidCallback onFilterTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      children: [
+        Row(
+          children: [
+            Expanded(
+              child: Container(
+                height: 48,
+                decoration: BoxDecoration(
+                  color: AppColors.surface,
+                  borderRadius: BorderRadius.circular(28),
+                ),
+                child: TextField(
+                  controller: controller,
+                  onChanged: onChanged,
+                  style: const TextStyle(
+                    fontSize: 14,
+                    color: AppColors.espresso,
+                  ),
+                  decoration: InputDecoration(
+                    hintText: 'Search salons, fades, beard...',
+                    hintStyle: const TextStyle(
+                      fontSize: 14,
+                      color: AppColors.mutedBrown,
+                    ),
+                    prefixIcon: const Icon(
+                      Icons.search_rounded,
+                      color: AppColors.mutedBrown,
+                      size: 21,
+                    ),
+                    suffixIcon: controller.text.isNotEmpty
+                        ? IconButton(
+                            onPressed: onClear,
+                            icon: const Icon(
+                              Icons.close_rounded,
+                              size: 18,
+                              color: AppColors.mutedBrown,
+                            ),
+                          )
+                        : null,
+                    filled: false,
+                    border: InputBorder.none,
+                    enabledBorder: InputBorder.none,
+                    focusedBorder: InputBorder.none,
+                    contentPadding: const EdgeInsets.symmetric(vertical: 13),
+                  ),
+                ),
+              ),
+            ),
+            const SizedBox(width: 10),
+            Material(
+              color: AppColors.surface,
+              shape: const CircleBorder(),
+              child: InkWell(
+                customBorder: const CircleBorder(),
+                onTap: onFilterTap,
+                child: SizedBox(
+                  width: 48,
+                  height: 48,
+                  child: Stack(
+                    alignment: Alignment.center,
+                    children: [
+                      const Icon(
+                        Icons.tune_rounded,
+                        size: 20,
+                        color: AppColors.espresso,
+                      ),
+                      if (hasActiveFilters)
+                        Positioned(
+                          top: 11,
+                          right: 11,
+                          child: Container(
+                            width: 8,
+                            height: 8,
+                            decoration: const BoxDecoration(
+                              color: AppColors.accent,
+                              shape: BoxShape.circle,
+                            ),
+                          ),
+                        ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ],
+        ),
+        if (suggestions.isNotEmpty) ...[
+          const SizedBox(height: 8),
+          Material(
+            color: AppColors.surface,
+            borderRadius: BorderRadius.circular(18),
+            elevation: 3,
+            shadowColor: Colors.black.withValues(alpha: 0.14),
+            clipBehavior: Clip.antiAlias,
+            child: ListView.separated(
+              shrinkWrap: true,
+              physics: const NeverScrollableScrollPhysics(),
+              itemCount: suggestions.length,
+              separatorBuilder: (_, _) => const Divider(
+                height: 1,
+                color: AppColors.dividerWarm,
+              ),
+              itemBuilder: (context, index) {
+                final item = suggestions[index];
+                return ListTile(
+                  dense: true,
+                  leading: const Icon(
+                    Icons.search_rounded,
+                    size: 18,
+                    color: AppColors.mutedBrown,
+                  ),
+                  title: Text(
+                    item,
+                    style: const TextStyle(
+                      fontSize: 14,
+                      color: AppColors.espresso,
+                      fontWeight: FontWeight.w500,
+                    ),
+                  ),
+                  onTap: () => onSuggestionTap(item),
+                );
+              },
+            ),
+          ),
+        ],
+      ],
+    );
+  }
+}

@@ -1,0 +1,139 @@
+import 'package:flutter/material.dart';
+import 'package:naiyo/core/theme/app_colors.dart';
+
+/// Card displaying the barber check-in & session-end QR code and booking ID.
+class SessionQrCard extends StatelessWidget {
+  const SessionQrCard({
+    super.key,
+    required this.bookingId,
+    required this.qrPayload,
+  });
+
+  final String bookingId;
+  final String qrPayload;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.all(22),
+      decoration: BoxDecoration(
+        color: AppColors.surface,
+        borderRadius: BorderRadius.circular(24),
+      ),
+      child: Column(
+        children: [
+          const Text(
+            'Session End & Check-In QR',
+            textAlign: TextAlign.center,
+            style: TextStyle(
+              fontFamily: 'Georgia',
+              fontFamilyFallback: ['Times New Roman', 'serif'],
+              fontSize: 19,
+              fontWeight: FontWeight.w700,
+              color: AppColors.espresso,
+            ),
+          ),
+          const SizedBox(height: 6),
+          const Text(
+            'Barber scans to start and close your timed session',
+            textAlign: TextAlign.center,
+            style: TextStyle(
+              fontSize: 12.5,
+              color: AppColors.mutedBrown,
+              height: 1.35,
+            ),
+          ),
+          const SizedBox(height: 18),
+          Container(
+            padding: const EdgeInsets.all(14),
+            decoration: BoxDecoration(
+              color: AppColors.creamBadge,
+              borderRadius: BorderRadius.circular(20),
+            ),
+            child: Container(
+              width: 146,
+              height: 146,
+              padding: const EdgeInsets.all(12),
+              decoration: BoxDecoration(
+                color: AppColors.surface,
+                borderRadius: BorderRadius.circular(14),
+              ),
+              child: CustomPaint(
+                painter: _ChairSyncQrPainter(qrPayload),
+              ),
+            ),
+          ),
+          const SizedBox(height: 14),
+          Text(
+            'BOOKING ID: $bookingId',
+            style: const TextStyle(
+              fontSize: 11.5,
+              fontWeight: FontWeight.w700,
+              letterSpacing: 1.2,
+              color: AppColors.espresso,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _ChairSyncQrPainter extends CustomPainter {
+  const _ChairSyncQrPainter(this.payload);
+
+  final String payload;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    const grid = 13;
+    final cell = size.width / grid;
+    final darkPaint = Paint()..color = AppColors.espresso;
+    final greenPaint = Paint()..color = AppColors.verifiedGreen;
+    final seed = payload.codeUnits.fold<int>(0, (acc, c) => acc * 31 + c);
+
+    for (var r = 0; r < grid; r++) {
+      for (var c = 0; c < grid; c++) {
+        final inTopLeft = r < 4 && c < 4;
+        final inTopRight = r < 4 && c >= grid - 4;
+        final inBottomLeft = r >= grid - 4 && c < 4;
+        final inCenterBadge = r >= 5 && r <= 7 && c >= 5 && c <= 7;
+
+        final isFinder = (inTopLeft &&
+                (r == 0 || r == 3 || c == 0 || c == 3 || (r == 1 && c == 1) || (r == 2 && c == 2))) ||
+            (inTopRight &&
+                (r == 0 || r == 3 || c == grid - 1 || c == grid - 4 || (r == 1 && c == grid - 2) || (r == 2 && c == grid - 3))) ||
+            (inBottomLeft &&
+                (r == grid - 1 || r == grid - 4 || c == 0 || c == 3 || (r == grid - 2 && c == 1) || (r == grid - 3 && c == 2)));
+
+        if (inCenterBadge) {
+          canvas.drawRRect(
+            RRect.fromRectAndRadius(
+              Rect.fromLTWH(5 * cell + 1, 5 * cell + 1, cell * 3 - 2, cell * 3 - 2),
+              const Radius.circular(4),
+            ),
+            greenPaint,
+          );
+          continue;
+        }
+
+        final isModule = !inTopLeft &&
+            !inTopRight &&
+            !inBottomLeft &&
+            ((seed + r * 13 + c * 19) % 3 == 0);
+
+        if (isFinder || isModule) {
+          canvas.drawRect(
+            Rect.fromLTWH(c * cell + 0.6, r * cell + 0.6, cell - 1.2, cell - 1.2),
+            darkPaint,
+          );
+        }
+      }
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant _ChairSyncQrPainter oldDelegate) {
+    return oldDelegate.payload != payload;
+  }
+}

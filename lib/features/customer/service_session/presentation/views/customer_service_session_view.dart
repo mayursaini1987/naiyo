@@ -1,0 +1,107 @@
+import 'package:flutter/material.dart';
+import 'package:get/get.dart';
+import 'package:naiyo/core/theme/app_colors.dart';
+import 'package:naiyo/features/customer/service_session/presentation/viewmodels/service_session_viewmodel.dart';
+import 'package:naiyo/features/customer/service_session/presentation/widgets/chair_sync_header_bar.dart';
+import 'package:naiyo/features/customer/service_session/presentation/widgets/live_timer_card.dart';
+import 'package:naiyo/features/customer/service_session/presentation/widgets/post_session_feedback_card.dart';
+import 'package:naiyo/features/customer/service_session/presentation/widgets/session_qr_card.dart';
+
+/// Chair Sync Pass view hosting the live timer, check-in/end QR, and post-session feedback.
+class CustomerServiceSessionView extends StatefulWidget {
+  const CustomerServiceSessionView({super.key});
+
+  @override
+  State<CustomerServiceSessionView> createState() =>
+      _CustomerServiceSessionViewState();
+}
+
+class _CustomerServiceSessionViewState
+    extends State<CustomerServiceSessionView> {
+  late final CustomerServiceSessionViewModel _controller;
+
+  @override
+  void initState() {
+    super.initState();
+    _controller = Get.find<CustomerServiceSessionViewModel>();
+    _controller.startTicker();
+  }
+
+  @override
+  void dispose() {
+    _controller.stopTicker();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: AppColors.sandBackground,
+      body: SafeArea(
+        child: Obx(() {
+          if (_controller.isLoading.value &&
+              _controller.session.value == null) {
+            return const Center(
+              child: CircularProgressIndicator(color: AppColors.espresso),
+            );
+          }
+
+          final activeSession = _controller.session.value;
+          if (activeSession == null) {
+            return Center(
+              child: Text(
+                _controller.errorMessage.value ??
+                    'No active chair session found.',
+              ),
+            );
+          }
+
+          return Column(
+            children: [
+              ChairSyncHeaderBar(
+                bookingId: activeSession.bookingId,
+                isInChair: activeSession.isInChair,
+                onBack: Get.back,
+              ),
+              Expanded(
+                child: ListView(
+                  padding: const EdgeInsets.fromLTRB(18, 18, 18, 28),
+                  children: [
+                    LiveTimerCard(
+                      session: activeSession,
+                      formattedTime: _controller.formattedRemainingTime,
+                    ),
+                    const SizedBox(height: 16),
+                    SessionQrCard(
+                      bookingId: activeSession.bookingId,
+                      qrPayload: activeSession.qrPayload,
+                    ),
+                    const SizedBox(height: 16),
+                    PostSessionFeedbackCard(
+                      rating: _controller.selectedRating.value,
+                      submitted: _controller.feedbackSubmitted.value,
+                      isSubmitting: _controller.isSubmittingFeedback.value,
+                      onSelectRating: _controller.setRating,
+                      onSubmit: () => _handleFeedbackSubmit(context),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          );
+        }),
+      ),
+    );
+  }
+
+  Future<void> _handleFeedbackSubmit(BuildContext context) async {
+    final earned = await _controller.submitFeedback();
+    if (earned != null && context.mounted) {
+      ScaffoldMessenger.of(context)
+        ..hideCurrentSnackBar()
+        ..showSnackBar(
+          SnackBar(content: Text('Thank you! You earned +$earned Coins')),
+        );
+    }
+  }
+}

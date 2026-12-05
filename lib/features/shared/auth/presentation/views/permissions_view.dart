@@ -1,0 +1,127 @@
+import 'package:flutter/material.dart';
+import 'package:get/get.dart';
+import 'package:naiyo/core/theme/app_colors.dart';
+import 'package:naiyo/core/widgets/primary_button.dart';
+import 'package:naiyo/features/shared/auth/presentation/viewmodels/auth_viewmodel.dart';
+
+/// Requests notification and location permissions during onboarding.
+class PermissionsView extends GetView<AuthViewModel> {
+  const PermissionsView({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(title: const Text('Permissions')),
+      body: SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.all(24),
+          child: Obx(
+            () => Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Text(
+                  'Stay updated & discover nearby salons',
+                  style: Theme.of(context).textTheme.headlineSmall?.copyWith(
+                        fontWeight: FontWeight.w700,
+                      ),
+                ),
+                const SizedBox(height: 8),
+                const Text(
+                  'Enable notifications for slot reminders and location access to find top-rated salons near you.',
+                  style: TextStyle(color: AppColors.textSecondary),
+                ),
+                const SizedBox(height: 24),
+                _PermissionCard(
+                  icon: Icons.notifications_active_outlined,
+                  title: 'Notification Access',
+                  subtitle: 'Get booking alerts, haircut reminders, and offers.',
+                  granted: controller.notificationsGranted.value,
+                  onAllow: controller.requestNotifications,
+                ),
+                const SizedBox(height: 16),
+                _PermissionCard(
+                  icon: Icons.location_on_outlined,
+                  title: 'Location Access',
+                  subtitle: 'Show nearby salons, distances, and live availability.',
+                  granted: controller.locationGranted.value,
+                  onAllow: controller.requestLocation,
+                ),
+                const Spacer(),
+                PrimaryButton(
+                  label: 'Continue',
+                  onPressed: controller.continueFromPermissions,
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _PermissionCard extends StatelessWidget {
+  const _PermissionCard({
+    required this.icon,
+    required this.title,
+    required this.subtitle,
+    required this.granted,
+    required this.onAllow,
+  });
+
+  final IconData icon;
+  final String title;
+  final String subtitle;
+  final bool granted;
+  final VoidCallback onAllow;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: AppColors.surface,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(
+          color: granted ? AppColors.success : AppColors.border,
+        ),
+      ),
+      child: Row(
+        children: [
+          CircleAvatar(
+            backgroundColor: AppColors.accentSoft,
+            child: Icon(icon, color: AppColors.primary),
+          ),
+          const SizedBox(width: 14),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  title,
+                  style: const TextStyle(
+                    fontWeight: FontWeight.w700,
+                    fontSize: 15,
+                  ),
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  subtitle,
+                  style: const TextStyle(
+                    fontSize: 13,
+                    color: AppColors.textSecondary,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(width: 8),
+          TextButton(
+            onPressed: granted ? null : onAllow,
+            child: Text(granted ? 'Allowed' : 'Allow'),
+          ),
+        ],
+      ),
+    );
+  }
+}
