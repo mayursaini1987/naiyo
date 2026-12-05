@@ -1,0 +1,89 @@
+import 'package:flutter/material.dart';
+import 'package:naiyo/core/theme/app_colors.dart';
+import 'package:naiyo/features/salon_owner/bookings/data/models/owner_booking.dart';
+
+/// Simulated QR scanner confirmation sheet for starting or ending a chair session.
+class QrScanSheet extends StatelessWidget {
+  const QrScanSheet({
+    super.key,
+    required this.booking,
+    required this.isEndingSession,
+    required this.onConfirmScan,
+  });
+
+  final OwnerBooking booking;
+  final bool isEndingSession;
+  final VoidCallback onConfirmScan;
+
+  @override
+  Widget build(BuildContext context) {
+    return SafeArea(
+      child: Padding(
+        padding: const EdgeInsets.all(24),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text(
+              isEndingSession
+                  ? 'Scan QR to Complete Session'
+                  : 'Scan Client QR to Start Timer',
+              textAlign: TextAlign.center,
+              style: const TextStyle(
+                fontFamily: 'Georgia',
+                fontFamilyFallback: ['Times New Roman', 'serif'],
+                fontSize: 20,
+                fontWeight: FontWeight.w700,
+                color: AppColors.espresso,
+              ),
+            ),
+            const SizedBox(height: 6),
+            Text(
+              '${booking.customerName} · ${booking.bookingCode}',
+              textAlign: TextAlign.center,
+              style: const TextStyle(color: AppColors.mutedBrown),
+            ),
+            const SizedBox(height: 18),
+            Center(
+              child: Container(
+                width: 140,
+                height: 140,
+                decoration: BoxDecoration(
+                  color: AppColors.creamBadge,
+                  borderRadius: BorderRadius.circular(22),
+                  border: Border.all(
+                    color: AppColors.verifiedGreen,
+                    width: 2,
+                  ),
+                ),
+                child: const Icon(
+                  Icons.qr_code_scanner_rounded,
+                  size: 64,
+                  color: AppColors.espresso,
+                ),
+              ),
+            ),
+            const SizedBox(height: 20),
+            ElevatedButton(
+              onPressed: () {
+                Navigator.of(context).pop();
+                onConfirmScan();
+              },
+              style: ElevatedButton.styleFrom(
+                backgroundColor: AppColors.espresso,
+                foregroundColor: Colors.white,
+                minimumSize: const Size.fromHeight(50),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(26),
+                ),
+              ),
+              child: Text(
+                isEndingSession ? 'Confirm & End Timer' : 'Confirm & Start Timer',
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}

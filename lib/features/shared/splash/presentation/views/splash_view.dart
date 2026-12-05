@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:naiyo/core/theme/app_colors.dart';
-import 'package:naiyo/features/shared/splash/presentation/viewmodels/splash_viewmodel.dart';
-import 'package:naiyo/features/shared/splash/presentation/widgets/scissor_logo_animation.dart';
+import 'package:naiyo/features/shared/splash/presentation/controllers/splash_controller.dart';
+import 'package:naiyo/features/shared/splash/presentation/views/widgets/scissor_logo_animation.dart';
 
 /// Initial splash screen playing the NAIYO scissor-cutting animation.
-class SplashView extends GetView<SplashViewModel> {
+class SplashView extends GetView<SplashController> {
   const SplashView({super.key});
 
   @override

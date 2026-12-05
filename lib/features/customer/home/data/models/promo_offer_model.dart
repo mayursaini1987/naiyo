@@ -1,4 +1,4 @@
-import 'package:naiyo/features/customer/home/domain/entities/promo_offer.dart';
+import 'package:naiyo/features/customer/home/data/models/promo_offer.dart';
 
 class PromoOfferModel extends PromoOffer {
   const PromoOfferModel({

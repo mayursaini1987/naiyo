@@ -1,0 +1,64 @@
+import 'package:flutter/material.dart';
+import 'package:naiyo/core/theme/app_colors.dart';
+import 'package:naiyo/features/salon_owner/bookings/data/models/owner_booking_status.dart';
+
+/// Segmented pill tab selector for Upcoming, History, and Cancelled bookings.
+class BookingsSegmentedTabs extends StatelessWidget {
+  const BookingsSegmentedTabs({
+    super.key,
+    required this.selectedTab,
+    required this.upcomingCount,
+    required this.onSelect,
+  });
+
+  final OwnerBookingsTab selectedTab;
+  final int upcomingCount;
+  final ValueChanged<OwnerBookingsTab> onSelect;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.all(4),
+      decoration: BoxDecoration(
+        color: AppColors.surface,
+        borderRadius: BorderRadius.circular(28),
+      ),
+      child: Row(
+        children: OwnerBookingsTab.values.map((tab) {
+          final isSelected = tab == selectedTab;
+          final label = switch (tab) {
+            OwnerBookingsTab.upcoming => 'Upcoming ($upcomingCount)',
+            OwnerBookingsTab.history => 'History',
+            OwnerBookingsTab.cancelled => 'Cancelled',
+          };
+
+          return Expanded(
+            child: InkWell(
+              borderRadius: BorderRadius.circular(24),
+              onTap: () => onSelect(tab),
+              child: AnimatedContainer(
+                duration: const Duration(milliseconds: 180),
+                alignment: Alignment.center,
+                padding: const EdgeInsets.symmetric(vertical: 11),
+                decoration: BoxDecoration(
+                  color: isSelected ? AppColors.espresso : Colors.transparent,
+                  borderRadius: BorderRadius.circular(24),
+                ),
+                child: Text(
+                  label,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    fontSize: 13,
+                    fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
+                    color: isSelected ? Colors.white : AppColors.mutedBrown,
+                  ),
+                ),
+              ),
+            ),
+          );
+        }).toList(),
+      ),
+    );
+  }
+}

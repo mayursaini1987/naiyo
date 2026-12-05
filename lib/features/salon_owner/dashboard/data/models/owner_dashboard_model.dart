@@ -1,5 +1,5 @@
-import 'package:naiyo/features/salon_owner/dashboard/domain/entities/owner_dashboard.dart';
-import 'package:naiyo/features/salon_owner/dashboard/domain/entities/staff_member_status.dart';
+import 'package:naiyo/features/salon_owner/dashboard/data/models/owner_dashboard.dart';
+import 'package:naiyo/features/salon_owner/dashboard/data/models/staff_member_status.dart';
 
 class StaffMemberStatusModel extends StaffMemberStatus {
   const StaffMemberStatusModel({

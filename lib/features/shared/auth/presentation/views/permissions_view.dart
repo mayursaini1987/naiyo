@@ -2,10 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:naiyo/core/theme/app_colors.dart';
 import 'package:naiyo/core/widgets/primary_button.dart';
-import 'package:naiyo/features/shared/auth/presentation/viewmodels/auth_viewmodel.dart';
+import 'package:naiyo/features/shared/auth/presentation/controllers/auth_controller.dart';
 
 /// Requests notification and location permissions during onboarding.
-class PermissionsView extends GetView<AuthViewModel> {
+class PermissionsView extends GetView<AuthController> {
   const PermissionsView({super.key});
 
   @override

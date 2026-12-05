@@ -1,0 +1,355 @@
+import 'package:flutter/material.dart';
+import 'package:get/get.dart';
+import 'package:naiyo/core/theme/app_colors.dart';
+import 'package:naiyo/features/salon_owner/bookings/data/models/owner_booking.dart';
+import 'package:naiyo/features/salon_owner/bookings/data/models/owner_booking_status.dart';
+import 'package:naiyo/features/salon_owner/bookings/presentation/controllers/owner_bookings_controller.dart';
+import 'package:naiyo/features/salon_owner/bookings/presentation/views/widgets/bookings_segmented_tabs.dart';
+import 'package:naiyo/features/salon_owner/bookings/presentation/views/widgets/history_booking_card.dart';
+import 'package:naiyo/features/salon_owner/bookings/presentation/views/widgets/live_chair_booking_card.dart';
+import 'package:naiyo/features/salon_owner/bookings/presentation/views/widgets/qr_scan_dialog.dart';
+import 'package:naiyo/features/salon_owner/bookings/presentation/views/widgets/upcoming_booking_card.dart';
+
+/// Salon Owner Bookings tab with Upcoming (Live + Arriving Next), History, and Cancelled tabs.
+class OwnerBookingsView extends StatefulWidget {
+  const OwnerBookingsView({super.key});
+
+  @override
+  State<OwnerBookingsView> createState() => _OwnerBookingsViewState();
+}
+
+class _OwnerBookingsViewState extends State<OwnerBookingsView> {
+  late final OwnerBookingsController _controller;
+
+  @override
+  void initState() {
+    super.initState();
+    _controller = Get.find<OwnerBookingsController>();
+    _controller.startTicker();
+  }
+
+  @override
+  void dispose() {
+    _controller.stopTicker();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: AppColors.sandBackground,
+      body: SafeArea(
+        child: Obx(() {
+          if (_controller.isLoading.value && _controller.bookings.isEmpty) {
+            return const Center(
+              child: CircularProgressIndicator(color: AppColors.espresso),
+            );
+          }
+
+          return ListView(
+            padding: const EdgeInsets.fromLTRB(18, 12, 18, 28),
+            children: [
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.center,
+                children: [
+                  const Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          'Bookings',
+                          style: TextStyle(
+                            fontFamily: 'Georgia',
+                            fontFamilyFallback: ['Times New Roman', 'serif'],
+                            fontSize: 26,
+                            fontWeight: FontWeight.w700,
+                            color: AppColors.espresso,
+                          ),
+                        ),
+                        SizedBox(height: 2),
+                        Text(
+                          'Scan client QR to sync chair timer',
+                          style: TextStyle(
+                            fontSize: 12.5,
+                            color: AppColors.mutedBrown,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(width: 10),
+                  ElevatedButton.icon(
+                    onPressed: () => _handleQuickScan(context),
+                    icon: const Icon(Icons.qr_code_scanner_rounded, size: 16),
+                    label: const Text('Quick Scan'),
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: AppColors.espresso,
+                      foregroundColor: Colors.white,
+                      minimumSize: const Size(0, 40),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 14,
+                        vertical: 10,
+                      ),
+                      elevation: 0,
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(24),
+                      ),
+                      textStyle: const TextStyle(
+                        fontSize: 12.5,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 18),
+              BookingsSegmentedTabs(
+                selectedTab: _controller.selectedTab.value,
+                upcomingCount: _controller.upcomingTotalCount,
+                onSelect: _controller.selectTab,
+              ),
+              const SizedBox(height: 18),
+              ..._buildTabBody(context),
+            ],
+          );
+        }),
+      ),
+    );
+  }
+
+  List<Widget> _buildTabBody(BuildContext context) {
+    switch (_controller.selectedTab.value) {
+      case OwnerBookingsTab.upcoming:
+        final live = _controller.liveBookings;
+        final arriving = _controller.upcomingArrivals;
+        if (live.isEmpty && arriving.isEmpty) {
+          return [_EmptyBookingsCard('No upcoming bookings right now.')];
+        }
+        return [
+          ...live.map(
+            (booking) => Padding(
+              padding: const EdgeInsets.only(bottom: 18),
+              child: LiveChairBookingCard(
+                booking: booking,
+                onScanToEnd: () => _openScanSheet(
+                  context,
+                  booking: booking,
+                  isEndingSession: true,
+                ),
+              ),
+            ),
+          ),
+          if (arriving.isNotEmpty) ...[
+            const Text(
+              'Arriving Next',
+              style: TextStyle(
+                fontFamily: 'Georgia',
+                fontFamilyFallback: ['Times New Roman', 'serif'],
+                fontSize: 20,
+                fontWeight: FontWeight.w700,
+                color: AppColors.espresso,
+              ),
+            ),
+            const SizedBox(height: 12),
+            ...arriving.asMap().entries.map(
+              (entry) => Padding(
+                padding: const EdgeInsets.only(bottom: 14),
+                child: UpcomingBookingCard(
+                  booking: entry.value,
+                  isPrimaryCta: entry.key == 0,
+                  onScanChairQr: () => _openScanSheet(
+                    context,
+                    booking: entry.value,
+                    isEndingSession: false,
+                  ),
+                ),
+              ),
+            ),
+          ],
+        ];
+
+      case OwnerBookingsTab.history:
+        final history = _controller.historyBookings;
+        if (history.isEmpty) {
+          return [_EmptyBookingsCard('No completed bookings yet.')];
+        }
+        return history
+            .map(
+              (booking) => Padding(
+                padding: const EdgeInsets.only(bottom: 14),
+                child: HistoryBookingCard(
+                  booking: booking,
+                  onEdit: () => _openEditHistorySheet(context, booking),
+                ),
+              ),
+            )
+            .toList();
+
+      case OwnerBookingsTab.cancelled:
+        final cancelled = _controller.cancelledBookings;
+        if (cancelled.isEmpty) {
+          return [_EmptyBookingsCard('No cancelled bookings.')];
+        }
+        return cancelled
+            .map(
+              (booking) => Padding(
+                padding: const EdgeInsets.only(bottom: 14),
+                child: HistoryBookingCard(booking: booking),
+              ),
+            )
+            .toList();
+    }
+  }
+
+  void _handleQuickScan(BuildContext context) {
+    final arriving = _controller.upcomingArrivals;
+    if (arriving.isNotEmpty) {
+      _openScanSheet(context, booking: arriving.first, isEndingSession: false);
+      return;
+    }
+    final live = _controller.liveBookings;
+    if (live.isNotEmpty) {
+      _openScanSheet(context, booking: live.first, isEndingSession: true);
+    }
+  }
+
+  void _openScanSheet(
+    BuildContext context, {
+    required OwnerBooking booking,
+    required bool isEndingSession,
+  }) {
+    showModalBottomSheet<void>(
+      context: context,
+      backgroundColor: AppColors.surface,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+      ),
+      builder: (_) => QrScanSheet(
+        booking: booking,
+        isEndingSession: isEndingSession,
+        onConfirmScan: () async {
+          final ok = isEndingSession
+              ? await _controller.endSessionByQr(booking.id)
+              : await _controller.startSessionByQr(booking.id);
+          if (ok && context.mounted) {
+            ScaffoldMessenger.of(context)
+              ..hideCurrentSnackBar()
+              ..showSnackBar(
+                SnackBar(
+                  content: Text(
+                    isEndingSession
+                        ? '${booking.customerName} session completed'
+                        : '${booking.customerName} timer started',
+                  ),
+                ),
+              );
+          }
+        },
+      ),
+    );
+  }
+
+  void _openEditHistorySheet(BuildContext context, OwnerBooking booking) {
+    final serviceCtrl = TextEditingController(text: booking.serviceName);
+    final barberCtrl = TextEditingController(text: booking.barberName);
+    final priceCtrl = TextEditingController(
+      text: booking.price.toStringAsFixed(0),
+    );
+
+    showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: AppColors.surface,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+      ),
+      builder: (sheetCtx) => SafeArea(
+        child: Padding(
+          padding: EdgeInsets.fromLTRB(
+            24,
+            24,
+            24,
+            24 + MediaQuery.of(sheetCtx).viewInsets.bottom,
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Text(
+                'Edit ${booking.bookingCode}',
+                style: const TextStyle(
+                  fontFamily: 'Georgia',
+                  fontFamilyFallback: ['Times New Roman', 'serif'],
+                  fontSize: 19,
+                  fontWeight: FontWeight.w700,
+                  color: AppColors.espresso,
+                ),
+              ),
+              const SizedBox(height: 14),
+              TextField(
+                controller: serviceCtrl,
+                decoration: const InputDecoration(labelText: 'Service'),
+              ),
+              const SizedBox(height: 12),
+              TextField(
+                controller: barberCtrl,
+                decoration: const InputDecoration(labelText: 'Barber'),
+              ),
+              const SizedBox(height: 12),
+              TextField(
+                controller: priceCtrl,
+                keyboardType: TextInputType.number,
+                decoration: const InputDecoration(labelText: 'Price (\$)'),
+              ),
+              const SizedBox(height: 18),
+              ElevatedButton(
+                onPressed: () async {
+                  final parsed =
+                      double.tryParse(priceCtrl.text.trim()) ?? booking.price;
+                  await _controller.updateHistoryBooking(
+                    bookingId: booking.id,
+                    serviceName: serviceCtrl.text,
+                    barberName: barberCtrl.text,
+                    price: parsed,
+                  );
+                  if (sheetCtx.mounted) Navigator.of(sheetCtx).pop();
+                },
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: AppColors.espresso,
+                  foregroundColor: Colors.white,
+                ),
+                child: const Text('Save Changes'),
+              ),
+            ],
+          ),
+        ),
+      ),
+    ).whenComplete(() {
+      serviceCtrl.dispose();
+      barberCtrl.dispose();
+      priceCtrl.dispose();
+    });
+  }
+}
+
+class _EmptyBookingsCard extends StatelessWidget {
+  const _EmptyBookingsCard(this.message);
+
+  final String message;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.all(24),
+      decoration: BoxDecoration(
+        color: AppColors.surface,
+        borderRadius: BorderRadius.circular(24),
+      ),
+      child: Text(
+        message,
+        textAlign: TextAlign.center,
+        style: const TextStyle(color: AppColors.mutedBrown),
+      ),
+    );
+  }
+}

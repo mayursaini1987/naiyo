@@ -2,10 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:naiyo/app/routes/app_routes.dart';
 import 'package:naiyo/core/theme/app_colors.dart';
-import 'package:naiyo/features/customer/booking/presentation/viewmodels/customer_booking_viewmodel.dart';
+import 'package:naiyo/features/customer/booking/presentation/controllers/customer_booking_controller.dart';
 
 /// Displays the confirmed Booking ID and QR ticket to be scanned by the barber at the salon.
-class BookingQrTicketView extends GetView<CustomerBookingViewModel> {
+class BookingQrTicketView extends GetView<CustomerBookingController> {
   const BookingQrTicketView({super.key});
 
   @override

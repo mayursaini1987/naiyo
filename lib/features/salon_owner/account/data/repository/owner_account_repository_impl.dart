@@ -1,0 +1,70 @@
+import 'package:naiyo/core/errors/failures.dart';
+import 'package:naiyo/core/utils/result.dart';
+import 'package:naiyo/features/salon_owner/account/data/models/owner_account.dart';
+import 'package:naiyo/features/salon_owner/account/data/models/owner_account_model.dart';
+import 'package:naiyo/features/salon_owner/account/data/repository/owner_account_repository.dart';
+
+final class OwnerAccountRepositoryImpl implements OwnerAccountRepository {
+  OwnerAccountModel _account = const OwnerAccountModel(
+    id: 'owner_pranav',
+    ownerName: 'Pranav Sharma',
+    phoneNumber: '+1 (212) 555-0194',
+    walletBalance: 1240.00,
+    coinsBalance: 480,
+    bankAccountMask: 'HDFC ••4821',
+  );
+
+  @override
+  Future<Result<OwnerAccount>> getAccount() async {
+    try {
+      return Success(_account);
+    } catch (e) {
+      return ResultError(ServerFailure('Unable to load owner account: $e'));
+    }
+  }
+
+  @override
+  Future<Result<OwnerAccount>> updateProfile({
+    required String ownerName,
+    required String phoneNumber,
+  }) async {
+    try {
+      if (ownerName.trim().isEmpty) {
+        return const ResultError(ValidationFailure('Name cannot be empty.'));
+      }
+      _account = OwnerAccountModel(
+        id: _account.id,
+        ownerName: ownerName.trim(),
+        phoneNumber: phoneNumber.trim(),
+        walletBalance: _account.walletBalance,
+        coinsBalance: _account.coinsBalance,
+        bankAccountMask: _account.bankAccountMask,
+      );
+      return Success(_account);
+    } catch (e) {
+      return ResultError(ServerFailure('Unable to update profile: $e'));
+    }
+  }
+
+  @override
+  Future<Result<OwnerAccount>> withdrawBalance(double amount) async {
+    try {
+      if (amount <= 0 || amount > _account.walletBalance) {
+        return const ResultError(
+          ValidationFailure('Insufficient wallet balance.'),
+        );
+      }
+      _account = OwnerAccountModel(
+        id: _account.id,
+        ownerName: _account.ownerName,
+        phoneNumber: _account.phoneNumber,
+        walletBalance: _account.walletBalance - amount,
+        coinsBalance: _account.coinsBalance,
+        bankAccountMask: _account.bankAccountMask,
+      );
+      return Success(_account);
+    } catch (e) {
+      return ResultError(ServerFailure('Withdrawal failed: $e'));
+    }
+  }
+}

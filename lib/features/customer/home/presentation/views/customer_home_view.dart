@@ -3,17 +3,17 @@ import 'package:flutter/services.dart';
 import 'package:get/get.dart';
 import 'package:naiyo/app/routes/app_routes.dart';
 import 'package:naiyo/core/theme/app_colors.dart';
-import 'package:naiyo/features/customer/home/presentation/viewmodels/customer_home_viewmodel.dart';
-import 'package:naiyo/features/customer/home/presentation/widgets/category_chips_row.dart';
-import 'package:naiyo/features/customer/home/presentation/widgets/featured_offer_card.dart';
-import 'package:naiyo/features/customer/home/presentation/widgets/home_search_bar.dart';
-import 'package:naiyo/features/customer/home/presentation/widgets/home_top_bar.dart';
-import 'package:naiyo/features/customer/home/presentation/widgets/studio_card.dart';
-import 'package:naiyo/features/customer/home/presentation/widgets/studio_filter_sheet.dart';
-import 'package:naiyo/features/customer/shell/presentation/viewmodels/customer_shell_viewmodel.dart';
+import 'package:naiyo/features/customer/home/presentation/controllers/customer_home_controller.dart';
+import 'package:naiyo/features/customer/home/presentation/views/widgets/category_chips_row.dart';
+import 'package:naiyo/features/customer/home/presentation/views/widgets/featured_offer_card.dart';
+import 'package:naiyo/features/customer/home/presentation/views/widgets/home_search_bar.dart';
+import 'package:naiyo/features/customer/home/presentation/views/widgets/home_top_bar.dart';
+import 'package:naiyo/features/customer/home/presentation/views/widgets/studio_card.dart';
+import 'package:naiyo/features/customer/home/presentation/views/widgets/studio_filter_sheet.dart';
+import 'package:naiyo/features/customer/shell/presentation/controllers/customer_shell_controller.dart';
 
 /// End-User Home page displaying location, search, categories, featured offer, and nearby studios.
-class CustomerHomeView extends GetView<CustomerHomeViewModel> {
+class CustomerHomeView extends GetView<CustomerHomeController> {
   const CustomerHomeView({super.key});
 
   @override
@@ -67,14 +67,12 @@ class CustomerHomeView extends GetView<CustomerHomeViewModel> {
                     'Location picker coming soon (${feed.currentLocation})',
                   ),
                   onReferTap: () {
-                    if (Get.isRegistered<CustomerShellViewModel>()) {
-                      Get.find<CustomerShellViewModel>().changeTab(1);
+                    if (Get.isRegistered<CustomerShellController>()) {
+                      Get.find<CustomerShellController>().changeTab(1);
                     }
                   },
-                  onMembershipTap: () => _showMessage(
-                    context,
-                    'NAIYO Membership benefits coming soon',
-                  ),
+                  onMembershipTap: () =>
+                      Get.toNamed(AppRoutes.customerServiceSession),
                 ),
                 const SizedBox(height: 14),
                 HomeSearchBar(

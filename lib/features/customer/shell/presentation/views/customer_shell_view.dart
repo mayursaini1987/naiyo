@@ -1,12 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:naiyo/app/routes/app_routes.dart';
 import 'package:naiyo/core/theme/app_colors.dart';
 import 'package:naiyo/features/customer/home/presentation/views/customer_home_view.dart';
 import 'package:naiyo/features/customer/rewards/presentation/views/customer_rewards_view.dart';
-import 'package:naiyo/features/customer/shell/presentation/viewmodels/customer_shell_viewmodel.dart';
+import 'package:naiyo/features/customer/shell/presentation/controllers/customer_shell_controller.dart';
 
 /// Root customer shell with Home, Reward, Booking, and Profile tabs.
-class CustomerShellView extends GetView<CustomerShellViewModel> {
+class CustomerShellView extends GetView<CustomerShellController> {
   const CustomerShellView({super.key});
 
   @override
@@ -17,11 +18,13 @@ class CustomerShellView extends GetView<CustomerShellViewModel> {
         backgroundColor: AppColors.sandBackground,
         body: IndexedStack(
           index: index,
-          children: const [
-            CustomerHomeView(),
-            CustomerRewardsView(),
-            _PlaceholderTab(title: 'Booking'),
-            _PlaceholderTab(title: 'Profile'),
+          children: [
+            const CustomerHomeView(),
+            const CustomerRewardsView(),
+            const _CustomerBookingsHubTab(),
+            _CustomerProfileHubTab(
+              onOpenRewards: () => controller.changeTab(1),
+            ),
           ],
         ),
         bottomNavigationBar: Container(
@@ -76,25 +79,174 @@ class CustomerShellView extends GetView<CustomerShellViewModel> {
   }
 }
 
-class _PlaceholderTab extends StatelessWidget {
-  const _PlaceholderTab({required this.title});
-
-  final String title;
+class _CustomerBookingsHubTab extends StatelessWidget {
+  const _CustomerBookingsHubTab();
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: AppColors.sandBackground,
-      appBar: AppBar(
-        backgroundColor: AppColors.sandBackground,
-        title: Text(title),
+    return SafeArea(
+      child: ListView(
+        padding: const EdgeInsets.fromLTRB(18, 16, 18, 24),
+        children: [
+          const Text(
+            'Your Bookings',
+            style: TextStyle(
+              fontFamily: 'Georgia',
+              fontFamilyFallback: ['Times New Roman', 'serif'],
+              fontSize: 26,
+              fontWeight: FontWeight.w700,
+              color: AppColors.espresso,
+            ),
+          ),
+          const SizedBox(height: 4),
+          const Text(
+            'Manage appointments & live chair sessions',
+            style: TextStyle(fontSize: 13, color: AppColors.mutedBrown),
+          ),
+          const SizedBox(height: 18),
+          _HubActionCard(
+            icon: Icons.qr_code_2_rounded,
+            iconColor: AppColors.verifiedGreen,
+            iconBg: AppColors.verifiedBg,
+            title: 'Active Chair Sync Pass',
+            subtitle: '#NYO-4829 · Atelier Cut & Beard',
+            onTap: () => Get.toNamed(AppRoutes.customerServiceSession),
+          ),
+          const SizedBox(height: 12),
+          _HubActionCard(
+            icon: Icons.calendar_month_outlined,
+            iconColor: AppColors.espresso,
+            iconBg: AppColors.creamBadge,
+            title: 'Book New Appointment',
+            subtitle: 'Choose service, slot & barber',
+            onTap: () => Get.toNamed(AppRoutes.customerBooking),
+          ),
+        ],
       ),
-      body: Center(
-        child: Text(
-          'Customer $title Module',
-          style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                color: AppColors.espresso,
+    );
+  }
+}
+
+class _CustomerProfileHubTab extends StatelessWidget {
+  const _CustomerProfileHubTab({required this.onOpenRewards});
+
+  final VoidCallback onOpenRewards;
+
+  @override
+  Widget build(BuildContext context) {
+    return SafeArea(
+      child: ListView(
+        padding: const EdgeInsets.fromLTRB(18, 16, 18, 24),
+        children: [
+          const Text(
+            'Profile & Settings',
+            style: TextStyle(
+              fontFamily: 'Georgia',
+              fontFamilyFallback: ['Times New Roman', 'serif'],
+              fontSize: 26,
+              fontWeight: FontWeight.w700,
+              color: AppColors.espresso,
+            ),
+          ),
+          const SizedBox(height: 18),
+          _HubActionCard(
+            icon: Icons.card_giftcard_outlined,
+            iconColor: AppColors.espresso,
+            iconBg: AppColors.creamBadge,
+            title: 'Naiyo Rewards & Wallet',
+            subtitle: 'Coins, spin wheel & referrals',
+            onTap: onOpenRewards,
+          ),
+          const SizedBox(height: 12),
+          _HubActionCard(
+            icon: Icons.storefront_outlined,
+            iconColor: AppColors.verifiedGreen,
+            iconBg: AppColors.verifiedBg,
+            title: 'Switch to Salon Owner Flow',
+            subtitle: 'Manage studio, bookings & insights',
+            onTap: () => Get.offAllNamed(AppRoutes.ownerShell),
+          ),
+          const SizedBox(height: 12),
+          _HubActionCard(
+            icon: Icons.logout_rounded,
+            iconColor: AppColors.espresso,
+            iconBg: AppColors.creamBadge,
+            title: 'Back to Welcome',
+            subtitle: 'Restart onboarding flow',
+            onTap: () => Get.offAllNamed(AppRoutes.welcome),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _HubActionCard extends StatelessWidget {
+  const _HubActionCard({
+    required this.icon,
+    required this.iconColor,
+    required this.iconBg,
+    required this.title,
+    required this.subtitle,
+    required this.onTap,
+  });
+
+  final IconData icon;
+  final Color iconColor;
+  final Color iconBg;
+  final String title;
+  final String subtitle;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Material(
+      color: AppColors.surface,
+      borderRadius: BorderRadius.circular(22),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(22),
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.all(16),
+          child: Row(
+            children: [
+              Container(
+                width: 44,
+                height: 44,
+                decoration: BoxDecoration(color: iconBg, shape: BoxShape.circle),
+                child: Icon(icon, color: iconColor, size: 22),
               ),
+              const SizedBox(width: 14),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      title,
+                      style: const TextStyle(
+                        fontSize: 15,
+                        fontWeight: FontWeight.w700,
+                        color: AppColors.espresso,
+                      ),
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      subtitle,
+                      style: const TextStyle(
+                        fontSize: 12.5,
+                        color: AppColors.mutedBrown,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const Icon(
+                Icons.arrow_forward_rounded,
+                size: 18,
+                color: AppColors.mutedBrown,
+              ),
+            ],
+          ),
         ),
       ),
     );

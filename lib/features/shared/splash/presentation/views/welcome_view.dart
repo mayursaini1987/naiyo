@@ -1,12 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:naiyo/core/theme/app_colors.dart';
-import 'package:naiyo/features/shared/splash/presentation/viewmodels/welcome_viewmodel.dart';
-import 'package:naiyo/features/shared/splash/presentation/widgets/naiyo_brand_mark.dart';
-import 'package:naiyo/features/shared/splash/presentation/widgets/welcome_permissions_card.dart';
+import 'package:naiyo/features/shared/splash/presentation/controllers/welcome_controller.dart';
+import 'package:naiyo/features/shared/splash/presentation/views/widgets/naiyo_brand_mark.dart';
+import 'package:naiyo/features/shared/splash/presentation/views/widgets/welcome_permissions_card.dart';
 
 /// Welcome screen showcasing NAIYO value proposition, permission status, and auth entry points.
-class WelcomeView extends GetView<WelcomeViewModel> {
+class WelcomeView extends GetView<WelcomeController> {
   const WelcomeView({super.key});
 
   @override

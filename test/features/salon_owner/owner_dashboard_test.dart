@@ -87,8 +87,9 @@ void main() {
     expect(find.text('2 chairs active · Next slot 4:30 PM'), findsOneWidget);
 
     // Tap P avatar to jump to More tab
-    await tester.tap(find.text('P'));
+    await tester.tap(find.text('P').first);
     await tester.pumpAndSettle();
-    expect(find.text('Salon Owner More Module'), findsOneWidget);
+    expect(find.text('Pranav Sharma'), findsOneWidget);
+    expect(find.text('Naiyo Wallet Balance'), findsOneWidget);
   });
 }

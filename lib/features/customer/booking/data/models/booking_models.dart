@@ -1,8 +1,8 @@
-import 'package:naiyo/features/customer/booking/domain/entities/barber_profile.dart';
-import 'package:naiyo/features/customer/booking/domain/entities/booking_date_option.dart';
-import 'package:naiyo/features/customer/booking/domain/entities/booking_options.dart';
-import 'package:naiyo/features/customer/booking/domain/entities/booking_ticket.dart';
-import 'package:naiyo/features/customer/booking/domain/entities/salon_service_item.dart';
+import 'package:naiyo/features/customer/booking/data/models/barber_profile.dart';
+import 'package:naiyo/features/customer/booking/data/models/booking_date_option.dart';
+import 'package:naiyo/features/customer/booking/data/models/booking_options.dart';
+import 'package:naiyo/features/customer/booking/data/models/booking_ticket.dart';
+import 'package:naiyo/features/customer/booking/data/models/salon_service_item.dart';
 
 class SalonServiceItemModel extends SalonServiceItem {
   const SalonServiceItemModel({

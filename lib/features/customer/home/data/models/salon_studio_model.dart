@@ -1,5 +1,5 @@
-import 'package:naiyo/features/customer/home/domain/entities/salon_studio.dart';
-import 'package:naiyo/features/customer/home/domain/entities/studio_category.dart';
+import 'package:naiyo/features/customer/home/data/models/salon_studio.dart';
+import 'package:naiyo/features/customer/home/data/models/studio_category.dart';
 
 class SalonStudioModel extends SalonStudio {
   const SalonStudioModel({

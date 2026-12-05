@@ -1,0 +1,116 @@
+import 'dart:math' as math;
+
+import 'package:flutter/material.dart';
+import 'package:naiyo/core/theme/app_colors.dart';
+import 'package:naiyo/features/salon_owner/insights/data/models/booking_bar_point.dart';
+
+/// Rounded bar chart card displaying bookings across the selected reporting window.
+class BookingsBarChartCard extends StatelessWidget {
+  const BookingsBarChartCard({
+    super.key,
+    required this.title,
+    required this.dateRangeLabel,
+    required this.bars,
+  });
+
+  final String title;
+  final String dateRangeLabel;
+  final List<BookingBarPoint> bars;
+
+  @override
+  Widget build(BuildContext context) {
+    final maxValue = bars.fold<int>(
+      1,
+      (currentMax, point) => math.max(currentMax, point.value),
+    );
+
+    return Container(
+      padding: const EdgeInsets.all(18),
+      decoration: BoxDecoration(
+        color: AppColors.surface,
+        borderRadius: BorderRadius.circular(24),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Expanded(
+                child: Text(
+                  title,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                    fontSize: 15.5,
+                    fontWeight: FontWeight.w700,
+                    color: AppColors.espresso,
+                  ),
+                ),
+              ),
+              const SizedBox(width: 10),
+              Text(
+                dateRangeLabel,
+                style: const TextStyle(
+                  fontSize: 12.5,
+                  color: AppColors.mutedBrown,
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 20),
+          SizedBox(
+            height: 138,
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.end,
+              children: bars.map((point) {
+                final ratio = (point.value / maxValue).clamp(0.15, 1.0);
+                final barHeight = 104 * ratio;
+                final barColor = switch (point.highlight) {
+                  BarHighlight.regular => const Color(0xFFDFD0C2),
+                  BarHighlight.peak => AppColors.espresso,
+                  BarHighlight.current => AppColors.verifiedGreen,
+                };
+                final labelColor = point.highlight == BarHighlight.current
+                    ? AppColors.verifiedGreen
+                    : AppColors.mutedBrown;
+
+                return Expanded(
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 5),
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.end,
+                      children: [
+                        AnimatedContainer(
+                          duration: const Duration(milliseconds: 260),
+                          height: barHeight,
+                          decoration: BoxDecoration(
+                            color: barColor,
+                            borderRadius: const BorderRadius.vertical(
+                              top: Radius.circular(8),
+                              bottom: Radius.circular(2),
+                            ),
+                          ),
+                        ),
+                        const SizedBox(height: 8),
+                        Text(
+                          point.label,
+                          style: TextStyle(
+                            fontSize: 12,
+                            fontWeight: point.highlight == BarHighlight.current
+                                ? FontWeight.w700
+                                : FontWeight.w500,
+                            color: labelColor,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                );
+              }).toList(),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}

@@ -1,5 +1,5 @@
-import 'package:naiyo/features/customer/service_session/domain/entities/service_session.dart';
-import 'package:naiyo/features/customer/service_session/domain/entities/session_feedback.dart';
+import 'package:naiyo/features/customer/service_session/data/models/service_session.dart';
+import 'package:naiyo/features/customer/service_session/data/models/session_feedback.dart';
 
 class ServiceSessionModel extends ServiceSession {
   const ServiceSessionModel({

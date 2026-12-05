@@ -1,41 +1,160 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:naiyo/app/routes/app_routes.dart';
-import 'package:naiyo/core/constants/app_constants.dart';
-import 'package:naiyo/core/widgets/primary_button.dart';
+import 'package:naiyo/core/theme/app_colors.dart';
+import 'package:naiyo/features/salon_owner/registration/presentation/controllers/owner_registration_controller.dart';
+import 'package:naiyo/features/salon_owner/registration/presentation/views/widgets/edit_services_sheet.dart';
+import 'package:naiyo/features/salon_owner/registration/presentation/views/widgets/selected_services_summary_card.dart';
+import 'package:naiyo/features/salon_owner/registration/presentation/views/widgets/verification_status_card.dart';
+import 'package:naiyo/features/salon_owner/registration/presentation/views/widgets/verification_tracker_card.dart';
 
-/// Entry screen for Salon Owner Zomato-style registration & 24h verification.
-class OwnerRegistrationView extends StatelessWidget {
+/// Studio Verification screen tracking the 4-stage 24-hour onboarding verification flow.
+class OwnerRegistrationView extends GetView<OwnerRegistrationController> {
   const OwnerRegistrationView({super.key});
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Salon Registration')),
+      backgroundColor: AppColors.sandBackground,
       body: SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.all(24),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
+        child: Obx(() {
+          if (controller.isLoading.value && controller.status.value == null) {
+            return const Center(
+              child: CircularProgressIndicator(color: AppColors.espresso),
+            );
+          }
+
+          final status = controller.status.value;
+          if (status == null) {
+            return Center(
+              child: Text(
+                controller.errorMessage.value ??
+                    'Unable to load studio verification.',
+              ),
+            );
+          }
+
+          return Column(
             children: [
-              Text(
-                'Register your Salon on ${AppConstants.appName}',
-                style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-                      fontWeight: FontWeight.w700,
+              Padding(
+                padding: const EdgeInsets.fromLTRB(18, 8, 18, 12),
+                child: Row(
+                  children: [
+                    Material(
+                      color: AppColors.surface,
+                      shape: const CircleBorder(),
+                      child: InkWell(
+                        customBorder: const CircleBorder(),
+                        onTap: () {
+                          if (Navigator.of(context).canPop()) {
+                            Get.back<void>();
+                          } else {
+                            Get.offAllNamed(AppRoutes.ownerShell);
+                          }
+                        },
+                        child: const SizedBox(
+                          width: 40,
+                          height: 40,
+                          child: Icon(
+                            Icons.arrow_back_rounded,
+                            size: 20,
+                            color: AppColors.espresso,
+                          ),
+                        ),
+                      ),
                     ),
+                    const SizedBox(width: 12),
+                    const Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            'Studio Verification',
+                            style: TextStyle(
+                              fontFamily: 'Georgia',
+                              fontFamilyFallback: ['Times New Roman', 'serif'],
+                              fontSize: 19,
+                              fontWeight: FontWeight.w700,
+                              color: AppColors.espresso,
+                            ),
+                          ),
+                          SizedBox(height: 1),
+                          Text(
+                            'Completed within 24 hours',
+                            style: TextStyle(
+                              fontSize: 12.5,
+                              color: AppColors.mutedBrown,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
               ),
-              const SizedBox(height: 12),
-              const Text(
-                'Next: Shop details & photos, staff selfies, Bank/GST/PAN KYC, service selection, and ${AppConstants.ownerVerificationSlaHours}-hour verification tracking.',
-              ),
-              const Spacer(),
-              PrimaryButton(
-                label: 'Go to Salon Owner Dashboard',
-                onPressed: () => Get.offAllNamed(AppRoutes.ownerShell),
+              const Divider(height: 1, color: Color(0xFFE4D2BD)),
+              Expanded(
+                child: ListView(
+                  padding: const EdgeInsets.fromLTRB(18, 18, 18, 28),
+                  children: [
+                    VerificationStatusCard(status: status),
+                    const SizedBox(height: 22),
+                    const Text(
+                      'Verification Tracker',
+                      style: TextStyle(
+                        fontFamily: 'Georgia',
+                        fontFamilyFallback: ['Times New Roman', 'serif'],
+                        fontSize: 20,
+                        fontWeight: FontWeight.w700,
+                        color: AppColors.espresso,
+                      ),
+                    ),
+                    const SizedBox(height: 12),
+                    VerificationTrackerCard(steps: status.steps),
+                    const SizedBox(height: 16),
+                    SelectedServicesSummaryCard(
+                      count: status.selectedServices.length,
+                      previewText: status.servicesPreview,
+                      onEdit: () => _openEditServices(
+                        context,
+                        status.selectedServices,
+                      ),
+                    ),
+                    const SizedBox(height: 22),
+                    ElevatedButton(
+                      onPressed: () => Get.offAllNamed(AppRoutes.ownerShell),
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: AppColors.espresso,
+                        foregroundColor: Colors.white,
+                        minimumSize: const Size.fromHeight(50),
+                        elevation: 0,
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(26),
+                        ),
+                      ),
+                      child: const Text('Go to Studio Dashboard'),
+                    ),
+                  ],
+                ),
               ),
             ],
-          ),
-        ),
+          );
+        }),
+      ),
+    );
+  }
+
+  void _openEditServices(BuildContext context, List<String> currentServices) {
+    showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: AppColors.surface,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+      ),
+      builder: (_) => EditServicesSheet(
+        initialSelected: currentServices,
+        onSave: (updated) => controller.saveSelectedServices(updated),
       ),
     );
   }

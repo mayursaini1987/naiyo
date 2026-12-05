@@ -1,0 +1,37 @@
+import 'package:naiyo/features/salon_owner/registration/data/models/verification_step.dart';
+
+/// Aggregate verification status & selected catalog for a newly registered studio.
+class StudioVerificationStatus {
+  const StudioVerificationStatus({
+    required this.studioName,
+    required this.currentStep,
+    required this.totalSteps,
+    required this.estimatedRemaining,
+    required this.steps,
+    required this.selectedServices,
+  });
+
+  final String studioName;
+  final int currentStep;
+  final int totalSteps;
+  final String estimatedRemaining;
+  final List<VerificationStep> steps;
+  final List<String> selectedServices;
+
+  String get servicesPreview {
+    if (selectedServices.isEmpty) return 'No services selected';
+    if (selectedServices.length <= 3) return selectedServices.join(', ');
+    return '${selectedServices[0]}, ${selectedServices[1]},\n${selectedServices[2]}';
+  }
+
+  StudioVerificationStatus copyWith({List<String>? selectedServices}) {
+    return StudioVerificationStatus(
+      studioName: studioName,
+      currentStep: currentStep,
+      totalSteps: totalSteps,
+      estimatedRemaining: estimatedRemaining,
+      steps: steps,
+      selectedServices: selectedServices ?? this.selectedServices,
+    );
+  }
+}

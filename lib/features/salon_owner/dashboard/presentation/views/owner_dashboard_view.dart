@@ -1,15 +1,16 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:naiyo/app/routes/app_routes.dart';
 import 'package:naiyo/core/theme/app_colors.dart';
-import 'package:naiyo/features/salon_owner/dashboard/presentation/viewmodels/owner_dashboard_viewmodel.dart';
-import 'package:naiyo/features/salon_owner/dashboard/presentation/widgets/owner_header_bar.dart';
-import 'package:naiyo/features/salon_owner/dashboard/presentation/widgets/staff_availability_card.dart';
-import 'package:naiyo/features/salon_owner/dashboard/presentation/widgets/studio_availability_card.dart';
-import 'package:naiyo/features/salon_owner/dashboard/presentation/widgets/studio_controls_grid.dart';
-import 'package:naiyo/features/salon_owner/shell/presentation/viewmodels/owner_shell_viewmodel.dart';
+import 'package:naiyo/features/salon_owner/dashboard/presentation/controllers/owner_dashboard_controller.dart';
+import 'package:naiyo/features/salon_owner/dashboard/presentation/views/widgets/owner_header_bar.dart';
+import 'package:naiyo/features/salon_owner/dashboard/presentation/views/widgets/staff_availability_card.dart';
+import 'package:naiyo/features/salon_owner/dashboard/presentation/views/widgets/studio_availability_card.dart';
+import 'package:naiyo/features/salon_owner/dashboard/presentation/views/widgets/studio_controls_grid.dart';
+import 'package:naiyo/features/salon_owner/shell/presentation/controllers/owner_shell_controller.dart';
 
 /// Salon Owner Home dashboard displaying studio online toggle, staff availability, and studio controls.
-class OwnerDashboardView extends GetView<OwnerDashboardViewModel> {
+class OwnerDashboardView extends GetView<OwnerDashboardController> {
   const OwnerDashboardView({super.key});
 
   @override
@@ -50,8 +51,8 @@ class OwnerDashboardView extends GetView<OwnerDashboardViewModel> {
                     'All booking alerts are up to date',
                   ),
                   onProfileTap: () {
-                    if (Get.isRegistered<OwnerShellViewModel>()) {
-                      Get.find<OwnerShellViewModel>().changeTab(3);
+                    if (Get.isRegistered<OwnerShellController>()) {
+                      Get.find<OwnerShellController>().changeTab(3);
                     }
                   },
                 ),
@@ -95,10 +96,7 @@ class OwnerDashboardView extends GetView<OwnerDashboardViewModel> {
                 StaffAvailabilityCard(
                   staff: dashboard.staff,
                   onToggleStaff: controller.toggleStaffFloorStatus,
-                  onAddStaff: () => _showMessage(
-                    context,
-                    'Add Staff & selfie verification coming soon',
-                  ),
+                  onAddStaff: () => Get.toNamed(AppRoutes.ownerRegistration),
                 ),
                 const SizedBox(height: 22),
                 const Text(
@@ -114,22 +112,14 @@ class OwnerDashboardView extends GetView<OwnerDashboardViewModel> {
                 const SizedBox(height: 12),
                 StudioControlsGrid(
                   dashboard: dashboard,
-                  onEditServices: () => _showMessage(
-                    context,
-                    'Edit Services (${dashboard.activeServicesCount} active items)',
-                  ),
-                  onServiceScore: () => _showMessage(
-                    context,
-                    'Service Score: ${dashboard.serviceScorePercent}% (${dashboard.averageRating}★)',
-                  ),
-                  onAddStaff: () => _showMessage(
-                    context,
-                    'Add Staff & ID verification coming soon',
-                  ),
-                  onVerification: () => _showMessage(
-                    context,
-                    'Verification: ${dashboard.verificationSubtitle}',
-                  ),
+                  onEditServices: () => Get.toNamed(AppRoutes.ownerRegistration),
+                  onServiceScore: () {
+                    if (Get.isRegistered<OwnerShellController>()) {
+                      Get.find<OwnerShellController>().changeTab(2);
+                    }
+                  },
+                  onAddStaff: () => Get.toNamed(AppRoutes.ownerRegistration),
+                  onVerification: () => Get.toNamed(AppRoutes.ownerRegistration),
                 ),
               ],
             ),

@@ -1,4 +1,4 @@
-import 'package:naiyo/features/salon_owner/bookings/domain/entities/owner_booking.dart';
+import 'package:naiyo/features/salon_owner/bookings/data/models/owner_booking.dart';
 
 class OwnerBookingModel extends OwnerBooking {
   const OwnerBookingModel({

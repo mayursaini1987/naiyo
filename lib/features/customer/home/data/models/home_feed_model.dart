@@ -1,6 +1,6 @@
 import 'package:naiyo/features/customer/home/data/models/promo_offer_model.dart';
 import 'package:naiyo/features/customer/home/data/models/salon_studio_model.dart';
-import 'package:naiyo/features/customer/home/domain/entities/home_feed.dart';
+import 'package:naiyo/features/customer/home/data/models/home_feed.dart';
 
 class HomeFeedModel extends HomeFeed {
   const HomeFeedModel({

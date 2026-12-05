@@ -7,6 +7,7 @@ import 'package:naiyo/features/customer/service_session/presentation/bindings/se
 import 'package:naiyo/features/customer/service_session/presentation/views/customer_service_session_view.dart';
 import 'package:naiyo/features/customer/shell/presentation/bindings/customer_shell_binding.dart';
 import 'package:naiyo/features/customer/shell/presentation/views/customer_shell_view.dart';
+import 'package:naiyo/features/salon_owner/registration/presentation/bindings/owner_registration_binding.dart';
 import 'package:naiyo/features/salon_owner/registration/presentation/views/owner_registration_view.dart';
 import 'package:naiyo/features/salon_owner/shell/presentation/bindings/owner_shell_binding.dart';
 import 'package:naiyo/features/salon_owner/shell/presentation/views/owner_shell_view.dart';
@@ -70,6 +71,7 @@ abstract final class AppPages {
     GetPage(
       name: AppRoutes.ownerRegistration,
       page: OwnerRegistrationView.new,
+      binding: OwnerRegistrationBinding(),
     ),
     GetPage(
       name: AppRoutes.ownerShell,

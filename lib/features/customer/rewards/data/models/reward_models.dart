@@ -1,5 +1,5 @@
-import 'package:naiyo/features/customer/rewards/domain/entities/reward_summary.dart';
-import 'package:naiyo/features/customer/rewards/domain/entities/spin_outcome.dart';
+import 'package:naiyo/features/customer/rewards/data/models/reward_summary.dart';
+import 'package:naiyo/features/customer/rewards/data/models/spin_outcome.dart';
 
 class RewardSummaryModel extends RewardSummary {
   const RewardSummaryModel({

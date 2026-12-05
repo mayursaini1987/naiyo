@@ -1,11 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:naiyo/core/theme/app_colors.dart';
+import 'package:naiyo/features/salon_owner/account/presentation/views/owner_account_view.dart';
+import 'package:naiyo/features/salon_owner/bookings/presentation/views/owner_bookings_view.dart';
 import 'package:naiyo/features/salon_owner/dashboard/presentation/views/owner_dashboard_view.dart';
-import 'package:naiyo/features/salon_owner/shell/presentation/viewmodels/owner_shell_viewmodel.dart';
+import 'package:naiyo/features/salon_owner/insights/presentation/views/owner_insights_view.dart';
+import 'package:naiyo/features/salon_owner/shell/presentation/controllers/owner_shell_controller.dart';
 
 /// Root salon owner shell with Home, Booking, Insights, and More tabs.
-class OwnerShellView extends GetView<OwnerShellViewModel> {
+class OwnerShellView extends GetView<OwnerShellController> {
   const OwnerShellView({super.key});
 
   @override
@@ -18,9 +21,9 @@ class OwnerShellView extends GetView<OwnerShellViewModel> {
           index: index,
           children: const [
             OwnerDashboardView(),
-            _OwnerPlaceholderTab(title: 'Booking'),
-            _OwnerPlaceholderTab(title: 'Insights'),
-            _OwnerPlaceholderTab(title: 'More'),
+            OwnerBookingsView(),
+            OwnerInsightsView(),
+            OwnerAccountView(),
           ],
         ),
         bottomNavigationBar: Container(
@@ -72,30 +75,5 @@ class OwnerShellView extends GetView<OwnerShellViewModel> {
         ),
       );
     });
-  }
-}
-
-class _OwnerPlaceholderTab extends StatelessWidget {
-  const _OwnerPlaceholderTab({required this.title});
-
-  final String title;
-
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: AppColors.sandBackground,
-      appBar: AppBar(
-        backgroundColor: AppColors.sandBackground,
-        title: Text(title),
-      ),
-      body: Center(
-        child: Text(
-          'Salon Owner $title Module',
-          style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                color: AppColors.espresso,
-              ),
-        ),
-      ),
-    );
   }
 }

@@ -3,14 +3,14 @@ import 'package:flutter/services.dart';
 import 'package:get/get.dart';
 import 'package:naiyo/app/routes/app_routes.dart';
 import 'package:naiyo/core/theme/app_colors.dart';
-import 'package:naiyo/features/customer/rewards/presentation/viewmodels/customer_rewards_viewmodel.dart';
-import 'package:naiyo/features/customer/rewards/presentation/widgets/friends_family_card.dart';
-import 'package:naiyo/features/customer/rewards/presentation/widgets/refer_earn_card.dart';
-import 'package:naiyo/features/customer/rewards/presentation/widgets/rewards_header_row.dart';
-import 'package:naiyo/features/customer/rewards/presentation/widgets/spin_wheel_card.dart';
+import 'package:naiyo/features/customer/rewards/presentation/controllers/customer_rewards_controller.dart';
+import 'package:naiyo/features/customer/rewards/presentation/views/widgets/friends_family_card.dart';
+import 'package:naiyo/features/customer/rewards/presentation/views/widgets/refer_earn_card.dart';
+import 'package:naiyo/features/customer/rewards/presentation/views/widgets/rewards_header_row.dart';
+import 'package:naiyo/features/customer/rewards/presentation/views/widgets/spin_wheel_card.dart';
 
 /// Customer Reward tab displaying wallet coins, spin wheel, refer & earn, and F&F discount.
-class CustomerRewardsView extends GetView<CustomerRewardsViewModel> {
+class CustomerRewardsView extends GetView<CustomerRewardsController> {
   const CustomerRewardsView({super.key});
 
   @override

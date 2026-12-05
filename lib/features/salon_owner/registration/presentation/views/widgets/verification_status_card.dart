@@ -1,0 +1,76 @@
+import 'package:flutter/material.dart';
+import 'package:naiyo/core/theme/app_colors.dart';
+import 'package:naiyo/features/salon_owner/registration/data/models/studio_verification_status.dart';
+
+/// Summary card highlighting current verification step, studio name, and remaining SLA time.
+class VerificationStatusCard extends StatelessWidget {
+  const VerificationStatusCard({
+    super.key,
+    required this.status,
+  });
+
+  final StudioVerificationStatus status;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.all(18),
+      decoration: BoxDecoration(
+        color: AppColors.surface,
+        borderRadius: BorderRadius.circular(24),
+      ),
+      child: Row(
+        children: [
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'In Review · Step ${status.currentStep} of ${status.totalSteps}',
+                  style: const TextStyle(
+                    fontSize: 12,
+                    fontWeight: FontWeight.w600,
+                    color: AppColors.verifiedGreen,
+                  ),
+                ),
+                const SizedBox(height: 6),
+                Text(
+                  status.studioName,
+                  style: const TextStyle(
+                    fontFamily: 'Georgia',
+                    fontFamilyFallback: ['Times New Roman', 'serif'],
+                    fontSize: 20,
+                    fontWeight: FontWeight.w700,
+                    color: AppColors.espresso,
+                  ),
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  'Estimated completion: ${status.estimatedRemaining}',
+                  style: const TextStyle(
+                    fontSize: 12.5,
+                    color: AppColors.mutedBrown,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(width: 12),
+          Container(
+            width: 46,
+            height: 46,
+            decoration: const BoxDecoration(
+              color: AppColors.verifiedBg,
+              shape: BoxShape.circle,
+            ),
+            child: const Icon(
+              Icons.hourglass_bottom_rounded,
+              size: 22,
+              color: AppColors.espresso,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}

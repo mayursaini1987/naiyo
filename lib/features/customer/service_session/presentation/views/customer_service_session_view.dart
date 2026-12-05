@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:naiyo/core/theme/app_colors.dart';
-import 'package:naiyo/features/customer/service_session/presentation/viewmodels/service_session_viewmodel.dart';
-import 'package:naiyo/features/customer/service_session/presentation/widgets/chair_sync_header_bar.dart';
-import 'package:naiyo/features/customer/service_session/presentation/widgets/live_timer_card.dart';
-import 'package:naiyo/features/customer/service_session/presentation/widgets/post_session_feedback_card.dart';
-import 'package:naiyo/features/customer/service_session/presentation/widgets/session_qr_card.dart';
+import 'package:naiyo/features/customer/service_session/presentation/controllers/service_session_controller.dart';
+import 'package:naiyo/features/customer/service_session/presentation/views/widgets/chair_sync_header_bar.dart';
+import 'package:naiyo/features/customer/service_session/presentation/views/widgets/live_timer_card.dart';
+import 'package:naiyo/features/customer/service_session/presentation/views/widgets/post_session_feedback_card.dart';
+import 'package:naiyo/features/customer/service_session/presentation/views/widgets/session_qr_card.dart';
 
 /// Chair Sync Pass view hosting the live timer, check-in/end QR, and post-session feedback.
 class CustomerServiceSessionView extends StatefulWidget {
@@ -18,12 +18,12 @@ class CustomerServiceSessionView extends StatefulWidget {
 
 class _CustomerServiceSessionViewState
     extends State<CustomerServiceSessionView> {
-  late final CustomerServiceSessionViewModel _controller;
+  late final CustomerServiceSessionController _controller;
 
   @override
   void initState() {
     super.initState();
-    _controller = Get.find<CustomerServiceSessionViewModel>();
+    _controller = Get.find<CustomerServiceSessionController>();
     _controller.startTicker();
   }
 

@@ -1,5 +1,5 @@
-import 'package:naiyo/features/shared/auth/domain/entities/auth_user.dart';
-import 'package:naiyo/features/shared/auth/domain/entities/user_role.dart';
+import 'package:naiyo/features/shared/auth/data/models/auth_user.dart';
+import 'package:naiyo/features/shared/auth/data/models/user_role.dart';
 
 /// Data transfer object mapping JSON payloads to [AuthUser].
 class AuthUserModel extends AuthUser {

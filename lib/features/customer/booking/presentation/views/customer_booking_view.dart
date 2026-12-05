@@ -1,15 +1,15 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:naiyo/core/theme/app_colors.dart';
-import 'package:naiyo/features/customer/booking/presentation/viewmodels/customer_booking_viewmodel.dart';
-import 'package:naiyo/features/customer/booking/presentation/widgets/barber_option_card.dart';
-import 'package:naiyo/features/customer/booking/presentation/widgets/booking_header_bar.dart';
-import 'package:naiyo/features/customer/booking/presentation/widgets/date_time_selector.dart';
-import 'package:naiyo/features/customer/booking/presentation/widgets/price_breakdown_card.dart';
-import 'package:naiyo/features/customer/booking/presentation/widgets/service_option_card.dart';
+import 'package:naiyo/features/customer/booking/presentation/controllers/customer_booking_controller.dart';
+import 'package:naiyo/features/customer/booking/presentation/views/widgets/barber_option_card.dart';
+import 'package:naiyo/features/customer/booking/presentation/views/widgets/booking_header_bar.dart';
+import 'package:naiyo/features/customer/booking/presentation/views/widgets/date_time_selector.dart';
+import 'package:naiyo/features/customer/booking/presentation/views/widgets/price_breakdown_card.dart';
+import 'package:naiyo/features/customer/booking/presentation/views/widgets/service_option_card.dart';
 
 /// Book Now screen matching the transparent service, slot, barber, and upfront checkout flow.
-class CustomerBookingView extends GetView<CustomerBookingViewModel> {
+class CustomerBookingView extends GetView<CustomerBookingController> {
   const CustomerBookingView({super.key});
 
   @override
