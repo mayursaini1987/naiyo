@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:naiyo/core/constants/app_color_constants.dart';
+import 'package:naiyo/core/constants/app_font_sizes.dart';
 
 /// Refer & Earn card showing referral code and Share Link action button.
 class ReferEarnCard extends StatelessWidget {
@@ -32,7 +33,7 @@ class ReferEarnCard extends StatelessWidget {
             style: const TextStyle(
               fontFamily: 'Georgia',
               fontFamilyFallback: ['Times New Roman', 'serif'],
-              fontSize: 18,
+              fontSize: AppFontSizes.title,
               fontWeight: FontWeight.w700,
               color: AppColorConstants.espresso,
             ),
@@ -41,7 +42,7 @@ class ReferEarnCard extends StatelessWidget {
           Text(
             description,
             style: const TextStyle(
-              fontSize: 12.5,
+              fontSize: AppFontSizes.subtitle,
               height: 1.4,
               color: AppColorConstants.mutedBrown,
             ),
@@ -60,7 +61,7 @@ class ReferEarnCard extends StatelessWidget {
                     referralCode,
                     overflow: TextOverflow.ellipsis,
                     style: const TextStyle(
-                      fontSize: 13.5,
+                      fontSize: AppFontSizes.label,
                       fontWeight: FontWeight.w700,
                       letterSpacing: 0.6,
                       color: AppColorConstants.espresso,
@@ -83,7 +84,7 @@ class ReferEarnCard extends StatelessWidget {
                   child: const Text(
                     'Share Link',
                     style: TextStyle(
-                      fontSize: 12.5,
+                      fontSize: AppFontSizes.subtitle,
                       fontWeight: FontWeight.w600,
                     ),
                   ),

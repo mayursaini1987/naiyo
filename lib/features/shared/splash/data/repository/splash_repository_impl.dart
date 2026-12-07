@@ -16,7 +16,7 @@ final class SplashRepositoryImpl implements SplashRepository {
     try {
       final token = _storage.readString(AppConstants.keyAuthToken);
       if (token == null || token.isEmpty) {
-        return const Success(SessionDestination.login);
+        return const Success(SessionDestination.landing);
       }
 
       final role = _storage.readString(AppConstants.keyUserRole);

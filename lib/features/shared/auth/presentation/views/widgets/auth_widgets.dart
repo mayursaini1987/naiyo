@@ -1,0 +1,434 @@
+import 'dart:math' as math;
+
+import 'package:flutter/material.dart';
+import 'package:naiyo/core/constants/app_font_sizes.dart';
+
+/// Shared palette tokens used across the Sign In and Sign Up screens.
+abstract final class AuthViewPalette {
+  static const Color primaryCoral = Color(0xFFE05D56);
+  static const Color textDark = Color(0xFF222222);
+  static const Color textGrey = Color(0xFF7D7D7D);
+  static const Color borderGrey = Color(0xFFE2E2E2);
+}
+
+/// Builds the consistent rounded outline decoration for auth text fields.
+InputDecoration authInputDecoration({
+  required String hintText,
+  Widget? suffixIcon,
+}) {
+  return InputDecoration(
+    filled: true,
+    fillColor: Colors.white,
+    hintText: hintText,
+    hintStyle: const TextStyle(
+      color: AuthViewPalette.textGrey,
+      fontSize: AppFontSizes.body,
+    ),
+    suffixIcon: suffixIcon,
+    contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 15),
+    enabledBorder: OutlineInputBorder(
+      borderRadius: BorderRadius.circular(10),
+      borderSide: const BorderSide(
+        color: AuthViewPalette.borderGrey,
+        width: 1,
+      ),
+    ),
+    focusedBorder: OutlineInputBorder(
+      borderRadius: BorderRadius.circular(10),
+      borderSide: const BorderSide(
+        color: AuthViewPalette.primaryCoral,
+        width: 1.2,
+      ),
+    ),
+    errorBorder: OutlineInputBorder(
+      borderRadius: BorderRadius.circular(10),
+      borderSide: const BorderSide(color: Colors.redAccent, width: 1),
+    ),
+    focusedErrorBorder: OutlineInputBorder(
+      borderRadius: BorderRadius.circular(10),
+      borderSide: const BorderSide(color: Colors.redAccent, width: 1.2),
+    ),
+  );
+}
+
+/// Circular back button shared across secondary auth screens.
+class AuthBackButton extends StatelessWidget {
+  const AuthBackButton({super.key, required this.onTap});
+
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Semantics(
+      label: 'Back',
+      button: true,
+      child: Material(
+        color: Colors.white,
+        shape: const CircleBorder(
+          side: BorderSide(color: AuthViewPalette.borderGrey, width: 1),
+        ),
+        child: InkWell(
+          onTap: onTap,
+          customBorder: const CircleBorder(),
+          child: const SizedBox(
+            width: 42,
+            height: 42,
+            child: Icon(
+              Icons.arrow_back_rounded,
+              size: 20,
+              color: AuthViewPalette.textDark,
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Consistent label above auth text fields.
+class AuthFieldLabel extends StatelessWidget {
+  const AuthFieldLabel(this.text, {super.key});
+
+  final String text;
+
+  @override
+  Widget build(BuildContext context) {
+    return Text(
+      text,
+      style: const TextStyle(
+        fontSize: AppFontSizes.label,
+        fontWeight: FontWeight.w500,
+        color: AuthViewPalette.textDark,
+      ),
+    );
+  }
+}
+
+/// Full-width coral pill button for Sign In / Sign Up submission.
+class AuthPrimaryButton extends StatelessWidget {
+  const AuthPrimaryButton({
+    super.key,
+    required this.label,
+    required this.isLoading,
+    required this.onPressed,
+  });
+
+  final String label;
+  final bool isLoading;
+  final VoidCallback? onPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    return SizedBox(
+      height: 52,
+      child: ElevatedButton(
+        onPressed: isLoading ? null : onPressed,
+        style: ElevatedButton.styleFrom(
+          backgroundColor: AuthViewPalette.primaryCoral,
+          foregroundColor: Colors.white,
+          elevation: 0,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(26),
+          ),
+        ),
+        child: isLoading
+            ? const SizedBox(
+                height: 22,
+                width: 22,
+                child: CircularProgressIndicator(
+                  strokeWidth: 2.5,
+                  color: Colors.white,
+                ),
+              )
+            : Text(
+                label,
+                style: const TextStyle(
+                  fontSize: AppFontSizes.button,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+      ),
+    );
+  }
+}
+
+/// Centered divider label ("Or sign in with" / "Or sign up with").
+class AuthSocialDivider extends StatelessWidget {
+  const AuthSocialDivider({super.key, required this.label});
+
+  final String label;
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      children: [
+        const Expanded(
+          child: Divider(
+            color: AuthViewPalette.borderGrey,
+            thickness: 1,
+            indent: 24,
+          ),
+        ),
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 14),
+          child: Text(
+            label,
+            style: TextStyle(
+              fontSize: AppFontSizes.caption,
+              color: AuthViewPalette.textGrey.withValues(alpha: 0.9),
+            ),
+          ),
+        ),
+        const Expanded(
+          child: Divider(
+            color: AuthViewPalette.borderGrey,
+            thickness: 1,
+            endIndent: 24,
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+/// Row of circular Apple, Google, and Facebook auth buttons.
+class AuthSocialButtonsRow extends StatelessWidget {
+  const AuthSocialButtonsRow({
+    super.key,
+    required this.onSocialTap,
+    this.useMulticolorGoogle = true,
+    this.activeProvider,
+    this.isDisabled = false,
+  });
+
+  final ValueChanged<String> onSocialTap;
+  final bool useMulticolorGoogle;
+  final String? activeProvider;
+  final bool isDisabled;
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.center,
+      children: [
+        _SocialCircleButton(
+          semanticLabel: 'Continue with Apple',
+          isLoading: activeProvider == 'apple',
+          onTap: isDisabled ? null : () => onSocialTap('apple'),
+          child: const Icon(
+            Icons.apple,
+            size: 28,
+            color: Colors.black,
+          ),
+        ),
+        const SizedBox(width: 18),
+        _SocialCircleButton(
+          semanticLabel: 'Continue with Google',
+          isLoading: activeProvider == 'google',
+          onTap: isDisabled ? null : () => onSocialTap('google'),
+          child: useMulticolorGoogle
+              ? const _GoogleLogoMark(size: 23)
+              : const Text(
+                  'G',
+                  style: TextStyle(
+                    fontSize: AppFontSizes.heading,
+                    fontWeight: FontWeight.bold,
+                    color: Color(0xFFDB4437),
+                  ),
+                ),
+        ),
+        const SizedBox(width: 18),
+        _SocialCircleButton(
+          semanticLabel: 'Continue with Facebook',
+          isLoading: activeProvider == 'facebook',
+          onTap: isDisabled ? null : () => onSocialTap('facebook'),
+          child: const Text(
+            'f',
+            style: TextStyle(
+              fontSize: AppFontSizes.headingLarge,
+              fontWeight: FontWeight.bold,
+              color: Color(0xFF1877F2),
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+/// Footer prompt with an underlined coral action link.
+class AuthFooterLink extends StatelessWidget {
+  const AuthFooterLink({
+    super.key,
+    required this.promptText,
+    required this.linkText,
+    required this.onTap,
+  });
+
+  final String promptText;
+  final String linkText;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Center(
+      child: Wrap(
+        alignment: WrapAlignment.center,
+        crossAxisAlignment: WrapCrossAlignment.center,
+        children: [
+          Text(
+            promptText,
+            style: const TextStyle(
+              fontSize: AppFontSizes.label,
+              color: AuthViewPalette.textDark,
+            ),
+          ),
+          GestureDetector(
+            onTap: onTap,
+            child: Text(
+              linkText,
+              style: const TextStyle(
+                fontSize: AppFontSizes.label,
+                color: AuthViewPalette.primaryCoral,
+                fontWeight: FontWeight.w500,
+                decoration: TextDecoration.underline,
+                decorationColor: AuthViewPalette.primaryCoral,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _SocialCircleButton extends StatelessWidget {
+  const _SocialCircleButton({
+    required this.semanticLabel,
+    required this.onTap,
+    required this.child,
+    this.isLoading = false,
+  });
+
+  final String semanticLabel;
+  final VoidCallback? onTap;
+  final Widget child;
+  final bool isLoading;
+
+  @override
+  Widget build(BuildContext context) {
+    return Semantics(
+      label: semanticLabel,
+      button: true,
+      excludeSemantics: true,
+      child: Material(
+        color: Colors.white,
+        shape: const CircleBorder(),
+        child: InkWell(
+          onTap: onTap,
+          customBorder: const CircleBorder(),
+          child: Container(
+            width: 56,
+            height: 56,
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              border: Border.all(color: AuthViewPalette.borderGrey, width: 1),
+            ),
+            alignment: Alignment.center,
+            child: isLoading
+                ? const SizedBox(
+                    width: 20,
+                    height: 20,
+                    child: CircularProgressIndicator(
+                      strokeWidth: 2.2,
+                      color: AuthViewPalette.primaryCoral,
+                    ),
+                  )
+                : child,
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _GoogleLogoMark extends StatelessWidget {
+  const _GoogleLogoMark({required this.size});
+
+  final double size;
+
+  @override
+  Widget build(BuildContext context) {
+    return CustomPaint(
+      size: Size.square(size),
+      painter: _GoogleLogoPainter(),
+    );
+  }
+}
+
+class _GoogleLogoPainter extends CustomPainter {
+  @override
+  void paint(Canvas canvas, Size size) {
+    final center = Offset(size.width / 2, size.height / 2);
+    final strokeWidth = size.width * 0.20;
+    final radius = (size.width - strokeWidth) / 2;
+    final rect = Rect.fromCircle(center: center, radius: radius);
+
+    Paint arcPaint(Color color) => Paint()
+      ..color = color
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = strokeWidth
+      ..strokeCap = StrokeCap.butt;
+
+    // Red top-right/top arc
+    canvas.drawArc(
+      rect,
+      -math.pi * 0.85,
+      math.pi * 0.65,
+      false,
+      arcPaint(const Color(0xFFEA4335)),
+    );
+    // Yellow left arc
+    canvas.drawArc(
+      rect,
+      math.pi * 0.65,
+      math.pi * 0.50,
+      false,
+      arcPaint(const Color(0xFFFBBC05)),
+    );
+    // Green bottom arc
+    canvas.drawArc(
+      rect,
+      math.pi * 0.15,
+      math.pi * 0.50,
+      false,
+      arcPaint(const Color(0xFF34A853)),
+    );
+    // Blue right-bottom arc
+    canvas.drawArc(
+      rect,
+      -0.02,
+      math.pi * 0.25,
+      false,
+      arcPaint(const Color(0xFF4285F4)),
+    );
+
+    // Blue horizontal crossbar of the "G"
+    final barPaint = Paint()
+      ..color = const Color(0xFF4285F4)
+      ..style = PaintingStyle.fill;
+    final barTop = center.dy - strokeWidth / 2;
+    canvas.drawRect(
+      Rect.fromLTRB(
+        center.dx,
+        barTop,
+        size.width - strokeWidth * 0.08,
+        barTop + strokeWidth,
+      ),
+      barPaint,
+    );
+  }
+
+  @override
+  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
+}

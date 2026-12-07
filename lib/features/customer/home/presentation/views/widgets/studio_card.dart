@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:naiyo/core/constants/app_color_constants.dart';
 import 'package:naiyo/features/customer/home/data/models/salon_studio.dart';
+import 'package:naiyo/core/constants/app_font_sizes.dart';
 
 /// Card displaying a nearby salon studio with rating, distance, next slot, price, and Book Now CTA.
 class StudioCard extends StatelessWidget {
@@ -64,7 +65,7 @@ class StudioCard extends StatelessWidget {
                                   'Verified Studio',
                                   overflow: TextOverflow.ellipsis,
                                   style: TextStyle(
-                                    fontSize: 12,
+                                    fontSize: AppFontSizes.caption,
                                     fontWeight: FontWeight.w600,
                                     color: AppColorConstants.verifiedGreen,
                                   ),
@@ -98,7 +99,7 @@ class StudioCard extends StatelessWidget {
                           Text(
                             studio.rating.toStringAsFixed(1),
                             style: const TextStyle(
-                              fontSize: 12.5,
+                              fontSize: AppFontSizes.subtitle,
                               fontWeight: FontWeight.w700,
                               color: AppColorConstants.espresso,
                             ),
@@ -114,7 +115,7 @@ class StudioCard extends StatelessWidget {
                   style: const TextStyle(
                     fontFamily: 'Georgia',
                     fontFamilyFallback: ['Times New Roman', 'serif'],
-                    fontSize: 20,
+                    fontSize: AppFontSizes.titleLarge,
                     fontWeight: FontWeight.w700,
                     color: AppColorConstants.espresso,
                   ),
@@ -123,7 +124,7 @@ class StudioCard extends StatelessWidget {
                 Text(
                   '${studio.distanceMiles.toStringAsFixed(1)} mi · Next slot ${studio.nextSlot}',
                   style: const TextStyle(
-                    fontSize: 13,
+                    fontSize: AppFontSizes.label,
                     color: AppColorConstants.mutedBrown,
                   ),
                 ),
@@ -139,7 +140,7 @@ class StudioCard extends StatelessWidget {
                           const Text(
                             'Cuts from',
                             style: TextStyle(
-                              fontSize: 12,
+                              fontSize: AppFontSizes.caption,
                               color: AppColorConstants.mutedBrown,
                             ),
                           ),
@@ -147,7 +148,7 @@ class StudioCard extends StatelessWidget {
                           Text(
                             '\$${studio.startingPrice}',
                             style: const TextStyle(
-                              fontSize: 20,
+                              fontSize: AppFontSizes.titleLarge,
                               fontWeight: FontWeight.w800,
                               color: AppColorConstants.espresso,
                             ),
@@ -174,7 +175,7 @@ class StudioCard extends StatelessWidget {
                       child: const Text(
                         'Book Now',
                         style: TextStyle(
-                          fontSize: 14,
+                          fontSize: AppFontSizes.body,
                           fontWeight: FontWeight.w600,
                         ),
                       ),

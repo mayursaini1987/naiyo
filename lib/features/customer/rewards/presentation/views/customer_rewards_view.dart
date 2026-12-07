@@ -8,6 +8,7 @@ import 'package:naiyo/features/customer/rewards/presentation/views/widgets/frien
 import 'package:naiyo/features/customer/rewards/presentation/views/widgets/refer_earn_card.dart';
 import 'package:naiyo/features/customer/rewards/presentation/views/widgets/rewards_header_row.dart';
 import 'package:naiyo/features/customer/rewards/presentation/views/widgets/spin_wheel_card.dart';
+import 'package:naiyo/core/constants/app_font_sizes.dart';
 
 /// Customer Reward tab displaying wallet coins, spin wheel, refer & earn, and F&F discount.
 class CustomerRewardsView extends GetView<CustomerRewardsController> {
@@ -95,7 +96,7 @@ class CustomerRewardsView extends GetView<CustomerRewardsController> {
                               Text(
                                 'Chair Sync Pass',
                                 style: TextStyle(
-                                  fontSize: 14.5,
+                                  fontSize: AppFontSizes.body,
                                   fontWeight: FontWeight.w700,
                                   color: AppColorConstants.espresso,
                                 ),
@@ -104,7 +105,7 @@ class CustomerRewardsView extends GetView<CustomerRewardsController> {
                               Text(
                                 'View live timer, QR check-in & review bonus',
                                 style: TextStyle(
-                                  fontSize: 12.5,
+                                  fontSize: AppFontSizes.subtitle,
                                   color: AppColorConstants.mutedBrown,
                                 ),
                               ),

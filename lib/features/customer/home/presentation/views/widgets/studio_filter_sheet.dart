@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:naiyo/core/constants/app_color_constants.dart';
+import 'package:naiyo/core/constants/app_font_sizes.dart';
 
 /// Bottom sheet allowing the user to refine nearby studios by rating and availability.
 class StudioFilterSheet extends StatefulWidget {
@@ -47,7 +48,7 @@ class _StudioFilterSheetState extends State<StudioFilterSheet> {
                   style: TextStyle(
                     fontFamily: 'Georgia',
                     fontFamilyFallback: ['Times New Roman', 'serif'],
-                    fontSize: 20,
+                    fontSize: AppFontSizes.titleLarge,
                     fontWeight: FontWeight.w700,
                     color: AppColorConstants.espresso,
                   ),

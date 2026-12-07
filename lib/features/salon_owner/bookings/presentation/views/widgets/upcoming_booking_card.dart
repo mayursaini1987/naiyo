@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:naiyo/core/constants/app_color_constants.dart';
 import 'package:naiyo/features/salon_owner/bookings/data/models/owner_booking.dart';
+import 'package:naiyo/core/constants/app_font_sizes.dart';
 
 /// Card for an upcoming arrival with Prepaid status and Scan Chair QR CTA.
 class UpcomingBookingCard extends StatelessWidget {
@@ -36,7 +37,7 @@ class UpcomingBookingCard extends StatelessWidget {
                     Text(
                       booking.timeLabel,
                       style: const TextStyle(
-                        fontSize: 12.5,
+                        fontSize: AppFontSizes.subtitle,
                         color: AppColorConstants.mutedBrown,
                       ),
                     ),
@@ -44,7 +45,7 @@ class UpcomingBookingCard extends StatelessWidget {
                     Text(
                       booking.customerName,
                       style: const TextStyle(
-                        fontSize: 17.5,
+                        fontSize: AppFontSizes.titleSmall,
                         fontWeight: FontWeight.w700,
                         color: AppColorConstants.espresso,
                       ),
@@ -53,7 +54,7 @@ class UpcomingBookingCard extends StatelessWidget {
                     Text(
                       '${booking.serviceName} · ${booking.barberName}',
                       style: const TextStyle(
-                        fontSize: 13,
+                        fontSize: AppFontSizes.label,
                         color: AppColorConstants.mutedBrown,
                       ),
                     ),
@@ -64,7 +65,7 @@ class UpcomingBookingCard extends StatelessWidget {
               Text(
                 '\$${booking.price.toStringAsFixed(0)}',
                 style: const TextStyle(
-                  fontSize: 17.5,
+                  fontSize: AppFontSizes.titleSmall,
                   fontWeight: FontWeight.w700,
                   color: AppColorConstants.espresso,
                 ),
@@ -80,7 +81,7 @@ class UpcomingBookingCard extends StatelessWidget {
                 child: Text(
                   booking.isPrepaid ? 'Prepaid · Confirmed' : 'Pay at Studio',
                   style: const TextStyle(
-                    fontSize: 12.5,
+                    fontSize: AppFontSizes.subtitle,
                     fontWeight: FontWeight.w600,
                     color: AppColorConstants.verifiedGreen,
                   ),
@@ -105,7 +106,7 @@ class UpcomingBookingCard extends StatelessWidget {
                     borderRadius: BorderRadius.circular(20),
                   ),
                   textStyle: const TextStyle(
-                    fontSize: 12.5,
+                    fontSize: AppFontSizes.subtitle,
                     fontWeight: FontWeight.w600,
                   ),
                 ),

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:naiyo/core/constants/app_color_constants.dart';
+import 'package:naiyo/core/constants/app_font_sizes.dart';
 
 /// Header row for Naiyo Rewards with wallet coins badge.
 class RewardsHeaderRow extends StatelessWidget {
@@ -26,7 +27,7 @@ class RewardsHeaderRow extends StatelessWidget {
                 style: TextStyle(
                   fontFamily: 'Georgia',
                   fontFamilyFallback: ['Times New Roman', 'serif'],
-                  fontSize: 21,
+                  fontSize: AppFontSizes.titleLarge,
                   fontWeight: FontWeight.w700,
                   color: AppColorConstants.espresso,
                 ),
@@ -35,7 +36,7 @@ class RewardsHeaderRow extends StatelessWidget {
               Text(
                 'Earn wallet coins on every session',
                 style: TextStyle(
-                  fontSize: 12.5,
+                  fontSize: AppFontSizes.subtitle,
                   color: AppColorConstants.mutedBrown,
                 ),
               ),
@@ -64,7 +65,7 @@ class RewardsHeaderRow extends StatelessWidget {
               Text(
                 '$coinsBalance Coins',
                 style: const TextStyle(
-                  fontSize: 12.5,
+                  fontSize: AppFontSizes.subtitle,
                   fontWeight: FontWeight.w700,
                   color: AppColorConstants.espresso,
                 ),

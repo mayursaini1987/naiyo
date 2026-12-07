@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:naiyo/core/constants/app_color_constants.dart';
 import 'package:naiyo/features/customer/booking/data/models/salon_service_item.dart';
+import 'package:naiyo/core/constants/app_font_sizes.dart';
 
 /// Selectable service card that reveals full service details when selected.
 class ServiceOptionCard extends StatelessWidget {
@@ -44,7 +45,7 @@ class ServiceOptionCard extends StatelessWidget {
                       Text(
                         service.name,
                         style: const TextStyle(
-                          fontSize: 15.5,
+                          fontSize: AppFontSizes.bodyLarge,
                           fontWeight: FontWeight.w700,
                           color: AppColorConstants.espresso,
                         ),
@@ -55,7 +56,7 @@ class ServiceOptionCard extends StatelessWidget {
                             ? '${service.durationMinutes} min · Selected'
                             : '${service.durationMinutes} min · ${service.shortTagline}',
                         style: TextStyle(
-                          fontSize: 12.5,
+                          fontSize: AppFontSizes.subtitle,
                           fontWeight:
                               isSelected ? FontWeight.w600 : FontWeight.w400,
                           color: isSelected
@@ -70,7 +71,7 @@ class ServiceOptionCard extends StatelessWidget {
                 Text(
                   '\$${service.price.toStringAsFixed(0)}',
                   style: const TextStyle(
-                    fontSize: 17,
+                    fontSize: AppFontSizes.titleSmall,
                     fontWeight: FontWeight.w700,
                     color: AppColorConstants.espresso,
                   ),
@@ -82,7 +83,7 @@ class ServiceOptionCard extends StatelessWidget {
               Text(
                 service.fullDescription,
                 style: const TextStyle(
-                  fontSize: 13,
+                  fontSize: AppFontSizes.label,
                   height: 1.4,
                   color: AppColorConstants.mutedBrown,
                 ),

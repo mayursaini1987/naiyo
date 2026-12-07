@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:naiyo/core/constants/app_color_constants.dart';
 import 'package:naiyo/features/salon_owner/bookings/data/models/owner_booking_status.dart';
+import 'package:naiyo/core/constants/app_font_sizes.dart';
 
 /// Segmented pill tab selector for Upcoming, History, and Cancelled bookings.
 class BookingsSegmentedTabs extends StatelessWidget {
@@ -49,7 +50,7 @@ class BookingsSegmentedTabs extends StatelessWidget {
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
-                    fontSize: 13,
+                    fontSize: AppFontSizes.label,
                     fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
                     color: isSelected ? AppColorConstants.white : AppColorConstants.mutedBrown,
                   ),

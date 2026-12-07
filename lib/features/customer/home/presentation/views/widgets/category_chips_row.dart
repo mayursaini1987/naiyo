@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:naiyo/core/constants/app_color_constants.dart';
 import 'package:naiyo/features/customer/home/data/models/studio_category.dart';
+import 'package:naiyo/core/constants/app_font_sizes.dart';
 
 /// Horizontal scrollable grooming category chips.
 class CategoryChipsRow extends StatelessWidget {
@@ -38,7 +39,7 @@ class CategoryChipsRow extends StatelessWidget {
               child: Text(
                 category.label,
                 style: TextStyle(
-                  fontSize: 12.5,
+                  fontSize: AppFontSizes.subtitle,
                   fontWeight: FontWeight.w600,
                   color: isSelected ? AppColorConstants.white : AppColorConstants.espresso,
                 ),

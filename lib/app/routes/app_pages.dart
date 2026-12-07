@@ -13,8 +13,12 @@ import 'package:naiyo/features/salon_owner/shell/presentation/bindings/owner_she
 import 'package:naiyo/features/salon_owner/shell/presentation/views/owner_shell_view.dart';
 import 'package:naiyo/features/shared/auth/presentation/bindings/auth_binding.dart';
 import 'package:naiyo/features/shared/auth/presentation/views/login_view.dart';
+import 'package:naiyo/features/shared/auth/presentation/views/new_password_view.dart';
 import 'package:naiyo/features/shared/auth/presentation/views/permissions_view.dart';
+import 'package:naiyo/features/shared/auth/presentation/views/sign_up_view.dart';
 import 'package:naiyo/features/shared/auth/presentation/views/user_details_view.dart';
+import 'package:naiyo/features/shared/auth/presentation/views/verify_code_view.dart';
+import 'package:naiyo/features/shared/landing/presentation/views/landing_view.dart';
 import 'package:naiyo/features/shared/splash/presentation/bindings/splash_binding.dart';
 import 'package:naiyo/features/shared/splash/presentation/views/splash_view.dart';
 
@@ -27,8 +31,27 @@ abstract final class AppPages {
       binding: SplashBinding(),
     ),
     GetPage(
+      name: AppRoutes.landing,
+      page: LandingView.new,
+    ),
+    GetPage(
       name: AppRoutes.login,
       page: LoginView.new,
+      binding: AuthBinding(),
+    ),
+    GetPage(
+      name: AppRoutes.signUp,
+      page: SignUpView.new,
+      binding: AuthBinding(),
+    ),
+    GetPage(
+      name: AppRoutes.verifyCode,
+      page: VerifyCodeView.new,
+      binding: AuthBinding(),
+    ),
+    GetPage(
+      name: AppRoutes.newPassword,
+      page: NewPasswordView.new,
       binding: AuthBinding(),
     ),
     GetPage(

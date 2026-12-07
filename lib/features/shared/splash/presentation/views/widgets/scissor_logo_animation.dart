@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:naiyo/core/constants/app_color_constants.dart';
+import 'package:naiyo/core/constants/app_font_sizes.dart';
 
 /// Displays the NAIYO wordmark with a scissor cutting through the letter "N".
 class ScissorLogoAnimation extends StatefulWidget {
@@ -59,7 +60,7 @@ class _ScissorLogoAnimationState extends State<ScissorLogoAnimation>
                         child: const Text(
                           'N',
                           style: TextStyle(
-                            fontSize: 48,
+                            fontSize: AppFontSizes.displayLarge,
                             fontWeight: FontWeight.w900,
                             letterSpacing: 6,
                             color: AppColorConstants.accent,
@@ -70,7 +71,7 @@ class _ScissorLogoAnimationState extends State<ScissorLogoAnimation>
                     const Text(
                       'AIYO',
                       style: TextStyle(
-                        fontSize: 48,
+                        fontSize: AppFontSizes.displayLarge,
                         fontWeight: FontWeight.w900,
                         letterSpacing: 6,
                         color: AppColorConstants.white,
@@ -120,7 +121,7 @@ class _ScissorLogoAnimationState extends State<ScissorLogoAnimation>
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(
                       color: AppColorConstants.white70,
-                      fontSize: 13,
+                      fontSize: AppFontSizes.label,
                       letterSpacing: 0.6,
                     ),
                   ),

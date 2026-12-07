@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:naiyo/core/constants/app_color_constants.dart';
 import 'package:naiyo/features/salon_owner/account/data/models/owner_account.dart';
+import 'package:naiyo/core/constants/app_font_sizes.dart';
 
 /// Card presenting Naiyo Wallet Balance, coins badge, payout bank mask, and Withdraw button.
 class OwnerWalletCard extends StatelessWidget {
@@ -34,7 +35,7 @@ class OwnerWalletCard extends StatelessWidget {
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
-                    fontSize: 12.5,
+                    fontSize: AppFontSizes.subtitle,
                     color: AppColorConstants.mutedBrown,
                     fontWeight: FontWeight.w500,
                   ),
@@ -62,7 +63,7 @@ class OwnerWalletCard extends StatelessWidget {
                     Text(
                       '${account.coinsBalance} Coins',
                       style: const TextStyle(
-                        fontSize: 11.5,
+                        fontSize: AppFontSizes.micro,
                         fontWeight: FontWeight.w700,
                         color: AppColorConstants.verifiedGreen,
                       ),
@@ -78,7 +79,7 @@ class OwnerWalletCard extends StatelessWidget {
             style: const TextStyle(
               fontFamily: 'Georgia',
               fontFamilyFallback: ['Times New Roman', 'serif'],
-              fontSize: 28,
+              fontSize: AppFontSizes.displaySmall,
               fontWeight: FontWeight.w700,
               color: AppColorConstants.espresso,
             ),
@@ -94,7 +95,7 @@ class OwnerWalletCard extends StatelessWidget {
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: const TextStyle(
-                    fontSize: 12.5,
+                    fontSize: AppFontSizes.subtitle,
                     color: AppColorConstants.mutedBrown,
                   ),
                 ),
@@ -115,7 +116,7 @@ class OwnerWalletCard extends StatelessWidget {
                     borderRadius: BorderRadius.circular(20),
                   ),
                   textStyle: const TextStyle(
-                    fontSize: 12.5,
+                    fontSize: AppFontSizes.subtitle,
                     fontWeight: FontWeight.w600,
                   ),
                 ),

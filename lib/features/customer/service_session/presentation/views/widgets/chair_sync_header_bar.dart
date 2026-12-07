@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:naiyo/core/constants/app_color_constants.dart';
+import 'package:naiyo/core/constants/app_font_sizes.dart';
 
 /// Top bar for Chair Sync Pass displaying booking ID and In Chair status badge.
 class ChairSyncHeaderBar extends StatelessWidget {
@@ -52,7 +53,7 @@ class ChairSyncHeaderBar extends StatelessWidget {
                       style: TextStyle(
                         fontFamily: 'Georgia',
                         fontFamilyFallback: ['Times New Roman', 'serif'],
-                        fontSize: 18,
+                        fontSize: AppFontSizes.title,
                         fontWeight: FontWeight.w700,
                         color: AppColorConstants.espresso,
                       ),
@@ -61,7 +62,7 @@ class ChairSyncHeaderBar extends StatelessWidget {
                     Text(
                       '#$bookingId',
                       style: const TextStyle(
-                        fontSize: 12.5,
+                        fontSize: AppFontSizes.subtitle,
                         color: AppColorConstants.mutedBrown,
                       ),
                     ),
@@ -93,7 +94,7 @@ class ChairSyncHeaderBar extends StatelessWidget {
                     Text(
                       isInChair ? 'In Chair' : 'Completed',
                       style: const TextStyle(
-                        fontSize: 11.5,
+                        fontSize: AppFontSizes.micro,
                         fontWeight: FontWeight.w600,
                         color: AppColorConstants.verifiedGreen,
                       ),

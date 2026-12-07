@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:naiyo/core/constants/app_color_constants.dart';
+import 'package:naiyo/core/constants/app_font_sizes.dart';
 
 /// Zomato-style search bar with live suggestions and a circular filter trigger.
 class HomeSearchBar extends StatelessWidget {
@@ -39,13 +40,13 @@ class HomeSearchBar extends StatelessWidget {
                   controller: controller,
                   onChanged: onChanged,
                   style: const TextStyle(
-                    fontSize: 14,
+                    fontSize: AppFontSizes.body,
                     color: AppColorConstants.espresso,
                   ),
                   decoration: InputDecoration(
                     hintText: 'Search salons, fades, beard...',
                     hintStyle: const TextStyle(
-                      fontSize: 14,
+                      fontSize: AppFontSizes.body,
                       color: AppColorConstants.mutedBrown,
                     ),
                     prefixIcon: const Icon(
@@ -138,7 +139,7 @@ class HomeSearchBar extends StatelessWidget {
                   title: Text(
                     item,
                     style: const TextStyle(
-                      fontSize: 14,
+                      fontSize: AppFontSizes.body,
                       color: AppColorConstants.espresso,
                       fontWeight: FontWeight.w500,
                     ),

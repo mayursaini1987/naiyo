@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:naiyo/core/constants/app_color_constants.dart';
 import 'package:naiyo/features/salon_owner/insights/data/models/insights_period.dart';
+import 'package:naiyo/core/constants/app_font_sizes.dart';
 
 /// Segmented period switcher for Daily, Weekly, and Monthly studio stats.
 class InsightsPeriodTabs extends StatelessWidget {
@@ -39,7 +40,7 @@ class InsightsPeriodTabs extends StatelessWidget {
                 child: Text(
                   period.label,
                   style: TextStyle(
-                    fontSize: 13,
+                    fontSize: AppFontSizes.label,
                     fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
                     color: isSelected ? AppColorConstants.white : AppColorConstants.mutedBrown,
                   ),

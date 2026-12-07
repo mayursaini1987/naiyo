@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:naiyo/core/constants/app_color_constants.dart';
 import 'package:naiyo/features/salon_owner/insights/data/models/booking_bar_point.dart';
+import 'package:naiyo/core/constants/app_font_sizes.dart';
 
 /// Rounded bar chart card displaying bookings across the selected reporting window.
 class BookingsBarChartCard extends StatelessWidget {
@@ -41,7 +42,7 @@ class BookingsBarChartCard extends StatelessWidget {
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: const TextStyle(
-                    fontSize: 15.5,
+                    fontSize: AppFontSizes.bodyLarge,
                     fontWeight: FontWeight.w700,
                     color: AppColorConstants.espresso,
                   ),
@@ -51,7 +52,7 @@ class BookingsBarChartCard extends StatelessWidget {
               Text(
                 dateRangeLabel,
                 style: const TextStyle(
-                  fontSize: 12.5,
+                  fontSize: AppFontSizes.subtitle,
                   color: AppColorConstants.mutedBrown,
                 ),
               ),
@@ -95,7 +96,7 @@ class BookingsBarChartCard extends StatelessWidget {
                         Text(
                           point.label,
                           style: TextStyle(
-                            fontSize: 12,
+                            fontSize: AppFontSizes.caption,
                             fontWeight: point.highlight == BarHighlight.current
                                 ? FontWeight.w700
                                 : FontWeight.w500,

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:naiyo/core/constants/app_color_constants.dart';
 import 'package:naiyo/features/salon_owner/bookings/data/models/owner_booking.dart';
+import 'package:naiyo/core/constants/app_font_sizes.dart';
 
 /// Green-bordered live session card showing active chair timer and Scan to End CTA.
 class LiveChairBookingCard extends StatelessWidget {
@@ -55,7 +56,7 @@ class LiveChairBookingCard extends StatelessWidget {
                           '${booking.chairLabel ?? 'Chair 01'} · Live',
                           overflow: TextOverflow.ellipsis,
                           style: const TextStyle(
-                            fontSize: 11.5,
+                            fontSize: AppFontSizes.micro,
                             fontWeight: FontWeight.w600,
                             color: AppColorConstants.verifiedGreen,
                           ),
@@ -69,7 +70,7 @@ class LiveChairBookingCard extends StatelessWidget {
               Text(
                 '${booking.formattedRemaining}  /  ${booking.totalMinutes}m',
                 style: const TextStyle(
-                  fontSize: 14,
+                  fontSize: AppFontSizes.body,
                   fontWeight: FontWeight.w700,
                   color: AppColorConstants.verifiedGreen,
                   fontFeatures: [FontFeature.tabularFigures()],
@@ -88,7 +89,7 @@ class LiveChairBookingCard extends StatelessWidget {
                     Text(
                       booking.customerName,
                       style: const TextStyle(
-                        fontSize: 18,
+                        fontSize: AppFontSizes.title,
                         fontWeight: FontWeight.w700,
                         color: AppColorConstants.espresso,
                       ),
@@ -97,7 +98,7 @@ class LiveChairBookingCard extends StatelessWidget {
                     Text(
                       '${booking.serviceName} · ${booking.barberName}',
                       style: const TextStyle(
-                        fontSize: 13,
+                        fontSize: AppFontSizes.label,
                         color: AppColorConstants.mutedBrown,
                       ),
                     ),
@@ -108,7 +109,7 @@ class LiveChairBookingCard extends StatelessWidget {
               Text(
                 '\$${booking.price.toStringAsFixed(0)}',
                 style: const TextStyle(
-                  fontSize: 18,
+                  fontSize: AppFontSizes.title,
                   fontWeight: FontWeight.w700,
                   color: AppColorConstants.espresso,
                 ),
@@ -124,7 +125,7 @@ class LiveChairBookingCard extends StatelessWidget {
                 child: Text(
                   booking.bookingCode,
                   style: const TextStyle(
-                    fontSize: 13,
+                    fontSize: AppFontSizes.label,
                     fontWeight: FontWeight.w500,
                     color: AppColorConstants.mutedBrown,
                   ),
@@ -147,7 +148,7 @@ class LiveChairBookingCard extends StatelessWidget {
                     borderRadius: BorderRadius.circular(20),
                   ),
                   textStyle: const TextStyle(
-                    fontSize: 12.5,
+                    fontSize: AppFontSizes.subtitle,
                     fontWeight: FontWeight.w700,
                   ),
                 ),

@@ -25,6 +25,11 @@ final class PermissionFailure extends Failure {
   const PermissionFailure(super.message, {super.code});
 }
 
+final class AuthCancelledFailure extends Failure {
+  const AuthCancelledFailure([super.message = 'Sign-in was cancelled.'])
+      : super(code: 'cancelled');
+}
+
 final class UnknownFailure extends Failure {
   const UnknownFailure([super.message = 'An unexpected error occurred.']);
 }

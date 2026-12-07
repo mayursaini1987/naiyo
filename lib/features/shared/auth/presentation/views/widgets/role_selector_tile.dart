@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
-import 'package:naiyo/core/constants/app_color_constants.dart';
 import 'package:naiyo/features/shared/auth/data/models/user_role.dart';
+import 'package:naiyo/core/constants/app_font_sizes.dart';
 
-/// Toggle chip allowing selection between Customer and Salon Owner flows.
+/// Segmented role selector allowing choice between Customer and Salon Owner flows.
 class RoleSelectorTile extends StatelessWidget {
   const RoleSelectorTile({
     super.key,
@@ -12,6 +12,12 @@ class RoleSelectorTile extends StatelessWidget {
 
   final UserRole selectedRole;
   final ValueChanged<UserRole> onSelect;
+
+  static const Color _primaryCoral = Color(0xFFE05D56);
+  static const Color _primaryTint = Color(0xFFFEF2F1);
+  static const Color _textDark = Color(0xFF222222);
+  static const Color _textGrey = Color(0xFF7D7D7D);
+  static const Color _borderGrey = Color(0xFFE2E2E2);
 
   @override
   Widget build(BuildContext context) {
@@ -25,32 +31,40 @@ class RoleSelectorTile extends StatelessWidget {
               left: role == UserRole.salonOwner ? 6 : 0,
             ),
             child: InkWell(
-              borderRadius: BorderRadius.circular(14),
+              borderRadius: BorderRadius.circular(10),
               onTap: () => onSelect(role),
               child: AnimatedContainer(
                 duration: const Duration(milliseconds: 200),
-                padding: const EdgeInsets.symmetric(vertical: 14),
+                padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 10),
                 decoration: BoxDecoration(
-                  color: isSelected ? AppColorConstants.primary : AppColorConstants.cardSurface,
-                  borderRadius: BorderRadius.circular(14),
+                  color: isSelected ? _primaryTint : Colors.white,
+                  borderRadius: BorderRadius.circular(10),
                   border: Border.all(
-                    color: isSelected ? AppColorConstants.primary : AppColorConstants.border,
+                    color: isSelected ? _primaryCoral : _borderGrey,
+                    width: isSelected ? 1.4 : 1.0,
                   ),
                 ),
-                child: Column(
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
                   children: [
                     Icon(
                       role == UserRole.customer
                           ? Icons.person_outline_rounded
                           : Icons.storefront_outlined,
-                      color: isSelected ? AppColorConstants.accent : AppColorConstants.textSecondary,
+                      size: 18,
+                      color: isSelected ? _primaryCoral : _textGrey,
                     ),
-                    const SizedBox(height: 6),
-                    Text(
-                      role.label,
-                      style: TextStyle(
-                        fontWeight: FontWeight.w600,
-                        color: isSelected ? AppColorConstants.white : AppColorConstants.textPrimary,
+                    const SizedBox(width: 8),
+                    Flexible(
+                      child: Text(
+                        role.label,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          fontSize: AppFontSizes.label,
+                          fontWeight:
+                              isSelected ? FontWeight.w600 : FontWeight.w500,
+                          color: isSelected ? _primaryCoral : _textDark,
+                        ),
                       ),
                     ),
                   ],

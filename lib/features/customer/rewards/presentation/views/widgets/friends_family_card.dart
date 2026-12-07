@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:naiyo/core/constants/app_color_constants.dart';
+import 'package:naiyo/core/constants/app_font_sizes.dart';
 
 /// Quick banner entry for Friends & Family multi-chair discount bookings.
 class FriendsFamilyCard extends StatelessWidget {
@@ -43,7 +44,7 @@ class FriendsFamilyCard extends StatelessWidget {
                     Text(
                       'Friends & Family Booking',
                       style: TextStyle(
-                        fontSize: 14.5,
+                        fontSize: AppFontSizes.body,
                         fontWeight: FontWeight.w700,
                         color: AppColorConstants.espresso,
                       ),
@@ -52,7 +53,7 @@ class FriendsFamilyCard extends StatelessWidget {
                     Text(
                       'Save 15% when booking 2+ chairs',
                       style: TextStyle(
-                        fontSize: 12.5,
+                        fontSize: AppFontSizes.subtitle,
                         color: AppColorConstants.mutedBrown,
                       ),
                     ),

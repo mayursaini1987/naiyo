@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:naiyo/core/constants/app_color_constants.dart';
+import 'package:naiyo/core/constants/app_font_sizes.dart';
 
 /// Application Material 3 theme configuration.
 abstract final class AppTheme {
@@ -56,7 +57,7 @@ abstract final class AppTheme {
             borderRadius: BorderRadius.circular(14),
           ),
           textStyle: const TextStyle(
-            fontSize: 16,
+            fontSize: AppFontSizes.button,
             fontWeight: FontWeight.w600,
           ),
         ),

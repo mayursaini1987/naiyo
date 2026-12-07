@@ -9,6 +9,7 @@ import 'package:naiyo/features/salon_owner/bookings/presentation/views/widgets/h
 import 'package:naiyo/features/salon_owner/bookings/presentation/views/widgets/live_chair_booking_card.dart';
 import 'package:naiyo/features/salon_owner/bookings/presentation/views/widgets/qr_scan_dialog.dart';
 import 'package:naiyo/features/salon_owner/bookings/presentation/views/widgets/upcoming_booking_card.dart';
+import 'package:naiyo/core/constants/app_font_sizes.dart';
 
 /// Salon Owner Bookings tab with Upcoming (Live + Arriving Next), History, and Cancelled tabs.
 class OwnerBookingsView extends StatefulWidget {
@@ -61,7 +62,7 @@ class _OwnerBookingsViewState extends State<OwnerBookingsView> {
                           style: TextStyle(
                             fontFamily: 'Georgia',
                             fontFamilyFallback: ['Times New Roman', 'serif'],
-                            fontSize: 26,
+                            fontSize: AppFontSizes.pageTitle,
                             fontWeight: FontWeight.w700,
                             color: AppColorConstants.espresso,
                           ),
@@ -70,7 +71,7 @@ class _OwnerBookingsViewState extends State<OwnerBookingsView> {
                         Text(
                           'Scan client QR to sync chair timer',
                           style: TextStyle(
-                            fontSize: 12.5,
+                            fontSize: AppFontSizes.subtitle,
                             color: AppColorConstants.mutedBrown,
                           ),
                         ),
@@ -95,7 +96,7 @@ class _OwnerBookingsViewState extends State<OwnerBookingsView> {
                         borderRadius: BorderRadius.circular(24),
                       ),
                       textStyle: const TextStyle(
-                        fontSize: 12.5,
+                        fontSize: AppFontSizes.subtitle,
                         fontWeight: FontWeight.w600,
                       ),
                     ),
@@ -145,7 +146,7 @@ class _OwnerBookingsViewState extends State<OwnerBookingsView> {
               style: TextStyle(
                 fontFamily: 'Georgia',
                 fontFamilyFallback: ['Times New Roman', 'serif'],
-                fontSize: 20,
+                fontSize: AppFontSizes.titleLarge,
                 fontWeight: FontWeight.w700,
                 color: AppColorConstants.espresso,
               ),
@@ -280,7 +281,7 @@ class _OwnerBookingsViewState extends State<OwnerBookingsView> {
                 style: const TextStyle(
                   fontFamily: 'Georgia',
                   fontFamilyFallback: ['Times New Roman', 'serif'],
-                  fontSize: 19,
+                  fontSize: AppFontSizes.titleLarge,
                   fontWeight: FontWeight.w700,
                   color: AppColorConstants.espresso,
                 ),

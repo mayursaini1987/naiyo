@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:naiyo/core/constants/app_color_constants.dart';
+import 'package:naiyo/core/constants/app_font_sizes.dart';
 
 /// Top header bar for the booking screen with back button, studio title, and Verified badge.
 class BookingHeaderBar extends StatelessWidget {
@@ -52,7 +53,7 @@ class BookingHeaderBar extends StatelessWidget {
                       style: const TextStyle(
                         fontFamily: 'Georgia',
                         fontFamilyFallback: ['Times New Roman', 'serif'],
-                        fontSize: 18,
+                        fontSize: AppFontSizes.title,
                         fontWeight: FontWeight.w700,
                         color: AppColorConstants.espresso,
                       ),
@@ -61,7 +62,7 @@ class BookingHeaderBar extends StatelessWidget {
                     const Text(
                       'Transparent Service & Slot',
                       style: TextStyle(
-                        fontSize: 12.5,
+                        fontSize: AppFontSizes.subtitle,
                         color: AppColorConstants.mutedBrown,
                       ),
                     ),
@@ -91,7 +92,7 @@ class BookingHeaderBar extends StatelessWidget {
                       Text(
                         'Verified',
                         style: TextStyle(
-                          fontSize: 11.5,
+                          fontSize: AppFontSizes.micro,
                           fontWeight: FontWeight.w600,
                           color: AppColorConstants.verifiedGreen,
                         ),

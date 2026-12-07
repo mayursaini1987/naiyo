@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:naiyo/core/constants/app_color_constants.dart';
+import 'package:naiyo/core/constants/app_font_sizes.dart';
 
 /// Interactive Spin & Win grooming perks wheel card.
 class SpinWheelCard extends StatelessWidget {
@@ -37,7 +38,7 @@ class SpinWheelCard extends StatelessWidget {
                 ? '$freeSpinsAvailable Free Spin Available'
                 : 'Spin Used · Come Back After Next Cut',
             style: TextStyle(
-              fontSize: 12,
+              fontSize: AppFontSizes.caption,
               fontWeight: FontWeight.w600,
               color: freeSpinsAvailable > 0
                   ? AppColorConstants.verifiedGreen
@@ -51,7 +52,7 @@ class SpinWheelCard extends StatelessWidget {
             style: TextStyle(
               fontFamily: 'Georgia',
               fontFamilyFallback: ['Times New Roman', 'serif'],
-              fontSize: 19,
+              fontSize: AppFontSizes.titleLarge,
               fontWeight: FontWeight.w700,
               color: AppColorConstants.espresso,
             ),
@@ -102,7 +103,7 @@ class SpinWheelCard extends StatelessWidget {
             Text(
               'Won: $lastPrizeLabel',
               style: const TextStyle(
-                fontSize: 13,
+                fontSize: AppFontSizes.label,
                 fontWeight: FontWeight.w700,
                 color: AppColorConstants.verifiedGreen,
               ),
@@ -123,7 +124,7 @@ class SpinWheelCard extends StatelessWidget {
             child: Text(
               canSpin ? 'Spin the Wheel' : 'Spin Claimed',
               style: const TextStyle(
-                fontSize: 14.5,
+                fontSize: AppFontSizes.body,
                 fontWeight: FontWeight.w600,
               ),
             ),

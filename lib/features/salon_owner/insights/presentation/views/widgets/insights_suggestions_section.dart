@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:naiyo/core/constants/app_color_constants.dart';
 import 'package:naiyo/features/salon_owner/insights/data/models/studio_insights.dart';
+import 'package:naiyo/core/constants/app_font_sizes.dart';
 
 /// Suggestions section featuring Partner Membership ranking boost and Local Studio Ads.
 class InsightsSuggestionsSection extends StatelessWidget {
@@ -25,7 +26,7 @@ class InsightsSuggestionsSection extends StatelessWidget {
           style: TextStyle(
             fontFamily: 'Georgia',
             fontFamilyFallback: ['Times New Roman', 'serif'],
-            fontSize: 20,
+            fontSize: AppFontSizes.titleLarge,
             fontWeight: FontWeight.w700,
             color: AppColorConstants.espresso,
           ),
@@ -64,7 +65,7 @@ class InsightsSuggestionsSection extends StatelessWidget {
                         Text(
                           insights.membershipTitle,
                           style: const TextStyle(
-                            fontSize: 15.5,
+                            fontSize: AppFontSizes.bodyLarge,
                             fontWeight: FontWeight.w700,
                             color: AppColorConstants.espresso,
                           ),
@@ -73,7 +74,7 @@ class InsightsSuggestionsSection extends StatelessWidget {
                         Text(
                           insights.membershipDescription,
                           style: const TextStyle(
-                            fontSize: 12.5,
+                            fontSize: AppFontSizes.subtitle,
                             height: 1.4,
                             color: AppColorConstants.mutedBrown,
                           ),
@@ -95,7 +96,7 @@ class InsightsSuggestionsSection extends StatelessWidget {
                     borderRadius: BorderRadius.circular(24),
                   ),
                   textStyle: const TextStyle(
-                    fontSize: 14,
+                    fontSize: AppFontSizes.body,
                     fontWeight: FontWeight.w600,
                   ),
                 ),
@@ -136,7 +137,7 @@ class InsightsSuggestionsSection extends StatelessWidget {
                         Text(
                           insights.adsTitle,
                           style: const TextStyle(
-                            fontSize: 15,
+                            fontSize: AppFontSizes.bodyLarge,
                             fontWeight: FontWeight.w700,
                             color: AppColorConstants.espresso,
                           ),
@@ -145,7 +146,7 @@ class InsightsSuggestionsSection extends StatelessWidget {
                         Text(
                           insights.adsSubtitle,
                           style: const TextStyle(
-                            fontSize: 12.5,
+                            fontSize: AppFontSizes.subtitle,
                             color: AppColorConstants.mutedBrown,
                           ),
                         ),

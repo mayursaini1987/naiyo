@@ -8,6 +8,7 @@ import 'package:naiyo/features/salon_owner/account/presentation/views/widgets/ow
 import 'package:naiyo/features/salon_owner/account/presentation/views/widgets/owner_account_menu_card.dart';
 import 'package:naiyo/features/salon_owner/account/presentation/views/widgets/owner_wallet_card.dart';
 import 'package:naiyo/features/salon_owner/shell/presentation/controllers/owner_shell_controller.dart';
+import 'package:naiyo/core/constants/app_font_sizes.dart';
 
 /// Salon Owner More / Account tab presenting profile, Naiyo Wallet, and partner actions.
 class OwnerAccountView extends GetView<OwnerAccountController> {
@@ -183,7 +184,7 @@ class _EditProfileSheetState extends State<_EditProfileSheet> {
               style: TextStyle(
                 fontFamily: 'Georgia',
                 fontFamilyFallback: ['Times New Roman', 'serif'],
-                fontSize: 20,
+                fontSize: AppFontSizes.titleLarge,
                 fontWeight: FontWeight.w700,
                 color: AppColorConstants.espresso,
               ),

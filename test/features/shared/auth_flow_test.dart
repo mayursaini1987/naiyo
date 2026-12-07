@@ -1,13 +1,45 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:naiyo/core/constants/app_constants.dart';
+import 'package:naiyo/core/errors/failures.dart';
 import 'package:naiyo/core/services/permission_service.dart';
 import 'package:naiyo/core/services/storage_service.dart';
 import 'package:naiyo/features/shared/auth/data/models/user_role.dart';
 import 'package:naiyo/features/shared/auth/data/repository/auth_repository.dart';
 import 'package:naiyo/features/shared/auth/data/repository/auth_repository_impl.dart';
+import 'package:naiyo/features/shared/auth/data/services/social_auth_service.dart';
 import 'package:naiyo/features/shared/splash/data/models/session_destination.dart';
 import 'package:naiyo/features/shared/splash/data/repository/splash_repository.dart';
 import 'package:naiyo/features/shared/splash/data/repository/splash_repository_impl.dart';
+
+class _FakeSocialAuthService implements SocialAuthService {
+  SocialAuthProvider? lastProvider;
+  bool shouldCancel = false;
+  SocialAuthException? failureToThrow;
+  bool signedOut = false;
+
+  @override
+  Future<SocialAuthAccount> signIn(SocialAuthProvider provider) async {
+    lastProvider = provider;
+    if (shouldCancel) {
+      throw const SocialAuthCancelledException();
+    }
+    if (failureToThrow != null) {
+      throw failureToThrow!;
+    }
+    return SocialAuthAccount(
+      uid: 'fb_uid_${provider.id}',
+      provider: provider,
+      email: '${provider.id}@naiyo.app',
+      displayName: '${provider.displayName} User',
+      idToken: 'firebase_jwt_${provider.id}',
+    );
+  }
+
+  @override
+  Future<void> signOut() async {
+    signedOut = true;
+  }
+}
 
 void main() {
   group('Splash & Auth GetX repository flow', () {
@@ -24,12 +56,12 @@ void main() {
       );
     });
 
-    test('returns login when no auth token is cached', () async {
+    test('returns landing when no auth token is cached', () async {
       final result = await splashRepository.checkSessionStatus();
       expect(result.isSuccess, isTrue);
       result.fold(
         onFailure: (f) => fail(f.message),
-        onSuccess: (dest) => expect(dest, SessionDestination.login),
+        onSuccess: (dest) => expect(dest, SessionDestination.landing),
       );
     });
 
@@ -70,6 +102,150 @@ void main() {
         onFailure: (f) => fail(f.message),
         onSuccess: (dest) => expect(dest, SessionDestination.ownerRegistration),
       );
+    });
+
+    test('email sign-in persists customer role and routes after profile setup',
+        () async {
+      final signInResult = await authRepository.signInWithEmail(
+        email: 'user@naiyo.app',
+        password: 'password123',
+        role: UserRole.customer,
+      );
+      expect(signInResult.isSuccess, isTrue);
+      expect(storage.readString(AppConstants.keyUserRole), 'customer');
+
+      final profileResult = await authRepository.completeProfile(
+        name: 'Aarav',
+        email: 'user@naiyo.app',
+        city: 'Pune',
+      );
+      expect(profileResult.isSuccess, isTrue);
+
+      final sessionResult = await splashRepository.checkSessionStatus();
+      sessionResult.fold(
+        onFailure: (f) => fail(f.message),
+        onSuccess: (dest) => expect(dest, SessionDestination.customerHome),
+      );
+    });
+
+    test('social sign-in persists salonOwner role for owner registration',
+        () async {
+      final socialResult = await authRepository.signInWithSocial(
+        provider: 'google',
+        role: UserRole.salonOwner,
+      );
+      expect(socialResult.isSuccess, isTrue);
+      expect(storage.readString(AppConstants.keyUserRole), 'salonOwner');
+
+      final sessionResult = await splashRepository.checkSessionStatus();
+      sessionResult.fold(
+        onFailure: (f) => fail(f.message),
+        onSuccess: (dest) => expect(dest, SessionDestination.ownerRegistration),
+      );
+    });
+
+    test('email verification code validates email and 4-digit OTP', () async {
+      final sendInvalid = await authRepository.sendEmailVerificationCode(
+        email: 'invalid-email',
+      );
+      expect(sendInvalid.isFailure, isTrue);
+
+      final sendValid = await authRepository.sendEmailVerificationCode(
+        email: 'example@email.com',
+      );
+      expect(sendValid.isSuccess, isTrue);
+
+      final shortCode = await authRepository.verifyEmailCode(
+        email: 'example@email.com',
+        code: '28',
+      );
+      expect(shortCode.isFailure, isTrue);
+
+      final validCode = await authRepository.verifyEmailCode(
+        email: 'example@email.com',
+        code: '2841',
+      );
+      expect(validCode.isSuccess, isTrue);
+    });
+
+    test('resetPassword rejects previously used password and accepts a new one',
+        () async {
+      await authRepository.signInWithEmail(
+        email: 'reset@naiyo.app',
+        password: 'oldPassword1',
+        role: UserRole.customer,
+      );
+
+      final shortResult = await authRepository.resetPassword(
+        email: 'reset@naiyo.app',
+        newPassword: '123',
+      );
+      expect(shortResult.isFailure, isTrue);
+
+      final samePasswordResult = await authRepository.resetPassword(
+        email: 'reset@naiyo.app',
+        newPassword: 'oldPassword1',
+      );
+      expect(samePasswordResult.isFailure, isTrue);
+
+      final newPasswordResult = await authRepository.resetPassword(
+        email: 'reset@naiyo.app',
+        newPassword: 'newPassword2',
+      );
+      expect(newPasswordResult.isSuccess, isTrue);
+    });
+
+    test('social auth service handles Apple, Google, Facebook, cancel, and signOut',
+        () async {
+      final fakeSocial = _FakeSocialAuthService();
+      final wiredRepo = AuthRepositoryImpl(
+        storageService: storage,
+        permissionService: DefaultPermissionService(),
+        socialAuthService: fakeSocial,
+      );
+
+      for (final provider in ['apple', 'google', 'facebook']) {
+        final result = await wiredRepo.signInWithSocial(
+          provider: provider,
+          role: UserRole.customer,
+        );
+        expect(result.isSuccess, isTrue);
+        expect(fakeSocial.lastProvider?.id, provider);
+        expect(
+          storage.readString(AppConstants.keyAuthToken),
+          'firebase_jwt_$provider',
+        );
+        expect(
+          storage.readString(AppConstants.keyUserEmail),
+          '$provider@naiyo.app',
+        );
+      }
+
+      fakeSocial.shouldCancel = true;
+      final cancelResult = await wiredRepo.signInWithSocial(
+        provider: 'apple',
+        role: UserRole.customer,
+      );
+      cancelResult.fold(
+        onFailure: (f) => expect(f, isA<AuthCancelledFailure>()),
+        onSuccess: (_) => fail('Expected cancellation failure'),
+      );
+
+      fakeSocial.shouldCancel = false;
+      fakeSocial.failureToThrow = const SocialAuthException('Provider error');
+      final errorResult = await wiredRepo.signInWithSocial(
+        provider: 'facebook',
+        role: UserRole.customer,
+      );
+      errorResult.fold(
+        onFailure: (f) => expect(f, isA<ServerFailure>()),
+        onSuccess: (_) => fail('Expected server failure'),
+      );
+
+      final signOutResult = await wiredRepo.signOut();
+      expect(signOutResult.isSuccess, isTrue);
+      expect(fakeSocial.signedOut, isTrue);
+      expect(storage.readString(AppConstants.keyAuthToken), isNull);
     });
   });
 }

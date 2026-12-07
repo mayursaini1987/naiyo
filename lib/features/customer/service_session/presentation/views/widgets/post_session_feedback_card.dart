@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:naiyo/core/constants/app_color_constants.dart';
+import 'package:naiyo/core/constants/app_font_sizes.dart';
 
 /// Interactive 5-star review card rewarding wallet coins after service completion.
 class PostSessionFeedbackCard extends StatelessWidget {
@@ -35,7 +36,7 @@ class PostSessionFeedbackCard extends StatelessWidget {
                 child: Text(
                   'Post-Session Feedback',
                   style: TextStyle(
-                    fontSize: 15,
+                    fontSize: AppFontSizes.bodyLarge,
                     fontWeight: FontWeight.w700,
                     color: AppColorConstants.espresso,
                   ),
@@ -44,7 +45,7 @@ class PostSessionFeedbackCard extends StatelessWidget {
               Text(
                 submitted ? 'Thank you!' : 'Opens at finish',
                 style: TextStyle(
-                  fontSize: 12,
+                  fontSize: AppFontSizes.caption,
                   color: submitted
                       ? AppColorConstants.verifiedGreen
                       : AppColorConstants.mutedBrown,
@@ -91,7 +92,7 @@ class PostSessionFeedbackCard extends StatelessWidget {
                   ? 'Review Submitted · +25 Coins Earned'
                   : 'Submit Review & Earn +25 Coins',
               style: const TextStyle(
-                fontSize: 13.5,
+                fontSize: AppFontSizes.label,
                 fontWeight: FontWeight.w700,
               ),
             ),

@@ -5,6 +5,31 @@ import 'package:naiyo/features/shared/auth/data/models/user_role.dart';
 
 /// Contract for authentication, permissions, and onboarding profile completion.
 abstract interface class AuthRepository {
+  Future<Result<AuthUser>> signInWithEmail({
+    required String email,
+    required String password,
+    required UserRole role,
+    bool isSignUp = false,
+    String? name,
+  });
+
+  Future<Result<AuthUser>> signInWithSocial({
+    required String provider,
+    required UserRole role,
+  });
+
+  Future<Result<void>> sendEmailVerificationCode({required String email});
+
+  Future<Result<void>> verifyEmailCode({
+    required String email,
+    required String code,
+  });
+
+  Future<Result<void>> resetPassword({
+    required String email,
+    required String newPassword,
+  });
+
   Future<Result<void>> sendOtp({required String phoneNumber});
 
   Future<Result<AuthUser>> verifyOtp({
@@ -22,4 +47,6 @@ abstract interface class AuthRepository {
     String? email,
     String? city,
   });
+
+  Future<Result<void>> signOut();
 }

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:naiyo/core/constants/app_color_constants.dart';
 import 'package:naiyo/features/customer/booking/data/models/barber_profile.dart';
+import 'package:naiyo/core/constants/app_font_sizes.dart';
 
 /// Selectable barber card displaying avatar placeholder, name, rating, and availability.
 class BarberOptionCard extends StatelessWidget {
@@ -55,7 +56,7 @@ class BarberOptionCard extends StatelessWidget {
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: const TextStyle(
-                          fontSize: 14.5,
+                          fontSize: AppFontSizes.body,
                           fontWeight: FontWeight.w700,
                           color: AppColorConstants.espresso,
                         ),
@@ -72,7 +73,7 @@ class BarberOptionCard extends StatelessWidget {
                           Text(
                             barber.rating.toStringAsFixed(1),
                             style: const TextStyle(
-                              fontSize: 12.5,
+                              fontSize: AppFontSizes.subtitle,
                               color: AppColorConstants.mutedBrown,
                               fontWeight: FontWeight.w500,
                             ),
@@ -88,7 +89,7 @@ class BarberOptionCard extends StatelessWidget {
             Text(
               'Available ${barber.availableSlot}',
               style: TextStyle(
-                fontSize: 12.5,
+                fontSize: AppFontSizes.subtitle,
                 fontWeight: isSelected ? FontWeight.w600 : FontWeight.w400,
                 color: isSelected
                     ? AppColorConstants.verifiedGreen

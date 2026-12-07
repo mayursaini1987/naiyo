@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:naiyo/core/constants/app_color_constants.dart';
 import 'package:naiyo/features/customer/home/data/models/promo_offer.dart';
+import 'package:naiyo/core/constants/app_font_sizes.dart';
 
 /// Featured offer card displaying the privilege badge, editorial title, and promo code.
 class FeaturedOfferCard extends StatelessWidget {
@@ -39,7 +40,7 @@ class FeaturedOfferCard extends StatelessWidget {
                 Text(
                   offer.eyebrow,
                   style: const TextStyle(
-                    fontSize: 12.5,
+                    fontSize: AppFontSizes.subtitle,
                     fontWeight: FontWeight.w600,
                     color: AppColorConstants.verifiedGreen,
                   ),
@@ -54,7 +55,7 @@ class FeaturedOfferCard extends StatelessWidget {
                         style: const TextStyle(
                           fontFamily: 'Georgia',
                           fontFamilyFallback: ['Times New Roman', 'serif'],
-                          fontSize: 22,
+                          fontSize: AppFontSizes.heading,
                           height: 1.15,
                           fontWeight: FontWeight.w700,
                           color: AppColorConstants.espresso,
@@ -77,7 +78,7 @@ class FeaturedOfferCard extends StatelessWidget {
                         child: Text(
                           offer.promoCode,
                           style: const TextStyle(
-                            fontSize: 12,
+                            fontSize: AppFontSizes.caption,
                             fontWeight: FontWeight.w700,
                             letterSpacing: 0.5,
                             color: AppColorConstants.espresso,
@@ -91,7 +92,7 @@ class FeaturedOfferCard extends StatelessWidget {
                 Text(
                   offer.subtitle,
                   style: const TextStyle(
-                    fontSize: 13.5,
+                    fontSize: AppFontSizes.label,
                     height: 1.35,
                     color: AppColorConstants.mutedBrown,
                   ),

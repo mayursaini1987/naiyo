@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "993993427605",
+    "project_id": "naiyo-d4cf5",
+    "storage_bucket": "naiyo-d4cf5.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:993993427605:android:6addbba409540eda77a99c",
+        "android_client_info": {
+          "package_name": "com.naiyo.app"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCkR9tadPaBUuRpkgTgJcsMYZ_oyP_08Sg"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

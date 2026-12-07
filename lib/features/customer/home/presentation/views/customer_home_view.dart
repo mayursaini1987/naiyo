@@ -11,6 +11,7 @@ import 'package:naiyo/features/customer/home/presentation/views/widgets/home_top
 import 'package:naiyo/features/customer/home/presentation/views/widgets/studio_card.dart';
 import 'package:naiyo/features/customer/home/presentation/views/widgets/studio_filter_sheet.dart';
 import 'package:naiyo/features/customer/shell/presentation/controllers/customer_shell_controller.dart';
+import 'package:naiyo/core/constants/app_font_sizes.dart';
 
 /// End-User Home page displaying location, search, categories, featured offer, and nearby studios.
 class CustomerHomeView extends GetView<CustomerHomeController> {
@@ -110,7 +111,7 @@ class CustomerHomeView extends GetView<CustomerHomeController> {
                         style: TextStyle(
                           fontFamily: 'Georgia',
                           fontFamilyFallback: ['Times New Roman', 'serif'],
-                          fontSize: 21,
+                          fontSize: AppFontSizes.titleLarge,
                           fontWeight: FontWeight.w700,
                           color: AppColorConstants.espresso,
                         ),
@@ -120,7 +121,7 @@ class CustomerHomeView extends GetView<CustomerHomeController> {
                     Text(
                       '${feed.openStudiosCount} open now',
                       style: const TextStyle(
-                        fontSize: 12.5,
+                        fontSize: AppFontSizes.subtitle,
                         color: AppColorConstants.mutedBrown,
                         fontWeight: FontWeight.w500,
                       ),

@@ -3,6 +3,7 @@ import 'package:get/get.dart';
 import 'package:naiyo/app/routes/app_routes.dart';
 import 'package:naiyo/core/constants/app_color_constants.dart';
 import 'package:naiyo/features/customer/booking/presentation/controllers/customer_booking_controller.dart';
+import 'package:naiyo/core/constants/app_font_sizes.dart';
 
 /// Displays the confirmed Booking ID and QR ticket to be scanned by the barber at the salon.
 class BookingQrTicketView extends GetView<CustomerBookingController> {
@@ -48,7 +49,7 @@ class BookingQrTicketView extends GetView<CustomerBookingController> {
                         child: Text(
                           'Booking ID: ${ticket.bookingId}',
                           style: const TextStyle(
-                            fontSize: 12.5,
+                            fontSize: AppFontSizes.subtitle,
                             fontWeight: FontWeight.w700,
                             color: AppColorConstants.verifiedGreen,
                           ),
@@ -61,7 +62,7 @@ class BookingQrTicketView extends GetView<CustomerBookingController> {
                         style: const TextStyle(
                           fontFamily: 'Georgia',
                           fontFamilyFallback: ['Times New Roman', 'serif'],
-                          fontSize: 21,
+                          fontSize: AppFontSizes.titleLarge,
                           fontWeight: FontWeight.w700,
                           color: AppColorConstants.espresso,
                         ),
@@ -90,7 +91,7 @@ class BookingQrTicketView extends GetView<CustomerBookingController> {
                         'Show this QR ticket to your barber on arrival to start the live service timer.',
                         textAlign: TextAlign.center,
                         style: TextStyle(
-                          fontSize: 12.5,
+                          fontSize: AppFontSizes.subtitle,
                           color: AppColorConstants.mutedBrown,
                         ),
                       ),
@@ -158,7 +159,7 @@ class _TicketRow extends StatelessWidget {
       children: [
         Text(
           label,
-          style: const TextStyle(color: AppColorConstants.mutedBrown, fontSize: 13.5),
+          style: const TextStyle(color: AppColorConstants.mutedBrown, fontSize: AppFontSizes.label),
         ),
         const SizedBox(width: 12),
         Expanded(
@@ -168,7 +169,7 @@ class _TicketRow extends StatelessWidget {
             style: const TextStyle(
               color: AppColorConstants.espresso,
               fontWeight: FontWeight.w700,
-              fontSize: 13.5,
+              fontSize: AppFontSizes.label,
             ),
           ),
         ),

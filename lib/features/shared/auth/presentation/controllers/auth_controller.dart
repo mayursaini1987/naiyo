@@ -1,29 +1,77 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:naiyo/app/routes/app_routes.dart';
+import 'package:naiyo/core/errors/failures.dart';
 import 'package:naiyo/core/services/permission_service.dart';
 import 'package:naiyo/features/shared/auth/data/models/user_role.dart';
 import 'package:naiyo/features/shared/auth/data/repository/auth_repository.dart';
 
-/// Controller managing mobile login, OTP verification, permissions, and profile details.
+/// Purpose of the email verification code flow.
+enum VerifyCodePurpose { signUp, forgotPassword }
+
+/// Controller managing sign-in, role selection, permissions, and profile details.
 class AuthController extends GetxController {
   AuthController({required this._repository});
 
   final AuthRepository _repository;
 
+  final formKey = GlobalKey<FormState>();
+  final signUpFormKey = GlobalKey<FormState>();
+  final newPasswordFormKey = GlobalKey<FormState>();
+
   final phoneController = TextEditingController();
   final otpController = TextEditingController();
+  final List<TextEditingController> otpBoxControllers = List.generate(
+    4,
+    (_) => TextEditingController(),
+  );
   final nameController = TextEditingController();
   final emailController = TextEditingController();
+  final passwordController = TextEditingController();
+  final newPasswordController = TextEditingController();
+  final confirmPasswordController = TextEditingController();
   final cityController = TextEditingController();
 
   final Rx<UserRole> selectedRole = UserRole.customer.obs;
+  final Rx<VerifyCodePurpose> verifyPurpose = VerifyCodePurpose.signUp.obs;
+  final RxString verificationEmail = ''.obs;
+  final RxBool isPasswordHidden = true.obs;
+  final RxBool isNewPasswordHidden = true.obs;
+  final RxBool isConfirmPasswordHidden = true.obs;
+  final RxBool agreeToTerms = false.obs;
   final RxBool otpSent = false.obs;
   final RxBool isLoading = false.obs;
+  final RxnString activeSocialProvider = RxnString();
   final RxnString errorMessage = RxnString();
+  final RxnString statusMessage = RxnString();
 
   final RxBool notificationsGranted = false.obs;
   final RxBool locationGranted = false.obs;
+
+  String get displayVerificationEmail {
+    final active = verificationEmail.value.trim();
+    if (active.isNotEmpty) return active;
+    final typed = emailController.text.trim();
+    return typed.isNotEmpty ? typed : 'example@email.com';
+  }
+
+  String get enteredOtp =>
+      otpBoxControllers.map((controller) => controller.text.trim()).join();
+
+  void clearOtpFields() {
+    for (final controller in otpBoxControllers) {
+      controller.clear();
+    }
+    otpController.clear();
+    errorMessage.value = null;
+  }
+
+  void syncOtpCode() {
+    otpController.text = enteredOtp;
+    if (errorMessage.value != null) {
+      errorMessage.value = null;
+    }
+  }
 
   @override
   void onInit() {
@@ -38,6 +86,299 @@ class AuthController extends GetxController {
 
   void selectRole(UserRole role) {
     selectedRole.value = role;
+  }
+
+  void togglePasswordVisibility() {
+    isPasswordHidden.toggle();
+  }
+
+  void toggleNewPasswordVisibility() {
+    isNewPasswordHidden.toggle();
+  }
+
+  void toggleConfirmPasswordVisibility() {
+    isConfirmPasswordHidden.toggle();
+  }
+
+  void clearNewPasswordFields() {
+    newPasswordController.clear();
+    confirmPasswordController.clear();
+    isNewPasswordHidden.value = true;
+    isConfirmPasswordHidden.value = true;
+    errorMessage.value = null;
+  }
+
+  void toggleAgreeToTerms([bool? value]) {
+    agreeToTerms.value = value ?? !agreeToTerms.value;
+    if (agreeToTerms.value &&
+        errorMessage.value == 'Please agree with Terms & Condition') {
+      errorMessage.value = null;
+    }
+  }
+
+  void onSignUp() {
+    errorMessage.value = null;
+    statusMessage.value = null;
+    Get.toNamed(AppRoutes.signUp);
+  }
+
+  void onBackToSignIn() {
+    errorMessage.value = null;
+    statusMessage.value = null;
+    if (Get.previousRoute == AppRoutes.login) {
+      Get.back<void>();
+    } else {
+      Get.offNamed(AppRoutes.login);
+    }
+  }
+
+  Future<String?> onForgotPassword() async {
+    if (isLoading.value) return null;
+    errorMessage.value = null;
+    statusMessage.value = null;
+    final email = emailController.text.trim();
+    if (!GetUtils.isEmail(email)) {
+      const message = 'Enter your email above to receive a verification code.';
+      statusMessage.value = message;
+      return message;
+    }
+
+    isLoading.value = true;
+    final result = await _repository.sendEmailVerificationCode(email: email);
+    isLoading.value = false;
+
+    String? feedback;
+    result.fold(
+      onFailure: (failure) {
+        errorMessage.value = failure.message;
+        feedback = failure.message;
+      },
+      onSuccess: (_) {
+        verificationEmail.value = email;
+        verifyPurpose.value = VerifyCodePurpose.forgotPassword;
+        clearOtpFields();
+        Get.toNamed(AppRoutes.verifyCode);
+      },
+    );
+    return feedback;
+  }
+
+  Future<void> signIn() async {
+    if (isLoading.value) return;
+    errorMessage.value = null;
+    statusMessage.value = null;
+    if (!(formKey.currentState?.validate() ?? false)) {
+      return;
+    }
+
+    isLoading.value = true;
+    final result = await _repository.signInWithEmail(
+      email: emailController.text.trim(),
+      password: passwordController.text,
+      role: selectedRole.value,
+      isSignUp: false,
+    );
+    isLoading.value = false;
+
+    result.fold(
+      onFailure: (failure) => errorMessage.value = failure.message,
+      onSuccess: (_) => Get.toNamed(AppRoutes.permissions),
+    );
+  }
+
+  Future<void> signUp() async {
+    if (isLoading.value) return;
+    errorMessage.value = null;
+    statusMessage.value = null;
+    if (!(signUpFormKey.currentState?.validate() ?? false)) {
+      return;
+    }
+    if (!agreeToTerms.value) {
+      errorMessage.value = 'Please agree with Terms & Condition';
+      return;
+    }
+
+    final email = emailController.text.trim();
+    isLoading.value = true;
+    final result = await _repository.sendEmailVerificationCode(email: email);
+    isLoading.value = false;
+
+    result.fold(
+      onFailure: (failure) => errorMessage.value = failure.message,
+      onSuccess: (_) {
+        verificationEmail.value = email;
+        verifyPurpose.value = VerifyCodePurpose.signUp;
+        clearOtpFields();
+        Get.toNamed(AppRoutes.verifyCode);
+      },
+    );
+  }
+
+  Future<void> resendVerificationCode() async {
+    if (isLoading.value) return;
+    errorMessage.value = null;
+    final targetEmail = displayVerificationEmail;
+
+    isLoading.value = true;
+    final result = await _repository.sendEmailVerificationCode(
+      email: targetEmail,
+    );
+    isLoading.value = false;
+
+    result.fold(
+      onFailure: (failure) => errorMessage.value = failure.message,
+      onSuccess: (_) {
+        statusMessage.value = 'Verification code resent to $targetEmail';
+      },
+    );
+  }
+
+  Future<void> verifyEmailCode() async {
+    if (isLoading.value) return;
+    errorMessage.value = null;
+    statusMessage.value = null;
+
+    final code = enteredOtp;
+    if (code.length < 4) {
+      errorMessage.value = 'Please enter the 4-digit verification code.';
+      return;
+    }
+
+    final targetEmail = displayVerificationEmail;
+    isLoading.value = true;
+    final verifyResult = await _repository.verifyEmailCode(
+      email: targetEmail,
+      code: code,
+    );
+
+    if (verifyResult.isFailure) {
+      isLoading.value = false;
+      verifyResult.fold(
+        onFailure: (failure) => errorMessage.value = failure.message,
+        onSuccess: (_) {},
+      );
+      return;
+    }
+
+    if (verifyPurpose.value == VerifyCodePurpose.forgotPassword) {
+      isLoading.value = false;
+      clearNewPasswordFields();
+      statusMessage.value = null;
+      Get.toNamed(AppRoutes.newPassword);
+      return;
+    }
+
+    final signUpResult = await _repository.signInWithEmail(
+      email: targetEmail,
+      password: passwordController.text,
+      role: selectedRole.value,
+      isSignUp: true,
+      name: nameController.text.trim(),
+    );
+    isLoading.value = false;
+
+    signUpResult.fold(
+      onFailure: (failure) => errorMessage.value = failure.message,
+      onSuccess: (_) => Get.toNamed(AppRoutes.permissions),
+    );
+  }
+
+  void onBackFromVerifyCode() => _navigateBackToAuthEntry();
+
+  void onBackFromNewPassword() => _navigateBackToAuthEntry();
+
+  void _navigateBackToAuthEntry() {
+    errorMessage.value = null;
+    if (Get.previousRoute.isNotEmpty) {
+      Get.back<void>();
+    } else {
+      Get.offNamed(AppRoutes.login);
+    }
+  }
+
+  Future<void> createNewPassword() async {
+    if (isLoading.value) return;
+    errorMessage.value = null;
+    statusMessage.value = null;
+    if (!(newPasswordFormKey.currentState?.validate() ?? false)) {
+      return;
+    }
+
+    final targetEmail = displayVerificationEmail;
+    isLoading.value = true;
+    final result = await _repository.resetPassword(
+      email: targetEmail,
+      newPassword: newPasswordController.text,
+    );
+    isLoading.value = false;
+
+    result.fold(
+      onFailure: (failure) => errorMessage.value = failure.message,
+      onSuccess: (_) {
+        passwordController.clear();
+        clearNewPasswordFields();
+        clearOtpFields();
+        statusMessage.value =
+            'Password updated successfully. Sign in with your new password.';
+        var poppedToLogin = false;
+        Get.until((route) {
+          if (route.settings.name == AppRoutes.login) {
+            poppedToLogin = true;
+            return true;
+          }
+          return route.isFirst;
+        });
+        if (!poppedToLogin) {
+          Get.offNamed(AppRoutes.login);
+        }
+      },
+    );
+  }
+
+  Future<void> onSocialSignIn(String provider) async {
+    if (isLoading.value) return;
+    errorMessage.value = null;
+    statusMessage.value = null;
+    isLoading.value = true;
+    activeSocialProvider.value = provider;
+
+    final result = await _repository.signInWithSocial(
+      provider: provider,
+      role: selectedRole.value,
+    );
+    isLoading.value = false;
+    activeSocialProvider.value = null;
+
+    result.fold(
+      onFailure: (failure) {
+        if (failure is AuthCancelledFailure) return;
+        errorMessage.value = failure.message;
+      },
+      onSuccess: (user) {
+        if (user.name != null &&
+            user.name!.trim().isNotEmpty &&
+            nameController.text.trim().isEmpty) {
+          nameController.text = user.name!.trim();
+        }
+        if (user.email != null &&
+            user.email!.trim().isNotEmpty &&
+            emailController.text.trim().isEmpty) {
+          emailController.text = user.email!.trim();
+        }
+        Get.toNamed(AppRoutes.permissions);
+      },
+    );
+  }
+
+  Future<void> signOut() async {
+    if (isLoading.value) return;
+    isLoading.value = true;
+    final result = await _repository.signOut();
+    isLoading.value = false;
+    result.fold(
+      onFailure: (failure) => errorMessage.value = failure.message,
+      onSuccess: (_) => Get.offAllNamed(AppRoutes.login),
+    );
   }
 
   Future<void> sendOtp() async {
@@ -143,8 +484,14 @@ class AuthController extends GetxController {
   void onClose() {
     phoneController.dispose();
     otpController.dispose();
+    for (final controller in otpBoxControllers) {
+      controller.dispose();
+    }
     nameController.dispose();
     emailController.dispose();
+    passwordController.dispose();
+    newPasswordController.dispose();
+    confirmPasswordController.dispose();
     cityController.dispose();
     super.onClose();
   }

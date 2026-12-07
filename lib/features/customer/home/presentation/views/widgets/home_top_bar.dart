@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:naiyo/core/constants/app_color_constants.dart';
+import 'package:naiyo/core/constants/app_font_sizes.dart';
 
 /// Top bar displaying the current location selector, Refer & Earn, and Membership icons.
 class HomeTopBar extends StatelessWidget {
@@ -41,7 +42,7 @@ class HomeTopBar extends StatelessWidget {
                         const Text(
                           'Current Location',
                           style: TextStyle(
-                            fontSize: 11.5,
+                            fontSize: AppFontSizes.micro,
                             color: AppColorConstants.mutedBrown,
                             fontWeight: FontWeight.w500,
                           ),
@@ -54,7 +55,7 @@ class HomeTopBar extends StatelessWidget {
                                 location,
                                 overflow: TextOverflow.ellipsis,
                                 style: const TextStyle(
-                                  fontSize: 15,
+                                  fontSize: AppFontSizes.bodyLarge,
                                   fontWeight: FontWeight.w700,
                                   color: AppColorConstants.espresso,
                                 ),

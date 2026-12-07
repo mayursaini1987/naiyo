@@ -6,6 +6,7 @@ import 'package:naiyo/features/salon_owner/bookings/presentation/views/owner_boo
 import 'package:naiyo/features/salon_owner/dashboard/presentation/views/owner_dashboard_view.dart';
 import 'package:naiyo/features/salon_owner/insights/presentation/views/owner_insights_view.dart';
 import 'package:naiyo/features/salon_owner/shell/presentation/controllers/owner_shell_controller.dart';
+import 'package:naiyo/core/constants/app_font_sizes.dart';
 
 /// Root salon owner shell with Home, Booking, Insights, and More tabs.
 class OwnerShellView extends GetView<OwnerShellController> {
@@ -42,11 +43,11 @@ class OwnerShellView extends GetView<OwnerShellController> {
             selectedItemColor: AppColorConstants.espresso,
             unselectedItemColor: AppColorConstants.mutedBrown,
             selectedLabelStyle: const TextStyle(
-              fontSize: 11.5,
+              fontSize: AppFontSizes.micro,
               fontWeight: FontWeight.w700,
             ),
             unselectedLabelStyle: const TextStyle(
-              fontSize: 11.5,
+              fontSize: AppFontSizes.micro,
               fontWeight: FontWeight.w500,
             ),
             items: const [

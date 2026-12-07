@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:naiyo/core/constants/app_color_constants.dart';
 import 'package:naiyo/features/salon_owner/bookings/data/models/owner_booking.dart';
+import 'package:naiyo/core/constants/app_font_sizes.dart';
 
 /// Simulated QR scanner confirmation sheet for starting or ending a chair session.
 class QrScanSheet extends StatelessWidget {
@@ -32,7 +33,7 @@ class QrScanSheet extends StatelessWidget {
               style: const TextStyle(
                 fontFamily: 'Georgia',
                 fontFamilyFallback: ['Times New Roman', 'serif'],
-                fontSize: 20,
+                fontSize: AppFontSizes.titleLarge,
                 fontWeight: FontWeight.w700,
                 color: AppColorConstants.espresso,
               ),

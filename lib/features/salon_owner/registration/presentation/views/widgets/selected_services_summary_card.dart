@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:naiyo/core/constants/app_color_constants.dart';
+import 'package:naiyo/core/constants/app_font_sizes.dart';
 
 /// Card summarizing selected studio services with an Edit action button.
 class SelectedServicesSummaryCard extends StatelessWidget {
@@ -31,7 +32,7 @@ class SelectedServicesSummaryCard extends StatelessWidget {
                 Text(
                   'Selected Services ($count)',
                   style: const TextStyle(
-                    fontSize: 15.5,
+                    fontSize: AppFontSizes.bodyLarge,
                     fontWeight: FontWeight.w700,
                     color: AppColorConstants.espresso,
                   ),
@@ -40,7 +41,7 @@ class SelectedServicesSummaryCard extends StatelessWidget {
                 Text(
                   previewText,
                   style: const TextStyle(
-                    fontSize: 12.5,
+                    fontSize: AppFontSizes.subtitle,
                     height: 1.35,
                     color: AppColorConstants.mutedBrown,
                   ),
@@ -61,7 +62,7 @@ class SelectedServicesSummaryCard extends StatelessWidget {
                 borderRadius: BorderRadius.circular(20),
               ),
               textStyle: const TextStyle(
-                fontSize: 13,
+                fontSize: AppFontSizes.label,
                 fontWeight: FontWeight.w600,
               ),
             ),

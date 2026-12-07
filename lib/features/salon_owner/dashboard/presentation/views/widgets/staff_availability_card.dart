@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:naiyo/core/constants/app_color_constants.dart';
 import 'package:naiyo/features/salon_owner/dashboard/data/models/staff_member_status.dart';
+import 'package:naiyo/core/constants/app_font_sizes.dart';
 
 /// Displays staff avatar circles with floor status indicators and an Add button.
 class StaffAvailabilityCard extends StatelessWidget {
@@ -79,7 +80,7 @@ class StaffAvailabilityCard extends StatelessWidget {
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: const TextStyle(
-                        fontSize: 12.5,
+                        fontSize: AppFontSizes.subtitle,
                         fontWeight: FontWeight.w600,
                         color: AppColorConstants.espresso,
                       ),
@@ -119,7 +120,7 @@ class StaffAvailabilityCard extends StatelessWidget {
                   const Text(
                     'Add',
                     style: TextStyle(
-                      fontSize: 12.5,
+                      fontSize: AppFontSizes.subtitle,
                       fontWeight: FontWeight.w500,
                       color: AppColorConstants.mutedBrown,
                     ),

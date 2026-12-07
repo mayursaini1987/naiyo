@@ -5,6 +5,32 @@ import 'package:naiyo/app/bindings/initial_binding.dart';
 import 'package:naiyo/app/routes/app_pages.dart';
 import 'package:naiyo/app/routes/app_routes.dart';
 import 'package:naiyo/core/theme/app_theme.dart';
+import 'package:naiyo/features/shared/auth/data/services/social_auth_service.dart';
+
+class _WidgetFakeSocialAuthService implements SocialAuthService {
+  _WidgetFakeSocialAuthService({this.cancelOnApple = false});
+
+  final bool cancelOnApple;
+  SocialAuthProvider? invokedProvider;
+
+  @override
+  Future<SocialAuthAccount> signIn(SocialAuthProvider provider) async {
+    invokedProvider = provider;
+    if (cancelOnApple && provider == SocialAuthProvider.apple) {
+      throw const SocialAuthCancelledException();
+    }
+    return SocialAuthAccount(
+      uid: 'uid_${provider.id}',
+      provider: provider,
+      email: '${provider.id}.user@naiyo.app',
+      displayName: '${provider.displayName} Tester',
+      idToken: 'jwt_${provider.id}',
+    );
+  }
+
+  @override
+  Future<void> signOut() async {}
+}
 
 void main() {
   tearDown(Get.reset);
@@ -24,16 +50,222 @@ void main() {
     addTearDown(tester.view.reset);
   }
 
-  testWidgets('Customer end-to-end flow navigates regardless of empty inputs',
+  testWidgets('Sign In validates form, toggles visibility, and switches mode',
       (WidgetTester tester) async {
     setMobileViewport(tester);
     await tester.pumpWidget(buildApp());
     await tester.pumpAndSettle();
 
-    // Login (empty inputs) -> Permissions
-    await tester.tap(find.text('Send OTP'));
+    // Tap Sign In button with empty fields -> validation errors shown
+    await tester.tap(find.widgetWithText(ElevatedButton, 'Sign In'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Verify & Continue'));
+
+    expect(find.text('Please enter a valid email'), findsOneWidget);
+    expect(
+      find.text('Password must be at least 6 characters'),
+      findsOneWidget,
+    );
+
+    // Toggle password visibility icon
+    expect(find.byIcon(Icons.visibility_off_outlined), findsOneWidget);
+    await tester.tap(find.byIcon(Icons.visibility_off_outlined));
+    await tester.pumpAndSettle();
+    expect(find.byIcon(Icons.visibility_outlined), findsOneWidget);
+
+    // Switch to Sign Up screen and back
+    await tester.tap(find.text('Sign Up'));
+    await tester.pumpAndSettle();
+    expect(find.text('Create Account'), findsOneWidget);
+    expect(
+      find.text(
+        'Fill your information below or register\nwith your social account.',
+      ),
+      findsOneWidget,
+    );
+    expect(find.text('Name'), findsOneWidget);
+    expect(find.text('Agree with '), findsOneWidget);
+    expect(find.text('Terms & Condition'), findsOneWidget);
+    expect(find.text('Or sign up with'), findsOneWidget);
+    expect(find.widgetWithText(ElevatedButton, 'Sign Up'), findsOneWidget);
+
+    await tester.tap(find.text('Sign In'));
+    await tester.pumpAndSettle();
+    expect(find.text('Sign In'), findsNWidgets(2));
+  });
+
+  testWidgets('Sign Up screen validates fields, terms agreement, and registers',
+      (WidgetTester tester) async {
+    setMobileViewport(tester);
+    await tester.pumpWidget(buildApp());
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Sign Up'));
+    await tester.pumpAndSettle();
+
+    // Empty submit shows name, email, and password errors
+    await tester.tap(find.widgetWithText(ElevatedButton, 'Sign Up'));
+    await tester.pumpAndSettle();
+    expect(find.text('Please enter your name'), findsOneWidget);
+    expect(find.text('Please enter a valid email'), findsOneWidget);
+    expect(
+      find.text('Password must be at least 6 characters'),
+      findsOneWidget,
+    );
+
+    // Fill fields without agreeing to terms -> shows terms error
+    final fields = find.byType(TextFormField);
+    await tester.enterText(fields.at(0), 'John Doe');
+    await tester.enterText(fields.at(1), 'john.doe@naiyo.app');
+    await tester.enterText(fields.at(2), 'secret123');
+    await tester.tap(find.widgetWithText(ElevatedButton, 'Sign Up'));
+    await tester.pumpAndSettle();
+    expect(find.text('Please agree with Terms & Condition'), findsOneWidget);
+
+    // Agree to terms and submit -> navigates to Verify Code
+    await tester.tap(find.text('Agree with '));
+    await tester.pumpAndSettle();
+    await tester.tap(find.widgetWithText(ElevatedButton, 'Sign Up'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Verify Code'), findsOneWidget);
+    expect(find.text('john.doe@naiyo.app'), findsOneWidget);
+    expect(find.text("Didn't receive OTP?"), findsOneWidget);
+    expect(find.text('Resend code'), findsOneWidget);
+
+    // Tapping Verify without 4 digits shows validation error
+    await tester.tap(find.widgetWithText(ElevatedButton, 'Verify'));
+    await tester.pumpAndSettle();
+    expect(
+      find.text('Please enter the 4-digit verification code.'),
+      findsOneWidget,
+    );
+
+    // Resend code triggers status message
+    await tester.tap(find.text('Resend code'));
+    await tester.pumpAndSettle();
+    expect(
+      find.text('Verification code resent to john.doe@naiyo.app'),
+      findsWidgets,
+    );
+
+    // Enter 4-digit code -> navigates to Permissions with name preserved
+    final otpFields = find.byType(TextField);
+    expect(otpFields, findsNWidgets(4));
+    await tester.enterText(otpFields.at(0), '2');
+    await tester.enterText(otpFields.at(1), '8');
+    await tester.enterText(otpFields.at(2), '4');
+    await tester.enterText(otpFields.at(3), '1');
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.widgetWithText(ElevatedButton, 'Verify'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Permissions'), findsOneWidget);
+    await tester.tap(find.text('Continue'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Your Details'), findsOneWidget);
+    expect(find.text('John Doe'), findsOneWidget);
+  });
+
+  testWidgets(
+      'Forgot Password flow verifies code, validates New Password, and resets password',
+      (WidgetTester tester) async {
+    setMobileViewport(tester);
+    await tester.pumpWidget(buildApp());
+    await tester.pumpAndSettle();
+
+    // Without email -> prompts user to enter email
+    await tester.tap(find.text('Forgot Password?'));
+    await tester.pumpAndSettle();
+    expect(
+      find.text('Enter your email above to receive a verification code.'),
+      findsWidgets,
+    );
+
+    // With valid email -> navigates to Verify Code -> New Password
+    await tester.enterText(
+      find.byType(TextFormField).at(0),
+      'reset@naiyo.app',
+    );
+    await tester.tap(find.text('Forgot Password?'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Verify Code'), findsOneWidget);
+    expect(find.text('reset@naiyo.app'), findsOneWidget);
+
+    final otpFields = find.byType(TextField);
+    await tester.enterText(otpFields.at(0), '1234');
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.widgetWithText(ElevatedButton, 'Verify'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('New Password'), findsOneWidget);
+    expect(
+      find.text(
+        'Your new password must be different\nfrom previously used passwords.',
+      ),
+      findsOneWidget,
+    );
+    expect(find.text('Password'), findsOneWidget);
+    expect(find.text('Confirm Password'), findsOneWidget);
+
+    // Empty submit shows validation errors
+    await tester.tap(
+      find.widgetWithText(ElevatedButton, 'Create New Password'),
+    );
+    await tester.pumpAndSettle();
+    expect(
+      find.text('Password must be at least 6 characters'),
+      findsOneWidget,
+    );
+    expect(find.text('Please confirm your password'), findsOneWidget);
+
+    // Mismatched passwords show mismatch error
+    final newPasswordFields = find.byType(TextFormField);
+    await tester.enterText(newPasswordFields.at(0), 'newpass123');
+    await tester.enterText(newPasswordFields.at(1), 'different123');
+    await tester.tap(
+      find.widgetWithText(ElevatedButton, 'Create New Password'),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('Passwords do not match'), findsOneWidget);
+
+    // Toggle visibility icons independently
+    expect(find.byIcon(Icons.visibility_off_outlined), findsNWidgets(2));
+    await tester.tap(find.byIcon(Icons.visibility_off_outlined).first);
+    await tester.pumpAndSettle();
+    expect(find.byIcon(Icons.visibility_outlined), findsOneWidget);
+    expect(find.byIcon(Icons.visibility_off_outlined), findsOneWidget);
+
+    // Matching passwords -> resets password and returns to Sign In
+    await tester.enterText(newPasswordFields.at(1), 'newpass123');
+    await tester.tap(
+      find.widgetWithText(ElevatedButton, 'Create New Password'),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('Sign In'), findsNWidgets(2));
+    expect(
+      find.text(
+        'Password updated successfully. Sign in with your new password.',
+      ),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('Customer end-to-end flow navigates through onboarding to home',
+      (WidgetTester tester) async {
+    setMobileViewport(tester);
+    await tester.pumpWidget(buildApp());
+    await tester.pumpAndSettle();
+
+    // Enter valid credentials as Customer -> Permissions
+    final fields = find.byType(TextFormField);
+    await tester.enterText(fields.at(0), 'customer@naiyo.app');
+    await tester.enterText(fields.at(1), 'secret123');
+    await tester.tap(find.widgetWithText(ElevatedButton, 'Sign In'));
     await tester.pumpAndSettle();
 
     // Permissions -> User Details -> Customer Shell
@@ -57,19 +289,22 @@ void main() {
     expect(find.text('Chair Sync Pass'), findsOneWidget);
   });
 
-  testWidgets('Salon Owner end-to-end flow navigates regardless of empty inputs',
+  testWidgets('Salon Owner end-to-end flow navigates to Studio Verification',
       (WidgetTester tester) async {
     setMobileViewport(tester);
     await tester.pumpWidget(buildApp());
     await tester.pumpAndSettle();
 
-    // Login (Salon Owner) -> Permissions -> Studio Verification
+    // Select Salon Owner & sign in via email/password -> Permissions -> Studio Verification
     await tester.tap(find.text('Salon Owner'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Send OTP'));
+
+    final fields = find.byType(TextFormField);
+    await tester.enterText(fields.at(0), 'owner@naiyo.app');
+    await tester.enterText(fields.at(1), 'secret123');
+    await tester.tap(find.widgetWithText(ElevatedButton, 'Sign In'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Verify & Continue'));
-    await tester.pumpAndSettle();
+
     await tester.tap(find.text('Continue'));
     await tester.pumpAndSettle();
 
@@ -102,5 +337,58 @@ void main() {
     await tester.tap(find.text('Switch to Customer Flow'));
     await tester.pumpAndSettle();
     expect(find.text('Nearby Studios'), findsOneWidget);
+  });
+
+  testWidgets('Social sign-in respects selected Salon Owner role',
+      (WidgetTester tester) async {
+    setMobileViewport(tester);
+    await tester.pumpWidget(buildApp());
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Salon Owner'));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.bySemanticsLabel('Continue with Google'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Permissions'), findsOneWidget);
+    await tester.tap(find.text('Continue'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Studio Verification'), findsOneWidget);
+  });
+
+  testWidgets(
+      'Social buttons render Apple, Google, Facebook and prefill Customer details',
+      (WidgetTester tester) async {
+    setMobileViewport(tester);
+    final fakeSocial = _WidgetFakeSocialAuthService(cancelOnApple: true);
+    Get.put<SocialAuthService>(fakeSocial);
+
+    await tester.pumpWidget(buildApp());
+    await tester.pumpAndSettle();
+
+    expect(find.bySemanticsLabel('Continue with Apple'), findsOneWidget);
+    expect(find.bySemanticsLabel('Continue with Google'), findsOneWidget);
+    expect(find.bySemanticsLabel('Continue with Facebook'), findsOneWidget);
+
+    // Cancelled Apple sign-in stays on Sign In without showing an error banner
+    await tester.tap(find.bySemanticsLabel('Continue with Apple'));
+    await tester.pumpAndSettle();
+    expect(fakeSocial.invokedProvider, SocialAuthProvider.apple);
+    expect(find.text('Sign In'), findsNWidgets(2));
+    expect(find.text('Sign-in was cancelled.'), findsNothing);
+
+    // Facebook sign-in succeeds and pre-fills User Details
+    await tester.tap(find.bySemanticsLabel('Continue with Facebook'));
+    await tester.pumpAndSettle();
+    expect(fakeSocial.invokedProvider, SocialAuthProvider.facebook);
+    expect(find.text('Permissions'), findsOneWidget);
+
+    await tester.tap(find.text('Continue'));
+    await tester.pumpAndSettle();
+    expect(find.text('Your Details'), findsOneWidget);
+    expect(find.text('Facebook Tester'), findsOneWidget);
+    expect(find.text('facebook.user@naiyo.app'), findsOneWidget);
   });
 }

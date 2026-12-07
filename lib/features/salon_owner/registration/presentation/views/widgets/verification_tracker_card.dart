@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:naiyo/core/constants/app_color_constants.dart';
 import 'package:naiyo/features/salon_owner/registration/data/models/verification_step.dart';
+import 'package:naiyo/core/constants/app_font_sizes.dart';
 
 /// Card listing all 4 verification stages with Done, Active, and Pending status indicators.
 class VerificationTrackerCard extends StatelessWidget {
@@ -65,7 +66,7 @@ class _TrackerRow extends StatelessWidget {
                 Text(
                   '${step.stepNumber}. ${step.title}',
                   style: const TextStyle(
-                    fontSize: 15,
+                    fontSize: AppFontSizes.bodyLarge,
                     fontWeight: FontWeight.w700,
                     color: AppColorConstants.espresso,
                   ),
@@ -74,7 +75,7 @@ class _TrackerRow extends StatelessWidget {
                 Text(
                   step.subtitle,
                   style: const TextStyle(
-                    fontSize: 12.5,
+                    fontSize: AppFontSizes.subtitle,
                     height: 1.35,
                     color: AppColorConstants.mutedBrown,
                   ),
@@ -86,7 +87,7 @@ class _TrackerRow extends StatelessWidget {
           Text(
             step.state.label,
             style: TextStyle(
-              fontSize: 12,
+              fontSize: AppFontSizes.caption,
               fontWeight: step.state == VerificationStepState.pending
                   ? FontWeight.w500
                   : FontWeight.w700,

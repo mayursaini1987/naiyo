@@ -8,6 +8,7 @@ import 'package:naiyo/features/salon_owner/dashboard/presentation/views/widgets/
 import 'package:naiyo/features/salon_owner/dashboard/presentation/views/widgets/studio_availability_card.dart';
 import 'package:naiyo/features/salon_owner/dashboard/presentation/views/widgets/studio_controls_grid.dart';
 import 'package:naiyo/features/salon_owner/shell/presentation/controllers/owner_shell_controller.dart';
+import 'package:naiyo/core/constants/app_font_sizes.dart';
 
 /// Salon Owner Home dashboard displaying studio online toggle, staff availability, and studio controls.
 class OwnerDashboardView extends GetView<OwnerDashboardController> {
@@ -76,7 +77,7 @@ class OwnerDashboardView extends GetView<OwnerDashboardController> {
                         style: TextStyle(
                           fontFamily: 'Georgia',
                           fontFamilyFallback: ['Times New Roman', 'serif'],
-                          fontSize: 20,
+                          fontSize: AppFontSizes.titleLarge,
                           fontWeight: FontWeight.w700,
                           color: AppColorConstants.espresso,
                         ),
@@ -86,7 +87,7 @@ class OwnerDashboardView extends GetView<OwnerDashboardController> {
                     Text(
                       '${dashboard.onFloorCount} of ${dashboard.staff.length} on floor',
                       style: const TextStyle(
-                        fontSize: 12.5,
+                        fontSize: AppFontSizes.subtitle,
                         color: AppColorConstants.mutedBrown,
                       ),
                     ),
@@ -104,7 +105,7 @@ class OwnerDashboardView extends GetView<OwnerDashboardController> {
                   style: TextStyle(
                     fontFamily: 'Georgia',
                     fontFamilyFallback: ['Times New Roman', 'serif'],
-                    fontSize: 20,
+                    fontSize: AppFontSizes.titleLarge,
                     fontWeight: FontWeight.w700,
                     color: AppColorConstants.espresso,
                   ),

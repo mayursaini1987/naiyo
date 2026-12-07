@@ -3,6 +3,7 @@ import 'package:get/get.dart';
 import 'package:naiyo/core/constants/app_color_constants.dart';
 import 'package:naiyo/core/widgets/primary_button.dart';
 import 'package:naiyo/features/shared/auth/presentation/controllers/auth_controller.dart';
+import 'package:naiyo/core/constants/app_font_sizes.dart';
 
 /// Requests notification and location permissions during onboarding.
 class PermissionsView extends GetView<AuthController> {
@@ -101,14 +102,14 @@ class _PermissionCard extends StatelessWidget {
                   title,
                   style: const TextStyle(
                     fontWeight: FontWeight.w700,
-                    fontSize: 15,
+                    fontSize: AppFontSizes.bodyLarge,
                   ),
                 ),
                 const SizedBox(height: 4),
                 Text(
                   subtitle,
                   style: const TextStyle(
-                    fontSize: 13,
+                    fontSize: AppFontSizes.label,
                     color: AppColorConstants.textSecondary,
                   ),
                 ),

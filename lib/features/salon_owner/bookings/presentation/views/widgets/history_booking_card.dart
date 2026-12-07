@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:naiyo/core/constants/app_color_constants.dart';
 import 'package:naiyo/features/salon_owner/bookings/data/models/owner_booking.dart';
+import 'package:naiyo/core/constants/app_font_sizes.dart';
 
 /// Card displaying completed or cancelled bookings with time, barber, price, and edit option.
 class HistoryBookingCard extends StatelessWidget {
@@ -34,7 +35,7 @@ class HistoryBookingCard extends StatelessWidget {
                     Text(
                       booking.timeLabel,
                       style: const TextStyle(
-                        fontSize: 12.5,
+                        fontSize: AppFontSizes.subtitle,
                         color: AppColorConstants.mutedBrown,
                       ),
                     ),
@@ -42,7 +43,7 @@ class HistoryBookingCard extends StatelessWidget {
                     Text(
                       booking.customerName,
                       style: const TextStyle(
-                        fontSize: 17,
+                        fontSize: AppFontSizes.titleSmall,
                         fontWeight: FontWeight.w700,
                         color: AppColorConstants.espresso,
                       ),
@@ -51,7 +52,7 @@ class HistoryBookingCard extends StatelessWidget {
                     Text(
                       '${booking.serviceName} · ${booking.barberName}',
                       style: const TextStyle(
-                        fontSize: 13,
+                        fontSize: AppFontSizes.label,
                         color: AppColorConstants.mutedBrown,
                       ),
                     ),
@@ -62,7 +63,7 @@ class HistoryBookingCard extends StatelessWidget {
               Text(
                 '\$${booking.price.toStringAsFixed(0)}',
                 style: const TextStyle(
-                  fontSize: 17,
+                  fontSize: AppFontSizes.titleSmall,
                   fontWeight: FontWeight.w700,
                   color: AppColorConstants.espresso,
                 ),
@@ -78,7 +79,7 @@ class HistoryBookingCard extends StatelessWidget {
                 child: Text(
                   booking.cancelReason ?? '${booking.bookingCode} · Completed',
                   style: TextStyle(
-                    fontSize: 12.5,
+                    fontSize: AppFontSizes.subtitle,
                     fontWeight: FontWeight.w600,
                     color: booking.cancelReason != null
                         ? AppColorConstants.error

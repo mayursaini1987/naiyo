@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:naiyo/core/constants/app_color_constants.dart';
 import 'package:naiyo/features/salon_owner/registration/data/repository/owner_registration_repository_impl.dart';
+import 'package:naiyo/core/constants/app_font_sizes.dart';
 
 /// Bottom sheet allowing the salon owner to toggle offered services before verification completes.
 class EditServicesSheet extends StatefulWidget {
@@ -40,7 +41,7 @@ class _EditServicesSheetState extends State<EditServicesSheet> {
               style: TextStyle(
                 fontFamily: 'Georgia',
                 fontFamilyFallback: ['Times New Roman', 'serif'],
-                fontSize: 20,
+                fontSize: AppFontSizes.titleLarge,
                 fontWeight: FontWeight.w700,
                 color: AppColorConstants.espresso,
               ),

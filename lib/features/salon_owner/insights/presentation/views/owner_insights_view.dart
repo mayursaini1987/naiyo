@@ -6,6 +6,7 @@ import 'package:naiyo/features/salon_owner/insights/presentation/views/widgets/b
 import 'package:naiyo/features/salon_owner/insights/presentation/views/widgets/insights_kpi_row.dart';
 import 'package:naiyo/features/salon_owner/insights/presentation/views/widgets/insights_period_tabs.dart';
 import 'package:naiyo/features/salon_owner/insights/presentation/views/widgets/insights_suggestions_section.dart';
+import 'package:naiyo/core/constants/app_font_sizes.dart';
 
 /// Salon Owner Insights tab presenting Daily/Weekly/Monthly stats and Membership/Ads suggestions.
 class OwnerInsightsView extends GetView<OwnerInsightsController> {
@@ -47,7 +48,7 @@ class OwnerInsightsView extends GetView<OwnerInsightsController> {
                           style: TextStyle(
                             fontFamily: 'Georgia',
                             fontFamilyFallback: ['Times New Roman', 'serif'],
-                            fontSize: 26,
+                            fontSize: AppFontSizes.pageTitle,
                             fontWeight: FontWeight.w700,
                             color: AppColorConstants.espresso,
                           ),
@@ -56,7 +57,7 @@ class OwnerInsightsView extends GetView<OwnerInsightsController> {
                         Text(
                           'Performance & local ranking',
                           style: TextStyle(
-                            fontSize: 12.5,
+                            fontSize: AppFontSizes.subtitle,
                             color: AppColorConstants.mutedBrown,
                           ),
                         ),
@@ -85,7 +86,7 @@ class OwnerInsightsView extends GetView<OwnerInsightsController> {
                         Text(
                           insights.rankingBadge,
                           style: const TextStyle(
-                            fontSize: 11.5,
+                            fontSize: AppFontSizes.micro,
                             fontWeight: FontWeight.w700,
                             color: AppColorConstants.verifiedGreen,
                           ),

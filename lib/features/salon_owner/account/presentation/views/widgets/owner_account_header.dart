@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:naiyo/core/constants/app_color_constants.dart';
 import 'package:naiyo/features/salon_owner/account/data/models/owner_account.dart';
+import 'package:naiyo/core/constants/app_font_sizes.dart';
 
 /// Top profile row showing owner avatar initial, name, phone, and Edit pill button.
 class OwnerAccountHeader extends StatelessWidget {
@@ -28,7 +29,7 @@ class OwnerAccountHeader extends StatelessWidget {
           child: Text(
             account.initial,
             style: const TextStyle(
-              fontSize: 17,
+              fontSize: AppFontSizes.titleSmall,
               fontWeight: FontWeight.w700,
               color: AppColorConstants.white,
             ),
@@ -46,7 +47,7 @@ class OwnerAccountHeader extends StatelessWidget {
                 style: const TextStyle(
                   fontFamily: 'Georgia',
                   fontFamilyFallback: ['Times New Roman', 'serif'],
-                  fontSize: 19,
+                  fontSize: AppFontSizes.titleLarge,
                   fontWeight: FontWeight.w700,
                   color: AppColorConstants.espresso,
                 ),
@@ -57,7 +58,7 @@ class OwnerAccountHeader extends StatelessWidget {
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: const TextStyle(
-                  fontSize: 12.5,
+                  fontSize: AppFontSizes.subtitle,
                   color: AppColorConstants.mutedBrown,
                 ),
               ),
@@ -76,7 +77,7 @@ class OwnerAccountHeader extends StatelessWidget {
               child: Text(
                 'Edit',
                 style: TextStyle(
-                  fontSize: 13,
+                  fontSize: AppFontSizes.label,
                   fontWeight: FontWeight.w600,
                   color: AppColorConstants.espresso,
                 ),

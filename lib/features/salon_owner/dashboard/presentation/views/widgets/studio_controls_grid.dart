@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:naiyo/core/constants/app_color_constants.dart';
 import 'package:naiyo/features/salon_owner/dashboard/data/models/owner_dashboard.dart';
+import 'package:naiyo/core/constants/app_font_sizes.dart';
 
 /// 2x2 grid of Studio Controls: Edit Services, Service Score, Add Staff, and Verification.
 class StudioControlsGrid extends StatelessWidget {
@@ -47,7 +48,7 @@ class StudioControlsGrid extends StatelessWidget {
                 trailing: Text(
                   '${dashboard.serviceScorePercent}%',
                   style: const TextStyle(
-                    fontSize: 14,
+                    fontSize: AppFontSizes.body,
                     fontWeight: FontWeight.w700,
                     color: AppColorConstants.verifiedGreen,
                   ),
@@ -85,7 +86,7 @@ class StudioControlsGrid extends StatelessWidget {
                 trailing: Text(
                   dashboard.isVerificationDone ? 'Done' : 'Pending',
                   style: TextStyle(
-                    fontSize: 12.5,
+                    fontSize: AppFontSizes.subtitle,
                     fontWeight: FontWeight.w700,
                     color: dashboard.isVerificationDone
                         ? AppColorConstants.verifiedGreen
@@ -147,7 +148,7 @@ class _ControlTile extends StatelessWidget {
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: const TextStyle(
-                  fontSize: 15,
+                  fontSize: AppFontSizes.bodyLarge,
                   fontWeight: FontWeight.w700,
                   color: AppColorConstants.espresso,
                 ),
@@ -158,7 +159,7 @@ class _ControlTile extends StatelessWidget {
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: const TextStyle(
-                  fontSize: 12,
+                  fontSize: AppFontSizes.caption,
                   color: AppColorConstants.mutedBrown,
                 ),
               ),

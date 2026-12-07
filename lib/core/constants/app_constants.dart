@@ -10,5 +10,6 @@ abstract final class AppConstants {
   static const String keyOnboardingComplete = 'onboarding_complete';
   static const String keyUserId = 'user_id';
   static const String keyUserName = 'user_name';
+  static const String keyUserEmail = 'user_email';
   static const String keyUserPhone = 'user_phone';
 }

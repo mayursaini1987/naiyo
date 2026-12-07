@@ -5,6 +5,7 @@ import 'package:naiyo/core/constants/app_color_constants.dart';
 import 'package:naiyo/features/customer/home/presentation/views/customer_home_view.dart';
 import 'package:naiyo/features/customer/rewards/presentation/views/customer_rewards_view.dart';
 import 'package:naiyo/features/customer/shell/presentation/controllers/customer_shell_controller.dart';
+import 'package:naiyo/core/constants/app_font_sizes.dart';
 
 /// Root customer shell with Home, Reward, Booking, and Profile tabs.
 class CustomerShellView extends GetView<CustomerShellController> {
@@ -43,11 +44,11 @@ class CustomerShellView extends GetView<CustomerShellController> {
             selectedItemColor: AppColorConstants.espresso,
             unselectedItemColor: AppColorConstants.mutedBrown,
             selectedLabelStyle: const TextStyle(
-              fontSize: 11.5,
+              fontSize: AppFontSizes.micro,
               fontWeight: FontWeight.w700,
             ),
             unselectedLabelStyle: const TextStyle(
-              fontSize: 11.5,
+              fontSize: AppFontSizes.micro,
               fontWeight: FontWeight.w500,
             ),
             items: const [
@@ -93,7 +94,7 @@ class _CustomerBookingsHubTab extends StatelessWidget {
             style: TextStyle(
               fontFamily: 'Georgia',
               fontFamilyFallback: ['Times New Roman', 'serif'],
-              fontSize: 26,
+              fontSize: AppFontSizes.pageTitle,
               fontWeight: FontWeight.w700,
               color: AppColorConstants.espresso,
             ),
@@ -101,7 +102,7 @@ class _CustomerBookingsHubTab extends StatelessWidget {
           const SizedBox(height: 4),
           const Text(
             'Manage appointments & live chair sessions',
-            style: TextStyle(fontSize: 13, color: AppColorConstants.mutedBrown),
+            style: TextStyle(fontSize: AppFontSizes.label, color: AppColorConstants.mutedBrown),
           ),
           const SizedBox(height: 18),
           _HubActionCard(
@@ -143,7 +144,7 @@ class _CustomerProfileHubTab extends StatelessWidget {
             style: TextStyle(
               fontFamily: 'Georgia',
               fontFamilyFallback: ['Times New Roman', 'serif'],
-              fontSize: 26,
+              fontSize: AppFontSizes.pageTitle,
               fontWeight: FontWeight.w700,
               color: AppColorConstants.espresso,
             ),
@@ -224,7 +225,7 @@ class _HubActionCard extends StatelessWidget {
                     Text(
                       title,
                       style: const TextStyle(
-                        fontSize: 15,
+                        fontSize: AppFontSizes.bodyLarge,
                         fontWeight: FontWeight.w700,
                         color: AppColorConstants.espresso,
                       ),
@@ -233,7 +234,7 @@ class _HubActionCard extends StatelessWidget {
                     Text(
                       subtitle,
                       style: const TextStyle(
-                        fontSize: 12.5,
+                        fontSize: AppFontSizes.subtitle,
                         color: AppColorConstants.mutedBrown,
                       ),
                     ),

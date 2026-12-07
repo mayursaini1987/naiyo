@@ -7,6 +7,7 @@ import 'package:naiyo/features/salon_owner/registration/presentation/views/widge
 import 'package:naiyo/features/salon_owner/registration/presentation/views/widgets/selected_services_summary_card.dart';
 import 'package:naiyo/features/salon_owner/registration/presentation/views/widgets/verification_status_card.dart';
 import 'package:naiyo/features/salon_owner/registration/presentation/views/widgets/verification_tracker_card.dart';
+import 'package:naiyo/core/constants/app_font_sizes.dart';
 
 /// Studio Verification screen tracking the 4-stage 24-hour onboarding verification flow.
 class OwnerRegistrationView extends GetView<OwnerRegistrationController> {
@@ -73,7 +74,7 @@ class OwnerRegistrationView extends GetView<OwnerRegistrationController> {
                             style: TextStyle(
                               fontFamily: 'Georgia',
                               fontFamilyFallback: ['Times New Roman', 'serif'],
-                              fontSize: 19,
+                              fontSize: AppFontSizes.titleLarge,
                               fontWeight: FontWeight.w700,
                               color: AppColorConstants.espresso,
                             ),
@@ -82,7 +83,7 @@ class OwnerRegistrationView extends GetView<OwnerRegistrationController> {
                           Text(
                             'Completed within 24 hours',
                             style: TextStyle(
-                              fontSize: 12.5,
+                              fontSize: AppFontSizes.subtitle,
                               color: AppColorConstants.mutedBrown,
                             ),
                           ),
@@ -104,7 +105,7 @@ class OwnerRegistrationView extends GetView<OwnerRegistrationController> {
                       style: TextStyle(
                         fontFamily: 'Georgia',
                         fontFamilyFallback: ['Times New Roman', 'serif'],
-                        fontSize: 20,
+                        fontSize: AppFontSizes.titleLarge,
                         fontWeight: FontWeight.w700,
                         color: AppColorConstants.espresso,
                       ),

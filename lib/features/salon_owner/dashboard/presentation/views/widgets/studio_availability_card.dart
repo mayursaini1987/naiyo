@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:naiyo/core/constants/app_color_constants.dart';
+import 'package:naiyo/core/constants/app_font_sizes.dart';
 
 /// Card with ON/OFF toggle controlling whether the studio is accepting bookings.
 class StudioAvailabilityCard extends StatelessWidget {
@@ -33,7 +34,7 @@ class StudioAvailabilityCard extends StatelessWidget {
                 Text(
                   isAcceptingBookings ? 'Studio Online' : 'Studio Offline',
                   style: TextStyle(
-                    fontSize: 12,
+                    fontSize: AppFontSizes.caption,
                     fontWeight: FontWeight.w600,
                     color: isAcceptingBookings
                         ? AppColorConstants.verifiedGreen
@@ -46,7 +47,7 @@ class StudioAvailabilityCard extends StatelessWidget {
                       ? 'Accepting Bookings'
                       : 'Bookings Paused',
                   style: const TextStyle(
-                    fontSize: 18,
+                    fontSize: AppFontSizes.title,
                     fontWeight: FontWeight.w700,
                     color: AppColorConstants.espresso,
                   ),
@@ -57,7 +58,7 @@ class StudioAvailabilityCard extends StatelessWidget {
                       ? '$activeChairsCount chairs active · Next slot $nextSlot'
                       : 'Toggle on to receive new bookings',
                   style: const TextStyle(
-                    fontSize: 12.5,
+                    fontSize: AppFontSizes.subtitle,
                     color: AppColorConstants.mutedBrown,
                   ),
                 ),

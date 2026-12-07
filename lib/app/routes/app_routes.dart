@@ -2,7 +2,11 @@
 abstract final class AppRoutes {
   // Shared
   static const String splash = '/';
+  static const String landing = '/landing';
   static const String login = '/auth/login';
+  static const String signUp = '/auth/signup';
+  static const String verifyCode = '/auth/verify-code';
+  static const String newPassword = '/auth/new-password';
   static const String permissions = '/auth/permissions';
   static const String userDetails = '/auth/details';
   static const String notifications = '/notifications';

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:naiyo/core/constants/app_color_constants.dart';
+import 'package:naiyo/core/constants/app_font_sizes.dart';
 
 /// Header displaying Verified Studio badge, studio name, notifications bell, and owner avatar (P).
 class OwnerHeaderBar extends StatelessWidget {
@@ -51,7 +52,7 @@ class OwnerHeaderBar extends StatelessWidget {
                       Text(
                         'Verified Studio',
                         style: TextStyle(
-                          fontSize: 11.5,
+                          fontSize: AppFontSizes.micro,
                           fontWeight: FontWeight.w600,
                           color: AppColorConstants.verifiedGreen,
                         ),
@@ -68,7 +69,7 @@ class OwnerHeaderBar extends StatelessWidget {
                 style: const TextStyle(
                   fontFamily: 'Georgia',
                   fontFamilyFallback: ['Times New Roman', 'serif'],
-                  fontSize: 26,
+                  fontSize: AppFontSizes.pageTitle,
                   fontWeight: FontWeight.w700,
                   color: AppColorConstants.espresso,
                 ),
@@ -126,7 +127,7 @@ class OwnerHeaderBar extends StatelessWidget {
                 child: Text(
                   ownerInitial,
                   style: const TextStyle(
-                    fontSize: 15,
+                    fontSize: AppFontSizes.bodyLarge,
                     fontWeight: FontWeight.w700,
                     color: AppColorConstants.white,
                   ),

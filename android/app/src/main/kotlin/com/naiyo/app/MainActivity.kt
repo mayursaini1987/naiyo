@@ -1,4 +1,4 @@
-package com.example.naiyo
+package com.naiyo.app
 
 import io.flutter.embedding.android.FlutterActivity
 

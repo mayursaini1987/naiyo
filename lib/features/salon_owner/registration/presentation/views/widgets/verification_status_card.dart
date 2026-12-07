@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:naiyo/core/constants/app_color_constants.dart';
 import 'package:naiyo/features/salon_owner/registration/data/models/studio_verification_status.dart';
+import 'package:naiyo/core/constants/app_font_sizes.dart';
 
 /// Summary card highlighting current verification step, studio name, and remaining SLA time.
 class VerificationStatusCard extends StatelessWidget {
@@ -28,7 +29,7 @@ class VerificationStatusCard extends StatelessWidget {
                 Text(
                   'In Review · Step ${status.currentStep} of ${status.totalSteps}',
                   style: const TextStyle(
-                    fontSize: 12,
+                    fontSize: AppFontSizes.caption,
                     fontWeight: FontWeight.w600,
                     color: AppColorConstants.verifiedGreen,
                   ),
@@ -39,7 +40,7 @@ class VerificationStatusCard extends StatelessWidget {
                   style: const TextStyle(
                     fontFamily: 'Georgia',
                     fontFamilyFallback: ['Times New Roman', 'serif'],
-                    fontSize: 20,
+                    fontSize: AppFontSizes.titleLarge,
                     fontWeight: FontWeight.w700,
                     color: AppColorConstants.espresso,
                   ),
@@ -48,7 +49,7 @@ class VerificationStatusCard extends StatelessWidget {
                 Text(
                   'Estimated completion: ${status.estimatedRemaining}',
                   style: const TextStyle(
-                    fontSize: 12.5,
+                    fontSize: AppFontSizes.subtitle,
                     color: AppColorConstants.mutedBrown,
                   ),
                 ),

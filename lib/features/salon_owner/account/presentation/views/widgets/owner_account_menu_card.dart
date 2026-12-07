@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:naiyo/core/constants/app_color_constants.dart';
+import 'package:naiyo/core/constants/app_font_sizes.dart';
 
 /// Grouped list card for Partner Membership, Refer & Earn, Add Shop, and Help & Policies.
 class OwnerAccountMenuCard extends StatelessWidget {
@@ -89,7 +90,7 @@ class _MenuRow extends StatelessWidget {
                   Text(
                     title,
                     style: const TextStyle(
-                      fontSize: 15,
+                      fontSize: AppFontSizes.bodyLarge,
                       fontWeight: FontWeight.w700,
                       color: AppColorConstants.espresso,
                     ),
@@ -98,7 +99,7 @@ class _MenuRow extends StatelessWidget {
                   Text(
                     subtitle,
                     style: const TextStyle(
-                      fontSize: 12.5,
+                      fontSize: AppFontSizes.subtitle,
                       color: AppColorConstants.mutedBrown,
                     ),
                   ),

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:naiyo/core/constants/app_color_constants.dart';
 import 'package:naiyo/features/customer/booking/data/models/booking_date_option.dart';
+import 'package:naiyo/core/constants/app_font_sizes.dart';
 
 /// Date and time slot selector pills for Section 2 of the booking flow.
 class DateTimeSelector extends StatelessWidget {
@@ -54,7 +55,7 @@ class DateTimeSelector extends StatelessWidget {
                         Text(
                           date.topLabel,
                           style: TextStyle(
-                            fontSize: 11.5,
+                            fontSize: AppFontSizes.micro,
                             fontWeight: FontWeight.w500,
                             color: isSelected
                                 ? AppColorConstants.white70
@@ -65,7 +66,7 @@ class DateTimeSelector extends StatelessWidget {
                         Text(
                           date.dateLabel,
                           style: TextStyle(
-                            fontSize: 13.5,
+                            fontSize: AppFontSizes.label,
                             fontWeight: FontWeight.w700,
                             color:
                                 isSelected ? AppColorConstants.white : AppColorConstants.espresso,
@@ -106,7 +107,7 @@ class DateTimeSelector extends StatelessWidget {
                     child: Text(
                       slot,
                       style: TextStyle(
-                        fontSize: 13,
+                        fontSize: AppFontSizes.label,
                         fontWeight: FontWeight.w600,
                         color: isSelected ? AppColorConstants.white : AppColorConstants.espresso,
                       ),

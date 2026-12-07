@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:naiyo/core/constants/app_color_constants.dart';
+import 'package:naiyo/core/constants/app_font_sizes.dart';
 
 /// Card displaying the barber check-in & session-end QR code and booking ID.
 class SessionQrCard extends StatelessWidget {
@@ -28,7 +29,7 @@ class SessionQrCard extends StatelessWidget {
             style: TextStyle(
               fontFamily: 'Georgia',
               fontFamilyFallback: ['Times New Roman', 'serif'],
-              fontSize: 19,
+              fontSize: AppFontSizes.titleLarge,
               fontWeight: FontWeight.w700,
               color: AppColorConstants.espresso,
             ),
@@ -38,7 +39,7 @@ class SessionQrCard extends StatelessWidget {
             'Barber scans to start and close your timed session',
             textAlign: TextAlign.center,
             style: TextStyle(
-              fontSize: 12.5,
+              fontSize: AppFontSizes.subtitle,
               color: AppColorConstants.mutedBrown,
               height: 1.35,
             ),
@@ -67,7 +68,7 @@ class SessionQrCard extends StatelessWidget {
           Text(
             'BOOKING ID: $bookingId',
             style: const TextStyle(
-              fontSize: 11.5,
+              fontSize: AppFontSizes.micro,
               fontWeight: FontWeight.w700,
               letterSpacing: 1.2,
               color: AppColorConstants.espresso,

@@ -7,6 +7,7 @@ import 'package:naiyo/features/customer/booking/presentation/views/widgets/booki
 import 'package:naiyo/features/customer/booking/presentation/views/widgets/date_time_selector.dart';
 import 'package:naiyo/features/customer/booking/presentation/views/widgets/price_breakdown_card.dart';
 import 'package:naiyo/features/customer/booking/presentation/views/widgets/service_option_card.dart';
+import 'package:naiyo/core/constants/app_font_sizes.dart';
 
 /// Book Now screen matching the transparent service, slot, barber, and upfront checkout flow.
 class CustomerBookingView extends GetView<CustomerBookingController> {
@@ -139,7 +140,7 @@ class CustomerBookingView extends GetView<CustomerBookingController> {
                       : Text(
                           'Pay \$${controller.totalUpfront.toStringAsFixed(2)} & Get QR Ticket',
                           style: const TextStyle(
-                            fontSize: 15,
+                            fontSize: AppFontSizes.bodyLarge,
                             fontWeight: FontWeight.w600,
                           ),
                         ),
@@ -165,7 +166,7 @@ class _SectionTitle extends StatelessWidget {
       style: const TextStyle(
         fontFamily: 'Georgia',
         fontFamilyFallback: ['Times New Roman', 'serif'],
-        fontSize: 19,
+        fontSize: AppFontSizes.titleLarge,
         fontWeight: FontWeight.w700,
         color: AppColorConstants.espresso,
       ),

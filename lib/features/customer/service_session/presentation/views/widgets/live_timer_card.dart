@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:naiyo/core/constants/app_color_constants.dart';
 import 'package:naiyo/features/customer/service_session/data/models/service_session.dart';
+import 'package:naiyo/core/constants/app_font_sizes.dart';
 
 /// Live synchronized timer card showing remaining chair time, progress, and barber info.
 class LiveTimerCard extends StatelessWidget {
@@ -31,7 +32,7 @@ class LiveTimerCard extends StatelessWidget {
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
-                    fontSize: 12,
+                    fontSize: AppFontSizes.caption,
                     fontWeight: FontWeight.w600,
                     color: AppColorConstants.verifiedGreen,
                   ),
@@ -41,7 +42,7 @@ class LiveTimerCard extends StatelessWidget {
               Text(
                 '${session.totalMinutes} min total',
                 style: const TextStyle(
-                  fontSize: 12,
+                  fontSize: AppFontSizes.caption,
                   color: AppColorConstants.mutedBrown,
                 ),
               ),
@@ -51,7 +52,7 @@ class LiveTimerCard extends StatelessWidget {
           Text(
             formattedTime,
             style: const TextStyle(
-              fontSize: 36,
+              fontSize: AppFontSizes.displayMedium,
               fontWeight: FontWeight.w800,
               letterSpacing: 1.5,
               color: AppColorConstants.espresso,
@@ -63,7 +64,7 @@ class LiveTimerCard extends StatelessWidget {
             '${session.serviceName} · ${session.chairLabel}',
             textAlign: TextAlign.center,
             style: const TextStyle(
-              fontSize: 13,
+              fontSize: AppFontSizes.label,
               color: AppColorConstants.mutedBrown,
             ),
           ),
@@ -100,7 +101,7 @@ class LiveTimerCard extends StatelessWidget {
                     Text(
                       session.barberName,
                       style: const TextStyle(
-                        fontSize: 14,
+                        fontSize: AppFontSizes.body,
                         fontWeight: FontWeight.w700,
                         color: AppColorConstants.espresso,
                       ),
@@ -109,7 +110,7 @@ class LiveTimerCard extends StatelessWidget {
                     Text(
                       session.studioName,
                       style: const TextStyle(
-                        fontSize: 12,
+                        fontSize: AppFontSizes.caption,
                         color: AppColorConstants.mutedBrown,
                       ),
                     ),
@@ -120,7 +121,7 @@ class LiveTimerCard extends StatelessWidget {
               Text(
                 'Paid \$${session.paidAmount.toStringAsFixed(0)}',
                 style: const TextStyle(
-                  fontSize: 13.5,
+                  fontSize: AppFontSizes.label,
                   fontWeight: FontWeight.w700,
                   color: AppColorConstants.verifiedGreen,
                 ),
