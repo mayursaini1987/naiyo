@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:naiyo/core/theme/app_colors.dart';
+import 'package:naiyo/core/constants/app_color_constants.dart';
 
 /// Header row for Naiyo Rewards with wallet coins badge.
 class RewardsHeaderRow extends StatelessWidget {
@@ -28,7 +28,7 @@ class RewardsHeaderRow extends StatelessWidget {
                   fontFamilyFallback: ['Times New Roman', 'serif'],
                   fontSize: 21,
                   fontWeight: FontWeight.w700,
-                  color: AppColors.espresso,
+                  color: AppColorConstants.espresso,
                 ),
               ),
               SizedBox(height: 2),
@@ -36,7 +36,7 @@ class RewardsHeaderRow extends StatelessWidget {
                 'Earn wallet coins on every session',
                 style: TextStyle(
                   fontSize: 12.5,
-                  color: AppColors.mutedBrown,
+                  color: AppColorConstants.mutedBrown,
                 ),
               ),
             ],
@@ -46,7 +46,7 @@ class RewardsHeaderRow extends StatelessWidget {
         Container(
           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
           decoration: BoxDecoration(
-            color: AppColors.surface,
+            color: AppColorConstants.cardSurface,
             borderRadius: BorderRadius.circular(20),
           ),
           child: Row(
@@ -56,7 +56,7 @@ class RewardsHeaderRow extends StatelessWidget {
                 width: 14,
                 height: 14,
                 decoration: const BoxDecoration(
-                  color: AppColors.verifiedGreen,
+                  color: AppColorConstants.verifiedGreen,
                   shape: BoxShape.circle,
                 ),
               ),
@@ -66,7 +66,7 @@ class RewardsHeaderRow extends StatelessWidget {
                 style: const TextStyle(
                   fontSize: 12.5,
                   fontWeight: FontWeight.w700,
-                  color: AppColors.espresso,
+                  color: AppColorConstants.espresso,
                 ),
               ),
             ],

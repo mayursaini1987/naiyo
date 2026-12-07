@@ -16,9 +16,7 @@ import 'package:naiyo/features/shared/auth/presentation/views/login_view.dart';
 import 'package:naiyo/features/shared/auth/presentation/views/permissions_view.dart';
 import 'package:naiyo/features/shared/auth/presentation/views/user_details_view.dart';
 import 'package:naiyo/features/shared/splash/presentation/bindings/splash_binding.dart';
-import 'package:naiyo/features/shared/splash/presentation/bindings/welcome_binding.dart';
 import 'package:naiyo/features/shared/splash/presentation/views/splash_view.dart';
-import 'package:naiyo/features/shared/splash/presentation/views/welcome_view.dart';
 
 /// Registers all GetX pages and feature bindings for NAIYO.
 abstract final class AppPages {
@@ -27,11 +25,6 @@ abstract final class AppPages {
       name: AppRoutes.splash,
       page: SplashView.new,
       binding: SplashBinding(),
-    ),
-    GetPage(
-      name: AppRoutes.welcome,
-      page: WelcomeView.new,
-      binding: WelcomeBinding(),
     ),
     GetPage(
       name: AppRoutes.login,

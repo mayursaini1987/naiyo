@@ -24,12 +24,12 @@ void main() {
       );
     });
 
-    test('returns welcome when no auth token is cached', () async {
+    test('returns login when no auth token is cached', () async {
       final result = await splashRepository.checkSessionStatus();
       expect(result.isSuccess, isTrue);
       result.fold(
         onFailure: (f) => fail(f.message),
-        onSuccess: (dest) => expect(dest, SessionDestination.welcome),
+        onSuccess: (dest) => expect(dest, SessionDestination.login),
       );
     });
 

@@ -1,7 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
-import 'package:naiyo/core/theme/app_colors.dart';
+import 'package:naiyo/core/constants/app_color_constants.dart';
 import 'package:naiyo/features/salon_owner/insights/data/models/booking_bar_point.dart';
 
 /// Rounded bar chart card displaying bookings across the selected reporting window.
@@ -27,7 +27,7 @@ class BookingsBarChartCard extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(
-        color: AppColors.surface,
+        color: AppColorConstants.cardSurface,
         borderRadius: BorderRadius.circular(24),
       ),
       child: Column(
@@ -43,7 +43,7 @@ class BookingsBarChartCard extends StatelessWidget {
                   style: const TextStyle(
                     fontSize: 15.5,
                     fontWeight: FontWeight.w700,
-                    color: AppColors.espresso,
+                    color: AppColorConstants.espresso,
                   ),
                 ),
               ),
@@ -52,7 +52,7 @@ class BookingsBarChartCard extends StatelessWidget {
                 dateRangeLabel,
                 style: const TextStyle(
                   fontSize: 12.5,
-                  color: AppColors.mutedBrown,
+                  color: AppColorConstants.mutedBrown,
                 ),
               ),
             ],
@@ -66,13 +66,13 @@ class BookingsBarChartCard extends StatelessWidget {
                 final ratio = (point.value / maxValue).clamp(0.15, 1.0);
                 final barHeight = 104 * ratio;
                 final barColor = switch (point.highlight) {
-                  BarHighlight.regular => const Color(0xFFDFD0C2),
-                  BarHighlight.peak => AppColors.espresso,
-                  BarHighlight.current => AppColors.verifiedGreen,
+                  BarHighlight.regular => AppColorConstants.barRegular,
+                  BarHighlight.peak => AppColorConstants.espresso,
+                  BarHighlight.current => AppColorConstants.verifiedGreen,
                 };
                 final labelColor = point.highlight == BarHighlight.current
-                    ? AppColors.verifiedGreen
-                    : AppColors.mutedBrown;
+                    ? AppColorConstants.verifiedGreen
+                    : AppColorConstants.mutedBrown;
 
                 return Expanded(
                   child: Padding(

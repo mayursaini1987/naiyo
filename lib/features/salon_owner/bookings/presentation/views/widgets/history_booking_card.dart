@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:naiyo/core/theme/app_colors.dart';
+import 'package:naiyo/core/constants/app_color_constants.dart';
 import 'package:naiyo/features/salon_owner/bookings/data/models/owner_booking.dart';
 
 /// Card displaying completed or cancelled bookings with time, barber, price, and edit option.
@@ -18,7 +18,7 @@ class HistoryBookingCard extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(
-        color: AppColors.surface,
+        color: AppColorConstants.cardSurface,
         borderRadius: BorderRadius.circular(24),
       ),
       child: Column(
@@ -35,7 +35,7 @@ class HistoryBookingCard extends StatelessWidget {
                       booking.timeLabel,
                       style: const TextStyle(
                         fontSize: 12.5,
-                        color: AppColors.mutedBrown,
+                        color: AppColorConstants.mutedBrown,
                       ),
                     ),
                     const SizedBox(height: 4),
@@ -44,7 +44,7 @@ class HistoryBookingCard extends StatelessWidget {
                       style: const TextStyle(
                         fontSize: 17,
                         fontWeight: FontWeight.w700,
-                        color: AppColors.espresso,
+                        color: AppColorConstants.espresso,
                       ),
                     ),
                     const SizedBox(height: 2),
@@ -52,7 +52,7 @@ class HistoryBookingCard extends StatelessWidget {
                       '${booking.serviceName} · ${booking.barberName}',
                       style: const TextStyle(
                         fontSize: 13,
-                        color: AppColors.mutedBrown,
+                        color: AppColorConstants.mutedBrown,
                       ),
                     ),
                   ],
@@ -64,13 +64,13 @@ class HistoryBookingCard extends StatelessWidget {
                 style: const TextStyle(
                   fontSize: 17,
                   fontWeight: FontWeight.w700,
-                  color: AppColors.espresso,
+                  color: AppColorConstants.espresso,
                 ),
               ),
             ],
           ),
           const SizedBox(height: 12),
-          const Divider(height: 1, color: AppColors.dividerWarm),
+          const Divider(height: 1, color: AppColorConstants.dividerWarm),
           const SizedBox(height: 12),
           Row(
             children: [
@@ -81,8 +81,8 @@ class HistoryBookingCard extends StatelessWidget {
                     fontSize: 12.5,
                     fontWeight: FontWeight.w600,
                     color: booking.cancelReason != null
-                        ? AppColors.error
-                        : AppColors.verifiedGreen,
+                        ? AppColorConstants.error
+                        : AppColorConstants.verifiedGreen,
                   ),
                 ),
               ),
@@ -92,7 +92,7 @@ class HistoryBookingCard extends StatelessWidget {
                   icon: const Icon(Icons.edit_outlined, size: 16),
                   label: const Text('Edit'),
                   style: TextButton.styleFrom(
-                    foregroundColor: AppColors.espresso,
+                    foregroundColor: AppColorConstants.espresso,
                   ),
                 ),
             ],

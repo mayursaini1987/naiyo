@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:naiyo/core/theme/app_colors.dart';
+import 'package:naiyo/core/constants/app_color_constants.dart';
 
 /// Bottom sheet allowing the user to refine nearby studios by rating and availability.
 class StudioFilterSheet extends StatefulWidget {
@@ -49,7 +49,7 @@ class _StudioFilterSheetState extends State<StudioFilterSheet> {
                     fontFamilyFallback: ['Times New Roman', 'serif'],
                     fontSize: 20,
                     fontWeight: FontWeight.w700,
-                    color: AppColors.espresso,
+                    color: AppColorConstants.espresso,
                   ),
                 ),
                 const Spacer(),
@@ -67,7 +67,7 @@ class _StudioFilterSheetState extends State<StudioFilterSheet> {
               'Minimum Rating',
               style: TextStyle(
                 fontWeight: FontWeight.w600,
-                color: AppColors.espresso,
+                color: AppColorConstants.espresso,
               ),
             ),
             const SizedBox(height: 8),
@@ -90,7 +90,7 @@ class _StudioFilterSheetState extends State<StudioFilterSheet> {
                 'Open now only',
                 style: TextStyle(
                   fontWeight: FontWeight.w600,
-                  color: AppColors.espresso,
+                  color: AppColorConstants.espresso,
                 ),
               ),
               value: _onlyOpenNow,
@@ -103,8 +103,8 @@ class _StudioFilterSheetState extends State<StudioFilterSheet> {
                 Navigator.of(context).pop();
               },
               style: ElevatedButton.styleFrom(
-                backgroundColor: AppColors.espresso,
-                foregroundColor: Colors.white,
+                backgroundColor: AppColorConstants.espresso,
+                foregroundColor: AppColorConstants.white,
               ),
               child: const Text('Apply Filters'),
             ),

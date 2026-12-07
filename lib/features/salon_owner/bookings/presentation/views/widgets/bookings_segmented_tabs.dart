@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:naiyo/core/theme/app_colors.dart';
+import 'package:naiyo/core/constants/app_color_constants.dart';
 import 'package:naiyo/features/salon_owner/bookings/data/models/owner_booking_status.dart';
 
 /// Segmented pill tab selector for Upcoming, History, and Cancelled bookings.
@@ -20,7 +20,7 @@ class BookingsSegmentedTabs extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(4),
       decoration: BoxDecoration(
-        color: AppColors.surface,
+        color: AppColorConstants.cardSurface,
         borderRadius: BorderRadius.circular(28),
       ),
       child: Row(
@@ -41,7 +41,7 @@ class BookingsSegmentedTabs extends StatelessWidget {
                 alignment: Alignment.center,
                 padding: const EdgeInsets.symmetric(vertical: 11),
                 decoration: BoxDecoration(
-                  color: isSelected ? AppColors.espresso : Colors.transparent,
+                  color: isSelected ? AppColorConstants.espresso : AppColorConstants.transparent,
                   borderRadius: BorderRadius.circular(24),
                 ),
                 child: Text(
@@ -51,7 +51,7 @@ class BookingsSegmentedTabs extends StatelessWidget {
                   style: TextStyle(
                     fontSize: 13,
                     fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
-                    color: isSelected ? Colors.white : AppColors.mutedBrown,
+                    color: isSelected ? AppColorConstants.white : AppColorConstants.mutedBrown,
                   ),
                 ),
               ),

@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:naiyo/core/theme/app_colors.dart';
+import 'package:naiyo/core/constants/app_color_constants.dart';
 import 'package:naiyo/core/widgets/primary_button.dart';
 import 'package:naiyo/features/shared/auth/presentation/controllers/auth_controller.dart';
 
@@ -28,7 +28,7 @@ class PermissionsView extends GetView<AuthController> {
                 const SizedBox(height: 8),
                 const Text(
                   'Enable notifications for slot reminders and location access to find top-rated salons near you.',
-                  style: TextStyle(color: AppColors.textSecondary),
+                  style: TextStyle(color: AppColorConstants.textSecondary),
                 ),
                 const SizedBox(height: 24),
                 _PermissionCard(
@@ -80,17 +80,17 @@ class _PermissionCard extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: AppColors.surface,
+        color: AppColorConstants.cardSurface,
         borderRadius: BorderRadius.circular(16),
         border: Border.all(
-          color: granted ? AppColors.success : AppColors.border,
+          color: granted ? AppColorConstants.success : AppColorConstants.border,
         ),
       ),
       child: Row(
         children: [
           CircleAvatar(
-            backgroundColor: AppColors.accentSoft,
-            child: Icon(icon, color: AppColors.primary),
+            backgroundColor: AppColorConstants.accentSoft,
+            child: Icon(icon, color: AppColorConstants.primary),
           ),
           const SizedBox(width: 14),
           Expanded(
@@ -109,7 +109,7 @@ class _PermissionCard extends StatelessWidget {
                   subtitle,
                   style: const TextStyle(
                     fontSize: 13,
-                    color: AppColors.textSecondary,
+                    color: AppColorConstants.textSecondary,
                   ),
                 ),
               ],

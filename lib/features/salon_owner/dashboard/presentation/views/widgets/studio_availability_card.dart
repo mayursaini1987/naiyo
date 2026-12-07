@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:naiyo/core/theme/app_colors.dart';
+import 'package:naiyo/core/constants/app_color_constants.dart';
 
 /// Card with ON/OFF toggle controlling whether the studio is accepting bookings.
 class StudioAvailabilityCard extends StatelessWidget {
@@ -21,7 +21,7 @@ class StudioAvailabilityCard extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(
-        color: AppColors.surface,
+        color: AppColorConstants.cardSurface,
         borderRadius: BorderRadius.circular(24),
       ),
       child: Row(
@@ -36,8 +36,8 @@ class StudioAvailabilityCard extends StatelessWidget {
                     fontSize: 12,
                     fontWeight: FontWeight.w600,
                     color: isAcceptingBookings
-                        ? AppColors.verifiedGreen
-                        : AppColors.mutedBrown,
+                        ? AppColorConstants.verifiedGreen
+                        : AppColorConstants.mutedBrown,
                   ),
                 ),
                 const SizedBox(height: 3),
@@ -48,7 +48,7 @@ class StudioAvailabilityCard extends StatelessWidget {
                   style: const TextStyle(
                     fontSize: 18,
                     fontWeight: FontWeight.w700,
-                    color: AppColors.espresso,
+                    color: AppColorConstants.espresso,
                   ),
                 ),
                 const SizedBox(height: 3),
@@ -58,7 +58,7 @@ class StudioAvailabilityCard extends StatelessWidget {
                       : 'Toggle on to receive new bookings',
                   style: const TextStyle(
                     fontSize: 12.5,
-                    color: AppColors.mutedBrown,
+                    color: AppColorConstants.mutedBrown,
                   ),
                 ),
               ],
@@ -79,8 +79,8 @@ class StudioAvailabilityCard extends StatelessWidget {
                 padding: const EdgeInsets.all(3),
                 decoration: BoxDecoration(
                   color: isAcceptingBookings
-                      ? AppColors.verifiedGreen
-                      : AppColors.border,
+                      ? AppColorConstants.verifiedGreen
+                      : AppColorConstants.border,
                   borderRadius: BorderRadius.circular(20),
                 ),
                 child: AnimatedAlign(
@@ -92,7 +92,7 @@ class StudioAvailabilityCard extends StatelessWidget {
                     width: 26,
                     height: 26,
                     decoration: const BoxDecoration(
-                      color: Colors.white,
+                      color: AppColorConstants.white,
                       shape: BoxShape.circle,
                     ),
                   ),

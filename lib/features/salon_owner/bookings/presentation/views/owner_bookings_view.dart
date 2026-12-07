@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:naiyo/core/theme/app_colors.dart';
+import 'package:naiyo/core/constants/app_color_constants.dart';
 import 'package:naiyo/features/salon_owner/bookings/data/models/owner_booking.dart';
 import 'package:naiyo/features/salon_owner/bookings/data/models/owner_booking_status.dart';
 import 'package:naiyo/features/salon_owner/bookings/presentation/controllers/owner_bookings_controller.dart';
@@ -37,12 +37,12 @@ class _OwnerBookingsViewState extends State<OwnerBookingsView> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppColors.sandBackground,
+      backgroundColor: AppColorConstants.sandBackground,
       body: SafeArea(
         child: Obx(() {
           if (_controller.isLoading.value && _controller.bookings.isEmpty) {
             return const Center(
-              child: CircularProgressIndicator(color: AppColors.espresso),
+              child: CircularProgressIndicator(color: AppColorConstants.espresso),
             );
           }
 
@@ -63,7 +63,7 @@ class _OwnerBookingsViewState extends State<OwnerBookingsView> {
                             fontFamilyFallback: ['Times New Roman', 'serif'],
                             fontSize: 26,
                             fontWeight: FontWeight.w700,
-                            color: AppColors.espresso,
+                            color: AppColorConstants.espresso,
                           ),
                         ),
                         SizedBox(height: 2),
@@ -71,7 +71,7 @@ class _OwnerBookingsViewState extends State<OwnerBookingsView> {
                           'Scan client QR to sync chair timer',
                           style: TextStyle(
                             fontSize: 12.5,
-                            color: AppColors.mutedBrown,
+                            color: AppColorConstants.mutedBrown,
                           ),
                         ),
                       ],
@@ -83,8 +83,8 @@ class _OwnerBookingsViewState extends State<OwnerBookingsView> {
                     icon: const Icon(Icons.qr_code_scanner_rounded, size: 16),
                     label: const Text('Quick Scan'),
                     style: ElevatedButton.styleFrom(
-                      backgroundColor: AppColors.espresso,
-                      foregroundColor: Colors.white,
+                      backgroundColor: AppColorConstants.espresso,
+                      foregroundColor: AppColorConstants.white,
                       minimumSize: const Size(0, 40),
                       padding: const EdgeInsets.symmetric(
                         horizontal: 14,
@@ -147,7 +147,7 @@ class _OwnerBookingsViewState extends State<OwnerBookingsView> {
                 fontFamilyFallback: ['Times New Roman', 'serif'],
                 fontSize: 20,
                 fontWeight: FontWeight.w700,
-                color: AppColors.espresso,
+                color: AppColorConstants.espresso,
               ),
             ),
             const SizedBox(height: 12),
@@ -220,7 +220,7 @@ class _OwnerBookingsViewState extends State<OwnerBookingsView> {
   }) {
     showModalBottomSheet<void>(
       context: context,
-      backgroundColor: AppColors.surface,
+      backgroundColor: AppColorConstants.cardSurface,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
       ),
@@ -259,7 +259,7 @@ class _OwnerBookingsViewState extends State<OwnerBookingsView> {
     showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
-      backgroundColor: AppColors.surface,
+      backgroundColor: AppColorConstants.cardSurface,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
       ),
@@ -282,7 +282,7 @@ class _OwnerBookingsViewState extends State<OwnerBookingsView> {
                   fontFamilyFallback: ['Times New Roman', 'serif'],
                   fontSize: 19,
                   fontWeight: FontWeight.w700,
-                  color: AppColors.espresso,
+                  color: AppColorConstants.espresso,
                 ),
               ),
               const SizedBox(height: 14),
@@ -315,8 +315,8 @@ class _OwnerBookingsViewState extends State<OwnerBookingsView> {
                   if (sheetCtx.mounted) Navigator.of(sheetCtx).pop();
                 },
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: AppColors.espresso,
-                  foregroundColor: Colors.white,
+                  backgroundColor: AppColorConstants.espresso,
+                  foregroundColor: AppColorConstants.white,
                 ),
                 child: const Text('Save Changes'),
               ),
@@ -342,13 +342,13 @@ class _EmptyBookingsCard extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(24),
       decoration: BoxDecoration(
-        color: AppColors.surface,
+        color: AppColorConstants.cardSurface,
         borderRadius: BorderRadius.circular(24),
       ),
       child: Text(
         message,
         textAlign: TextAlign.center,
-        style: const TextStyle(color: AppColors.mutedBrown),
+        style: const TextStyle(color: AppColorConstants.mutedBrown),
       ),
     );
   }

@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:naiyo/core/theme/app_colors.dart';
+import 'package:naiyo/core/constants/app_color_constants.dart';
 import 'package:naiyo/features/customer/home/data/models/studio_category.dart';
 
 /// Horizontal scrollable grooming category chips.
@@ -32,7 +32,7 @@ class CategoryChipsRow extends StatelessWidget {
               duration: const Duration(milliseconds: 180),
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 9),
               decoration: BoxDecoration(
-                color: isSelected ? AppColors.espresso : AppColors.surface,
+                color: isSelected ? AppColorConstants.espresso : AppColorConstants.cardSurface,
                 borderRadius: BorderRadius.circular(22),
               ),
               child: Text(
@@ -40,7 +40,7 @@ class CategoryChipsRow extends StatelessWidget {
                 style: TextStyle(
                   fontSize: 12.5,
                   fontWeight: FontWeight.w600,
-                  color: isSelected ? Colors.white : AppColors.espresso,
+                  color: isSelected ? AppColorConstants.white : AppColorConstants.espresso,
                 ),
               ),
             ),

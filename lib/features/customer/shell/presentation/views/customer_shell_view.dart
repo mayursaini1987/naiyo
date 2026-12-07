@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:naiyo/app/routes/app_routes.dart';
-import 'package:naiyo/core/theme/app_colors.dart';
+import 'package:naiyo/core/constants/app_color_constants.dart';
 import 'package:naiyo/features/customer/home/presentation/views/customer_home_view.dart';
 import 'package:naiyo/features/customer/rewards/presentation/views/customer_rewards_view.dart';
 import 'package:naiyo/features/customer/shell/presentation/controllers/customer_shell_controller.dart';
@@ -15,7 +15,7 @@ class CustomerShellView extends GetView<CustomerShellController> {
     return Obx(() {
       final index = controller.currentIndex.value;
       return Scaffold(
-        backgroundColor: AppColors.sandBackground,
+        backgroundColor: AppColorConstants.sandBackground,
         body: IndexedStack(
           index: index,
           children: [
@@ -29,19 +29,19 @@ class CustomerShellView extends GetView<CustomerShellController> {
         ),
         bottomNavigationBar: Container(
           decoration: const BoxDecoration(
-            color: AppColors.surface,
+            color: AppColorConstants.cardSurface,
             border: Border(
-              top: BorderSide(color: AppColors.dividerWarm, width: 1),
+              top: BorderSide(color: AppColorConstants.dividerWarm, width: 1),
             ),
           ),
           child: BottomNavigationBar(
             currentIndex: index,
             onTap: controller.changeTab,
             type: BottomNavigationBarType.fixed,
-            backgroundColor: AppColors.surface,
+            backgroundColor: AppColorConstants.cardSurface,
             elevation: 0,
-            selectedItemColor: AppColors.espresso,
-            unselectedItemColor: AppColors.mutedBrown,
+            selectedItemColor: AppColorConstants.espresso,
+            unselectedItemColor: AppColorConstants.mutedBrown,
             selectedLabelStyle: const TextStyle(
               fontSize: 11.5,
               fontWeight: FontWeight.w700,
@@ -95,19 +95,19 @@ class _CustomerBookingsHubTab extends StatelessWidget {
               fontFamilyFallback: ['Times New Roman', 'serif'],
               fontSize: 26,
               fontWeight: FontWeight.w700,
-              color: AppColors.espresso,
+              color: AppColorConstants.espresso,
             ),
           ),
           const SizedBox(height: 4),
           const Text(
             'Manage appointments & live chair sessions',
-            style: TextStyle(fontSize: 13, color: AppColors.mutedBrown),
+            style: TextStyle(fontSize: 13, color: AppColorConstants.mutedBrown),
           ),
           const SizedBox(height: 18),
           _HubActionCard(
             icon: Icons.qr_code_2_rounded,
-            iconColor: AppColors.verifiedGreen,
-            iconBg: AppColors.verifiedBg,
+            iconColor: AppColorConstants.verifiedGreen,
+            iconBg: AppColorConstants.verifiedBg,
             title: 'Active Chair Sync Pass',
             subtitle: '#NYO-4829 · Atelier Cut & Beard',
             onTap: () => Get.toNamed(AppRoutes.customerServiceSession),
@@ -115,8 +115,8 @@ class _CustomerBookingsHubTab extends StatelessWidget {
           const SizedBox(height: 12),
           _HubActionCard(
             icon: Icons.calendar_month_outlined,
-            iconColor: AppColors.espresso,
-            iconBg: AppColors.creamBadge,
+            iconColor: AppColorConstants.espresso,
+            iconBg: AppColorConstants.creamBadge,
             title: 'Book New Appointment',
             subtitle: 'Choose service, slot & barber',
             onTap: () => Get.toNamed(AppRoutes.customerBooking),
@@ -145,14 +145,14 @@ class _CustomerProfileHubTab extends StatelessWidget {
               fontFamilyFallback: ['Times New Roman', 'serif'],
               fontSize: 26,
               fontWeight: FontWeight.w700,
-              color: AppColors.espresso,
+              color: AppColorConstants.espresso,
             ),
           ),
           const SizedBox(height: 18),
           _HubActionCard(
             icon: Icons.card_giftcard_outlined,
-            iconColor: AppColors.espresso,
-            iconBg: AppColors.creamBadge,
+            iconColor: AppColorConstants.espresso,
+            iconBg: AppColorConstants.creamBadge,
             title: 'Naiyo Rewards & Wallet',
             subtitle: 'Coins, spin wheel & referrals',
             onTap: onOpenRewards,
@@ -160,8 +160,8 @@ class _CustomerProfileHubTab extends StatelessWidget {
           const SizedBox(height: 12),
           _HubActionCard(
             icon: Icons.storefront_outlined,
-            iconColor: AppColors.verifiedGreen,
-            iconBg: AppColors.verifiedBg,
+            iconColor: AppColorConstants.verifiedGreen,
+            iconBg: AppColorConstants.verifiedBg,
             title: 'Switch to Salon Owner Flow',
             subtitle: 'Manage studio, bookings & insights',
             onTap: () => Get.offAllNamed(AppRoutes.ownerShell),
@@ -169,11 +169,11 @@ class _CustomerProfileHubTab extends StatelessWidget {
           const SizedBox(height: 12),
           _HubActionCard(
             icon: Icons.logout_rounded,
-            iconColor: AppColors.espresso,
-            iconBg: AppColors.creamBadge,
-            title: 'Back to Welcome',
+            iconColor: AppColorConstants.espresso,
+            iconBg: AppColorConstants.creamBadge,
+            title: 'Back to Sign In',
             subtitle: 'Restart onboarding flow',
-            onTap: () => Get.offAllNamed(AppRoutes.welcome),
+            onTap: () => Get.offAllNamed(AppRoutes.login),
           ),
         ],
       ),
@@ -201,7 +201,7 @@ class _HubActionCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Material(
-      color: AppColors.surface,
+      color: AppColorConstants.cardSurface,
       borderRadius: BorderRadius.circular(22),
       child: InkWell(
         borderRadius: BorderRadius.circular(22),
@@ -226,7 +226,7 @@ class _HubActionCard extends StatelessWidget {
                       style: const TextStyle(
                         fontSize: 15,
                         fontWeight: FontWeight.w700,
-                        color: AppColors.espresso,
+                        color: AppColorConstants.espresso,
                       ),
                     ),
                     const SizedBox(height: 2),
@@ -234,7 +234,7 @@ class _HubActionCard extends StatelessWidget {
                       subtitle,
                       style: const TextStyle(
                         fontSize: 12.5,
-                        color: AppColors.mutedBrown,
+                        color: AppColorConstants.mutedBrown,
                       ),
                     ),
                   ],
@@ -243,7 +243,7 @@ class _HubActionCard extends StatelessWidget {
               const Icon(
                 Icons.arrow_forward_rounded,
                 size: 18,
-                color: AppColors.mutedBrown,
+                color: AppColorConstants.mutedBrown,
               ),
             ],
           ),

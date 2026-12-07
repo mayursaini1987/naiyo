@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:naiyo/core/theme/app_colors.dart';
+import 'package:naiyo/core/constants/app_color_constants.dart';
 import 'package:naiyo/features/customer/home/data/models/promo_offer.dart';
 
 /// Featured offer card displaying the privilege badge, editorial title, and promo code.
@@ -17,11 +17,11 @@ class FeaturedOfferCard extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       decoration: BoxDecoration(
-        color: AppColors.surface,
+        color: AppColorConstants.cardSurface,
         borderRadius: BorderRadius.circular(26),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withValues(alpha: 0.03),
+            color: AppColorConstants.shadowLight,
             blurRadius: 16,
             offset: const Offset(0, 6),
           ),
@@ -41,7 +41,7 @@ class FeaturedOfferCard extends StatelessWidget {
                   style: const TextStyle(
                     fontSize: 12.5,
                     fontWeight: FontWeight.w600,
-                    color: AppColors.verifiedGreen,
+                    color: AppColorConstants.verifiedGreen,
                   ),
                 ),
                 const SizedBox(height: 6),
@@ -57,7 +57,7 @@ class FeaturedOfferCard extends StatelessWidget {
                           fontSize: 22,
                           height: 1.15,
                           fontWeight: FontWeight.w700,
-                          color: AppColors.espresso,
+                          color: AppColorConstants.espresso,
                         ),
                       ),
                     ),
@@ -71,7 +71,7 @@ class FeaturedOfferCard extends StatelessWidget {
                           vertical: 8,
                         ),
                         decoration: BoxDecoration(
-                          color: AppColors.creamBadge,
+                          color: AppColorConstants.creamBadge,
                           borderRadius: BorderRadius.circular(20),
                         ),
                         child: Text(
@@ -80,7 +80,7 @@ class FeaturedOfferCard extends StatelessWidget {
                             fontSize: 12,
                             fontWeight: FontWeight.w700,
                             letterSpacing: 0.5,
-                            color: AppColors.espresso,
+                            color: AppColorConstants.espresso,
                           ),
                         ),
                       ),
@@ -93,7 +93,7 @@ class FeaturedOfferCard extends StatelessWidget {
                   style: const TextStyle(
                     fontSize: 13.5,
                     height: 1.35,
-                    color: AppColors.mutedBrown,
+                    color: AppColorConstants.mutedBrown,
                   ),
                 ),
               ],

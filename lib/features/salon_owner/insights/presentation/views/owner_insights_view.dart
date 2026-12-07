@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:naiyo/core/theme/app_colors.dart';
+import 'package:naiyo/core/constants/app_color_constants.dart';
 import 'package:naiyo/features/salon_owner/insights/presentation/controllers/owner_insights_controller.dart';
 import 'package:naiyo/features/salon_owner/insights/presentation/views/widgets/bookings_bar_chart_card.dart';
 import 'package:naiyo/features/salon_owner/insights/presentation/views/widgets/insights_kpi_row.dart';
@@ -14,12 +14,12 @@ class OwnerInsightsView extends GetView<OwnerInsightsController> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppColors.sandBackground,
+      backgroundColor: AppColorConstants.sandBackground,
       body: SafeArea(
         child: Obx(() {
           if (controller.isLoading.value && controller.insights.value == null) {
             return const Center(
-              child: CircularProgressIndicator(color: AppColors.espresso),
+              child: CircularProgressIndicator(color: AppColorConstants.espresso),
             );
           }
 
@@ -49,7 +49,7 @@ class OwnerInsightsView extends GetView<OwnerInsightsController> {
                             fontFamilyFallback: ['Times New Roman', 'serif'],
                             fontSize: 26,
                             fontWeight: FontWeight.w700,
-                            color: AppColors.espresso,
+                            color: AppColorConstants.espresso,
                           ),
                         ),
                         SizedBox(height: 2),
@@ -57,7 +57,7 @@ class OwnerInsightsView extends GetView<OwnerInsightsController> {
                           'Performance & local ranking',
                           style: TextStyle(
                             fontSize: 12.5,
-                            color: AppColors.mutedBrown,
+                            color: AppColorConstants.mutedBrown,
                           ),
                         ),
                       ],
@@ -70,7 +70,7 @@ class OwnerInsightsView extends GetView<OwnerInsightsController> {
                       vertical: 6,
                     ),
                     decoration: BoxDecoration(
-                      color: AppColors.verifiedBg,
+                      color: AppColorConstants.verifiedBg,
                       borderRadius: BorderRadius.circular(18),
                     ),
                     child: Row(
@@ -79,7 +79,7 @@ class OwnerInsightsView extends GetView<OwnerInsightsController> {
                         const Icon(
                           Icons.trending_up_rounded,
                           size: 14,
-                          color: AppColors.verifiedGreen,
+                          color: AppColorConstants.verifiedGreen,
                         ),
                         const SizedBox(width: 5),
                         Text(
@@ -87,7 +87,7 @@ class OwnerInsightsView extends GetView<OwnerInsightsController> {
                           style: const TextStyle(
                             fontSize: 11.5,
                             fontWeight: FontWeight.w700,
-                            color: AppColors.verifiedGreen,
+                            color: AppColorConstants.verifiedGreen,
                           ),
                         ),
                       ],

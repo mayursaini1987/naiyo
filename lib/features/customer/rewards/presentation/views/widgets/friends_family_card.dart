@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:naiyo/core/theme/app_colors.dart';
+import 'package:naiyo/core/constants/app_color_constants.dart';
 
 /// Quick banner entry for Friends & Family multi-chair discount bookings.
 class FriendsFamilyCard extends StatelessWidget {
@@ -13,7 +13,7 @@ class FriendsFamilyCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Material(
-      color: AppColors.surface,
+      color: AppColorConstants.cardSurface,
       borderRadius: BorderRadius.circular(22),
       child: InkWell(
         borderRadius: BorderRadius.circular(22),
@@ -26,13 +26,13 @@ class FriendsFamilyCard extends StatelessWidget {
                 width: 42,
                 height: 42,
                 decoration: const BoxDecoration(
-                  color: AppColors.creamBadge,
+                  color: AppColorConstants.creamBadge,
                   shape: BoxShape.circle,
                 ),
                 child: const Icon(
                   Icons.groups_outlined,
                   size: 20,
-                  color: AppColors.espresso,
+                  color: AppColorConstants.espresso,
                 ),
               ),
               const SizedBox(width: 12),
@@ -45,7 +45,7 @@ class FriendsFamilyCard extends StatelessWidget {
                       style: TextStyle(
                         fontSize: 14.5,
                         fontWeight: FontWeight.w700,
-                        color: AppColors.espresso,
+                        color: AppColorConstants.espresso,
                       ),
                     ),
                     SizedBox(height: 2),
@@ -53,7 +53,7 @@ class FriendsFamilyCard extends StatelessWidget {
                       'Save 15% when booking 2+ chairs',
                       style: TextStyle(
                         fontSize: 12.5,
-                        color: AppColors.mutedBrown,
+                        color: AppColorConstants.mutedBrown,
                       ),
                     ),
                   ],
@@ -63,7 +63,7 @@ class FriendsFamilyCard extends StatelessWidget {
               const Icon(
                 Icons.arrow_forward_rounded,
                 size: 18,
-                color: AppColors.mutedBrown,
+                color: AppColorConstants.mutedBrown,
               ),
             ],
           ),

@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:naiyo/core/theme/app_colors.dart';
+import 'package:naiyo/core/constants/app_color_constants.dart';
 import 'package:naiyo/features/salon_owner/account/data/models/owner_account.dart';
 
 /// Top profile row showing owner avatar initial, name, phone, and Edit pill button.
@@ -21,7 +21,7 @@ class OwnerAccountHeader extends StatelessWidget {
           width: 46,
           height: 46,
           decoration: const BoxDecoration(
-            color: AppColors.espresso,
+            color: AppColorConstants.espresso,
             shape: BoxShape.circle,
           ),
           alignment: Alignment.center,
@@ -30,7 +30,7 @@ class OwnerAccountHeader extends StatelessWidget {
             style: const TextStyle(
               fontSize: 17,
               fontWeight: FontWeight.w700,
-              color: Colors.white,
+              color: AppColorConstants.white,
             ),
           ),
         ),
@@ -48,7 +48,7 @@ class OwnerAccountHeader extends StatelessWidget {
                   fontFamilyFallback: ['Times New Roman', 'serif'],
                   fontSize: 19,
                   fontWeight: FontWeight.w700,
-                  color: AppColors.espresso,
+                  color: AppColorConstants.espresso,
                 ),
               ),
               const SizedBox(height: 2),
@@ -58,7 +58,7 @@ class OwnerAccountHeader extends StatelessWidget {
                 overflow: TextOverflow.ellipsis,
                 style: const TextStyle(
                   fontSize: 12.5,
-                  color: AppColors.mutedBrown,
+                  color: AppColorConstants.mutedBrown,
                 ),
               ),
             ],
@@ -66,7 +66,7 @@ class OwnerAccountHeader extends StatelessWidget {
         ),
         const SizedBox(width: 10),
         Material(
-          color: AppColors.surface,
+          color: AppColorConstants.cardSurface,
           borderRadius: BorderRadius.circular(20),
           child: InkWell(
             borderRadius: BorderRadius.circular(20),
@@ -78,7 +78,7 @@ class OwnerAccountHeader extends StatelessWidget {
                 style: TextStyle(
                   fontSize: 13,
                   fontWeight: FontWeight.w600,
-                  color: AppColors.espresso,
+                  color: AppColorConstants.espresso,
                 ),
               ),
             ),

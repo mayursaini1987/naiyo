@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:naiyo/core/theme/app_colors.dart';
+import 'package:naiyo/core/constants/app_color_constants.dart';
 import 'package:naiyo/features/customer/booking/data/models/salon_service_item.dart';
 
 /// Selectable service card that reveals full service details when selected.
@@ -24,10 +24,10 @@ class ServiceOptionCard extends StatelessWidget {
         duration: const Duration(milliseconds: 180),
         padding: const EdgeInsets.all(18),
         decoration: BoxDecoration(
-          color: AppColors.surface,
+          color: AppColorConstants.cardSurface,
           borderRadius: BorderRadius.circular(20),
           border: Border.all(
-            color: isSelected ? AppColors.espresso : Colors.transparent,
+            color: isSelected ? AppColorConstants.espresso : AppColorConstants.transparent,
             width: 1.8,
           ),
         ),
@@ -46,7 +46,7 @@ class ServiceOptionCard extends StatelessWidget {
                         style: const TextStyle(
                           fontSize: 15.5,
                           fontWeight: FontWeight.w700,
-                          color: AppColors.espresso,
+                          color: AppColorConstants.espresso,
                         ),
                       ),
                       const SizedBox(height: 3),
@@ -59,8 +59,8 @@ class ServiceOptionCard extends StatelessWidget {
                           fontWeight:
                               isSelected ? FontWeight.w600 : FontWeight.w400,
                           color: isSelected
-                              ? AppColors.verifiedGreen
-                              : AppColors.mutedBrown,
+                              ? AppColorConstants.verifiedGreen
+                              : AppColorConstants.mutedBrown,
                         ),
                       ),
                     ],
@@ -72,7 +72,7 @@ class ServiceOptionCard extends StatelessWidget {
                   style: const TextStyle(
                     fontSize: 17,
                     fontWeight: FontWeight.w700,
-                    color: AppColors.espresso,
+                    color: AppColorConstants.espresso,
                   ),
                 ),
               ],
@@ -84,7 +84,7 @@ class ServiceOptionCard extends StatelessWidget {
                 style: const TextStyle(
                   fontSize: 13,
                   height: 1.4,
-                  color: AppColors.mutedBrown,
+                  color: AppColorConstants.mutedBrown,
                 ),
               ),
             ],

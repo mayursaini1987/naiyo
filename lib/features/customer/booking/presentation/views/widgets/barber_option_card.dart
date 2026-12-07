@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:naiyo/core/theme/app_colors.dart';
+import 'package:naiyo/core/constants/app_color_constants.dart';
 import 'package:naiyo/features/customer/booking/data/models/barber_profile.dart';
 
 /// Selectable barber card displaying avatar placeholder, name, rating, and availability.
@@ -24,10 +24,10 @@ class BarberOptionCard extends StatelessWidget {
         duration: const Duration(milliseconds: 180),
         padding: const EdgeInsets.all(14),
         decoration: BoxDecoration(
-          color: AppColors.surface,
+          color: AppColorConstants.cardSurface,
           borderRadius: BorderRadius.circular(20),
           border: Border.all(
-            color: isSelected ? AppColors.espresso : Colors.transparent,
+            color: isSelected ? AppColorConstants.espresso : AppColorConstants.transparent,
             width: 1.8,
           ),
         ),
@@ -41,8 +41,8 @@ class BarberOptionCard extends StatelessWidget {
                   height: 44,
                   decoration: BoxDecoration(
                     shape: BoxShape.circle,
-                    color: AppColors.surface,
-                    border: Border.all(color: AppColors.border),
+                    color: AppColorConstants.cardSurface,
+                    border: Border.all(color: AppColorConstants.border),
                   ),
                 ),
                 const SizedBox(width: 10),
@@ -57,7 +57,7 @@ class BarberOptionCard extends StatelessWidget {
                         style: const TextStyle(
                           fontSize: 14.5,
                           fontWeight: FontWeight.w700,
-                          color: AppColors.espresso,
+                          color: AppColorConstants.espresso,
                         ),
                       ),
                       const SizedBox(height: 2),
@@ -66,14 +66,14 @@ class BarberOptionCard extends StatelessWidget {
                           const Icon(
                             Icons.star_rounded,
                             size: 14,
-                            color: AppColors.espresso,
+                            color: AppColorConstants.espresso,
                           ),
                           const SizedBox(width: 3),
                           Text(
                             barber.rating.toStringAsFixed(1),
                             style: const TextStyle(
                               fontSize: 12.5,
-                              color: AppColors.mutedBrown,
+                              color: AppColorConstants.mutedBrown,
                               fontWeight: FontWeight.w500,
                             ),
                           ),
@@ -91,8 +91,8 @@ class BarberOptionCard extends StatelessWidget {
                 fontSize: 12.5,
                 fontWeight: isSelected ? FontWeight.w600 : FontWeight.w400,
                 color: isSelected
-                    ? AppColors.verifiedGreen
-                    : AppColors.mutedBrown,
+                    ? AppColorConstants.verifiedGreen
+                    : AppColorConstants.mutedBrown,
               ),
             ),
           ],

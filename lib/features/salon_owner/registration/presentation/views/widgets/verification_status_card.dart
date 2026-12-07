@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:naiyo/core/theme/app_colors.dart';
+import 'package:naiyo/core/constants/app_color_constants.dart';
 import 'package:naiyo/features/salon_owner/registration/data/models/studio_verification_status.dart';
 
 /// Summary card highlighting current verification step, studio name, and remaining SLA time.
@@ -16,7 +16,7 @@ class VerificationStatusCard extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(
-        color: AppColors.surface,
+        color: AppColorConstants.cardSurface,
         borderRadius: BorderRadius.circular(24),
       ),
       child: Row(
@@ -30,7 +30,7 @@ class VerificationStatusCard extends StatelessWidget {
                   style: const TextStyle(
                     fontSize: 12,
                     fontWeight: FontWeight.w600,
-                    color: AppColors.verifiedGreen,
+                    color: AppColorConstants.verifiedGreen,
                   ),
                 ),
                 const SizedBox(height: 6),
@@ -41,7 +41,7 @@ class VerificationStatusCard extends StatelessWidget {
                     fontFamilyFallback: ['Times New Roman', 'serif'],
                     fontSize: 20,
                     fontWeight: FontWeight.w700,
-                    color: AppColors.espresso,
+                    color: AppColorConstants.espresso,
                   ),
                 ),
                 const SizedBox(height: 4),
@@ -49,7 +49,7 @@ class VerificationStatusCard extends StatelessWidget {
                   'Estimated completion: ${status.estimatedRemaining}',
                   style: const TextStyle(
                     fontSize: 12.5,
-                    color: AppColors.mutedBrown,
+                    color: AppColorConstants.mutedBrown,
                   ),
                 ),
               ],
@@ -60,13 +60,13 @@ class VerificationStatusCard extends StatelessWidget {
             width: 46,
             height: 46,
             decoration: const BoxDecoration(
-              color: AppColors.verifiedBg,
+              color: AppColorConstants.verifiedBg,
               shape: BoxShape.circle,
             ),
             child: const Icon(
               Icons.hourglass_bottom_rounded,
               size: 22,
-              color: AppColors.espresso,
+              color: AppColorConstants.espresso,
             ),
           ),
         ],

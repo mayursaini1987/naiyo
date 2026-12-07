@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:naiyo/app/routes/app_routes.dart';
-import 'package:naiyo/core/theme/app_colors.dart';
+import 'package:naiyo/core/constants/app_color_constants.dart';
 import 'package:naiyo/features/salon_owner/dashboard/presentation/controllers/owner_dashboard_controller.dart';
 import 'package:naiyo/features/salon_owner/dashboard/presentation/views/widgets/owner_header_bar.dart';
 import 'package:naiyo/features/salon_owner/dashboard/presentation/views/widgets/staff_availability_card.dart';
@@ -16,12 +16,12 @@ class OwnerDashboardView extends GetView<OwnerDashboardController> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppColors.sandBackground,
+      backgroundColor: AppColorConstants.sandBackground,
       body: SafeArea(
         child: Obx(() {
           if (controller.isLoading.value && controller.dashboard.value == null) {
             return const Center(
-              child: CircularProgressIndicator(color: AppColors.espresso),
+              child: CircularProgressIndicator(color: AppColorConstants.espresso),
             );
           }
 
@@ -36,7 +36,7 @@ class OwnerDashboardView extends GetView<OwnerDashboardController> {
           }
 
           return RefreshIndicator(
-            color: AppColors.espresso,
+            color: AppColorConstants.espresso,
             onRefresh: controller.loadDashboard,
             child: ListView(
               padding: const EdgeInsets.fromLTRB(18, 12, 18, 24),
@@ -78,7 +78,7 @@ class OwnerDashboardView extends GetView<OwnerDashboardController> {
                           fontFamilyFallback: ['Times New Roman', 'serif'],
                           fontSize: 20,
                           fontWeight: FontWeight.w700,
-                          color: AppColors.espresso,
+                          color: AppColorConstants.espresso,
                         ),
                       ),
                     ),
@@ -87,7 +87,7 @@ class OwnerDashboardView extends GetView<OwnerDashboardController> {
                       '${dashboard.onFloorCount} of ${dashboard.staff.length} on floor',
                       style: const TextStyle(
                         fontSize: 12.5,
-                        color: AppColors.mutedBrown,
+                        color: AppColorConstants.mutedBrown,
                       ),
                     ),
                   ],
@@ -106,7 +106,7 @@ class OwnerDashboardView extends GetView<OwnerDashboardController> {
                     fontFamilyFallback: ['Times New Roman', 'serif'],
                     fontSize: 20,
                     fontWeight: FontWeight.w700,
-                    color: AppColors.espresso,
+                    color: AppColorConstants.espresso,
                   ),
                 ),
                 const SizedBox(height: 12),

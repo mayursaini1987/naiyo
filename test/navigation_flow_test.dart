@@ -13,7 +13,7 @@ void main() {
     return GetMaterialApp(
       theme: AppTheme.light,
       initialBinding: InitialBinding(),
-      initialRoute: AppRoutes.welcome,
+      initialRoute: AppRoutes.login,
       getPages: AppPages.routes,
     );
   }
@@ -30,9 +30,7 @@ void main() {
     await tester.pumpWidget(buildApp());
     await tester.pumpAndSettle();
 
-    // Welcome -> Login (empty inputs)
-    await tester.tap(find.text('Continue with Mobile Number'));
-    await tester.pumpAndSettle();
+    // Login (empty inputs) -> Permissions
     await tester.tap(find.text('Send OTP'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Verify & Continue'));
@@ -65,8 +63,8 @@ void main() {
     await tester.pumpWidget(buildApp());
     await tester.pumpAndSettle();
 
-    // Welcome -> Salon & Barber Login -> Permissions -> Studio Verification
-    await tester.tap(find.text('Salon & Barber'));
+    // Login (Salon Owner) -> Permissions -> Studio Verification
+    await tester.tap(find.text('Salon Owner'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Send OTP'));
     await tester.pumpAndSettle();

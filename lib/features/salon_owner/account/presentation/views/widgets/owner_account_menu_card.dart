@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:naiyo/core/theme/app_colors.dart';
+import 'package:naiyo/core/constants/app_color_constants.dart';
 
 /// Grouped list card for Partner Membership, Refer & Earn, Add Shop, and Help & Policies.
 class OwnerAccountMenuCard extends StatelessWidget {
@@ -20,7 +20,7 @@ class OwnerAccountMenuCard extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       decoration: BoxDecoration(
-        color: AppColors.surface,
+        color: AppColorConstants.cardSurface,
         borderRadius: BorderRadius.circular(24),
       ),
       clipBehavior: Clip.antiAlias,
@@ -32,21 +32,21 @@ class OwnerAccountMenuCard extends StatelessWidget {
             subtitle: 'Boost ranking & studio ads',
             onTap: onPartnerMembership,
           ),
-          const Divider(height: 1, color: AppColors.dividerWarm),
+          const Divider(height: 1, color: AppColorConstants.dividerWarm),
           _MenuRow(
             icon: Icons.card_giftcard_outlined,
             title: 'Refer & Earn',
             subtitle: 'Invite fellow salon owners',
             onTap: onReferAndEarn,
           ),
-          const Divider(height: 1, color: AppColors.dividerWarm),
+          const Divider(height: 1, color: AppColorConstants.dividerWarm),
           _MenuRow(
             icon: Icons.storefront_outlined,
             title: 'Add Shop',
             subtitle: 'Register another branch',
             onTap: onAddShop,
           ),
-          const Divider(height: 1, color: AppColors.dividerWarm),
+          const Divider(height: 1, color: AppColorConstants.dividerWarm),
           _MenuRow(
             icon: Icons.help_outline_rounded,
             title: 'Help & Policies',
@@ -80,7 +80,7 @@ class _MenuRow extends StatelessWidget {
         padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 16),
         child: Row(
           children: [
-            Icon(icon, size: 20, color: AppColors.espresso),
+            Icon(icon, size: 20, color: AppColorConstants.espresso),
             const SizedBox(width: 14),
             Expanded(
               child: Column(
@@ -91,7 +91,7 @@ class _MenuRow extends StatelessWidget {
                     style: const TextStyle(
                       fontSize: 15,
                       fontWeight: FontWeight.w700,
-                      color: AppColors.espresso,
+                      color: AppColorConstants.espresso,
                     ),
                   ),
                   const SizedBox(height: 2),
@@ -99,7 +99,7 @@ class _MenuRow extends StatelessWidget {
                     subtitle,
                     style: const TextStyle(
                       fontSize: 12.5,
-                      color: AppColors.mutedBrown,
+                      color: AppColorConstants.mutedBrown,
                     ),
                   ),
                 ],
@@ -109,7 +109,7 @@ class _MenuRow extends StatelessWidget {
             const Icon(
               Icons.chevron_right_rounded,
               size: 20,
-              color: AppColors.mutedBrown,
+              color: AppColorConstants.mutedBrown,
             ),
           ],
         ),

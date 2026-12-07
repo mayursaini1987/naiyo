@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:naiyo/app/routes/app_routes.dart';
-import 'package:naiyo/core/theme/app_colors.dart';
+import 'package:naiyo/core/constants/app_color_constants.dart';
 import 'package:naiyo/features/salon_owner/account/data/models/owner_account.dart';
 import 'package:naiyo/features/salon_owner/account/presentation/controllers/owner_account_controller.dart';
 import 'package:naiyo/features/salon_owner/account/presentation/views/widgets/owner_account_header.dart';
@@ -16,12 +16,12 @@ class OwnerAccountView extends GetView<OwnerAccountController> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppColors.sandBackground,
+      backgroundColor: AppColorConstants.sandBackground,
       body: SafeArea(
         child: Obx(() {
           if (controller.isLoading.value && controller.account.value == null) {
             return const Center(
-              child: CircularProgressIndicator(color: AppColors.espresso),
+              child: CircularProgressIndicator(color: AppColorConstants.espresso),
             );
           }
 
@@ -67,8 +67,8 @@ class OwnerAccountView extends GetView<OwnerAccountController> {
               OutlinedButton(
                 onPressed: () => Get.offAllNamed(AppRoutes.customerShell),
                 style: OutlinedButton.styleFrom(
-                  foregroundColor: AppColors.espresso,
-                  side: const BorderSide(color: AppColors.espresso),
+                  foregroundColor: AppColorConstants.espresso,
+                  side: const BorderSide(color: AppColorConstants.espresso),
                   minimumSize: const Size.fromHeight(48),
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(24),
@@ -78,10 +78,10 @@ class OwnerAccountView extends GetView<OwnerAccountController> {
               ),
               const SizedBox(height: 10),
               TextButton(
-                onPressed: () => Get.offAllNamed(AppRoutes.welcome),
+                onPressed: () => Get.offAllNamed(AppRoutes.login),
                 child: const Text(
-                  'Back to Welcome',
-                  style: TextStyle(color: AppColors.mutedBrown),
+                  'Back to Sign In',
+                  style: TextStyle(color: AppColorConstants.mutedBrown),
                 ),
               ),
             ],
@@ -109,7 +109,7 @@ class OwnerAccountView extends GetView<OwnerAccountController> {
     showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
-      backgroundColor: AppColors.surface,
+      backgroundColor: AppColorConstants.cardSurface,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
       ),
@@ -185,7 +185,7 @@ class _EditProfileSheetState extends State<_EditProfileSheet> {
                 fontFamilyFallback: ['Times New Roman', 'serif'],
                 fontSize: 20,
                 fontWeight: FontWeight.w700,
-                color: AppColors.espresso,
+                color: AppColorConstants.espresso,
               ),
             ),
             const SizedBox(height: 14),
@@ -206,8 +206,8 @@ class _EditProfileSheetState extends State<_EditProfileSheet> {
                 if (context.mounted) Navigator.of(context).pop();
               },
               style: ElevatedButton.styleFrom(
-                backgroundColor: AppColors.espresso,
-                foregroundColor: Colors.white,
+                backgroundColor: AppColorConstants.espresso,
+                foregroundColor: AppColorConstants.white,
                 minimumSize: const Size.fromHeight(48),
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(24),

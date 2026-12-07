@@ -1,7 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
-import 'package:naiyo/core/theme/app_colors.dart';
+import 'package:naiyo/core/constants/app_color_constants.dart';
 import 'package:naiyo/features/salon_owner/dashboard/data/models/staff_member_status.dart';
 
 /// Displays staff avatar circles with floor status indicators and an Add button.
@@ -22,7 +22,7 @@ class StaffAvailabilityCard extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 18),
       decoration: BoxDecoration(
-        color: AppColors.surface,
+        color: AppColorConstants.cardSurface,
         borderRadius: BorderRadius.circular(24),
       ),
       child: Row(
@@ -47,7 +47,7 @@ class StaffAvailabilityCard extends StatelessWidget {
                             decoration: BoxDecoration(
                               shape: BoxShape.circle,
                               border: Border.all(
-                                color: AppColors.border,
+                                color: AppColorConstants.border,
                                 width: 1.2,
                               ),
                             ),
@@ -60,11 +60,11 @@ class StaffAvailabilityCard extends StatelessWidget {
                               height: 11,
                               decoration: BoxDecoration(
                                 color: member.isOnFloor
-                                    ? AppColors.verifiedGreen
-                                    : AppColors.mutedBrown,
+                                    ? AppColorConstants.verifiedGreen
+                                    : AppColorConstants.mutedBrown,
                                 shape: BoxShape.circle,
                                 border: Border.all(
-                                  color: Colors.white,
+                                  color: AppColorConstants.white,
                                   width: 1.8,
                                 ),
                               ),
@@ -81,7 +81,7 @@ class StaffAvailabilityCard extends StatelessWidget {
                       style: const TextStyle(
                         fontSize: 12.5,
                         fontWeight: FontWeight.w600,
-                        color: AppColors.espresso,
+                        color: AppColorConstants.espresso,
                       ),
                     ),
                   ],
@@ -104,13 +104,13 @@ class StaffAvailabilityCard extends StatelessWidget {
                       child: Container(
                         margin: const EdgeInsets.all(1.5),
                         decoration: const BoxDecoration(
-                          color: AppColors.creamBadge,
+                          color: AppColorConstants.creamBadge,
                           shape: BoxShape.circle,
                         ),
                         child: const Icon(
                           Icons.add_rounded,
                           size: 22,
-                          color: AppColors.espresso,
+                          color: AppColorConstants.espresso,
                         ),
                       ),
                     ),
@@ -121,7 +121,7 @@ class StaffAvailabilityCard extends StatelessWidget {
                     style: TextStyle(
                       fontSize: 12.5,
                       fontWeight: FontWeight.w500,
-                      color: AppColors.mutedBrown,
+                      color: AppColorConstants.mutedBrown,
                     ),
                   ),
                 ],
@@ -140,7 +140,7 @@ class _DashedCirclePainter extends CustomPainter {
     final center = Offset(size.width / 2, size.height / 2);
     final radius = (size.width / 2) - 1;
     final paint = Paint()
-      ..color = AppColors.mutedBrown.withValues(alpha: 0.45)
+      ..color = AppColorConstants.mutedBrown.withValues(alpha: 0.45)
       ..strokeWidth = 1.2
       ..style = PaintingStyle.stroke;
 

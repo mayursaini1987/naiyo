@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:naiyo/core/theme/app_colors.dart';
+import 'package:naiyo/core/constants/app_color_constants.dart';
 import 'package:naiyo/features/customer/service_session/presentation/controllers/service_session_controller.dart';
 import 'package:naiyo/features/customer/service_session/presentation/views/widgets/chair_sync_header_bar.dart';
 import 'package:naiyo/features/customer/service_session/presentation/views/widgets/live_timer_card.dart';
@@ -36,13 +36,13 @@ class _CustomerServiceSessionViewState
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppColors.sandBackground,
+      backgroundColor: AppColorConstants.sandBackground,
       body: SafeArea(
         child: Obx(() {
           if (_controller.isLoading.value &&
               _controller.session.value == null) {
             return const Center(
-              child: CircularProgressIndicator(color: AppColors.espresso),
+              child: CircularProgressIndicator(color: AppColorConstants.espresso),
             );
           }
 

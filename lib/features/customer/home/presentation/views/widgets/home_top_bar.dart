@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:naiyo/core/theme/app_colors.dart';
+import 'package:naiyo/core/constants/app_color_constants.dart';
 
 /// Top bar displaying the current location selector, Refer & Earn, and Membership icons.
 class HomeTopBar extends StatelessWidget {
@@ -30,7 +30,7 @@ class HomeTopBar extends StatelessWidget {
                 children: [
                   const Icon(
                     Icons.location_on_outlined,
-                    color: AppColors.espresso,
+                    color: AppColorConstants.espresso,
                     size: 22,
                   ),
                   const SizedBox(width: 8),
@@ -42,7 +42,7 @@ class HomeTopBar extends StatelessWidget {
                           'Current Location',
                           style: TextStyle(
                             fontSize: 11.5,
-                            color: AppColors.mutedBrown,
+                            color: AppColorConstants.mutedBrown,
                             fontWeight: FontWeight.w500,
                           ),
                         ),
@@ -56,7 +56,7 @@ class HomeTopBar extends StatelessWidget {
                                 style: const TextStyle(
                                   fontSize: 15,
                                   fontWeight: FontWeight.w700,
-                                  color: AppColors.espresso,
+                                  color: AppColorConstants.espresso,
                                 ),
                               ),
                             ),
@@ -64,7 +64,7 @@ class HomeTopBar extends StatelessWidget {
                             const Icon(
                               Icons.keyboard_arrow_down_rounded,
                               size: 18,
-                              color: AppColors.espresso,
+                              color: AppColorConstants.espresso,
                             ),
                           ],
                         ),
@@ -107,7 +107,7 @@ class _CircleActionButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Material(
-      color: AppColors.surface,
+      color: AppColorConstants.cardSurface,
       shape: const CircleBorder(),
       elevation: 0,
       child: InkWell(
@@ -118,7 +118,7 @@ class _CircleActionButton extends StatelessWidget {
           child: SizedBox(
             width: 42,
             height: 42,
-            child: Icon(icon, size: 20, color: AppColors.espresso),
+            child: Icon(icon, size: 20, color: AppColorConstants.espresso),
           ),
         ),
       ),

@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:naiyo/core/theme/app_colors.dart';
+import 'package:naiyo/core/constants/app_color_constants.dart';
 import 'package:naiyo/features/salon_owner/bookings/data/models/owner_booking.dart';
 
 /// Green-bordered live session card showing active chair timer and Scan to End CTA.
@@ -18,9 +18,9 @@ class LiveChairBookingCard extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(
-        color: AppColors.surface,
+        color: AppColorConstants.cardSurface,
         borderRadius: BorderRadius.circular(24),
-        border: Border.all(color: AppColors.verifiedGreen, width: 1.5),
+        border: Border.all(color: AppColorConstants.verifiedGreen, width: 1.5),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -35,7 +35,7 @@ class LiveChairBookingCard extends StatelessWidget {
                     vertical: 5,
                   ),
                   decoration: BoxDecoration(
-                    color: AppColors.verifiedBg,
+                    color: AppColorConstants.verifiedBg,
                     borderRadius: BorderRadius.circular(16),
                   ),
                   child: Row(
@@ -45,7 +45,7 @@ class LiveChairBookingCard extends StatelessWidget {
                         width: 7,
                         height: 7,
                         decoration: const BoxDecoration(
-                          color: AppColors.verifiedGreen,
+                          color: AppColorConstants.verifiedGreen,
                           shape: BoxShape.circle,
                         ),
                       ),
@@ -57,7 +57,7 @@ class LiveChairBookingCard extends StatelessWidget {
                           style: const TextStyle(
                             fontSize: 11.5,
                             fontWeight: FontWeight.w600,
-                            color: AppColors.verifiedGreen,
+                            color: AppColorConstants.verifiedGreen,
                           ),
                         ),
                       ),
@@ -71,7 +71,7 @@ class LiveChairBookingCard extends StatelessWidget {
                 style: const TextStyle(
                   fontSize: 14,
                   fontWeight: FontWeight.w700,
-                  color: AppColors.verifiedGreen,
+                  color: AppColorConstants.verifiedGreen,
                   fontFeatures: [FontFeature.tabularFigures()],
                 ),
               ),
@@ -90,7 +90,7 @@ class LiveChairBookingCard extends StatelessWidget {
                       style: const TextStyle(
                         fontSize: 18,
                         fontWeight: FontWeight.w700,
-                        color: AppColors.espresso,
+                        color: AppColorConstants.espresso,
                       ),
                     ),
                     const SizedBox(height: 3),
@@ -98,7 +98,7 @@ class LiveChairBookingCard extends StatelessWidget {
                       '${booking.serviceName} · ${booking.barberName}',
                       style: const TextStyle(
                         fontSize: 13,
-                        color: AppColors.mutedBrown,
+                        color: AppColorConstants.mutedBrown,
                       ),
                     ),
                   ],
@@ -110,13 +110,13 @@ class LiveChairBookingCard extends StatelessWidget {
                 style: const TextStyle(
                   fontSize: 18,
                   fontWeight: FontWeight.w700,
-                  color: AppColors.espresso,
+                  color: AppColorConstants.espresso,
                 ),
               ),
             ],
           ),
           const SizedBox(height: 14),
-          const Divider(height: 1, color: AppColors.dividerWarm),
+          const Divider(height: 1, color: AppColorConstants.dividerWarm),
           const SizedBox(height: 14),
           Row(
             children: [
@@ -126,7 +126,7 @@ class LiveChairBookingCard extends StatelessWidget {
                   style: const TextStyle(
                     fontSize: 13,
                     fontWeight: FontWeight.w500,
-                    color: AppColors.mutedBrown,
+                    color: AppColorConstants.mutedBrown,
                   ),
                 ),
               ),
@@ -135,8 +135,8 @@ class LiveChairBookingCard extends StatelessWidget {
                 icon: const Icon(Icons.qr_code_scanner_rounded, size: 16),
                 label: const Text('Scan to End'),
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: AppColors.creamBadge,
-                  foregroundColor: AppColors.espresso,
+                  backgroundColor: AppColorConstants.creamBadge,
+                  foregroundColor: AppColorConstants.espresso,
                   minimumSize: const Size(0, 38),
                   padding: const EdgeInsets.symmetric(
                     horizontal: 16,

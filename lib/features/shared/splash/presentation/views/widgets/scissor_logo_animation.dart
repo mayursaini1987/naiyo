@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:naiyo/core/theme/app_colors.dart';
+import 'package:naiyo/core/constants/app_color_constants.dart';
 
 /// Displays the NAIYO wordmark with a scissor cutting through the letter "N".
 class ScissorLogoAnimation extends StatefulWidget {
@@ -62,7 +62,7 @@ class _ScissorLogoAnimationState extends State<ScissorLogoAnimation>
                             fontSize: 48,
                             fontWeight: FontWeight.w900,
                             letterSpacing: 6,
-                            color: AppColors.accent,
+                            color: AppColorConstants.accent,
                           ),
                         ),
                       ),
@@ -73,7 +73,7 @@ class _ScissorLogoAnimationState extends State<ScissorLogoAnimation>
                         fontSize: 48,
                         fontWeight: FontWeight.w900,
                         letterSpacing: 6,
-                        color: Colors.white,
+                        color: AppColorConstants.white,
                       ),
                     ),
                   ],
@@ -87,7 +87,7 @@ class _ScissorLogoAnimationState extends State<ScissorLogoAnimation>
                       angle: -0.65,
                       child: const Icon(
                         Icons.content_cut_rounded,
-                        color: AppColors.accent,
+                        color: AppColorConstants.accent,
                         size: 32,
                       ),
                     ),
@@ -106,20 +106,20 @@ class _ScissorLogoAnimationState extends State<ScissorLogoAnimation>
             margin: const EdgeInsets.symmetric(horizontal: 24),
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(24),
-              border: Border.all(color: AppColors.accent.withValues(alpha: 0.6)),
-              color: Colors.white.withValues(alpha: 0.06),
+              border: Border.all(color: AppColorConstants.accent.withValues(alpha: 0.6)),
+              color: AppColorConstants.whiteGlass,
             ),
             child: const Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Icon(Icons.content_cut, color: AppColors.accent, size: 18),
+                Icon(Icons.content_cut, color: AppColorConstants.accent, size: 18),
                 SizedBox(width: 8),
                 Flexible(
                   child: Text(
                     'Precision Grooming & Booking',
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(
-                      color: Colors.white70,
+                      color: AppColorConstants.white70,
                       fontSize: 13,
                       letterSpacing: 0.6,
                     ),

@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:naiyo/core/theme/app_colors.dart';
+import 'package:naiyo/core/constants/app_color_constants.dart';
 import 'package:naiyo/features/salon_owner/registration/data/models/verification_step.dart';
 
 /// Card listing all 4 verification stages with Done, Active, and Pending status indicators.
@@ -16,7 +16,7 @@ class VerificationTrackerCard extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 6),
       decoration: BoxDecoration(
-        color: AppColors.surface,
+        color: AppColorConstants.cardSurface,
         borderRadius: BorderRadius.circular(24),
       ),
       child: Column(
@@ -26,7 +26,7 @@ class VerificationTrackerCard extends StatelessWidget {
             children: [
               _TrackerRow(step: step),
               if (index < steps.length - 1)
-                const Divider(height: 1, color: AppColors.dividerWarm),
+                const Divider(height: 1, color: AppColorConstants.dividerWarm),
             ],
           );
         }),
@@ -43,9 +43,9 @@ class _TrackerRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final statusColor = switch (step.state) {
-      VerificationStepState.done => AppColors.verifiedGreen,
-      VerificationStepState.active => AppColors.espresso,
-      VerificationStepState.pending => AppColors.mutedBrown,
+      VerificationStepState.done => AppColorConstants.verifiedGreen,
+      VerificationStepState.active => AppColorConstants.espresso,
+      VerificationStepState.pending => AppColorConstants.mutedBrown,
     };
 
     return Padding(
@@ -67,7 +67,7 @@ class _TrackerRow extends StatelessWidget {
                   style: const TextStyle(
                     fontSize: 15,
                     fontWeight: FontWeight.w700,
-                    color: AppColors.espresso,
+                    color: AppColorConstants.espresso,
                   ),
                 ),
                 const SizedBox(height: 3),
@@ -76,7 +76,7 @@ class _TrackerRow extends StatelessWidget {
                   style: const TextStyle(
                     fontSize: 12.5,
                     height: 1.35,
-                    color: AppColors.mutedBrown,
+                    color: AppColorConstants.mutedBrown,
                   ),
                 ),
               ],
@@ -111,13 +111,13 @@ class _StepIndicatorIcon extends StatelessWidget {
           width: 22,
           height: 22,
           decoration: const BoxDecoration(
-            color: AppColors.verifiedGreen,
+            color: AppColorConstants.verifiedGreen,
             shape: BoxShape.circle,
           ),
           child: const Icon(
             Icons.check_rounded,
             size: 14,
-            color: Colors.white,
+            color: AppColorConstants.white,
           ),
         ),
       VerificationStepState.active => Container(
@@ -125,12 +125,12 @@ class _StepIndicatorIcon extends StatelessWidget {
           height: 22,
           decoration: BoxDecoration(
             shape: BoxShape.circle,
-            border: Border.all(color: AppColors.espresso, width: 1.6),
+            border: Border.all(color: AppColorConstants.espresso, width: 1.6),
           ),
           child: const Icon(
             Icons.more_horiz_rounded,
             size: 14,
-            color: AppColors.espresso,
+            color: AppColorConstants.espresso,
           ),
         ),
       VerificationStepState.pending => Container(
@@ -138,7 +138,7 @@ class _StepIndicatorIcon extends StatelessWidget {
           height: 22,
           decoration: BoxDecoration(
             shape: BoxShape.circle,
-            border: Border.all(color: AppColors.mutedBrown, width: 1.4),
+            border: Border.all(color: AppColorConstants.mutedBrown, width: 1.4),
           ),
         ),
     };

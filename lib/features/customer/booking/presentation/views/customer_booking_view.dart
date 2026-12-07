@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:naiyo/core/theme/app_colors.dart';
+import 'package:naiyo/core/constants/app_color_constants.dart';
 import 'package:naiyo/features/customer/booking/presentation/controllers/customer_booking_controller.dart';
 import 'package:naiyo/features/customer/booking/presentation/views/widgets/barber_option_card.dart';
 import 'package:naiyo/features/customer/booking/presentation/views/widgets/booking_header_bar.dart';
@@ -15,13 +15,13 @@ class CustomerBookingView extends GetView<CustomerBookingController> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppColors.sandBackground,
+      backgroundColor: AppColorConstants.sandBackground,
       body: SafeArea(
         bottom: false,
         child: Obx(() {
           if (controller.isLoading.value && controller.options.value == null) {
             return const Center(
-              child: CircularProgressIndicator(color: AppColors.espresso),
+              child: CircularProgressIndicator(color: AppColorConstants.espresso),
             );
           }
 
@@ -103,9 +103,9 @@ class CustomerBookingView extends GetView<CustomerBookingController> {
               ),
               Container(
                 decoration: const BoxDecoration(
-                  color: AppColors.surface,
+                  color: AppColorConstants.cardSurface,
                   border: Border(
-                    top: BorderSide(color: AppColors.dividerWarm, width: 1),
+                    top: BorderSide(color: AppColorConstants.dividerWarm, width: 1),
                   ),
                 ),
                 padding: EdgeInsets.fromLTRB(
@@ -119,8 +119,8 @@ class CustomerBookingView extends GetView<CustomerBookingController> {
                       ? null
                       : controller.confirmAndPay,
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: AppColors.espresso,
-                    foregroundColor: Colors.white,
+                    backgroundColor: AppColorConstants.espresso,
+                    foregroundColor: AppColorConstants.white,
                     minimumSize: const Size.fromHeight(52),
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(28),
@@ -133,7 +133,7 @@ class CustomerBookingView extends GetView<CustomerBookingController> {
                           height: 22,
                           child: CircularProgressIndicator(
                             strokeWidth: 2.2,
-                            color: Colors.white,
+                            color: AppColorConstants.white,
                           ),
                         )
                       : Text(
@@ -167,7 +167,7 @@ class _SectionTitle extends StatelessWidget {
         fontFamilyFallback: ['Times New Roman', 'serif'],
         fontSize: 19,
         fontWeight: FontWeight.w700,
-        color: AppColors.espresso,
+        color: AppColorConstants.espresso,
       ),
     );
   }

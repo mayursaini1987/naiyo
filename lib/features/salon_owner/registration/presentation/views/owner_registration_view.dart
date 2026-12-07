@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:naiyo/app/routes/app_routes.dart';
-import 'package:naiyo/core/theme/app_colors.dart';
+import 'package:naiyo/core/constants/app_color_constants.dart';
 import 'package:naiyo/features/salon_owner/registration/presentation/controllers/owner_registration_controller.dart';
 import 'package:naiyo/features/salon_owner/registration/presentation/views/widgets/edit_services_sheet.dart';
 import 'package:naiyo/features/salon_owner/registration/presentation/views/widgets/selected_services_summary_card.dart';
@@ -15,12 +15,12 @@ class OwnerRegistrationView extends GetView<OwnerRegistrationController> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppColors.sandBackground,
+      backgroundColor: AppColorConstants.sandBackground,
       body: SafeArea(
         child: Obx(() {
           if (controller.isLoading.value && controller.status.value == null) {
             return const Center(
-              child: CircularProgressIndicator(color: AppColors.espresso),
+              child: CircularProgressIndicator(color: AppColorConstants.espresso),
             );
           }
 
@@ -41,7 +41,7 @@ class OwnerRegistrationView extends GetView<OwnerRegistrationController> {
                 child: Row(
                   children: [
                     Material(
-                      color: AppColors.surface,
+                      color: AppColorConstants.cardSurface,
                       shape: const CircleBorder(),
                       child: InkWell(
                         customBorder: const CircleBorder(),
@@ -58,7 +58,7 @@ class OwnerRegistrationView extends GetView<OwnerRegistrationController> {
                           child: Icon(
                             Icons.arrow_back_rounded,
                             size: 20,
-                            color: AppColors.espresso,
+                            color: AppColorConstants.espresso,
                           ),
                         ),
                       ),
@@ -75,7 +75,7 @@ class OwnerRegistrationView extends GetView<OwnerRegistrationController> {
                               fontFamilyFallback: ['Times New Roman', 'serif'],
                               fontSize: 19,
                               fontWeight: FontWeight.w700,
-                              color: AppColors.espresso,
+                              color: AppColorConstants.espresso,
                             ),
                           ),
                           SizedBox(height: 1),
@@ -83,7 +83,7 @@ class OwnerRegistrationView extends GetView<OwnerRegistrationController> {
                             'Completed within 24 hours',
                             style: TextStyle(
                               fontSize: 12.5,
-                              color: AppColors.mutedBrown,
+                              color: AppColorConstants.mutedBrown,
                             ),
                           ),
                         ],
@@ -92,7 +92,7 @@ class OwnerRegistrationView extends GetView<OwnerRegistrationController> {
                   ],
                 ),
               ),
-              const Divider(height: 1, color: Color(0xFFE4D2BD)),
+              const Divider(height: 1, color: AppColorConstants.dividerSand),
               Expanded(
                 child: ListView(
                   padding: const EdgeInsets.fromLTRB(18, 18, 18, 28),
@@ -106,7 +106,7 @@ class OwnerRegistrationView extends GetView<OwnerRegistrationController> {
                         fontFamilyFallback: ['Times New Roman', 'serif'],
                         fontSize: 20,
                         fontWeight: FontWeight.w700,
-                        color: AppColors.espresso,
+                        color: AppColorConstants.espresso,
                       ),
                     ),
                     const SizedBox(height: 12),
@@ -124,8 +124,8 @@ class OwnerRegistrationView extends GetView<OwnerRegistrationController> {
                     ElevatedButton(
                       onPressed: () => Get.offAllNamed(AppRoutes.ownerShell),
                       style: ElevatedButton.styleFrom(
-                        backgroundColor: AppColors.espresso,
-                        foregroundColor: Colors.white,
+                        backgroundColor: AppColorConstants.espresso,
+                        foregroundColor: AppColorConstants.white,
                         minimumSize: const Size.fromHeight(50),
                         elevation: 0,
                         shape: RoundedRectangleBorder(
@@ -148,7 +148,7 @@ class OwnerRegistrationView extends GetView<OwnerRegistrationController> {
     showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
-      backgroundColor: AppColors.surface,
+      backgroundColor: AppColorConstants.cardSurface,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
       ),

@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:naiyo/core/theme/app_colors.dart';
+import 'package:naiyo/core/constants/app_color_constants.dart';
 import 'package:naiyo/features/customer/service_session/data/models/service_session.dart';
 
 /// Live synchronized timer card showing remaining chair time, progress, and barber info.
@@ -18,7 +18,7 @@ class LiveTimerCard extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
-        color: AppColors.surface,
+        color: AppColorConstants.cardSurface,
         borderRadius: BorderRadius.circular(24),
       ),
       child: Column(
@@ -33,7 +33,7 @@ class LiveTimerCard extends StatelessWidget {
                   style: TextStyle(
                     fontSize: 12,
                     fontWeight: FontWeight.w600,
-                    color: AppColors.verifiedGreen,
+                    color: AppColorConstants.verifiedGreen,
                   ),
                 ),
               ),
@@ -42,7 +42,7 @@ class LiveTimerCard extends StatelessWidget {
                 '${session.totalMinutes} min total',
                 style: const TextStyle(
                   fontSize: 12,
-                  color: AppColors.mutedBrown,
+                  color: AppColorConstants.mutedBrown,
                 ),
               ),
             ],
@@ -54,7 +54,7 @@ class LiveTimerCard extends StatelessWidget {
               fontSize: 36,
               fontWeight: FontWeight.w800,
               letterSpacing: 1.5,
-              color: AppColors.espresso,
+              color: AppColorConstants.espresso,
               fontFeatures: [FontFeature.tabularFigures()],
             ),
           ),
@@ -64,7 +64,7 @@ class LiveTimerCard extends StatelessWidget {
             textAlign: TextAlign.center,
             style: const TextStyle(
               fontSize: 13,
-              color: AppColors.mutedBrown,
+              color: AppColorConstants.mutedBrown,
             ),
           ),
           const SizedBox(height: 18),
@@ -73,14 +73,14 @@ class LiveTimerCard extends StatelessWidget {
             child: LinearProgressIndicator(
               value: session.progress,
               minHeight: 5,
-              backgroundColor: AppColors.dividerWarm,
+              backgroundColor: AppColorConstants.dividerWarm,
               valueColor: const AlwaysStoppedAnimation<Color>(
-                AppColors.verifiedGreen,
+                AppColorConstants.verifiedGreen,
               ),
             ),
           ),
           const SizedBox(height: 16),
-          const Divider(height: 1, color: AppColors.dividerWarm),
+          const Divider(height: 1, color: AppColorConstants.dividerWarm),
           const SizedBox(height: 14),
           Row(
             children: [
@@ -89,7 +89,7 @@ class LiveTimerCard extends StatelessWidget {
                 height: 42,
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
-                  border: Border.all(color: AppColors.border),
+                  border: Border.all(color: AppColorConstants.border),
                 ),
               ),
               const SizedBox(width: 12),
@@ -102,7 +102,7 @@ class LiveTimerCard extends StatelessWidget {
                       style: const TextStyle(
                         fontSize: 14,
                         fontWeight: FontWeight.w700,
-                        color: AppColors.espresso,
+                        color: AppColorConstants.espresso,
                       ),
                     ),
                     const SizedBox(height: 1),
@@ -110,7 +110,7 @@ class LiveTimerCard extends StatelessWidget {
                       session.studioName,
                       style: const TextStyle(
                         fontSize: 12,
-                        color: AppColors.mutedBrown,
+                        color: AppColorConstants.mutedBrown,
                       ),
                     ),
                   ],
@@ -122,7 +122,7 @@ class LiveTimerCard extends StatelessWidget {
                 style: const TextStyle(
                   fontSize: 13.5,
                   fontWeight: FontWeight.w700,
-                  color: AppColors.verifiedGreen,
+                  color: AppColorConstants.verifiedGreen,
                 ),
               ),
             ],

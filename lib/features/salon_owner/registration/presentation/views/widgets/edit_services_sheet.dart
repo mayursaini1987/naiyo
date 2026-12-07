@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:naiyo/core/theme/app_colors.dart';
+import 'package:naiyo/core/constants/app_color_constants.dart';
 import 'package:naiyo/features/salon_owner/registration/data/repository/owner_registration_repository_impl.dart';
 
 /// Bottom sheet allowing the salon owner to toggle offered services before verification completes.
@@ -42,7 +42,7 @@ class _EditServicesSheetState extends State<EditServicesSheet> {
                 fontFamilyFallback: ['Times New Roman', 'serif'],
                 fontSize: 20,
                 fontWeight: FontWeight.w700,
-                color: AppColors.espresso,
+                color: AppColorConstants.espresso,
               ),
             ),
             const SizedBox(height: 12),
@@ -79,8 +79,8 @@ class _EditServicesSheetState extends State<EditServicesSheet> {
                 Navigator.of(context).pop();
               },
               style: ElevatedButton.styleFrom(
-                backgroundColor: AppColors.espresso,
-                foregroundColor: Colors.white,
+                backgroundColor: AppColorConstants.espresso,
+                foregroundColor: AppColorConstants.white,
                 minimumSize: const Size.fromHeight(48),
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(24),

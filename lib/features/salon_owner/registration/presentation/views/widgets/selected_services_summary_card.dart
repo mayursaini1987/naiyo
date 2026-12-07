@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:naiyo/core/theme/app_colors.dart';
+import 'package:naiyo/core/constants/app_color_constants.dart';
 
 /// Card summarizing selected studio services with an Edit action button.
 class SelectedServicesSummaryCard extends StatelessWidget {
@@ -19,7 +19,7 @@ class SelectedServicesSummaryCard extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(
-        color: AppColors.surface,
+        color: AppColorConstants.cardSurface,
         borderRadius: BorderRadius.circular(22),
       ),
       child: Row(
@@ -33,7 +33,7 @@ class SelectedServicesSummaryCard extends StatelessWidget {
                   style: const TextStyle(
                     fontSize: 15.5,
                     fontWeight: FontWeight.w700,
-                    color: AppColors.espresso,
+                    color: AppColorConstants.espresso,
                   ),
                 ),
                 const SizedBox(height: 4),
@@ -42,7 +42,7 @@ class SelectedServicesSummaryCard extends StatelessWidget {
                   style: const TextStyle(
                     fontSize: 12.5,
                     height: 1.35,
-                    color: AppColors.mutedBrown,
+                    color: AppColorConstants.mutedBrown,
                   ),
                 ),
               ],
@@ -52,8 +52,8 @@ class SelectedServicesSummaryCard extends StatelessWidget {
           ElevatedButton(
             onPressed: onEdit,
             style: ElevatedButton.styleFrom(
-              backgroundColor: AppColors.creamBadge,
-              foregroundColor: AppColors.espresso,
+              backgroundColor: AppColorConstants.creamBadge,
+              foregroundColor: AppColorConstants.espresso,
               minimumSize: const Size(0, 38),
               padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 8),
               elevation: 0,

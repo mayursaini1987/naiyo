@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:naiyo/core/theme/app_colors.dart';
+import 'package:naiyo/core/constants/app_color_constants.dart';
 import 'package:naiyo/features/salon_owner/dashboard/data/models/owner_dashboard.dart';
 
 /// 2x2 grid of Studio Controls: Edit Services, Service Score, Add Staff, and Verification.
@@ -28,11 +28,11 @@ class StudioControlsGrid extends StatelessWidget {
             Expanded(
               child: _ControlTile(
                 icon: Icons.content_cut_rounded,
-                iconColor: AppColors.espresso,
+                iconColor: AppColorConstants.espresso,
                 trailing: const Icon(
                   Icons.arrow_forward_rounded,
                   size: 16,
-                  color: AppColors.mutedBrown,
+                  color: AppColorConstants.mutedBrown,
                 ),
                 title: 'Edit Services',
                 subtitle: '${dashboard.activeServicesCount} active items',
@@ -43,13 +43,13 @@ class StudioControlsGrid extends StatelessWidget {
             Expanded(
               child: _ControlTile(
                 icon: Icons.verified_user_outlined,
-                iconColor: AppColors.verifiedGreen,
+                iconColor: AppColorConstants.verifiedGreen,
                 trailing: Text(
                   '${dashboard.serviceScorePercent}%',
                   style: const TextStyle(
                     fontSize: 14,
                     fontWeight: FontWeight.w700,
-                    color: AppColors.verifiedGreen,
+                    color: AppColorConstants.verifiedGreen,
                   ),
                 ),
                 title: 'Service Score',
@@ -66,11 +66,11 @@ class StudioControlsGrid extends StatelessWidget {
             Expanded(
               child: _ControlTile(
                 icon: Icons.person_add_alt_1_outlined,
-                iconColor: AppColors.espresso,
+                iconColor: AppColorConstants.espresso,
                 trailing: const Icon(
                   Icons.arrow_forward_rounded,
                   size: 16,
-                  color: AppColors.mutedBrown,
+                  color: AppColorConstants.mutedBrown,
                 ),
                 title: 'Add Staff',
                 subtitle: 'ID & selfie check',
@@ -81,15 +81,15 @@ class StudioControlsGrid extends StatelessWidget {
             Expanded(
               child: _ControlTile(
                 icon: Icons.check_circle_outline_rounded,
-                iconColor: AppColors.verifiedGreen,
+                iconColor: AppColorConstants.verifiedGreen,
                 trailing: Text(
                   dashboard.isVerificationDone ? 'Done' : 'Pending',
                   style: TextStyle(
                     fontSize: 12.5,
                     fontWeight: FontWeight.w700,
                     color: dashboard.isVerificationDone
-                        ? AppColors.verifiedGreen
-                        : AppColors.warning,
+                        ? AppColorConstants.verifiedGreen
+                        : AppColorConstants.warning,
                   ),
                 ),
                 title: 'Verification',
@@ -124,7 +124,7 @@ class _ControlTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Material(
-      color: AppColors.surface,
+      color: AppColorConstants.cardSurface,
       borderRadius: BorderRadius.circular(22),
       child: InkWell(
         borderRadius: BorderRadius.circular(22),
@@ -149,7 +149,7 @@ class _ControlTile extends StatelessWidget {
                 style: const TextStyle(
                   fontSize: 15,
                   fontWeight: FontWeight.w700,
-                  color: AppColors.espresso,
+                  color: AppColorConstants.espresso,
                 ),
               ),
               const SizedBox(height: 3),
@@ -159,7 +159,7 @@ class _ControlTile extends StatelessWidget {
                 overflow: TextOverflow.ellipsis,
                 style: const TextStyle(
                   fontSize: 12,
-                  color: AppColors.mutedBrown,
+                  color: AppColorConstants.mutedBrown,
                 ),
               ),
             ],

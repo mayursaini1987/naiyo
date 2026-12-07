@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:get/get.dart';
 import 'package:naiyo/app/routes/app_routes.dart';
-import 'package:naiyo/core/theme/app_colors.dart';
+import 'package:naiyo/core/constants/app_color_constants.dart';
 import 'package:naiyo/features/customer/rewards/presentation/controllers/customer_rewards_controller.dart';
 import 'package:naiyo/features/customer/rewards/presentation/views/widgets/friends_family_card.dart';
 import 'package:naiyo/features/customer/rewards/presentation/views/widgets/refer_earn_card.dart';
@@ -16,12 +16,12 @@ class CustomerRewardsView extends GetView<CustomerRewardsController> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppColors.sandBackground,
+      backgroundColor: AppColorConstants.sandBackground,
       body: SafeArea(
         child: Obx(() {
           if (controller.isLoading.value && controller.summary.value == null) {
             return const Center(
-              child: CircularProgressIndicator(color: AppColors.espresso),
+              child: CircularProgressIndicator(color: AppColorConstants.espresso),
             );
           }
 
@@ -62,7 +62,7 @@ class CustomerRewardsView extends GetView<CustomerRewardsController> {
               ),
               const SizedBox(height: 14),
               Material(
-                color: AppColors.surface,
+                color: AppColorConstants.cardSurface,
                 borderRadius: BorderRadius.circular(22),
                 child: InkWell(
                   borderRadius: BorderRadius.circular(22),
@@ -78,13 +78,13 @@ class CustomerRewardsView extends GetView<CustomerRewardsController> {
                           width: 42,
                           height: 42,
                           decoration: const BoxDecoration(
-                            color: AppColors.verifiedBg,
+                            color: AppColorConstants.verifiedBg,
                             shape: BoxShape.circle,
                           ),
                           child: const Icon(
                             Icons.qr_code_2_rounded,
                             size: 20,
-                            color: AppColors.verifiedGreen,
+                            color: AppColorConstants.verifiedGreen,
                           ),
                         ),
                         const SizedBox(width: 12),
@@ -97,7 +97,7 @@ class CustomerRewardsView extends GetView<CustomerRewardsController> {
                                 style: TextStyle(
                                   fontSize: 14.5,
                                   fontWeight: FontWeight.w700,
-                                  color: AppColors.espresso,
+                                  color: AppColorConstants.espresso,
                                 ),
                               ),
                               SizedBox(height: 2),
@@ -105,7 +105,7 @@ class CustomerRewardsView extends GetView<CustomerRewardsController> {
                                 'View live timer, QR check-in & review bonus',
                                 style: TextStyle(
                                   fontSize: 12.5,
-                                  color: AppColors.mutedBrown,
+                                  color: AppColorConstants.mutedBrown,
                                 ),
                               ),
                             ],
@@ -115,7 +115,7 @@ class CustomerRewardsView extends GetView<CustomerRewardsController> {
                         const Icon(
                           Icons.arrow_forward_rounded,
                           size: 18,
-                          color: AppColors.mutedBrown,
+                          color: AppColorConstants.mutedBrown,
                         ),
                       ],
                     ),

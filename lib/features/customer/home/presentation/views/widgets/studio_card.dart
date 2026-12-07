@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:naiyo/core/theme/app_colors.dart';
+import 'package:naiyo/core/constants/app_color_constants.dart';
 import 'package:naiyo/features/customer/home/data/models/salon_studio.dart';
 
 /// Card displaying a nearby salon studio with rating, distance, next slot, price, and Book Now CTA.
@@ -17,11 +17,11 @@ class StudioCard extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       decoration: BoxDecoration(
-        color: AppColors.surface,
+        color: AppColorConstants.cardSurface,
         borderRadius: BorderRadius.circular(26),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withValues(alpha: 0.03),
+            color: AppColorConstants.shadowLight,
             blurRadius: 16,
             offset: const Offset(0, 6),
           ),
@@ -47,7 +47,7 @@ class StudioCard extends StatelessWidget {
                             vertical: 5,
                           ),
                           decoration: BoxDecoration(
-                            color: AppColors.verifiedBg,
+                            color: AppColorConstants.verifiedBg,
                             borderRadius: BorderRadius.circular(16),
                           ),
                           child: const Row(
@@ -56,7 +56,7 @@ class StudioCard extends StatelessWidget {
                               Icon(
                                 Icons.check_circle_outline_rounded,
                                 size: 14,
-                                color: AppColors.verifiedGreen,
+                                color: AppColorConstants.verifiedGreen,
                               ),
                               SizedBox(width: 5),
                               Flexible(
@@ -66,7 +66,7 @@ class StudioCard extends StatelessWidget {
                                   style: TextStyle(
                                     fontSize: 12,
                                     fontWeight: FontWeight.w600,
-                                    color: AppColors.verifiedGreen,
+                                    color: AppColorConstants.verifiedGreen,
                                   ),
                                 ),
                               ),
@@ -83,7 +83,7 @@ class StudioCard extends StatelessWidget {
                         vertical: 5,
                       ),
                       decoration: BoxDecoration(
-                        color: AppColors.creamBadge,
+                        color: AppColorConstants.creamBadge,
                         borderRadius: BorderRadius.circular(16),
                       ),
                       child: Row(
@@ -92,7 +92,7 @@ class StudioCard extends StatelessWidget {
                           const Icon(
                             Icons.star_rounded,
                             size: 15,
-                            color: AppColors.espresso,
+                            color: AppColorConstants.espresso,
                           ),
                           const SizedBox(width: 4),
                           Text(
@@ -100,7 +100,7 @@ class StudioCard extends StatelessWidget {
                             style: const TextStyle(
                               fontSize: 12.5,
                               fontWeight: FontWeight.w700,
-                              color: AppColors.espresso,
+                              color: AppColorConstants.espresso,
                             ),
                           ),
                         ],
@@ -116,7 +116,7 @@ class StudioCard extends StatelessWidget {
                     fontFamilyFallback: ['Times New Roman', 'serif'],
                     fontSize: 20,
                     fontWeight: FontWeight.w700,
-                    color: AppColors.espresso,
+                    color: AppColorConstants.espresso,
                   ),
                 ),
                 const SizedBox(height: 4),
@@ -124,11 +124,11 @@ class StudioCard extends StatelessWidget {
                   '${studio.distanceMiles.toStringAsFixed(1)} mi · Next slot ${studio.nextSlot}',
                   style: const TextStyle(
                     fontSize: 13,
-                    color: AppColors.mutedBrown,
+                    color: AppColorConstants.mutedBrown,
                   ),
                 ),
                 const SizedBox(height: 14),
-                const Divider(height: 1, color: AppColors.dividerWarm),
+                const Divider(height: 1, color: AppColorConstants.dividerWarm),
                 const SizedBox(height: 14),
                 Row(
                   children: [
@@ -140,7 +140,7 @@ class StudioCard extends StatelessWidget {
                             'Cuts from',
                             style: TextStyle(
                               fontSize: 12,
-                              color: AppColors.mutedBrown,
+                              color: AppColorConstants.mutedBrown,
                             ),
                           ),
                           const SizedBox(height: 2),
@@ -149,7 +149,7 @@ class StudioCard extends StatelessWidget {
                             style: const TextStyle(
                               fontSize: 20,
                               fontWeight: FontWeight.w800,
-                              color: AppColors.espresso,
+                              color: AppColorConstants.espresso,
                             ),
                           ),
                         ],
@@ -159,8 +159,8 @@ class StudioCard extends StatelessWidget {
                     ElevatedButton(
                       onPressed: onBookNow,
                       style: ElevatedButton.styleFrom(
-                        backgroundColor: AppColors.espresso,
-                        foregroundColor: Colors.white,
+                        backgroundColor: AppColorConstants.espresso,
+                        foregroundColor: AppColorConstants.white,
                         minimumSize: const Size(0, 44),
                         padding: const EdgeInsets.symmetric(
                           horizontal: 22,

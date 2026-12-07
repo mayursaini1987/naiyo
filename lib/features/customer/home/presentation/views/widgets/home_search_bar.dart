@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:naiyo/core/theme/app_colors.dart';
+import 'package:naiyo/core/constants/app_color_constants.dart';
 
 /// Zomato-style search bar with live suggestions and a circular filter trigger.
 class HomeSearchBar extends StatelessWidget {
@@ -32,7 +32,7 @@ class HomeSearchBar extends StatelessWidget {
               child: Container(
                 height: 48,
                 decoration: BoxDecoration(
-                  color: AppColors.surface,
+                  color: AppColorConstants.cardSurface,
                   borderRadius: BorderRadius.circular(28),
                 ),
                 child: TextField(
@@ -40,17 +40,17 @@ class HomeSearchBar extends StatelessWidget {
                   onChanged: onChanged,
                   style: const TextStyle(
                     fontSize: 14,
-                    color: AppColors.espresso,
+                    color: AppColorConstants.espresso,
                   ),
                   decoration: InputDecoration(
                     hintText: 'Search salons, fades, beard...',
                     hintStyle: const TextStyle(
                       fontSize: 14,
-                      color: AppColors.mutedBrown,
+                      color: AppColorConstants.mutedBrown,
                     ),
                     prefixIcon: const Icon(
                       Icons.search_rounded,
-                      color: AppColors.mutedBrown,
+                      color: AppColorConstants.mutedBrown,
                       size: 21,
                     ),
                     suffixIcon: controller.text.isNotEmpty
@@ -59,7 +59,7 @@ class HomeSearchBar extends StatelessWidget {
                             icon: const Icon(
                               Icons.close_rounded,
                               size: 18,
-                              color: AppColors.mutedBrown,
+                              color: AppColorConstants.mutedBrown,
                             ),
                           )
                         : null,
@@ -74,7 +74,7 @@ class HomeSearchBar extends StatelessWidget {
             ),
             const SizedBox(width: 10),
             Material(
-              color: AppColors.surface,
+              color: AppColorConstants.cardSurface,
               shape: const CircleBorder(),
               child: InkWell(
                 customBorder: const CircleBorder(),
@@ -88,7 +88,7 @@ class HomeSearchBar extends StatelessWidget {
                       const Icon(
                         Icons.tune_rounded,
                         size: 20,
-                        color: AppColors.espresso,
+                        color: AppColorConstants.espresso,
                       ),
                       if (hasActiveFilters)
                         Positioned(
@@ -98,7 +98,7 @@ class HomeSearchBar extends StatelessWidget {
                             width: 8,
                             height: 8,
                             decoration: const BoxDecoration(
-                              color: AppColors.accent,
+                              color: AppColorConstants.accent,
                               shape: BoxShape.circle,
                             ),
                           ),
@@ -113,10 +113,10 @@ class HomeSearchBar extends StatelessWidget {
         if (suggestions.isNotEmpty) ...[
           const SizedBox(height: 8),
           Material(
-            color: AppColors.surface,
+            color: AppColorConstants.cardSurface,
             borderRadius: BorderRadius.circular(18),
             elevation: 3,
-            shadowColor: Colors.black.withValues(alpha: 0.14),
+            shadowColor: AppColorConstants.shadowMedium,
             clipBehavior: Clip.antiAlias,
             child: ListView.separated(
               shrinkWrap: true,
@@ -124,7 +124,7 @@ class HomeSearchBar extends StatelessWidget {
               itemCount: suggestions.length,
               separatorBuilder: (_, _) => const Divider(
                 height: 1,
-                color: AppColors.dividerWarm,
+                color: AppColorConstants.dividerWarm,
               ),
               itemBuilder: (context, index) {
                 final item = suggestions[index];
@@ -133,13 +133,13 @@ class HomeSearchBar extends StatelessWidget {
                   leading: const Icon(
                     Icons.search_rounded,
                     size: 18,
-                    color: AppColors.mutedBrown,
+                    color: AppColorConstants.mutedBrown,
                   ),
                   title: Text(
                     item,
                     style: const TextStyle(
                       fontSize: 14,
-                      color: AppColors.espresso,
+                      color: AppColorConstants.espresso,
                       fontWeight: FontWeight.w500,
                     ),
                   ),

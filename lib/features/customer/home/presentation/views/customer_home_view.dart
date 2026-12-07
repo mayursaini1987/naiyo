@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:get/get.dart';
 import 'package:naiyo/app/routes/app_routes.dart';
-import 'package:naiyo/core/theme/app_colors.dart';
+import 'package:naiyo/core/constants/app_color_constants.dart';
 import 'package:naiyo/features/customer/home/presentation/controllers/customer_home_controller.dart';
 import 'package:naiyo/features/customer/home/presentation/views/widgets/category_chips_row.dart';
 import 'package:naiyo/features/customer/home/presentation/views/widgets/featured_offer_card.dart';
@@ -19,12 +19,12 @@ class CustomerHomeView extends GetView<CustomerHomeController> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppColors.sandBackground,
+      backgroundColor: AppColorConstants.sandBackground,
       body: SafeArea(
         child: Obx(() {
           if (controller.isLoading.value && controller.feed.value == null) {
             return const Center(
-              child: CircularProgressIndicator(color: AppColors.espresso),
+              child: CircularProgressIndicator(color: AppColorConstants.espresso),
             );
           }
 
@@ -53,7 +53,7 @@ class CustomerHomeView extends GetView<CustomerHomeController> {
           }
 
           return RefreshIndicator(
-            color: AppColors.espresso,
+            color: AppColorConstants.espresso,
             onRefresh: () => controller.loadHomeFeed(
               location: feed.currentLocation,
             ),
@@ -112,7 +112,7 @@ class CustomerHomeView extends GetView<CustomerHomeController> {
                           fontFamilyFallback: ['Times New Roman', 'serif'],
                           fontSize: 21,
                           fontWeight: FontWeight.w700,
-                          color: AppColors.espresso,
+                          color: AppColorConstants.espresso,
                         ),
                       ),
                     ),
@@ -121,7 +121,7 @@ class CustomerHomeView extends GetView<CustomerHomeController> {
                       '${feed.openStudiosCount} open now',
                       style: const TextStyle(
                         fontSize: 12.5,
-                        color: AppColors.mutedBrown,
+                        color: AppColorConstants.mutedBrown,
                         fontWeight: FontWeight.w500,
                       ),
                     ),
@@ -132,13 +132,13 @@ class CustomerHomeView extends GetView<CustomerHomeController> {
                   Container(
                     padding: const EdgeInsets.all(24),
                     decoration: BoxDecoration(
-                      color: AppColors.surface,
+                      color: AppColorConstants.cardSurface,
                       borderRadius: BorderRadius.circular(24),
                     ),
                     child: const Text(
                       'No studios match your current search or filters.',
                       textAlign: TextAlign.center,
-                      style: TextStyle(color: AppColors.mutedBrown),
+                      style: TextStyle(color: AppColorConstants.mutedBrown),
                     ),
                   )
                 else
@@ -166,7 +166,7 @@ class CustomerHomeView extends GetView<CustomerHomeController> {
     final active = controller.filter.value;
     showModalBottomSheet<void>(
       context: context,
-      backgroundColor: AppColors.surface,
+      backgroundColor: AppColorConstants.cardSurface,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
       ),

@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:naiyo/core/theme/app_colors.dart';
+import 'package:naiyo/core/constants/app_color_constants.dart';
 import 'package:naiyo/features/shared/auth/data/models/user_role.dart';
 
 /// Toggle chip allowing selection between Customer and Salon Owner flows.
@@ -31,10 +31,10 @@ class RoleSelectorTile extends StatelessWidget {
                 duration: const Duration(milliseconds: 200),
                 padding: const EdgeInsets.symmetric(vertical: 14),
                 decoration: BoxDecoration(
-                  color: isSelected ? AppColors.primary : AppColors.surface,
+                  color: isSelected ? AppColorConstants.primary : AppColorConstants.cardSurface,
                   borderRadius: BorderRadius.circular(14),
                   border: Border.all(
-                    color: isSelected ? AppColors.primary : AppColors.border,
+                    color: isSelected ? AppColorConstants.primary : AppColorConstants.border,
                   ),
                 ),
                 child: Column(
@@ -43,14 +43,14 @@ class RoleSelectorTile extends StatelessWidget {
                       role == UserRole.customer
                           ? Icons.person_outline_rounded
                           : Icons.storefront_outlined,
-                      color: isSelected ? AppColors.accent : AppColors.textSecondary,
+                      color: isSelected ? AppColorConstants.accent : AppColorConstants.textSecondary,
                     ),
                     const SizedBox(height: 6),
                     Text(
                       role.label,
                       style: TextStyle(
                         fontWeight: FontWeight.w600,
-                        color: isSelected ? Colors.white : AppColors.textPrimary,
+                        color: isSelected ? AppColorConstants.white : AppColorConstants.textPrimary,
                       ),
                     ),
                   ],

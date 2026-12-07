@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:naiyo/core/theme/app_colors.dart';
+import 'package:naiyo/core/constants/app_color_constants.dart';
 import 'package:naiyo/features/salon_owner/insights/data/models/studio_insights.dart';
 
 /// Side-by-side Revenue and Completed Cuts KPI summary cards.
@@ -51,7 +51,7 @@ class _KpiCard extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(
-        color: AppColors.surface,
+        color: AppColorConstants.cardSurface,
         borderRadius: BorderRadius.circular(22),
       ),
       child: Column(
@@ -63,7 +63,7 @@ class _KpiCard extends StatelessWidget {
             overflow: TextOverflow.ellipsis,
             style: const TextStyle(
               fontSize: 12.5,
-              color: AppColors.mutedBrown,
+              color: AppColorConstants.mutedBrown,
               fontWeight: FontWeight.w500,
             ),
           ),
@@ -75,7 +75,7 @@ class _KpiCard extends StatelessWidget {
               fontFamilyFallback: ['Times New Roman', 'serif'],
               fontSize: 27,
               fontWeight: FontWeight.w700,
-              color: AppColors.espresso,
+              color: AppColorConstants.espresso,
             ),
           ),
           const SizedBox(height: 8),
@@ -86,7 +86,7 @@ class _KpiCard extends StatelessWidget {
             style: const TextStyle(
               fontSize: 12,
               fontWeight: FontWeight.w600,
-              color: AppColors.verifiedGreen,
+              color: AppColorConstants.verifiedGreen,
             ),
           ),
         ],

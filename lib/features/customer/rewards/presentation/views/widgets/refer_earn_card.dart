@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:naiyo/core/theme/app_colors.dart';
+import 'package:naiyo/core/constants/app_color_constants.dart';
 
 /// Refer & Earn card showing referral code and Share Link action button.
 class ReferEarnCard extends StatelessWidget {
@@ -21,7 +21,7 @@ class ReferEarnCard extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
-        color: AppColors.surface,
+        color: AppColorConstants.cardSurface,
         borderRadius: BorderRadius.circular(24),
       ),
       child: Column(
@@ -34,7 +34,7 @@ class ReferEarnCard extends StatelessWidget {
               fontFamilyFallback: ['Times New Roman', 'serif'],
               fontSize: 18,
               fontWeight: FontWeight.w700,
-              color: AppColors.espresso,
+              color: AppColorConstants.espresso,
             ),
           ),
           const SizedBox(height: 6),
@@ -43,14 +43,14 @@ class ReferEarnCard extends StatelessWidget {
             style: const TextStyle(
               fontSize: 12.5,
               height: 1.4,
-              color: AppColors.mutedBrown,
+              color: AppColorConstants.mutedBrown,
             ),
           ),
           const SizedBox(height: 16),
           Container(
             padding: const EdgeInsets.fromLTRB(16, 6, 6, 6),
             decoration: BoxDecoration(
-              color: AppColors.creamBadge,
+              color: AppColorConstants.creamBadge,
               borderRadius: BorderRadius.circular(26),
             ),
             child: Row(
@@ -63,7 +63,7 @@ class ReferEarnCard extends StatelessWidget {
                       fontSize: 13.5,
                       fontWeight: FontWeight.w700,
                       letterSpacing: 0.6,
-                      color: AppColors.espresso,
+                      color: AppColorConstants.espresso,
                     ),
                   ),
                 ),
@@ -71,8 +71,8 @@ class ReferEarnCard extends StatelessWidget {
                 ElevatedButton(
                   onPressed: onShareTap,
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: AppColors.espresso,
-                    foregroundColor: Colors.white,
+                    backgroundColor: AppColorConstants.espresso,
+                    foregroundColor: AppColorConstants.white,
                     minimumSize: const Size(0, 38),
                     padding: const EdgeInsets.symmetric(horizontal: 18),
                     elevation: 0,

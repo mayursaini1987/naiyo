@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:naiyo/core/theme/app_colors.dart';
+import 'package:naiyo/core/constants/app_color_constants.dart';
 
 /// Top bar for Chair Sync Pass displaying booking ID and In Chair status badge.
 class ChairSyncHeaderBar extends StatelessWidget {
@@ -24,7 +24,7 @@ class ChairSyncHeaderBar extends StatelessWidget {
           child: Row(
             children: [
               Material(
-                color: AppColors.surface,
+                color: AppColorConstants.cardSurface,
                 shape: const CircleBorder(),
                 child: InkWell(
                   customBorder: const CircleBorder(),
@@ -35,7 +35,7 @@ class ChairSyncHeaderBar extends StatelessWidget {
                     child: Icon(
                       Icons.arrow_back_rounded,
                       size: 20,
-                      color: AppColors.espresso,
+                      color: AppColorConstants.espresso,
                     ),
                   ),
                 ),
@@ -54,7 +54,7 @@ class ChairSyncHeaderBar extends StatelessWidget {
                         fontFamilyFallback: ['Times New Roman', 'serif'],
                         fontSize: 18,
                         fontWeight: FontWeight.w700,
-                        color: AppColors.espresso,
+                        color: AppColorConstants.espresso,
                       ),
                     ),
                     const SizedBox(height: 1),
@@ -62,7 +62,7 @@ class ChairSyncHeaderBar extends StatelessWidget {
                       '#$bookingId',
                       style: const TextStyle(
                         fontSize: 12.5,
-                        color: AppColors.mutedBrown,
+                        color: AppColorConstants.mutedBrown,
                       ),
                     ),
                   ],
@@ -75,7 +75,7 @@ class ChairSyncHeaderBar extends StatelessWidget {
                   vertical: 6,
                 ),
                 decoration: BoxDecoration(
-                  color: AppColors.verifiedBg,
+                  color: AppColorConstants.verifiedBg,
                   borderRadius: BorderRadius.circular(16),
                 ),
                 child: Row(
@@ -85,7 +85,7 @@ class ChairSyncHeaderBar extends StatelessWidget {
                       width: 7,
                       height: 7,
                       decoration: const BoxDecoration(
-                        color: AppColors.verifiedGreen,
+                        color: AppColorConstants.verifiedGreen,
                         shape: BoxShape.circle,
                       ),
                     ),
@@ -95,7 +95,7 @@ class ChairSyncHeaderBar extends StatelessWidget {
                       style: const TextStyle(
                         fontSize: 11.5,
                         fontWeight: FontWeight.w600,
-                        color: AppColors.verifiedGreen,
+                        color: AppColorConstants.verifiedGreen,
                       ),
                     ),
                   ],
@@ -104,7 +104,7 @@ class ChairSyncHeaderBar extends StatelessWidget {
             ],
           ),
         ),
-        const Divider(height: 1, color: Color(0xFFE4D2BD)),
+        const Divider(height: 1, color: AppColorConstants.dividerSand),
       ],
     );
   }

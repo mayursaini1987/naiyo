@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:naiyo/core/theme/app_colors.dart';
+import 'package:naiyo/core/constants/app_color_constants.dart';
 import 'package:naiyo/features/salon_owner/bookings/data/models/owner_booking.dart';
 
 /// Card for an upcoming arrival with Prepaid status and Scan Chair QR CTA.
@@ -20,7 +20,7 @@ class UpcomingBookingCard extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(
-        color: AppColors.surface,
+        color: AppColorConstants.cardSurface,
         borderRadius: BorderRadius.circular(24),
       ),
       child: Column(
@@ -37,7 +37,7 @@ class UpcomingBookingCard extends StatelessWidget {
                       booking.timeLabel,
                       style: const TextStyle(
                         fontSize: 12.5,
-                        color: AppColors.mutedBrown,
+                        color: AppColorConstants.mutedBrown,
                       ),
                     ),
                     const SizedBox(height: 4),
@@ -46,7 +46,7 @@ class UpcomingBookingCard extends StatelessWidget {
                       style: const TextStyle(
                         fontSize: 17.5,
                         fontWeight: FontWeight.w700,
-                        color: AppColors.espresso,
+                        color: AppColorConstants.espresso,
                       ),
                     ),
                     const SizedBox(height: 2),
@@ -54,7 +54,7 @@ class UpcomingBookingCard extends StatelessWidget {
                       '${booking.serviceName} · ${booking.barberName}',
                       style: const TextStyle(
                         fontSize: 13,
-                        color: AppColors.mutedBrown,
+                        color: AppColorConstants.mutedBrown,
                       ),
                     ),
                   ],
@@ -66,13 +66,13 @@ class UpcomingBookingCard extends StatelessWidget {
                 style: const TextStyle(
                   fontSize: 17.5,
                   fontWeight: FontWeight.w700,
-                  color: AppColors.espresso,
+                  color: AppColorConstants.espresso,
                 ),
               ),
             ],
           ),
           const SizedBox(height: 14),
-          const Divider(height: 1, color: AppColors.dividerWarm),
+          const Divider(height: 1, color: AppColorConstants.dividerWarm),
           const SizedBox(height: 14),
           Row(
             children: [
@@ -82,7 +82,7 @@ class UpcomingBookingCard extends StatelessWidget {
                   style: const TextStyle(
                     fontSize: 12.5,
                     fontWeight: FontWeight.w600,
-                    color: AppColors.verifiedGreen,
+                    color: AppColorConstants.verifiedGreen,
                   ),
                 ),
               ),
@@ -92,9 +92,9 @@ class UpcomingBookingCard extends StatelessWidget {
                 label: const Text('Scan Chair QR'),
                 style: ElevatedButton.styleFrom(
                   backgroundColor:
-                      isPrimaryCta ? AppColors.espresso : AppColors.creamBadge,
+                      isPrimaryCta ? AppColorConstants.espresso : AppColorConstants.creamBadge,
                   foregroundColor:
-                      isPrimaryCta ? Colors.white : AppColors.espresso,
+                      isPrimaryCta ? AppColorConstants.white : AppColorConstants.espresso,
                   minimumSize: const Size(0, 38),
                   padding: const EdgeInsets.symmetric(
                     horizontal: 16,

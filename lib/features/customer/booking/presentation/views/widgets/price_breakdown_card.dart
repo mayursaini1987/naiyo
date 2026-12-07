@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:naiyo/core/theme/app_colors.dart';
+import 'package:naiyo/core/constants/app_color_constants.dart';
 
 /// Transparent upfront price summary card displayed before checkout.
 class PriceBreakdownCard extends StatelessWidget {
@@ -19,7 +19,7 @@ class PriceBreakdownCard extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(
-        color: AppColors.surface,
+        color: AppColorConstants.cardSurface,
         borderRadius: BorderRadius.circular(22),
       ),
       child: Column(
@@ -31,7 +31,7 @@ class PriceBreakdownCard extends StatelessWidget {
                   serviceName,
                   style: const TextStyle(
                     fontSize: 14,
-                    color: AppColors.mutedBrown,
+                    color: AppColorConstants.mutedBrown,
                   ),
                 ),
               ),
@@ -40,7 +40,7 @@ class PriceBreakdownCard extends StatelessWidget {
                 style: const TextStyle(
                   fontSize: 14,
                   fontWeight: FontWeight.w500,
-                  color: AppColors.espresso,
+                  color: AppColorConstants.espresso,
                 ),
               ),
             ],
@@ -53,7 +53,7 @@ class PriceBreakdownCard extends StatelessWidget {
                   'Hygiene & Tool Kit',
                   style: TextStyle(
                     fontSize: 14,
-                    color: AppColors.mutedBrown,
+                    color: AppColorConstants.mutedBrown,
                   ),
                 ),
               ),
@@ -62,13 +62,13 @@ class PriceBreakdownCard extends StatelessWidget {
                 style: TextStyle(
                   fontSize: 13.5,
                   fontWeight: FontWeight.w600,
-                  color: AppColors.verifiedGreen,
+                  color: AppColorConstants.verifiedGreen,
                 ),
               ),
             ],
           ),
           const SizedBox(height: 14),
-          const Divider(height: 1, color: AppColors.dividerWarm),
+          const Divider(height: 1, color: AppColorConstants.dividerWarm),
           const SizedBox(height: 14),
           Row(
             children: [
@@ -78,7 +78,7 @@ class PriceBreakdownCard extends StatelessWidget {
                   style: TextStyle(
                     fontSize: 16,
                     fontWeight: FontWeight.w700,
-                    color: AppColors.espresso,
+                    color: AppColorConstants.espresso,
                   ),
                 ),
               ),
@@ -87,7 +87,7 @@ class PriceBreakdownCard extends StatelessWidget {
                 style: const TextStyle(
                   fontSize: 18,
                   fontWeight: FontWeight.w800,
-                  color: AppColors.espresso,
+                  color: AppColorConstants.espresso,
                 ),
               ),
             ],

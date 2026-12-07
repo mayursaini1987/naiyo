@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:naiyo/core/theme/app_colors.dart';
+import 'package:naiyo/core/constants/app_color_constants.dart';
 import 'package:naiyo/features/customer/booking/data/models/booking_date_option.dart';
 
 /// Date and time slot selector pills for Section 2 of the booking flow.
@@ -44,8 +44,8 @@ class DateTimeSelector extends StatelessWidget {
                     ),
                     decoration: BoxDecoration(
                       color: isSelected
-                          ? AppColors.espresso
-                          : AppColors.surface,
+                          ? AppColorConstants.espresso
+                          : AppColorConstants.cardSurface,
                       borderRadius: BorderRadius.circular(28),
                     ),
                     child: Column(
@@ -57,8 +57,8 @@ class DateTimeSelector extends StatelessWidget {
                             fontSize: 11.5,
                             fontWeight: FontWeight.w500,
                             color: isSelected
-                                ? Colors.white70
-                                : AppColors.mutedBrown,
+                                ? AppColorConstants.white70
+                                : AppColorConstants.mutedBrown,
                           ),
                         ),
                         const SizedBox(height: 1),
@@ -68,7 +68,7 @@ class DateTimeSelector extends StatelessWidget {
                             fontSize: 13.5,
                             fontWeight: FontWeight.w700,
                             color:
-                                isSelected ? Colors.white : AppColors.espresso,
+                                isSelected ? AppColorConstants.white : AppColorConstants.espresso,
                           ),
                         ),
                       ],
@@ -99,8 +99,8 @@ class DateTimeSelector extends StatelessWidget {
                     padding: const EdgeInsets.symmetric(vertical: 12),
                     decoration: BoxDecoration(
                       color: isSelected
-                          ? AppColors.espresso
-                          : AppColors.surface,
+                          ? AppColorConstants.espresso
+                          : AppColorConstants.cardSurface,
                       borderRadius: BorderRadius.circular(24),
                     ),
                     child: Text(
@@ -108,7 +108,7 @@ class DateTimeSelector extends StatelessWidget {
                       style: TextStyle(
                         fontSize: 13,
                         fontWeight: FontWeight.w600,
-                        color: isSelected ? Colors.white : AppColors.espresso,
+                        color: isSelected ? AppColorConstants.white : AppColorConstants.espresso,
                       ),
                     ),
                   ),

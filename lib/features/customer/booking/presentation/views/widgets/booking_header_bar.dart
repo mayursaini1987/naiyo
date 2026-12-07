@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:naiyo/core/theme/app_colors.dart';
+import 'package:naiyo/core/constants/app_color_constants.dart';
 
 /// Top header bar for the booking screen with back button, studio title, and Verified badge.
 class BookingHeaderBar extends StatelessWidget {
@@ -24,7 +24,7 @@ class BookingHeaderBar extends StatelessWidget {
           child: Row(
             children: [
               Material(
-                color: AppColors.surface,
+                color: AppColorConstants.cardSurface,
                 shape: const CircleBorder(),
                 child: InkWell(
                   customBorder: const CircleBorder(),
@@ -35,7 +35,7 @@ class BookingHeaderBar extends StatelessWidget {
                     child: Icon(
                       Icons.arrow_back_rounded,
                       size: 20,
-                      color: AppColors.espresso,
+                      color: AppColorConstants.espresso,
                     ),
                   ),
                 ),
@@ -54,7 +54,7 @@ class BookingHeaderBar extends StatelessWidget {
                         fontFamilyFallback: ['Times New Roman', 'serif'],
                         fontSize: 18,
                         fontWeight: FontWeight.w700,
-                        color: AppColors.espresso,
+                        color: AppColorConstants.espresso,
                       ),
                     ),
                     const SizedBox(height: 1),
@@ -62,7 +62,7 @@ class BookingHeaderBar extends StatelessWidget {
                       'Transparent Service & Slot',
                       style: TextStyle(
                         fontSize: 12.5,
-                        color: AppColors.mutedBrown,
+                        color: AppColorConstants.mutedBrown,
                       ),
                     ),
                   ],
@@ -76,7 +76,7 @@ class BookingHeaderBar extends StatelessWidget {
                     vertical: 5,
                   ),
                   decoration: BoxDecoration(
-                    color: AppColors.verifiedBg,
+                    color: AppColorConstants.verifiedBg,
                     borderRadius: BorderRadius.circular(16),
                   ),
                   child: const Row(
@@ -85,7 +85,7 @@ class BookingHeaderBar extends StatelessWidget {
                       Icon(
                         Icons.check_circle_outline_rounded,
                         size: 13.5,
-                        color: AppColors.verifiedGreen,
+                        color: AppColorConstants.verifiedGreen,
                       ),
                       SizedBox(width: 4),
                       Text(
@@ -93,7 +93,7 @@ class BookingHeaderBar extends StatelessWidget {
                         style: TextStyle(
                           fontSize: 11.5,
                           fontWeight: FontWeight.w600,
-                          color: AppColors.verifiedGreen,
+                          color: AppColorConstants.verifiedGreen,
                         ),
                       ),
                     ],
@@ -103,7 +103,7 @@ class BookingHeaderBar extends StatelessWidget {
             ],
           ),
         ),
-        const Divider(height: 1, color: Color(0xFFE4D2BD)),
+        const Divider(height: 1, color: AppColorConstants.dividerSand),
       ],
     );
   }

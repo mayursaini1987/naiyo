@@ -16,7 +16,7 @@ final class SplashRepositoryImpl implements SplashRepository {
     try {
       final token = _storage.readString(AppConstants.keyAuthToken);
       if (token == null || token.isEmpty) {
-        return const Success(SessionDestination.welcome);
+        return const Success(SessionDestination.login);
       }
 
       final role = _storage.readString(AppConstants.keyUserRole);
@@ -34,7 +34,7 @@ final class SplashRepositoryImpl implements SplashRepository {
       return Success(
         onboardingDone
             ? SessionDestination.customerHome
-            : SessionDestination.welcome,
+            : SessionDestination.login,
       );
     } catch (e) {
       return ResultError(

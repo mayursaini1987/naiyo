@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:naiyo/core/theme/app_colors.dart';
+import 'package:naiyo/core/constants/app_color_constants.dart';
 import 'package:naiyo/core/widgets/primary_button.dart';
 import 'package:naiyo/features/shared/auth/presentation/controllers/auth_controller.dart';
 
@@ -47,7 +47,7 @@ class UserDetailsView extends GetView<AuthController> {
                   const SizedBox(height: 12),
                   Text(
                     controller.errorMessage.value!,
-                    style: const TextStyle(color: AppColors.error),
+                    style: const TextStyle(color: AppColorConstants.error),
                   ),
                 ],
                 const SizedBox(height: 24),

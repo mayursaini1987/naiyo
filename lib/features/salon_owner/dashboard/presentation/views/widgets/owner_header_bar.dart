@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:naiyo/core/theme/app_colors.dart';
+import 'package:naiyo/core/constants/app_color_constants.dart';
 
 /// Header displaying Verified Studio badge, studio name, notifications bell, and owner avatar (P).
 class OwnerHeaderBar extends StatelessWidget {
@@ -36,7 +36,7 @@ class OwnerHeaderBar extends StatelessWidget {
                     vertical: 4,
                   ),
                   decoration: BoxDecoration(
-                    color: AppColors.verifiedBg,
+                    color: AppColorConstants.verifiedBg,
                     borderRadius: BorderRadius.circular(16),
                   ),
                   child: const Row(
@@ -45,7 +45,7 @@ class OwnerHeaderBar extends StatelessWidget {
                       Icon(
                         Icons.verified_outlined,
                         size: 13.5,
-                        color: AppColors.verifiedGreen,
+                        color: AppColorConstants.verifiedGreen,
                       ),
                       SizedBox(width: 5),
                       Text(
@@ -53,7 +53,7 @@ class OwnerHeaderBar extends StatelessWidget {
                         style: TextStyle(
                           fontSize: 11.5,
                           fontWeight: FontWeight.w600,
-                          color: AppColors.verifiedGreen,
+                          color: AppColorConstants.verifiedGreen,
                         ),
                       ),
                     ],
@@ -70,7 +70,7 @@ class OwnerHeaderBar extends StatelessWidget {
                   fontFamilyFallback: ['Times New Roman', 'serif'],
                   fontSize: 26,
                   fontWeight: FontWeight.w700,
-                  color: AppColors.espresso,
+                  color: AppColorConstants.espresso,
                 ),
               ),
             ],
@@ -78,7 +78,7 @@ class OwnerHeaderBar extends StatelessWidget {
         ),
         const SizedBox(width: 12),
         Material(
-          color: AppColors.surface,
+          color: AppColorConstants.cardSurface,
           shape: const CircleBorder(),
           child: InkWell(
             customBorder: const CircleBorder(),
@@ -92,7 +92,7 @@ class OwnerHeaderBar extends StatelessWidget {
                   const Icon(
                     Icons.notifications_none_rounded,
                     size: 21,
-                    color: AppColors.espresso,
+                    color: AppColorConstants.espresso,
                   ),
                   if (hasUnreadNotifications)
                     Positioned(
@@ -102,7 +102,7 @@ class OwnerHeaderBar extends StatelessWidget {
                         width: 7,
                         height: 7,
                         decoration: const BoxDecoration(
-                          color: AppColors.verifiedGreen,
+                          color: AppColorConstants.verifiedGreen,
                           shape: BoxShape.circle,
                         ),
                       ),
@@ -114,7 +114,7 @@ class OwnerHeaderBar extends StatelessWidget {
         ),
         const SizedBox(width: 10),
         Material(
-          color: AppColors.espresso,
+          color: AppColorConstants.espresso,
           shape: const CircleBorder(),
           child: InkWell(
             customBorder: const CircleBorder(),
@@ -128,7 +128,7 @@ class OwnerHeaderBar extends StatelessWidget {
                   style: const TextStyle(
                     fontSize: 15,
                     fontWeight: FontWeight.w700,
-                    color: Colors.white,
+                    color: AppColorConstants.white,
                   ),
                 ),
               ),

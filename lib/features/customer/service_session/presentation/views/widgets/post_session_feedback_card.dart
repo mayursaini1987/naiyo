@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:naiyo/core/theme/app_colors.dart';
+import 'package:naiyo/core/constants/app_color_constants.dart';
 
 /// Interactive 5-star review card rewarding wallet coins after service completion.
 class PostSessionFeedbackCard extends StatelessWidget {
@@ -23,7 +23,7 @@ class PostSessionFeedbackCard extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(
-        color: AppColors.surface,
+        color: AppColorConstants.cardSurface,
         borderRadius: BorderRadius.circular(22),
       ),
       child: Column(
@@ -37,7 +37,7 @@ class PostSessionFeedbackCard extends StatelessWidget {
                   style: TextStyle(
                     fontSize: 15,
                     fontWeight: FontWeight.w700,
-                    color: AppColors.espresso,
+                    color: AppColorConstants.espresso,
                   ),
                 ),
               ),
@@ -46,8 +46,8 @@ class PostSessionFeedbackCard extends StatelessWidget {
                 style: TextStyle(
                   fontSize: 12,
                   color: submitted
-                      ? AppColors.verifiedGreen
-                      : AppColors.mutedBrown,
+                      ? AppColorConstants.verifiedGreen
+                      : AppColorConstants.mutedBrown,
                   fontWeight: submitted ? FontWeight.w600 : FontWeight.w400,
                 ),
               ),
@@ -66,7 +66,7 @@ class PostSessionFeedbackCard extends StatelessWidget {
                   child: Icon(
                     filled ? Icons.star_rounded : Icons.star_outline_rounded,
                     size: 28,
-                    color: AppColors.espresso,
+                    color: AppColorConstants.espresso,
                   ),
                 ),
               );
@@ -76,10 +76,10 @@ class PostSessionFeedbackCard extends StatelessWidget {
           ElevatedButton(
             onPressed: submitted || isSubmitting ? null : onSubmit,
             style: ElevatedButton.styleFrom(
-              backgroundColor: AppColors.creamBadge,
-              disabledBackgroundColor: AppColors.creamBadge,
-              foregroundColor: AppColors.espresso,
-              disabledForegroundColor: AppColors.verifiedGreen,
+              backgroundColor: AppColorConstants.creamBadge,
+              disabledBackgroundColor: AppColorConstants.creamBadge,
+              foregroundColor: AppColorConstants.espresso,
+              disabledForegroundColor: AppColorConstants.verifiedGreen,
               minimumSize: const Size.fromHeight(44),
               elevation: 0,
               shape: RoundedRectangleBorder(

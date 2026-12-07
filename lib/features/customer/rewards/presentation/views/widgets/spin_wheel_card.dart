@@ -1,7 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
-import 'package:naiyo/core/theme/app_colors.dart';
+import 'package:naiyo/core/constants/app_color_constants.dart';
 
 /// Interactive Spin & Win grooming perks wheel card.
 class SpinWheelCard extends StatelessWidget {
@@ -27,7 +27,7 @@ class SpinWheelCard extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(22),
       decoration: BoxDecoration(
-        color: AppColors.surface,
+        color: AppColorConstants.cardSurface,
         borderRadius: BorderRadius.circular(26),
       ),
       child: Column(
@@ -40,8 +40,8 @@ class SpinWheelCard extends StatelessWidget {
               fontSize: 12,
               fontWeight: FontWeight.w600,
               color: freeSpinsAvailable > 0
-                  ? AppColors.verifiedGreen
-                  : AppColors.mutedBrown,
+                  ? AppColorConstants.verifiedGreen
+                  : AppColorConstants.mutedBrown,
             ),
           ),
           const SizedBox(height: 6),
@@ -53,7 +53,7 @@ class SpinWheelCard extends StatelessWidget {
               fontFamilyFallback: ['Times New Roman', 'serif'],
               fontSize: 19,
               fontWeight: FontWeight.w700,
-              color: AppColors.espresso,
+              color: AppColorConstants.espresso,
             ),
           ),
           const SizedBox(height: 18),
@@ -89,9 +89,9 @@ class SpinWheelCard extends StatelessWidget {
                   width: 44,
                   height: 44,
                   decoration: BoxDecoration(
-                    color: AppColors.espresso,
+                    color: AppColorConstants.espresso,
                     shape: BoxShape.circle,
-                    border: Border.all(color: Colors.white, width: 3),
+                    border: Border.all(color: AppColorConstants.white, width: 3),
                   ),
                 ),
               ],
@@ -104,7 +104,7 @@ class SpinWheelCard extends StatelessWidget {
               style: const TextStyle(
                 fontSize: 13,
                 fontWeight: FontWeight.w700,
-                color: AppColors.verifiedGreen,
+                color: AppColorConstants.verifiedGreen,
               ),
             ),
           ],
@@ -112,8 +112,8 @@ class SpinWheelCard extends StatelessWidget {
           ElevatedButton(
             onPressed: canSpin ? onSpinTap : null,
             style: ElevatedButton.styleFrom(
-              backgroundColor: AppColors.espresso,
-              foregroundColor: Colors.white,
+              backgroundColor: AppColorConstants.espresso,
+              foregroundColor: AppColorConstants.white,
               minimumSize: const Size.fromHeight(48),
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(26),
@@ -136,12 +136,12 @@ class SpinWheelCard extends StatelessWidget {
 
 class _WheelSegmentsPainter extends CustomPainter {
   static const List<Color> _segmentColors = [
-    Color(0xFFFFFFFF),
-    AppColors.espresso,
-    AppColors.creamBadge,
-    AppColors.verifiedGreen,
-    Color(0xFFFFFFFF),
-    Color(0xFFE7DDD5),
+    AppColorConstants.white,
+    AppColorConstants.espresso,
+    AppColorConstants.creamBadge,
+    AppColorConstants.verifiedGreen,
+    AppColorConstants.white,
+    AppColorConstants.warmBeige,
   ];
 
   @override
@@ -160,7 +160,7 @@ class _WheelSegmentsPainter extends CustomPainter {
     }
 
     final borderPaint = Paint()
-      ..color = AppColors.espresso
+      ..color = AppColorConstants.espresso
       ..style = PaintingStyle.stroke
       ..strokeWidth = 2;
     canvas.drawCircle(center, radius - 1, borderPaint);
@@ -181,7 +181,7 @@ class _TopPointerPainter extends CustomPainter {
 
     canvas.drawPath(
       path,
-      Paint()..color = AppColors.verifiedGreen,
+      Paint()..color = AppColorConstants.verifiedGreen,
     );
   }
 

@@ -44,11 +44,11 @@ class SplashController extends GetxController {
     if (isClosed) return;
 
     result.fold(
-      onFailure: (_) => Get.offAllNamed(AppRoutes.welcome),
+      onFailure: (_) => Get.offAllNamed(AppRoutes.login),
       onSuccess: (destination) {
         switch (destination) {
-          case SessionDestination.welcome:
-            Get.offAllNamed(AppRoutes.welcome);
+          case SessionDestination.login:
+            Get.offAllNamed(AppRoutes.login);
           case SessionDestination.customerHome:
             Get.offAllNamed(AppRoutes.customerShell);
           case SessionDestination.ownerRegistration:

@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:naiyo/core/theme/app_colors.dart';
+import 'package:naiyo/core/constants/app_color_constants.dart';
 
 /// Card displaying the barber check-in & session-end QR code and booking ID.
 class SessionQrCard extends StatelessWidget {
@@ -17,7 +17,7 @@ class SessionQrCard extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(22),
       decoration: BoxDecoration(
-        color: AppColors.surface,
+        color: AppColorConstants.cardSurface,
         borderRadius: BorderRadius.circular(24),
       ),
       child: Column(
@@ -30,7 +30,7 @@ class SessionQrCard extends StatelessWidget {
               fontFamilyFallback: ['Times New Roman', 'serif'],
               fontSize: 19,
               fontWeight: FontWeight.w700,
-              color: AppColors.espresso,
+              color: AppColorConstants.espresso,
             ),
           ),
           const SizedBox(height: 6),
@@ -39,7 +39,7 @@ class SessionQrCard extends StatelessWidget {
             textAlign: TextAlign.center,
             style: TextStyle(
               fontSize: 12.5,
-              color: AppColors.mutedBrown,
+              color: AppColorConstants.mutedBrown,
               height: 1.35,
             ),
           ),
@@ -47,7 +47,7 @@ class SessionQrCard extends StatelessWidget {
           Container(
             padding: const EdgeInsets.all(14),
             decoration: BoxDecoration(
-              color: AppColors.creamBadge,
+              color: AppColorConstants.creamBadge,
               borderRadius: BorderRadius.circular(20),
             ),
             child: Container(
@@ -55,7 +55,7 @@ class SessionQrCard extends StatelessWidget {
               height: 146,
               padding: const EdgeInsets.all(12),
               decoration: BoxDecoration(
-                color: AppColors.surface,
+                color: AppColorConstants.cardSurface,
                 borderRadius: BorderRadius.circular(14),
               ),
               child: CustomPaint(
@@ -70,7 +70,7 @@ class SessionQrCard extends StatelessWidget {
               fontSize: 11.5,
               fontWeight: FontWeight.w700,
               letterSpacing: 1.2,
-              color: AppColors.espresso,
+              color: AppColorConstants.espresso,
             ),
           ),
         ],
@@ -88,8 +88,8 @@ class _ChairSyncQrPainter extends CustomPainter {
   void paint(Canvas canvas, Size size) {
     const grid = 13;
     final cell = size.width / grid;
-    final darkPaint = Paint()..color = AppColors.espresso;
-    final greenPaint = Paint()..color = AppColors.verifiedGreen;
+    final darkPaint = Paint()..color = AppColorConstants.espresso;
+    final greenPaint = Paint()..color = AppColorConstants.verifiedGreen;
     final seed = payload.codeUnits.fold<int>(0, (acc, c) => acc * 31 + c);
 
     for (var r = 0; r < grid; r++) {
