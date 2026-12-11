@@ -28,8 +28,8 @@ class BarberOptionCard extends StatelessWidget {
           color: AppColorConstants.cardSurface,
           borderRadius: BorderRadius.circular(20),
           border: Border.all(
-            color: isSelected ? AppColorConstants.espresso : AppColorConstants.transparent,
-            width: 1.8,
+            color: isSelected ? AppColorConstants.primary : AppColorConstants.border,
+            width: isSelected ? 1.8 : 1.0,
           ),
         ),
         child: Column(
@@ -42,7 +42,7 @@ class BarberOptionCard extends StatelessWidget {
                   height: 44,
                   decoration: BoxDecoration(
                     shape: BoxShape.circle,
-                    color: AppColorConstants.cardSurface,
+                    color: AppColorConstants.surface,
                     border: Border.all(color: AppColorConstants.border),
                   ),
                 ),
@@ -58,7 +58,7 @@ class BarberOptionCard extends StatelessWidget {
                         style: const TextStyle(
                           fontSize: AppFontSizes.body,
                           fontWeight: FontWeight.w700,
-                          color: AppColorConstants.espresso,
+                          color: AppColorConstants.textPrimary,
                         ),
                       ),
                       const SizedBox(height: 2),
@@ -67,14 +67,14 @@ class BarberOptionCard extends StatelessWidget {
                           const Icon(
                             Icons.star_rounded,
                             size: 14,
-                            color: AppColorConstants.espresso,
+                            color: AppColorConstants.primary,
                           ),
                           const SizedBox(width: 3),
                           Text(
                             barber.rating.toStringAsFixed(1),
                             style: const TextStyle(
                               fontSize: AppFontSizes.subtitle,
-                              color: AppColorConstants.mutedBrown,
+                              color: AppColorConstants.textSecondary,
                               fontWeight: FontWeight.w500,
                             ),
                           ),
@@ -93,7 +93,7 @@ class BarberOptionCard extends StatelessWidget {
                 fontWeight: isSelected ? FontWeight.w600 : FontWeight.w400,
                 color: isSelected
                     ? AppColorConstants.verifiedGreen
-                    : AppColorConstants.mutedBrown,
+                    : AppColorConstants.textSecondary,
               ),
             ),
           ],

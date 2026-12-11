@@ -33,21 +33,21 @@ class OwnerAccountMenuCard extends StatelessWidget {
             subtitle: 'Boost ranking & studio ads',
             onTap: onPartnerMembership,
           ),
-          const Divider(height: 1, color: AppColorConstants.dividerWarm),
+          const Divider(height: 1, color: AppColorConstants.border),
           _MenuRow(
             icon: Icons.card_giftcard_outlined,
             title: 'Refer & Earn',
             subtitle: 'Invite fellow salon owners',
             onTap: onReferAndEarn,
           ),
-          const Divider(height: 1, color: AppColorConstants.dividerWarm),
+          const Divider(height: 1, color: AppColorConstants.border),
           _MenuRow(
             icon: Icons.storefront_outlined,
             title: 'Add Shop',
             subtitle: 'Register another branch',
             onTap: onAddShop,
           ),
-          const Divider(height: 1, color: AppColorConstants.dividerWarm),
+          const Divider(height: 1, color: AppColorConstants.border),
           _MenuRow(
             icon: Icons.help_outline_rounded,
             title: 'Help & Policies',
@@ -81,7 +81,7 @@ class _MenuRow extends StatelessWidget {
         padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 16),
         child: Row(
           children: [
-            Icon(icon, size: 20, color: AppColorConstants.espresso),
+            Icon(icon, size: 20, color: AppColorConstants.primary),
             const SizedBox(width: 14),
             Expanded(
               child: Column(
@@ -92,7 +92,7 @@ class _MenuRow extends StatelessWidget {
                     style: const TextStyle(
                       fontSize: AppFontSizes.bodyLarge,
                       fontWeight: FontWeight.w700,
-                      color: AppColorConstants.espresso,
+                      color: AppColorConstants.textPrimary,
                     ),
                   ),
                   const SizedBox(height: 2),
@@ -100,7 +100,7 @@ class _MenuRow extends StatelessWidget {
                     subtitle,
                     style: const TextStyle(
                       fontSize: AppFontSizes.subtitle,
-                      color: AppColorConstants.mutedBrown,
+                      color: AppColorConstants.textSecondary,
                     ),
                   ),
                 ],
@@ -110,7 +110,7 @@ class _MenuRow extends StatelessWidget {
             const Icon(
               Icons.chevron_right_rounded,
               size: 20,
-              color: AppColorConstants.mutedBrown,
+              color: AppColorConstants.textSecondary,
             ),
           ],
         ),

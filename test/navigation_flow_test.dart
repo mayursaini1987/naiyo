@@ -6,6 +6,7 @@ import 'package:naiyo/app/routes/app_pages.dart';
 import 'package:naiyo/app/routes/app_routes.dart';
 import 'package:naiyo/core/theme/app_theme.dart';
 import 'package:naiyo/features/shared/auth/data/services/social_auth_service.dart';
+import 'package:naiyo/features/shared/auth/presentation/controllers/auth_controller.dart';
 
 class _WidgetFakeSocialAuthService implements SocialAuthService {
   _WidgetFakeSocialAuthService({this.cancelOnApple = false});
@@ -56,7 +57,18 @@ void main() {
     await tester.pumpWidget(buildApp());
     await tester.pumpAndSettle();
 
-    // Tap Sign In button with empty fields -> validation errors shown
+    // Pre-filled dummy credentials remain in the login fields
+    final authController = Get.find<AuthController>();
+    expect(authController.emailController.text, AuthController.dummyLoginEmail);
+    expect(
+      authController.passwordController.text,
+      AuthController.dummyLoginPassword,
+    );
+
+    // Clear fields and tap Sign In button -> validation errors shown
+    final fields = find.byType(TextFormField);
+    await tester.enterText(fields.at(0), '');
+    await tester.enterText(fields.at(1), '');
     await tester.tap(find.widgetWithText(ElevatedButton, 'Sign In'));
     await tester.pumpAndSettle();
 
@@ -176,6 +188,7 @@ void main() {
     await tester.pumpAndSettle();
 
     // Without email -> prompts user to enter email
+    await tester.enterText(find.byType(TextFormField).at(0), '');
     await tester.tap(find.text('Forgot Password?'));
     await tester.pumpAndSettle();
     expect(
@@ -255,6 +268,19 @@ void main() {
     );
   });
 
+  testWidgets('Sign In succeeds directly with pre-filled dummy credentials',
+      (WidgetTester tester) async {
+    setMobileViewport(tester);
+    await tester.pumpWidget(buildApp());
+    await tester.pumpAndSettle();
+
+    expect(find.text(AuthController.dummyLoginEmail), findsOneWidget);
+    await tester.tap(find.widgetWithText(ElevatedButton, 'Sign In'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Permissions'), findsOneWidget);
+  });
+
   testWidgets('Customer end-to-end flow navigates through onboarding to home',
       (WidgetTester tester) async {
     setMobileViewport(tester);
@@ -282,11 +308,15 @@ void main() {
     // Check Customer Booking & Profile tabs
     await tester.tap(find.text('Booking'));
     await tester.pumpAndSettle();
-    expect(find.text('Your Bookings'), findsOneWidget);
+    expect(find.text('Bookings'), findsOneWidget);
+    expect(find.text('Upcoming'), findsOneWidget);
+    expect(find.text('Completed'), findsOneWidget);
+    expect(find.text('Cancelled'), findsOneWidget);
+    expect(find.text('View E-Receipt'), findsWidgets);
 
-    await tester.tap(find.text('Active Chair Sync Pass'));
+    await tester.tap(find.text('View E-Receipt').first);
     await tester.pumpAndSettle();
-    expect(find.text('Chair Sync Pass'), findsOneWidget);
+    expect(find.text('Booking Confirmed'), findsOneWidget);
   });
 
   testWidgets('Salon Owner end-to-end flow navigates to Studio Verification',

@@ -23,40 +23,49 @@ final class OwnerRegistrationRepositoryImpl
   ];
 
   List<String> _selectedServices = List<String>.from(availableCatalog);
+  String _studioName = 'Maison Noir Grooming';
+  int _currentStep = 3;
+  String _estimatedRemaining = '6h remaining';
+  String _registrationSubtitle = 'Shop name, SoHo address & 3 studio photos';
+  String _docSubtitle = 'Bank details, GST number & PAN card';
 
   @override
   Future<Result<StudioVerificationStatus>> getVerificationStatus() async {
     try {
       return Success(
         StudioVerificationModel(
-          studioName: 'Maison Noir Grooming',
-          currentStep: 3,
+          studioName: _studioName,
+          currentStep: _currentStep,
           totalSteps: 4,
-          estimatedRemaining: '6h remaining',
-          steps: const [
+          estimatedRemaining: _estimatedRemaining,
+          steps: [
             VerificationStep(
               stepNumber: 1,
               title: 'Registration',
-              subtitle: 'Shop name, SoHo address & 3 studio photos',
+              subtitle: _registrationSubtitle,
               state: VerificationStepState.done,
             ),
             VerificationStep(
               stepNumber: 2,
               title: 'Document Verification',
-              subtitle: 'Bank details, GST number & PAN card',
+              subtitle: _docSubtitle,
               state: VerificationStepState.done,
             ),
             VerificationStep(
               stepNumber: 3,
               title: 'Staff & Shop Check',
               subtitle: 'Reviewing 3 barber selfies & experience',
-              state: VerificationStepState.active,
+              state: _currentStep >= 4
+                  ? VerificationStepState.done
+                  : VerificationStepState.active,
             ),
             VerificationStep(
               stepNumber: 4,
               title: 'Verified Studio',
               subtitle: 'Go live on Naiyo customer search',
-              state: VerificationStepState.pending,
+              state: _currentStep >= 4
+                  ? VerificationStepState.done
+                  : VerificationStepState.pending,
             ),
           ],
           selectedServices: List<String>.unmodifiable(_selectedServices),
@@ -78,6 +87,38 @@ final class OwnerRegistrationRepositoryImpl
       return Success(List<String>.unmodifiable(_selectedServices));
     } catch (e) {
       return ResultError(ServerFailure('Unable to save services: $e'));
+    }
+  }
+
+  @override
+  Future<Result<StudioVerificationStatus>> submitShopSetup({
+    required String studioName,
+    required String address,
+    required String phoneNumber,
+    required String gstNumber,
+    required String panNumber,
+    required String bankAccountMask,
+    required bool photosUploaded,
+    required bool hygieneSigned,
+  }) async {
+    try {
+      if (studioName.trim().isEmpty || address.trim().isEmpty) {
+        return const ResultError(
+          ValidationFailure('Studio name and address are required.'),
+        );
+      }
+      _studioName = studioName.trim();
+      _registrationSubtitle =
+          '${address.trim()} · ${photosUploaded ? '3 studio photos uploaded' : 'Photos pending'}';
+      _docSubtitle =
+          '${bankAccountMask.trim().isEmpty ? 'Bank linked' : bankAccountMask.trim()} · GST ${gstNumber.trim().isEmpty ? 'submitted' : gstNumber.trim()}';
+      if (photosUploaded && hygieneSigned) {
+        _currentStep = 4;
+        _estimatedRemaining = 'Verified & Live';
+      }
+      return await getVerificationStatus();
+    } catch (e) {
+      return ResultError(ServerFailure('Unable to submit studio details: $e'));
     }
   }
 }

@@ -1,7 +1,22 @@
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+import 'package:naiyo/core/constants/app_font_sizes.dart';
 import 'package:naiyo/features/shared/auth/presentation/views/widgets/auth_widgets.dart';
+
+/// Scaled font sizes derived from [AppFontSizes] for the miniature phone preview.
+abstract final class _MockupFontSizes {
+  static const double _scale = 0.62;
+
+  static const double status = AppFontSizes.bodyLarge * _scale;
+  static const double caption = AppFontSizes.caption * 0.67;
+  static const double body = AppFontSizes.body * _scale;
+  static const double sectionTitle = AppFontSizes.title * _scale;
+  static const double promoTitle = AppFontSizes.button * _scale;
+  static const double promoHighlight = AppFontSizes.pageTitle * _scale;
+  static const double pill = AppFontSizes.micro * 0.55;
+  static const double footnote = AppFontSizes.micro * 0.46;
+}
 
 /// Decorative smartphone preview mockup with curved scissor-cut ribbon for [LandingView].
 class LandingPhoneMockup extends StatelessWidget {
@@ -151,7 +166,7 @@ class _MockupStatusBar extends StatelessWidget {
           const Text(
             '9:41',
             style: TextStyle(
-              fontSize: 9.5,
+              fontSize: _MockupFontSizes.status,
               fontWeight: FontWeight.w700,
               color: Color(0xFF141416),
             ),
@@ -204,7 +219,7 @@ class _MockupLocationHeader extends StatelessWidget {
             Text(
               'Location',
               style: TextStyle(
-                fontSize: 8,
+                fontSize: _MockupFontSizes.caption,
                 color: Color(0xFF8C8C94),
                 fontWeight: FontWeight.w500,
               ),
@@ -222,7 +237,7 @@ class _MockupLocationHeader extends StatelessWidget {
                 Text(
                   'New York, USA',
                   style: TextStyle(
-                    fontSize: 9.5,
+                    fontSize: _MockupFontSizes.status,
                     fontWeight: FontWeight.w600,
                     color: AuthViewPalette.textDark,
                   ),
@@ -302,7 +317,7 @@ class _MockupSearchRow extends StatelessWidget {
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(
-                      fontSize: 8.5,
+                      fontSize: _MockupFontSizes.body,
                       color: Color(0xFF9E9EA6),
                     ),
                   ),
@@ -345,7 +360,7 @@ class _MockupSectionHeader extends StatelessWidget {
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
             style: const TextStyle(
-              fontSize: 11,
+              fontSize: _MockupFontSizes.sectionTitle,
               fontWeight: FontWeight.w700,
               color: AuthViewPalette.textDark,
             ),
@@ -355,7 +370,7 @@ class _MockupSectionHeader extends StatelessWidget {
         const Text(
           'See All',
           style: TextStyle(
-            fontSize: 8.5,
+            fontSize: _MockupFontSizes.body,
             fontWeight: FontWeight.w500,
             color: AuthViewPalette.primaryCoral,
           ),
@@ -422,7 +437,7 @@ class _MockupPromoCarousel extends StatelessWidget {
                           child: const Text(
                             'Limited time!',
                             style: TextStyle(
-                              fontSize: 6.5,
+                              fontSize: _MockupFontSizes.pill,
                               fontWeight: FontWeight.w700,
                               color: AuthViewPalette.textDark,
                             ),
@@ -434,7 +449,7 @@ class _MockupPromoCarousel extends StatelessWidget {
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: TextStyle(
-                            fontSize: 10,
+                            fontSize: _MockupFontSizes.promoTitle,
                             fontWeight: FontWeight.w700,
                             color: Colors.white,
                           ),
@@ -447,14 +462,14 @@ class _MockupPromoCarousel extends StatelessWidget {
                             Text(
                               'Up to ',
                               style: TextStyle(
-                                fontSize: 8,
+                                fontSize: _MockupFontSizes.caption,
                                 color: Colors.white70,
                               ),
                             ),
                             Text(
                               '40',
                               style: TextStyle(
-                                fontSize: 16,
+                                fontSize: _MockupFontSizes.promoHighlight,
                                 fontWeight: FontWeight.w800,
                                 color: Colors.white,
                                 height: 1,
@@ -463,7 +478,7 @@ class _MockupPromoCarousel extends StatelessWidget {
                             Text(
                               '%',
                               style: TextStyle(
-                                fontSize: 9,
+                                fontSize: _MockupFontSizes.status,
                                 fontWeight: FontWeight.w700,
                                 color: Colors.white,
                               ),
@@ -479,7 +494,7 @@ class _MockupPromoCarousel extends StatelessWidget {
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
                                 style: TextStyle(
-                                  fontSize: 5.5,
+                                  fontSize: _MockupFontSizes.footnote,
                                   color: Colors.white70,
                                 ),
                               ),
@@ -497,7 +512,7 @@ class _MockupPromoCarousel extends StatelessWidget {
                               child: const Text(
                                 'Claim',
                                 style: TextStyle(
-                                  fontSize: 6.5,
+                                  fontSize: _MockupFontSizes.pill,
                                   fontWeight: FontWeight.w700,
                                   color: Colors.white,
                                 ),
@@ -528,7 +543,7 @@ class _MockupPromoCarousel extends StatelessWidget {
                 Text(
                   'Ge',
                   style: TextStyle(
-                    fontSize: 10,
+                    fontSize: _MockupFontSizes.promoTitle,
                     fontWeight: FontWeight.w700,
                     color: Colors.white,
                   ),
@@ -537,7 +552,7 @@ class _MockupPromoCarousel extends StatelessWidget {
                 Text(
                   'Up',
                   style: TextStyle(
-                    fontSize: 8,
+                    fontSize: _MockupFontSizes.caption,
                     color: Colors.white70,
                   ),
                 ),
@@ -617,7 +632,7 @@ class _MockupServicesRow extends StatelessWidget {
                 Text(
                   items[i].label,
                   style: const TextStyle(
-                    fontSize: 8,
+                    fontSize: _MockupFontSizes.caption,
                     fontWeight: FontWeight.w500,
                     color: AuthViewPalette.textDark,
                   ),

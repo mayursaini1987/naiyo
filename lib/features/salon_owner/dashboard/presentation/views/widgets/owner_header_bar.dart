@@ -67,11 +67,9 @@ class OwnerHeaderBar extends StatelessWidget {
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: const TextStyle(
-                  fontFamily: 'Georgia',
-                  fontFamilyFallback: ['Times New Roman', 'serif'],
                   fontSize: AppFontSizes.pageTitle,
                   fontWeight: FontWeight.w700,
-                  color: AppColorConstants.espresso,
+                  color: AppColorConstants.textPrimary,
                 ),
               ),
             ],
@@ -80,7 +78,9 @@ class OwnerHeaderBar extends StatelessWidget {
         const SizedBox(width: 12),
         Material(
           color: AppColorConstants.cardSurface,
-          shape: const CircleBorder(),
+          shape: const CircleBorder(
+            side: BorderSide(color: AppColorConstants.border),
+          ),
           child: InkWell(
             customBorder: const CircleBorder(),
             onTap: onNotificationsTap,
@@ -93,7 +93,7 @@ class OwnerHeaderBar extends StatelessWidget {
                   const Icon(
                     Icons.notifications_none_rounded,
                     size: 21,
-                    color: AppColorConstants.espresso,
+                    color: AppColorConstants.textPrimary,
                   ),
                   if (hasUnreadNotifications)
                     Positioned(
@@ -103,7 +103,7 @@ class OwnerHeaderBar extends StatelessWidget {
                         width: 7,
                         height: 7,
                         decoration: const BoxDecoration(
-                          color: AppColorConstants.verifiedGreen,
+                          color: AppColorConstants.primary,
                           shape: BoxShape.circle,
                         ),
                       ),
@@ -115,7 +115,7 @@ class OwnerHeaderBar extends StatelessWidget {
         ),
         const SizedBox(width: 10),
         Material(
-          color: AppColorConstants.espresso,
+          color: AppColorConstants.primary,
           shape: const CircleBorder(),
           child: InkWell(
             customBorder: const CircleBorder(),

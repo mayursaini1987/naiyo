@@ -24,11 +24,9 @@ class InsightsSuggestionsSection extends StatelessWidget {
         const Text(
           'Suggestions for You',
           style: TextStyle(
-            fontFamily: 'Georgia',
-            fontFamilyFallback: ['Times New Roman', 'serif'],
             fontSize: AppFontSizes.titleLarge,
             fontWeight: FontWeight.w700,
-            color: AppColorConstants.espresso,
+            color: AppColorConstants.textPrimary,
           ),
         ),
         const SizedBox(height: 12),
@@ -48,13 +46,13 @@ class InsightsSuggestionsSection extends StatelessWidget {
                     width: 42,
                     height: 42,
                     decoration: const BoxDecoration(
-                      color: AppColorConstants.creamBadge,
+                      color: AppColorConstants.secondaryContainer,
                       shape: BoxShape.circle,
                     ),
                     child: const Icon(
                       Icons.workspace_premium_outlined,
                       size: 20,
-                      color: AppColorConstants.espresso,
+                      color: AppColorConstants.primary,
                     ),
                   ),
                   const SizedBox(width: 12),
@@ -67,7 +65,7 @@ class InsightsSuggestionsSection extends StatelessWidget {
                           style: const TextStyle(
                             fontSize: AppFontSizes.bodyLarge,
                             fontWeight: FontWeight.w700,
-                            color: AppColorConstants.espresso,
+                            color: AppColorConstants.textPrimary,
                           ),
                         ),
                         const SizedBox(height: 4),
@@ -76,7 +74,7 @@ class InsightsSuggestionsSection extends StatelessWidget {
                           style: const TextStyle(
                             fontSize: AppFontSizes.subtitle,
                             height: 1.4,
-                            color: AppColorConstants.mutedBrown,
+                            color: AppColorConstants.textSecondary,
                           ),
                         ),
                       ],
@@ -88,7 +86,7 @@ class InsightsSuggestionsSection extends StatelessWidget {
               ElevatedButton(
                 onPressed: onExploreMembership,
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: AppColorConstants.espresso,
+                  backgroundColor: AppColorConstants.primary,
                   foregroundColor: AppColorConstants.white,
                   minimumSize: const Size.fromHeight(46),
                   elevation: 0,
@@ -120,13 +118,13 @@ class InsightsSuggestionsSection extends StatelessWidget {
                     width: 42,
                     height: 42,
                     decoration: const BoxDecoration(
-                      color: AppColorConstants.creamBadge,
+                      color: AppColorConstants.secondaryContainer,
                       shape: BoxShape.circle,
                     ),
                     child: const Icon(
                       Icons.campaign_outlined,
                       size: 20,
-                      color: AppColorConstants.espresso,
+                      color: AppColorConstants.primary,
                     ),
                   ),
                   const SizedBox(width: 12),
@@ -139,7 +137,7 @@ class InsightsSuggestionsSection extends StatelessWidget {
                           style: const TextStyle(
                             fontSize: AppFontSizes.bodyLarge,
                             fontWeight: FontWeight.w700,
-                            color: AppColorConstants.espresso,
+                            color: AppColorConstants.textPrimary,
                           ),
                         ),
                         const SizedBox(height: 2),
@@ -147,7 +145,7 @@ class InsightsSuggestionsSection extends StatelessWidget {
                           insights.adsSubtitle,
                           style: const TextStyle(
                             fontSize: AppFontSizes.subtitle,
-                            color: AppColorConstants.mutedBrown,
+                            color: AppColorConstants.textSecondary,
                           ),
                         ),
                       ],
@@ -157,7 +155,7 @@ class InsightsSuggestionsSection extends StatelessWidget {
                   const Icon(
                     Icons.arrow_forward_rounded,
                     size: 18,
-                    color: AppColorConstants.mutedBrown,
+                    color: AppColorConstants.textSecondary,
                   ),
                 ],
               ),

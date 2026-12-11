@@ -27,13 +27,13 @@ class FriendsFamilyCard extends StatelessWidget {
                 width: 42,
                 height: 42,
                 decoration: const BoxDecoration(
-                  color: AppColorConstants.creamBadge,
+                  color: AppColorConstants.secondaryContainer,
                   shape: BoxShape.circle,
                 ),
                 child: const Icon(
                   Icons.groups_outlined,
                   size: 20,
-                  color: AppColorConstants.espresso,
+                  color: AppColorConstants.primary,
                 ),
               ),
               const SizedBox(width: 12),
@@ -46,7 +46,7 @@ class FriendsFamilyCard extends StatelessWidget {
                       style: TextStyle(
                         fontSize: AppFontSizes.body,
                         fontWeight: FontWeight.w700,
-                        color: AppColorConstants.espresso,
+                        color: AppColorConstants.textPrimary,
                       ),
                     ),
                     SizedBox(height: 2),
@@ -54,7 +54,7 @@ class FriendsFamilyCard extends StatelessWidget {
                       'Save 15% when booking 2+ chairs',
                       style: TextStyle(
                         fontSize: AppFontSizes.subtitle,
-                        color: AppColorConstants.mutedBrown,
+                        color: AppColorConstants.textSecondary,
                       ),
                     ),
                   ],
@@ -64,7 +64,7 @@ class FriendsFamilyCard extends StatelessWidget {
               const Icon(
                 Icons.arrow_forward_rounded,
                 size: 18,
-                color: AppColorConstants.mutedBrown,
+                color: AppColorConstants.textSecondary,
               ),
             ],
           ),

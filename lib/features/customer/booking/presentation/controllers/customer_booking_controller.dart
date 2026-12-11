@@ -1,3 +1,4 @@
+import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:naiyo/app/routes/app_routes.dart';
 import 'package:naiyo/features/customer/booking/data/models/barber_profile.dart';
@@ -6,13 +7,24 @@ import 'package:naiyo/features/customer/booking/data/models/booking_options.dart
 import 'package:naiyo/features/customer/booking/data/models/booking_ticket.dart';
 import 'package:naiyo/features/customer/booking/data/models/salon_service_item.dart';
 import 'package:naiyo/features/customer/booking/data/repository/customer_booking_repository.dart';
+import 'package:naiyo/features/customer/booking/presentation/controllers/customer_bookings_controller.dart';
 import 'package:naiyo/features/customer/home/data/models/salon_studio.dart';
 
-/// GetX Controller coordinating service, date/time, barber selection, and QR ticket checkout.
+/// GetX Controller coordinating service, date/time, barber, payment/promo selection,
+/// and QR ticket checkout.
 class CustomerBookingController extends GetxController {
   CustomerBookingController({required this._repository});
 
   final CustomerBookingRepository _repository;
+
+  static const List<String> paymentMethods = [
+    'Apple Pay',
+    'Visa •••• 4242',
+    'UPI',
+    'Pay at Studio',
+  ];
+
+  final promoCodeController = TextEditingController();
 
   final Rxn<BookingOptions> options = Rxn<BookingOptions>();
   final Rxn<SalonServiceItem> selectedService = Rxn<SalonServiceItem>();
@@ -21,9 +33,16 @@ class CustomerBookingController extends GetxController {
   final Rxn<BarberProfile> selectedBarber = Rxn<BarberProfile>();
   final Rxn<BookingTicket> confirmedTicket = Rxn<BookingTicket>();
 
+  final RxString selectedPaymentMethod = 'Apple Pay'.obs;
+  final RxString appliedPromoCode = ''.obs;
+  final RxnString promoFeedback = RxnString();
+  final RxBool useNaiyoCoins = false.obs;
+
   final RxBool isLoading = false.obs;
   final RxBool isSubmitting = false.obs;
   final RxnString errorMessage = RxnString();
+
+  String? _preselectedServiceName;
 
   @override
   void onInit() {
@@ -41,6 +60,28 @@ class CustomerBookingController extends GetxController {
       studioId = arg.id;
       studioName = arg.name;
       isVerified = arg.isVerified;
+    } else if (arg is Map) {
+      final studio = arg['studio'];
+      if (studio is SalonStudio) {
+        studioId = studio.id;
+        studioName = studio.name;
+        isVerified = studio.isVerified;
+      } else {
+        if (arg['studioId'] is String) studioId = arg['studioId'] as String;
+        if (arg['studioName'] is String) {
+          studioName = arg['studioName'] as String;
+        }
+      }
+      if (arg['serviceName'] is String) {
+        _preselectedServiceName = arg['serviceName'] as String;
+      }
+      if (arg['promoCode'] is String &&
+          (arg['promoCode'] as String).trim().isNotEmpty) {
+        final code = (arg['promoCode'] as String).trim().toUpperCase();
+        promoCodeController.text = code;
+        appliedPromoCode.value = code;
+        promoFeedback.value = '$code applied';
+      }
     }
 
     await loadBookingOptions(
@@ -70,7 +111,15 @@ class CustomerBookingController extends GetxController {
       onSuccess: (loaded) {
         options.value = loaded;
         if (loaded.services.isNotEmpty) {
-          selectedService.value = loaded.services.first;
+          final match = _preselectedServiceName == null
+              ? null
+              : loaded.services.where(
+                  (s) =>
+                      s.name.toLowerCase() ==
+                      _preselectedServiceName!.toLowerCase(),
+                );
+          selectedService.value =
+              (match != null && match.isNotEmpty) ? match.first : loaded.services.first;
         }
         if (loaded.dates.isNotEmpty) {
           selectedDate.value = loaded.dates.first;
@@ -101,7 +150,49 @@ class CustomerBookingController extends GetxController {
     selectedBarber.value = barber;
   }
 
-  double get totalUpfront => selectedService.value?.price ?? 0.0;
+  void selectPaymentMethod(String method) {
+    selectedPaymentMethod.value = method;
+  }
+
+  void toggleUseCoins(bool value) {
+    useNaiyoCoins.value = value;
+  }
+
+  void applyPromoCode([String? rawCode]) {
+    final code = (rawCode ?? promoCodeController.text).trim().toUpperCase();
+    if (code.isEmpty) {
+      appliedPromoCode.value = '';
+      promoFeedback.value = null;
+      return;
+    }
+    if (code == 'FRIENDS15' || code == 'NAIYO15' || code == 'NAIYO10') {
+      appliedPromoCode.value = code;
+      promoFeedback.value = code == 'NAIYO10'
+          ? 'NAIYO10 applied (- \$5.00)'
+          : '$code applied (15% off)';
+    } else {
+      appliedPromoCode.value = '';
+      promoFeedback.value = 'Invalid code. Try FRIENDS15 or NAIYO10.';
+    }
+  }
+
+  double get subtotal => selectedService.value?.price ?? 0.0;
+
+  double get discountAmount {
+    var discount = 0.0;
+    final code = appliedPromoCode.value;
+    if (code == 'FRIENDS15' || code == 'NAIYO15') {
+      discount += subtotal * 0.15;
+    } else if (code == 'NAIYO10') {
+      discount += 5.0;
+    }
+    if (useNaiyoCoins.value) {
+      discount += 5.0;
+    }
+    return discount.clamp(0.0, subtotal);
+  }
+
+  double get totalUpfront => (subtotal - discountAmount).clamp(0.0, subtotal);
 
   Future<void> confirmAndPay() async {
     final currentOptions = options.value;
@@ -138,8 +229,17 @@ class CustomerBookingController extends GetxController {
       onFailure: (failure) => errorMessage.value = failure.message,
       onSuccess: (ticket) {
         confirmedTicket.value = ticket;
-        Get.toNamed(AppRoutes.customerBookingTicket);
+        if (Get.isRegistered<CustomerBookingsController>()) {
+          Get.find<CustomerBookingsController>().loadBookings();
+        }
+        Get.toNamed(AppRoutes.customerPaymentSuccess);
       },
     );
+  }
+
+  @override
+  void onClose() {
+    promoCodeController.dispose();
+    super.onClose();
   }
 }

@@ -29,11 +29,11 @@ class StudioControlsGrid extends StatelessWidget {
             Expanded(
               child: _ControlTile(
                 icon: Icons.content_cut_rounded,
-                iconColor: AppColorConstants.espresso,
+                iconColor: AppColorConstants.primary,
                 trailing: const Icon(
                   Icons.arrow_forward_rounded,
                   size: 16,
-                  color: AppColorConstants.mutedBrown,
+                  color: AppColorConstants.textSecondary,
                 ),
                 title: 'Edit Services',
                 subtitle: '${dashboard.activeServicesCount} active items',
@@ -67,11 +67,11 @@ class StudioControlsGrid extends StatelessWidget {
             Expanded(
               child: _ControlTile(
                 icon: Icons.person_add_alt_1_outlined,
-                iconColor: AppColorConstants.espresso,
+                iconColor: AppColorConstants.primary,
                 trailing: const Icon(
                   Icons.arrow_forward_rounded,
                   size: 16,
-                  color: AppColorConstants.mutedBrown,
+                  color: AppColorConstants.textSecondary,
                 ),
                 title: 'Add Staff',
                 subtitle: 'ID & selfie check',
@@ -150,7 +150,7 @@ class _ControlTile extends StatelessWidget {
                 style: const TextStyle(
                   fontSize: AppFontSizes.bodyLarge,
                   fontWeight: FontWeight.w700,
-                  color: AppColorConstants.espresso,
+                  color: AppColorConstants.textPrimary,
                 ),
               ),
               const SizedBox(height: 3),
@@ -160,7 +160,7 @@ class _ControlTile extends StatelessWidget {
                 overflow: TextOverflow.ellipsis,
                 style: const TextStyle(
                   fontSize: AppFontSizes.caption,
-                  color: AppColorConstants.mutedBrown,
+                  color: AppColorConstants.textSecondary,
                 ),
               ),
             ],

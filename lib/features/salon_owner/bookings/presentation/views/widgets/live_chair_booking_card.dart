@@ -91,7 +91,7 @@ class LiveChairBookingCard extends StatelessWidget {
                       style: const TextStyle(
                         fontSize: AppFontSizes.title,
                         fontWeight: FontWeight.w700,
-                        color: AppColorConstants.espresso,
+                        color: AppColorConstants.textPrimary,
                       ),
                     ),
                     const SizedBox(height: 3),
@@ -99,7 +99,7 @@ class LiveChairBookingCard extends StatelessWidget {
                       '${booking.serviceName} · ${booking.barberName}',
                       style: const TextStyle(
                         fontSize: AppFontSizes.label,
-                        color: AppColorConstants.mutedBrown,
+                        color: AppColorConstants.textSecondary,
                       ),
                     ),
                   ],
@@ -111,13 +111,13 @@ class LiveChairBookingCard extends StatelessWidget {
                 style: const TextStyle(
                   fontSize: AppFontSizes.title,
                   fontWeight: FontWeight.w700,
-                  color: AppColorConstants.espresso,
+                  color: AppColorConstants.textPrimary,
                 ),
               ),
             ],
           ),
           const SizedBox(height: 14),
-          const Divider(height: 1, color: AppColorConstants.dividerWarm),
+          const Divider(height: 1, color: AppColorConstants.border),
           const SizedBox(height: 14),
           Row(
             children: [
@@ -127,7 +127,7 @@ class LiveChairBookingCard extends StatelessWidget {
                   style: const TextStyle(
                     fontSize: AppFontSizes.label,
                     fontWeight: FontWeight.w500,
-                    color: AppColorConstants.mutedBrown,
+                    color: AppColorConstants.textSecondary,
                   ),
                 ),
               ),
@@ -136,8 +136,8 @@ class LiveChairBookingCard extends StatelessWidget {
                 icon: const Icon(Icons.qr_code_scanner_rounded, size: 16),
                 label: const Text('Scan to End'),
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: AppColorConstants.creamBadge,
-                  foregroundColor: AppColorConstants.espresso,
+                  backgroundColor: AppColorConstants.secondaryContainer,
+                  foregroundColor: AppColorConstants.primary,
                   minimumSize: const Size(0, 38),
                   padding: const EdgeInsets.symmetric(
                     horizontal: 16,

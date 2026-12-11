@@ -36,13 +36,13 @@ class _CustomerServiceSessionViewState
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppColorConstants.sandBackground,
+      backgroundColor: AppColorConstants.surface,
       body: SafeArea(
         child: Obx(() {
           if (_controller.isLoading.value &&
               _controller.session.value == null) {
             return const Center(
-              child: CircularProgressIndicator(color: AppColorConstants.espresso),
+              child: CircularProgressIndicator(color: AppColorConstants.primary),
             );
           }
 

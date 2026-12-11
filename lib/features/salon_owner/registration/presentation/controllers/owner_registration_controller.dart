@@ -46,4 +46,40 @@ class OwnerRegistrationController extends GetxController {
     );
     return ok;
   }
+
+  Future<bool> submitShopSetup({
+    required String studioName,
+    required String address,
+    required String phoneNumber,
+    required String gstNumber,
+    required String panNumber,
+    required String bankAccountMask,
+    required bool photosUploaded,
+    required bool hygieneSigned,
+  }) async {
+    isLoading.value = true;
+    errorMessage.value = null;
+
+    final result = await _repository.submitShopSetup(
+      studioName: studioName,
+      address: address,
+      phoneNumber: phoneNumber,
+      gstNumber: gstNumber,
+      panNumber: panNumber,
+      bankAccountMask: bankAccountMask,
+      photosUploaded: photosUploaded,
+      hygieneSigned: hygieneSigned,
+    );
+
+    isLoading.value = false;
+    var ok = false;
+    result.fold(
+      onFailure: (failure) => errorMessage.value = failure.message,
+      onSuccess: (updated) {
+        status.value = updated;
+        ok = true;
+      },
+    );
+    return ok;
+  }
 }

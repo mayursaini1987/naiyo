@@ -31,11 +31,9 @@ class ReferEarnCard extends StatelessWidget {
           Text(
             title,
             style: const TextStyle(
-              fontFamily: 'Georgia',
-              fontFamilyFallback: ['Times New Roman', 'serif'],
               fontSize: AppFontSizes.title,
               fontWeight: FontWeight.w700,
-              color: AppColorConstants.espresso,
+              color: AppColorConstants.textPrimary,
             ),
           ),
           const SizedBox(height: 6),
@@ -44,15 +42,16 @@ class ReferEarnCard extends StatelessWidget {
             style: const TextStyle(
               fontSize: AppFontSizes.subtitle,
               height: 1.4,
-              color: AppColorConstants.mutedBrown,
+              color: AppColorConstants.textSecondary,
             ),
           ),
           const SizedBox(height: 16),
           Container(
             padding: const EdgeInsets.fromLTRB(16, 6, 6, 6),
             decoration: BoxDecoration(
-              color: AppColorConstants.creamBadge,
+              color: AppColorConstants.surface,
               borderRadius: BorderRadius.circular(26),
+              border: Border.all(color: AppColorConstants.border),
             ),
             child: Row(
               children: [
@@ -64,7 +63,7 @@ class ReferEarnCard extends StatelessWidget {
                       fontSize: AppFontSizes.label,
                       fontWeight: FontWeight.w700,
                       letterSpacing: 0.6,
-                      color: AppColorConstants.espresso,
+                      color: AppColorConstants.textPrimary,
                     ),
                   ),
                 ),
@@ -72,7 +71,7 @@ class ReferEarnCard extends StatelessWidget {
                 ElevatedButton(
                   onPressed: onShareTap,
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: AppColorConstants.espresso,
+                    backgroundColor: AppColorConstants.primary,
                     foregroundColor: AppColorConstants.white,
                     minimumSize: const Size(0, 38),
                     padding: const EdgeInsets.symmetric(horizontal: 18),

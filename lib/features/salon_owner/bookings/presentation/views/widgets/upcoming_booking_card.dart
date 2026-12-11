@@ -10,11 +10,13 @@ class UpcomingBookingCard extends StatelessWidget {
     required this.booking,
     required this.isPrimaryCta,
     required this.onScanChairQr,
+    this.onCancel,
   });
 
   final OwnerBooking booking;
   final bool isPrimaryCta;
   final VoidCallback onScanChairQr;
+  final VoidCallback? onCancel;
 
   @override
   Widget build(BuildContext context) {
@@ -38,7 +40,7 @@ class UpcomingBookingCard extends StatelessWidget {
                       booking.timeLabel,
                       style: const TextStyle(
                         fontSize: AppFontSizes.subtitle,
-                        color: AppColorConstants.mutedBrown,
+                        color: AppColorConstants.textSecondary,
                       ),
                     ),
                     const SizedBox(height: 4),
@@ -47,7 +49,7 @@ class UpcomingBookingCard extends StatelessWidget {
                       style: const TextStyle(
                         fontSize: AppFontSizes.titleSmall,
                         fontWeight: FontWeight.w700,
-                        color: AppColorConstants.espresso,
+                        color: AppColorConstants.textPrimary,
                       ),
                     ),
                     const SizedBox(height: 2),
@@ -55,7 +57,7 @@ class UpcomingBookingCard extends StatelessWidget {
                       '${booking.serviceName} · ${booking.barberName}',
                       style: const TextStyle(
                         fontSize: AppFontSizes.label,
-                        color: AppColorConstants.mutedBrown,
+                        color: AppColorConstants.textSecondary,
                       ),
                     ),
                   ],
@@ -67,19 +69,21 @@ class UpcomingBookingCard extends StatelessWidget {
                 style: const TextStyle(
                   fontSize: AppFontSizes.titleSmall,
                   fontWeight: FontWeight.w700,
-                  color: AppColorConstants.espresso,
+                  color: AppColorConstants.textPrimary,
                 ),
               ),
             ],
           ),
           const SizedBox(height: 14),
-          const Divider(height: 1, color: AppColorConstants.dividerWarm),
+          const Divider(height: 1, color: AppColorConstants.border),
           const SizedBox(height: 14),
           Row(
             children: [
               Expanded(
                 child: Text(
                   booking.isPrepaid ? 'Prepaid · Confirmed' : 'Pay at Studio',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
                   style: const TextStyle(
                     fontSize: AppFontSizes.subtitle,
                     fontWeight: FontWeight.w600,
@@ -87,18 +91,36 @@ class UpcomingBookingCard extends StatelessWidget {
                   ),
                 ),
               ),
+              if (onCancel != null) ...[
+                TextButton(
+                  onPressed: onCancel,
+                  style: TextButton.styleFrom(
+                    foregroundColor: AppColorConstants.textSecondary,
+                    minimumSize: const Size(0, 34),
+                    tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 8,
+                      vertical: 4,
+                    ),
+                  ),
+                  child: const Text('Cancel'),
+                ),
+                const SizedBox(width: 4),
+              ],
               ElevatedButton.icon(
                 onPressed: onScanChairQr,
                 icon: const Icon(Icons.qr_code_scanner_rounded, size: 16),
                 label: const Text('Scan Chair QR'),
                 style: ElevatedButton.styleFrom(
-                  backgroundColor:
-                      isPrimaryCta ? AppColorConstants.espresso : AppColorConstants.creamBadge,
-                  foregroundColor:
-                      isPrimaryCta ? AppColorConstants.white : AppColorConstants.espresso,
+                  backgroundColor: isPrimaryCta
+                      ? AppColorConstants.primary
+                      : AppColorConstants.secondaryContainer,
+                  foregroundColor: isPrimaryCta
+                      ? AppColorConstants.white
+                      : AppColorConstants.primary,
                   minimumSize: const Size(0, 38),
                   padding: const EdgeInsets.symmetric(
-                    horizontal: 16,
+                    horizontal: 14,
                     vertical: 8,
                   ),
                   elevation: 0,

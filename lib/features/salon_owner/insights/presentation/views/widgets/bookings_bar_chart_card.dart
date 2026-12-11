@@ -44,7 +44,7 @@ class BookingsBarChartCard extends StatelessWidget {
                   style: const TextStyle(
                     fontSize: AppFontSizes.bodyLarge,
                     fontWeight: FontWeight.w700,
-                    color: AppColorConstants.espresso,
+                    color: AppColorConstants.textPrimary,
                   ),
                 ),
               ),
@@ -53,7 +53,7 @@ class BookingsBarChartCard extends StatelessWidget {
                 dateRangeLabel,
                 style: const TextStyle(
                   fontSize: AppFontSizes.subtitle,
-                  color: AppColorConstants.mutedBrown,
+                  color: AppColorConstants.textSecondary,
                 ),
               ),
             ],
@@ -67,13 +67,13 @@ class BookingsBarChartCard extends StatelessWidget {
                 final ratio = (point.value / maxValue).clamp(0.15, 1.0);
                 final barHeight = 104 * ratio;
                 final barColor = switch (point.highlight) {
-                  BarHighlight.regular => AppColorConstants.barRegular,
-                  BarHighlight.peak => AppColorConstants.espresso,
+                  BarHighlight.regular => AppColorConstants.border,
+                  BarHighlight.peak => AppColorConstants.primary,
                   BarHighlight.current => AppColorConstants.verifiedGreen,
                 };
                 final labelColor = point.highlight == BarHighlight.current
                     ? AppColorConstants.verifiedGreen
-                    : AppColorConstants.mutedBrown;
+                    : AppColorConstants.textSecondary;
 
                 return Expanded(
                   child: Padding(

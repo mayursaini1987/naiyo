@@ -33,15 +33,18 @@ class CategoryChipsRow extends StatelessWidget {
               duration: const Duration(milliseconds: 180),
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 9),
               decoration: BoxDecoration(
-                color: isSelected ? AppColorConstants.espresso : AppColorConstants.cardSurface,
+                color: isSelected ? AppColorConstants.primary : AppColorConstants.cardSurface,
                 borderRadius: BorderRadius.circular(22),
+                border: Border.all(
+                  color: isSelected ? AppColorConstants.primary : AppColorConstants.border,
+                ),
               ),
               child: Text(
                 category.label,
                 style: TextStyle(
                   fontSize: AppFontSizes.subtitle,
                   fontWeight: FontWeight.w600,
-                  color: isSelected ? AppColorConstants.white : AppColorConstants.espresso,
+                  color: isSelected ? AppColorConstants.white : AppColorConstants.textPrimary,
                 ),
               ),
             ),

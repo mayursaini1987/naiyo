@@ -36,7 +36,7 @@ class OwnerWalletCard extends StatelessWidget {
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
                     fontSize: AppFontSizes.subtitle,
-                    color: AppColorConstants.mutedBrown,
+                    color: AppColorConstants.textSecondary,
                     fontWeight: FontWeight.w500,
                   ),
                 ),
@@ -77,15 +77,13 @@ class OwnerWalletCard extends StatelessWidget {
           Text(
             account.formattedBalance,
             style: const TextStyle(
-              fontFamily: 'Georgia',
-              fontFamilyFallback: ['Times New Roman', 'serif'],
               fontSize: AppFontSizes.displaySmall,
               fontWeight: FontWeight.w700,
-              color: AppColorConstants.espresso,
+              color: AppColorConstants.textPrimary,
             ),
           ),
           const SizedBox(height: 16),
-          const Divider(height: 1, color: AppColorConstants.dividerWarm),
+          const Divider(height: 1, color: AppColorConstants.border),
           const SizedBox(height: 14),
           Row(
             children: [
@@ -96,7 +94,7 @@ class OwnerWalletCard extends StatelessWidget {
                   overflow: TextOverflow.ellipsis,
                   style: const TextStyle(
                     fontSize: AppFontSizes.subtitle,
-                    color: AppColorConstants.mutedBrown,
+                    color: AppColorConstants.textSecondary,
                   ),
                 ),
               ),
@@ -104,7 +102,7 @@ class OwnerWalletCard extends StatelessWidget {
               ElevatedButton(
                 onPressed: canWithdraw ? onWithdraw : null,
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: AppColorConstants.espresso,
+                  backgroundColor: AppColorConstants.primary,
                   foregroundColor: AppColorConstants.white,
                   minimumSize: const Size(0, 36),
                   padding: const EdgeInsets.symmetric(

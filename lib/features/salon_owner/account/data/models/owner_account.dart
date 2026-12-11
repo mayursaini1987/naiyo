@@ -42,6 +42,7 @@ class OwnerAccount {
     String? phoneNumber,
     double? walletBalance,
     int? coinsBalance,
+    String? bankAccountMask,
   }) {
     return OwnerAccount(
       id: id,
@@ -49,7 +50,7 @@ class OwnerAccount {
       phoneNumber: phoneNumber ?? this.phoneNumber,
       walletBalance: walletBalance ?? this.walletBalance,
       coinsBalance: coinsBalance ?? this.coinsBalance,
-      bankAccountMask: bankAccountMask,
+      bankAccountMask: bankAccountMask ?? this.bankAccountMask,
     );
   }
 }

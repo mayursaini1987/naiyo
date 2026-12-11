@@ -35,23 +35,24 @@ class HomeSearchBar extends StatelessWidget {
                 decoration: BoxDecoration(
                   color: AppColorConstants.cardSurface,
                   borderRadius: BorderRadius.circular(28),
+                  border: Border.all(color: AppColorConstants.border),
                 ),
                 child: TextField(
                   controller: controller,
                   onChanged: onChanged,
                   style: const TextStyle(
                     fontSize: AppFontSizes.body,
-                    color: AppColorConstants.espresso,
+                    color: AppColorConstants.textPrimary,
                   ),
                   decoration: InputDecoration(
                     hintText: 'Search salons, fades, beard...',
                     hintStyle: const TextStyle(
                       fontSize: AppFontSizes.body,
-                      color: AppColorConstants.mutedBrown,
+                      color: AppColorConstants.textSecondary,
                     ),
                     prefixIcon: const Icon(
                       Icons.search_rounded,
-                      color: AppColorConstants.mutedBrown,
+                      color: AppColorConstants.primary,
                       size: 21,
                     ),
                     suffixIcon: controller.text.isNotEmpty
@@ -60,7 +61,7 @@ class HomeSearchBar extends StatelessWidget {
                             icon: const Icon(
                               Icons.close_rounded,
                               size: 18,
-                              color: AppColorConstants.mutedBrown,
+                              color: AppColorConstants.textSecondary,
                             ),
                           )
                         : null,
@@ -76,7 +77,9 @@ class HomeSearchBar extends StatelessWidget {
             const SizedBox(width: 10),
             Material(
               color: AppColorConstants.cardSurface,
-              shape: const CircleBorder(),
+              shape: const CircleBorder(
+                side: BorderSide(color: AppColorConstants.border),
+              ),
               child: InkWell(
                 customBorder: const CircleBorder(),
                 onTap: onFilterTap,
@@ -89,7 +92,7 @@ class HomeSearchBar extends StatelessWidget {
                       const Icon(
                         Icons.tune_rounded,
                         size: 20,
-                        color: AppColorConstants.espresso,
+                        color: AppColorConstants.textPrimary,
                       ),
                       if (hasActiveFilters)
                         Positioned(
@@ -99,7 +102,7 @@ class HomeSearchBar extends StatelessWidget {
                             width: 8,
                             height: 8,
                             decoration: const BoxDecoration(
-                              color: AppColorConstants.accent,
+                              color: AppColorConstants.primary,
                               shape: BoxShape.circle,
                             ),
                           ),
@@ -125,7 +128,7 @@ class HomeSearchBar extends StatelessWidget {
               itemCount: suggestions.length,
               separatorBuilder: (_, _) => const Divider(
                 height: 1,
-                color: AppColorConstants.dividerWarm,
+                color: AppColorConstants.border,
               ),
               itemBuilder: (context, index) {
                 final item = suggestions[index];
@@ -134,13 +137,13 @@ class HomeSearchBar extends StatelessWidget {
                   leading: const Icon(
                     Icons.search_rounded,
                     size: 18,
-                    color: AppColorConstants.mutedBrown,
+                    color: AppColorConstants.textSecondary,
                   ),
                   title: Text(
                     item,
                     style: const TextStyle(
                       fontSize: AppFontSizes.body,
-                      color: AppColorConstants.espresso,
+                      color: AppColorConstants.textPrimary,
                       fontWeight: FontWeight.w500,
                     ),
                   ),

@@ -1,0 +1,226 @@
+import 'package:flutter/material.dart';
+import 'package:get/get.dart';
+import 'package:naiyo/core/constants/app_color_constants.dart';
+import 'package:naiyo/core/constants/app_font_sizes.dart';
+import 'package:naiyo/features/salon_owner/registration/presentation/controllers/owner_registration_controller.dart';
+
+/// Studio Onboarding & KYC Setup form for entering shop info, bank/GST/PAN, and studio checks.
+class OwnerShopSetupView extends StatefulWidget {
+  const OwnerShopSetupView({super.key});
+
+  @override
+  State<OwnerShopSetupView> createState() => _OwnerShopSetupViewState();
+}
+
+class _OwnerShopSetupViewState extends State<OwnerShopSetupView> {
+  final _formKey = GlobalKey<FormState>();
+  late final TextEditingController _studioNameCtrl;
+  late final TextEditingController _addressCtrl;
+  late final TextEditingController _phoneCtrl;
+  late final TextEditingController _gstCtrl;
+  late final TextEditingController _panCtrl;
+  late final TextEditingController _bankCtrl;
+  bool _photosUploaded = true;
+  bool _hygieneSigned = true;
+
+  @override
+  void initState() {
+    super.initState();
+    final currentName = Get.isRegistered<OwnerRegistrationController>()
+        ? Get.find<OwnerRegistrationController>().status.value?.studioName
+        : null;
+    _studioNameCtrl = TextEditingController(
+      text: currentName ?? 'Maison Noir Grooming',
+    );
+    _addressCtrl = TextEditingController(
+      text: '142 Mercer St, SoHo, New York',
+    );
+    _phoneCtrl = TextEditingController(text: '+1 (212) 555-0194');
+    _gstCtrl = TextEditingController(text: '27AAACN4920R1ZV');
+    _panCtrl = TextEditingController(text: 'AAACN4920R');
+    _bankCtrl = TextEditingController(text: 'HDFC ••4821');
+  }
+
+  @override
+  void dispose() {
+    _studioNameCtrl.dispose();
+    _addressCtrl.dispose();
+    _phoneCtrl.dispose();
+    _gstCtrl.dispose();
+    _panCtrl.dispose();
+    _bankCtrl.dispose();
+    super.dispose();
+  }
+
+  Future<void> _submit() async {
+    if (!(_formKey.currentState?.validate() ?? false)) return;
+    if (Get.isRegistered<OwnerRegistrationController>()) {
+      final ok = await Get.find<OwnerRegistrationController>().submitShopSetup(
+        studioName: _studioNameCtrl.text,
+        address: _addressCtrl.text,
+        phoneNumber: _phoneCtrl.text,
+        gstNumber: _gstCtrl.text,
+        panNumber: _panCtrl.text,
+        bankAccountMask: _bankCtrl.text,
+        photosUploaded: _photosUploaded,
+        hygieneSigned: _hygieneSigned,
+      );
+      if (ok && mounted) {
+        ScaffoldMessenger.of(context)
+          ..hideCurrentSnackBar()
+          ..showSnackBar(
+            const SnackBar(content: Text('Studio details & KYC saved')),
+          );
+        Get.back<void>();
+      }
+    } else {
+      Get.back<void>();
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: AppColorConstants.surface,
+      appBar: AppBar(
+        backgroundColor: AppColorConstants.surface,
+        title: const Text('Studio & KYC Setup'),
+      ),
+      body: SafeArea(
+        child: Form(
+          key: _formKey,
+          child: ListView(
+            padding: const EdgeInsets.fromLTRB(18, 12, 18, 28),
+            children: [
+              _FormSectionCard(
+                title: '1. Studio Profile',
+                children: [
+                  TextFormField(
+                    controller: _studioNameCtrl,
+                    decoration: const InputDecoration(labelText: 'Studio Name'),
+                    validator: (v) =>
+                        v == null || v.trim().isEmpty ? 'Required' : null,
+                  ),
+                  const SizedBox(height: 12),
+                  TextFormField(
+                    controller: _addressCtrl,
+                    decoration: const InputDecoration(
+                      labelText: 'Street Address & Neighborhood',
+                    ),
+                    validator: (v) =>
+                        v == null || v.trim().isEmpty ? 'Required' : null,
+                  ),
+                  const SizedBox(height: 12),
+                  TextFormField(
+                    controller: _phoneCtrl,
+                    keyboardType: TextInputType.phone,
+                    decoration: const InputDecoration(
+                      labelText: 'Studio Contact Phone',
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 16),
+              _FormSectionCard(
+                title: '2. Bank & Tax KYC',
+                children: [
+                  TextFormField(
+                    controller: _bankCtrl,
+                    decoration: const InputDecoration(
+                      labelText: 'Payout Bank Account / Mask',
+                    ),
+                  ),
+                  const SizedBox(height: 12),
+                  TextFormField(
+                    controller: _gstCtrl,
+                    decoration: const InputDecoration(labelText: 'GST Number'),
+                  ),
+                  const SizedBox(height: 12),
+                  TextFormField(
+                    controller: _panCtrl,
+                    decoration: const InputDecoration(labelText: 'PAN Number'),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 16),
+              _FormSectionCard(
+                title: '3. Photos & Compliance',
+                children: [
+                  CheckboxListTile(
+                    contentPadding: EdgeInsets.zero,
+                    value: _photosUploaded,
+                    activeColor: AppColorConstants.primary,
+                    onChanged: (v) =>
+                        setState(() => _photosUploaded = v ?? false),
+                    title: const Text('3 Studio Interior & Chair Photos'),
+                    subtitle: const Text('Verified resolution & lighting'),
+                  ),
+                  CheckboxListTile(
+                    contentPadding: EdgeInsets.zero,
+                    value: _hygieneSigned,
+                    activeColor: AppColorConstants.primary,
+                    onChanged: (v) =>
+                        setState(() => _hygieneSigned = v ?? false),
+                    title: const Text('Single-Use Blade & Hygiene Pledge'),
+                    subtitle: const Text('Required for Verified Studio badge'),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 22),
+              ElevatedButton(
+                onPressed: _submit,
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: AppColorConstants.primary,
+                  foregroundColor: AppColorConstants.white,
+                  minimumSize: const Size.fromHeight(50),
+                  elevation: 0,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(26),
+                  ),
+                ),
+                child: const Text('Save & Submit for Verification'),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _FormSectionCard extends StatelessWidget {
+  const _FormSectionCard({
+    required this.title,
+    required this.children,
+  });
+
+  final String title;
+  final List<Widget> children;
+
+  @override
+  Widget build(BuildContext context) {
+    return Material(
+      color: AppColorConstants.cardSurface,
+      borderRadius: BorderRadius.circular(22),
+      clipBehavior: Clip.antiAlias,
+      child: Padding(
+        padding: const EdgeInsets.all(18),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text(
+              title,
+              style: const TextStyle(
+                fontSize: AppFontSizes.title,
+                fontWeight: FontWeight.w700,
+                color: AppColorConstants.textPrimary,
+              ),
+            ),
+            const SizedBox(height: 14),
+            ...children,
+          ],
+        ),
+      ),
+    );
+  }
+}

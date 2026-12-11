@@ -1,0 +1,144 @@
+import 'package:get/get.dart';
+import 'package:naiyo/features/salon_owner/staff_services/data/models/owner_service_item.dart';
+import 'package:naiyo/features/salon_owner/staff_services/data/models/owner_staff_member.dart';
+import 'package:naiyo/features/salon_owner/staff_services/data/repository/owner_staff_services_repository.dart';
+
+/// GetX Controller managing Salon Owner Staff roster and Services catalog.
+class OwnerStaffServicesController extends GetxController {
+  OwnerStaffServicesController({required this._repository});
+
+  final OwnerStaffServicesRepository _repository;
+
+  final RxList<OwnerStaffMember> staff = <OwnerStaffMember>[].obs;
+  final RxList<OwnerServiceItem> services = <OwnerServiceItem>[].obs;
+  final RxBool isLoading = false.obs;
+  final RxnString errorMessage = RxnString();
+
+  int get onFloorCount => staff.where((s) => s.isOnFloor).length;
+  int get activeServicesCount => services.where((s) => s.isActive).length;
+
+  @override
+  void onInit() {
+    super.onInit();
+    loadAll();
+  }
+
+  Future<void> loadAll() async {
+    isLoading.value = true;
+    errorMessage.value = null;
+
+    final staffResult = await _repository.getStaff();
+    final servicesResult = await _repository.getServices();
+
+    isLoading.value = false;
+    staffResult.fold(
+      onFailure: (failure) => errorMessage.value = failure.message,
+      onSuccess: staff.assignAll,
+    );
+    servicesResult.fold(
+      onFailure: (failure) => errorMessage.value = failure.message,
+      onSuccess: services.assignAll,
+    );
+  }
+
+  Future<bool> addStaff({
+    required String name,
+    required String specialty,
+    required int experienceYears,
+    required String shiftLabel,
+    required bool isIdVerified,
+    required bool isSelfieVerified,
+  }) async {
+    final result = await _repository.addStaff(
+      name: name,
+      specialty: specialty,
+      experienceYears: experienceYears,
+      shiftLabel: shiftLabel,
+      isIdVerified: isIdVerified,
+      isSelfieVerified: isSelfieVerified,
+    );
+    var ok = false;
+    result.fold(
+      onFailure: (failure) => errorMessage.value = failure.message,
+      onSuccess: (created) {
+        staff.add(created);
+        ok = true;
+      },
+    );
+    return ok;
+  }
+
+  Future<void> toggleStaffFloor(String staffId) async {
+    final result = await _repository.toggleStaffFloor(staffId);
+    result.fold(
+      onFailure: (failure) => errorMessage.value = failure.message,
+      onSuccess: (updated) {
+        staff.assignAll(
+          staff.map((s) => s.id == updated.id ? updated : s).toList(),
+        );
+      },
+    );
+  }
+
+  Future<void> removeStaff(String staffId) async {
+    final result = await _repository.removeStaff(staffId);
+    result.fold(
+      onFailure: (failure) => errorMessage.value = failure.message,
+      onSuccess: (_) => staff.removeWhere((s) => s.id == staffId),
+    );
+  }
+
+  Future<bool> upsertService({
+    String? id,
+    required String name,
+    required String category,
+    required int durationMinutes,
+    required double price,
+    required String description,
+  }) async {
+    final result = await _repository.upsertService(
+      id: id,
+      name: name,
+      category: category,
+      durationMinutes: durationMinutes,
+      price: price,
+      description: description,
+    );
+    var ok = false;
+    result.fold(
+      onFailure: (failure) => errorMessage.value = failure.message,
+      onSuccess: (saved) {
+        final exists = services.any((s) => s.id == saved.id);
+        if (exists) {
+          services.assignAll(
+            services.map((s) => s.id == saved.id ? saved : s).toList(),
+          );
+        } else {
+          services.insert(0, saved);
+        }
+        ok = true;
+      },
+    );
+    return ok;
+  }
+
+  Future<void> toggleServiceActive(String serviceId) async {
+    final result = await _repository.toggleServiceActive(serviceId);
+    result.fold(
+      onFailure: (failure) => errorMessage.value = failure.message,
+      onSuccess: (updated) {
+        services.assignAll(
+          services.map((s) => s.id == updated.id ? updated : s).toList(),
+        );
+      },
+    );
+  }
+
+  Future<void> removeService(String serviceId) async {
+    final result = await _repository.removeService(serviceId);
+    result.fold(
+      onFailure: (failure) => errorMessage.value = failure.message,
+      onSuccess: (_) => services.removeWhere((s) => s.id == serviceId),
+    );
+  }
+}

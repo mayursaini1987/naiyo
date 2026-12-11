@@ -34,7 +34,7 @@ class SelectedServicesSummaryCard extends StatelessWidget {
                   style: const TextStyle(
                     fontSize: AppFontSizes.bodyLarge,
                     fontWeight: FontWeight.w700,
-                    color: AppColorConstants.espresso,
+                    color: AppColorConstants.textPrimary,
                   ),
                 ),
                 const SizedBox(height: 4),
@@ -43,7 +43,7 @@ class SelectedServicesSummaryCard extends StatelessWidget {
                   style: const TextStyle(
                     fontSize: AppFontSizes.subtitle,
                     height: 1.35,
-                    color: AppColorConstants.mutedBrown,
+                    color: AppColorConstants.textSecondary,
                   ),
                 ),
               ],
@@ -53,8 +53,8 @@ class SelectedServicesSummaryCard extends StatelessWidget {
           ElevatedButton(
             onPressed: onEdit,
             style: ElevatedButton.styleFrom(
-              backgroundColor: AppColorConstants.creamBadge,
-              foregroundColor: AppColorConstants.espresso,
+              backgroundColor: AppColorConstants.secondaryContainer,
+              foregroundColor: AppColorConstants.primary,
               minimumSize: const Size(0, 38),
               padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 8),
               elevation: 0,

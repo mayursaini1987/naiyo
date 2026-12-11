@@ -13,6 +13,13 @@ class SalonStudioModel extends SalonStudio {
     required super.categories,
     super.isOpenNow,
     super.imageUrl,
+    super.galleryImages,
+    super.categoryImages,
+    super.subtitle,
+    super.reviewCount,
+    super.address,
+    super.about,
+    super.offerings,
   });
 
   factory SalonStudioModel.fromJson(Map<String, dynamic> json) {
@@ -26,6 +33,25 @@ class SalonStudioModel extends SalonStudio {
         )
         .toList();
 
+    final rawGallery = (json['gallery_images'] as List<dynamic>? ?? const [])
+        .whereType<String>()
+        .where((path) => path.isNotEmpty)
+        .toList();
+
+    final rawCategoryImages =
+        json['category_images'] as Map<String, dynamic>? ?? const {};
+    final parsedCategoryImages = <StudioCategory, String>{};
+    for (final entry in rawCategoryImages.entries) {
+      final value = entry.value;
+      if (value is! String || value.isEmpty) continue;
+      for (final category in StudioCategory.values) {
+        if (category.name == entry.key) {
+          parsedCategoryImages[category] = value;
+          break;
+        }
+      }
+    }
+
     return SalonStudioModel(
       id: json['id'] as String? ?? '',
       name: json['name'] as String? ?? '',
@@ -37,6 +63,12 @@ class SalonStudioModel extends SalonStudio {
       categories: rawCategories,
       isOpenNow: json['is_open_now'] as bool? ?? true,
       imageUrl: json['image_url'] as String?,
+      galleryImages: rawGallery,
+      categoryImages: parsedCategoryImages,
+      subtitle: json['subtitle'] as String? ?? '',
+      reviewCount: (json['review_count'] as num?)?.toInt() ?? 0,
+      address: json['address'] as String? ?? '',
+      about: json['about'] as String? ?? '',
     );
   }
 }

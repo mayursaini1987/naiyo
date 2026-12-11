@@ -131,6 +131,50 @@ class OwnerBookingsController extends GetxController {
     return ok;
   }
 
+  Future<bool> createWalkInBooking({
+    required String customerName,
+    required String serviceName,
+    required String barberName,
+    required double price,
+    int totalMinutes = 35,
+  }) async {
+    final result = await _repository.createWalkInBooking(
+      customerName: customerName,
+      serviceName: serviceName,
+      barberName: barberName,
+      price: price,
+      totalMinutes: totalMinutes,
+    );
+    var ok = false;
+    result.fold(
+      onFailure: (failure) => errorMessage.value = failure.message,
+      onSuccess: (created) {
+        bookings.insert(0, created);
+        ok = true;
+      },
+    );
+    return ok;
+  }
+
+  Future<bool> cancelBooking({
+    required String bookingId,
+    String reason = 'Cancelled by studio',
+  }) async {
+    final result = await _repository.cancelBooking(
+      bookingId: bookingId,
+      reason: reason,
+    );
+    var ok = false;
+    result.fold(
+      onFailure: (failure) => errorMessage.value = failure.message,
+      onSuccess: (updated) {
+        _replaceBooking(updated);
+        ok = true;
+      },
+    );
+    return ok;
+  }
+
   void _replaceBooking(OwnerBooking updated) {
     final next = bookings
         .map((b) => b.id == updated.id ? updated : b)

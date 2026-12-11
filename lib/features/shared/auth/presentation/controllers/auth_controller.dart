@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:naiyo/app/routes/app_routes.dart';
+import 'package:naiyo/core/constants/app_constants.dart';
 import 'package:naiyo/core/errors/failures.dart';
 import 'package:naiyo/core/services/permission_service.dart';
+import 'package:naiyo/core/services/storage_service.dart';
 import 'package:naiyo/features/shared/auth/data/models/user_role.dart';
 import 'package:naiyo/features/shared/auth/data/repository/auth_repository.dart';
 
@@ -12,6 +14,9 @@ enum VerifyCodePurpose { signUp, forgotPassword }
 /// Controller managing sign-in, role selection, permissions, and profile details.
 class AuthController extends GetxController {
   AuthController({required this._repository});
+
+  static const String dummyLoginEmail = 'aarav@naiyo.app';
+  static const String dummyLoginPassword = 'password123';
 
   final AuthRepository _repository;
 
@@ -26,8 +31,10 @@ class AuthController extends GetxController {
     (_) => TextEditingController(),
   );
   final nameController = TextEditingController();
-  final emailController = TextEditingController();
-  final passwordController = TextEditingController();
+  final emailController = TextEditingController(text: dummyLoginEmail);
+  final passwordController = TextEditingController(text: dummyLoginPassword);
+  final signUpEmailController = TextEditingController();
+  final signUpPasswordController = TextEditingController();
   final newPasswordController = TextEditingController();
   final confirmPasswordController = TextEditingController();
   final cityController = TextEditingController();
@@ -198,7 +205,7 @@ class AuthController extends GetxController {
       return;
     }
 
-    final email = emailController.text.trim();
+    final email = signUpEmailController.text.trim();
     isLoading.value = true;
     final result = await _repository.sendEmailVerificationCode(email: email);
     isLoading.value = false;
@@ -270,7 +277,7 @@ class AuthController extends GetxController {
 
     final signUpResult = await _repository.signInWithEmail(
       email: targetEmail,
-      password: passwordController.text,
+      password: signUpPasswordController.text,
       role: selectedRole.value,
       isSignUp: true,
       name: nameController.text.trim(),
@@ -279,7 +286,10 @@ class AuthController extends GetxController {
 
     signUpResult.fold(
       onFailure: (failure) => errorMessage.value = failure.message,
-      onSuccess: (_) => Get.toNamed(AppRoutes.permissions),
+      onSuccess: (_) {
+        emailController.text = targetEmail;
+        Get.toNamed(AppRoutes.permissions);
+      },
     );
   }
 
@@ -360,9 +370,7 @@ class AuthController extends GetxController {
             nameController.text.trim().isEmpty) {
           nameController.text = user.name!.trim();
         }
-        if (user.email != null &&
-            user.email!.trim().isNotEmpty &&
-            emailController.text.trim().isEmpty) {
+        if (user.email != null && user.email!.trim().isNotEmpty) {
           emailController.text = user.email!.trim();
         }
         Get.toNamed(AppRoutes.permissions);
@@ -430,6 +438,8 @@ class AuthController extends GetxController {
     );
   }
 
+  static const String defaultDetectedLocation = 'SoHo, New York';
+
   Future<void> requestLocation() async {
     final result = await _repository.requestLocationPermission();
     result.fold(
@@ -437,6 +447,90 @@ class AuthController extends GetxController {
       onSuccess: (status) {
         locationGranted.value = status == AppPermissionStatus.granted;
       },
+    );
+  }
+
+  Future<void> allowLocationAccess({bool returnResult = false}) async {
+    if (isLoading.value) return;
+    errorMessage.value = null;
+    isLoading.value = true;
+
+    final result = await _repository.requestLocationPermission();
+    isLoading.value = false;
+
+    AppPermissionStatus? permissionStatus;
+    result.fold(
+      onFailure: (failure) => errorMessage.value = failure.message,
+      onSuccess: (status) => permissionStatus = status,
+    );
+    if (permissionStatus == null) return;
+
+    if (permissionStatus != AppPermissionStatus.granted) {
+      locationGranted.value = false;
+      errorMessage.value =
+          'Location permission denied. Please enter your location manually.';
+      return;
+    }
+
+    locationGranted.value = true;
+    final resolvedLocation = cityController.text.trim().isNotEmpty
+        ? cityController.text.trim()
+        : defaultDetectedLocation;
+    await _completeLocationSelection(
+      resolvedLocation,
+      returnResult: returnResult,
+    );
+  }
+
+  Future<void> submitManualLocation(
+    String location, {
+    bool returnResult = false,
+  }) async {
+    if (isLoading.value) return;
+    final trimmed = location.trim();
+    if (trimmed.isEmpty) {
+      errorMessage.value = 'Please enter your city or neighborhood.';
+      return;
+    }
+
+    errorMessage.value = null;
+    await _completeLocationSelection(trimmed, returnResult: returnResult);
+  }
+
+  Future<void> _completeLocationSelection(
+    String location, {
+    required bool returnResult,
+  }) async {
+    cityController.text = location;
+    if (Get.isRegistered<StorageService>()) {
+      await Get.find<StorageService>().writeString(
+        AppConstants.keyUserLocation,
+        location,
+      );
+    }
+    if (returnResult) {
+      Get.back<String>(result: location);
+      return;
+    }
+
+    if (selectedRole.value == UserRole.salonOwner) {
+      Get.offAllNamed(AppRoutes.ownerRegistration);
+      return;
+    }
+
+    isLoading.value = true;
+    final name = nameController.text.trim().isEmpty
+        ? 'Aarav Mehta'
+        : nameController.text.trim();
+    await _repository.completeProfile(
+      name: name,
+      email: emailController.text,
+      city: location,
+    );
+    isLoading.value = false;
+    Get.offAllNamed(
+      AppRoutes.customerShell,
+      arguments: {'location': location},
     );
   }
 
@@ -490,6 +584,8 @@ class AuthController extends GetxController {
     nameController.dispose();
     emailController.dispose();
     passwordController.dispose();
+    signUpEmailController.dispose();
+    signUpPasswordController.dispose();
     newPasswordController.dispose();
     confirmPasswordController.dispose();
     cityController.dispose();

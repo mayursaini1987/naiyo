@@ -36,7 +36,7 @@ class HistoryBookingCard extends StatelessWidget {
                       booking.timeLabel,
                       style: const TextStyle(
                         fontSize: AppFontSizes.subtitle,
-                        color: AppColorConstants.mutedBrown,
+                        color: AppColorConstants.textSecondary,
                       ),
                     ),
                     const SizedBox(height: 4),
@@ -45,7 +45,7 @@ class HistoryBookingCard extends StatelessWidget {
                       style: const TextStyle(
                         fontSize: AppFontSizes.titleSmall,
                         fontWeight: FontWeight.w700,
-                        color: AppColorConstants.espresso,
+                        color: AppColorConstants.textPrimary,
                       ),
                     ),
                     const SizedBox(height: 2),
@@ -53,7 +53,7 @@ class HistoryBookingCard extends StatelessWidget {
                       '${booking.serviceName} · ${booking.barberName}',
                       style: const TextStyle(
                         fontSize: AppFontSizes.label,
-                        color: AppColorConstants.mutedBrown,
+                        color: AppColorConstants.textSecondary,
                       ),
                     ),
                   ],
@@ -65,13 +65,13 @@ class HistoryBookingCard extends StatelessWidget {
                 style: const TextStyle(
                   fontSize: AppFontSizes.titleSmall,
                   fontWeight: FontWeight.w700,
-                  color: AppColorConstants.espresso,
+                  color: AppColorConstants.textPrimary,
                 ),
               ),
             ],
           ),
           const SizedBox(height: 12),
-          const Divider(height: 1, color: AppColorConstants.dividerWarm),
+          const Divider(height: 1, color: AppColorConstants.border),
           const SizedBox(height: 12),
           Row(
             children: [
@@ -93,7 +93,7 @@ class HistoryBookingCard extends StatelessWidget {
                   icon: const Icon(Icons.edit_outlined, size: 16),
                   label: const Text('Edit'),
                   style: TextButton.styleFrom(
-                    foregroundColor: AppColorConstants.espresso,
+                    foregroundColor: AppColorConstants.primary,
                   ),
                 ),
             ],

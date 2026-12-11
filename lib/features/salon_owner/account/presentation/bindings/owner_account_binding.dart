@@ -7,7 +7,10 @@ class OwnerAccountBinding extends Bindings {
   @override
   void dependencies() {
     if (!Get.isRegistered<OwnerAccountRepository>()) {
-      Get.lazyPut<OwnerAccountRepository>(OwnerAccountRepositoryImpl.new);
+      Get.lazyPut<OwnerAccountRepository>(
+        OwnerAccountRepositoryImpl.new,
+        fenix: true,
+      );
     }
     if (!Get.isRegistered<OwnerAccountController>()) {
       Get.lazyPut<OwnerAccountController>(

@@ -169,4 +169,75 @@ final class OwnerBookingsRepositoryImpl implements OwnerBookingsRepository {
       return ResultError(ServerFailure('Unable to update booking: $e'));
     }
   }
+
+  @override
+  Future<Result<OwnerBooking>> createWalkInBooking({
+    required String customerName,
+    required String serviceName,
+    required String barberName,
+    required double price,
+    required int totalMinutes,
+  }) async {
+    try {
+      if (customerName.trim().isEmpty) {
+        return const ResultError(
+          ValidationFailure('Customer name is required.'),
+        );
+      }
+      final suffix = DateTime.now().millisecondsSinceEpoch % 9000 + 1000;
+      final created = OwnerBookingModel(
+        id: 'bk_walkin_$suffix',
+        bookingCode: '#NYO-$suffix',
+        customerName: customerName.trim(),
+        serviceName: serviceName.trim().isEmpty
+            ? 'Atelier Cut & Beard'
+            : serviceName.trim(),
+        barberName: barberName.trim().isEmpty ? 'Julien M.' : barberName.trim(),
+        timeLabel: 'Walk-In · Now',
+        price: price,
+        status: OwnerBookingStatus.upcoming,
+        totalMinutes: totalMinutes,
+        isPrepaid: false,
+      );
+      _items.insert(0, created);
+      return Success(created);
+    } catch (e) {
+      return ResultError(ServerFailure('Unable to add walk-in booking: $e'));
+    }
+  }
+
+  @override
+  Future<Result<OwnerBooking>> cancelBooking({
+    required String bookingId,
+    required String reason,
+  }) async {
+    try {
+      final index = _items.indexWhere((b) => b.id == bookingId);
+      if (index == -1) {
+        return const ResultError(ServerFailure('Booking not found.'));
+      }
+      final current = _items[index];
+      final updated = OwnerBookingModel(
+        id: current.id,
+        bookingCode: current.bookingCode,
+        customerName: current.customerName,
+        serviceName: current.serviceName,
+        barberName: current.barberName,
+        timeLabel: current.timeLabel,
+        price: current.price,
+        status: OwnerBookingStatus.cancelled,
+        chairLabel: current.chairLabel,
+        totalMinutes: current.totalMinutes,
+        remainingSeconds: 0,
+        isPrepaid: current.isPrepaid,
+        cancelReason: reason.trim().isEmpty
+            ? 'Cancelled by studio'
+            : reason.trim(),
+      );
+      _items[index] = updated;
+      return Success(updated);
+    } catch (e) {
+      return ResultError(ServerFailure('Unable to cancel booking: $e'));
+    }
+  }
 }

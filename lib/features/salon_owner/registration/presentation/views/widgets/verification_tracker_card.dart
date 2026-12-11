@@ -27,7 +27,7 @@ class VerificationTrackerCard extends StatelessWidget {
             children: [
               _TrackerRow(step: step),
               if (index < steps.length - 1)
-                const Divider(height: 1, color: AppColorConstants.dividerWarm),
+                const Divider(height: 1, color: AppColorConstants.border),
             ],
           );
         }),
@@ -45,8 +45,8 @@ class _TrackerRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final statusColor = switch (step.state) {
       VerificationStepState.done => AppColorConstants.verifiedGreen,
-      VerificationStepState.active => AppColorConstants.espresso,
-      VerificationStepState.pending => AppColorConstants.mutedBrown,
+      VerificationStepState.active => AppColorConstants.primary,
+      VerificationStepState.pending => AppColorConstants.textSecondary,
     };
 
     return Padding(
@@ -68,7 +68,7 @@ class _TrackerRow extends StatelessWidget {
                   style: const TextStyle(
                     fontSize: AppFontSizes.bodyLarge,
                     fontWeight: FontWeight.w700,
-                    color: AppColorConstants.espresso,
+                    color: AppColorConstants.textPrimary,
                   ),
                 ),
                 const SizedBox(height: 3),
@@ -77,7 +77,7 @@ class _TrackerRow extends StatelessWidget {
                   style: const TextStyle(
                     fontSize: AppFontSizes.subtitle,
                     height: 1.35,
-                    color: AppColorConstants.mutedBrown,
+                    color: AppColorConstants.textSecondary,
                   ),
                 ),
               ],
@@ -126,12 +126,12 @@ class _StepIndicatorIcon extends StatelessWidget {
           height: 22,
           decoration: BoxDecoration(
             shape: BoxShape.circle,
-            border: Border.all(color: AppColorConstants.espresso, width: 1.6),
+            border: Border.all(color: AppColorConstants.primary, width: 1.6),
           ),
           child: const Icon(
             Icons.more_horiz_rounded,
             size: 14,
-            color: AppColorConstants.espresso,
+            color: AppColorConstants.primary,
           ),
         ),
       VerificationStepState.pending => Container(
@@ -139,7 +139,7 @@ class _StepIndicatorIcon extends StatelessWidget {
           height: 22,
           decoration: BoxDecoration(
             shape: BoxShape.circle,
-            border: Border.all(color: AppColorConstants.mutedBrown, width: 1.4),
+            border: Border.all(color: AppColorConstants.textSecondary, width: 1.4),
           ),
         ),
     };

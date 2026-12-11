@@ -43,7 +43,7 @@ class LiveTimerCard extends StatelessWidget {
                 '${session.totalMinutes} min total',
                 style: const TextStyle(
                   fontSize: AppFontSizes.caption,
-                  color: AppColorConstants.mutedBrown,
+                  color: AppColorConstants.textSecondary,
                 ),
               ),
             ],
@@ -55,7 +55,7 @@ class LiveTimerCard extends StatelessWidget {
               fontSize: AppFontSizes.displayMedium,
               fontWeight: FontWeight.w800,
               letterSpacing: 1.5,
-              color: AppColorConstants.espresso,
+              color: AppColorConstants.textPrimary,
               fontFeatures: [FontFeature.tabularFigures()],
             ),
           ),
@@ -65,7 +65,7 @@ class LiveTimerCard extends StatelessWidget {
             textAlign: TextAlign.center,
             style: const TextStyle(
               fontSize: AppFontSizes.label,
-              color: AppColorConstants.mutedBrown,
+              color: AppColorConstants.textSecondary,
             ),
           ),
           const SizedBox(height: 18),
@@ -74,14 +74,14 @@ class LiveTimerCard extends StatelessWidget {
             child: LinearProgressIndicator(
               value: session.progress,
               minHeight: 5,
-              backgroundColor: AppColorConstants.dividerWarm,
+              backgroundColor: AppColorConstants.border,
               valueColor: const AlwaysStoppedAnimation<Color>(
                 AppColorConstants.verifiedGreen,
               ),
             ),
           ),
           const SizedBox(height: 16),
-          const Divider(height: 1, color: AppColorConstants.dividerWarm),
+          const Divider(height: 1, color: AppColorConstants.border),
           const SizedBox(height: 14),
           Row(
             children: [
@@ -90,6 +90,7 @@ class LiveTimerCard extends StatelessWidget {
                 height: 42,
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
+                  color: AppColorConstants.surface,
                   border: Border.all(color: AppColorConstants.border),
                 ),
               ),
@@ -103,7 +104,7 @@ class LiveTimerCard extends StatelessWidget {
                       style: const TextStyle(
                         fontSize: AppFontSizes.body,
                         fontWeight: FontWeight.w700,
-                        color: AppColorConstants.espresso,
+                        color: AppColorConstants.textPrimary,
                       ),
                     ),
                     const SizedBox(height: 1),
@@ -111,7 +112,7 @@ class LiveTimerCard extends StatelessWidget {
                       session.studioName,
                       style: const TextStyle(
                         fontSize: AppFontSizes.caption,
-                        color: AppColorConstants.mutedBrown,
+                        color: AppColorConstants.textSecondary,
                       ),
                     ),
                   ],

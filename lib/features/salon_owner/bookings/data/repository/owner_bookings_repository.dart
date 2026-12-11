@@ -15,4 +15,17 @@ abstract interface class OwnerBookingsRepository {
     required String barberName,
     required double price,
   });
+
+  Future<Result<OwnerBooking>> createWalkInBooking({
+    required String customerName,
+    required String serviceName,
+    required String barberName,
+    required double price,
+    required int totalMinutes,
+  });
+
+  Future<Result<OwnerBooking>> cancelBooking({
+    required String bookingId,
+    required String reason,
+  });
 }

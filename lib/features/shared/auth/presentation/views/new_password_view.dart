@@ -33,8 +33,8 @@ class NewPasswordView extends GetView<AuthController> {
                     'New Password',
                     textAlign: TextAlign.center,
                     style: TextStyle(
-                      fontSize: AppFontSizes.displaySmall,
-                      fontWeight: FontWeight.w600,
+                      fontSize: AppFontSizes.pageTitle,
+                      fontWeight: FontWeight.w700,
                       color: AuthViewPalette.textDark,
                     ),
                   ),
@@ -141,6 +141,7 @@ class _NewPasswordField extends StatelessWidget {
           obscuringCharacter: '•',
           textInputAction: textInputAction,
           onFieldSubmitted: onFieldSubmitted,
+          style: authInputTextStyle,
           decoration: authInputDecoration(
             hintText: '••••••••••••••••',
             suffixIcon: IconButton(

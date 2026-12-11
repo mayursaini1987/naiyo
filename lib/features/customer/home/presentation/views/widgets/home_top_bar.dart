@@ -31,7 +31,7 @@ class HomeTopBar extends StatelessWidget {
                 children: [
                   const Icon(
                     Icons.location_on_outlined,
-                    color: AppColorConstants.espresso,
+                    color: AppColorConstants.primary,
                     size: 22,
                   ),
                   const SizedBox(width: 8),
@@ -43,7 +43,7 @@ class HomeTopBar extends StatelessWidget {
                           'Current Location',
                           style: TextStyle(
                             fontSize: AppFontSizes.micro,
-                            color: AppColorConstants.mutedBrown,
+                            color: AppColorConstants.textSecondary,
                             fontWeight: FontWeight.w500,
                           ),
                         ),
@@ -57,7 +57,7 @@ class HomeTopBar extends StatelessWidget {
                                 style: const TextStyle(
                                   fontSize: AppFontSizes.bodyLarge,
                                   fontWeight: FontWeight.w700,
-                                  color: AppColorConstants.espresso,
+                                  color: AppColorConstants.textPrimary,
                                 ),
                               ),
                             ),
@@ -65,7 +65,7 @@ class HomeTopBar extends StatelessWidget {
                             const Icon(
                               Icons.keyboard_arrow_down_rounded,
                               size: 18,
-                              color: AppColorConstants.espresso,
+                              color: AppColorConstants.textPrimary,
                             ),
                           ],
                         ),
@@ -109,7 +109,9 @@ class _CircleActionButton extends StatelessWidget {
   Widget build(BuildContext context) {
     return Material(
       color: AppColorConstants.cardSurface,
-      shape: const CircleBorder(),
+      shape: const CircleBorder(
+        side: BorderSide(color: AppColorConstants.border),
+      ),
       elevation: 0,
       child: InkWell(
         customBorder: const CircleBorder(),
@@ -119,7 +121,7 @@ class _CircleActionButton extends StatelessWidget {
           child: SizedBox(
             width: 42,
             height: 42,
-            child: Icon(icon, size: 20, color: AppColorConstants.espresso),
+            child: Icon(icon, size: 20, color: AppColorConstants.textPrimary),
           ),
         ),
       ),

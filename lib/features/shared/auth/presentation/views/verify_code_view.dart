@@ -33,8 +33,8 @@ class VerifyCodeView extends GetView<AuthController> {
                   'Verify Code',
                   textAlign: TextAlign.center,
                   style: TextStyle(
-                    fontSize: AppFontSizes.displaySmall,
-                    fontWeight: FontWeight.w600,
+                    fontSize: AppFontSizes.pageTitle,
+                    fontWeight: FontWeight.w700,
                     color: AuthViewPalette.textDark,
                   ),
                 ),
@@ -270,7 +270,7 @@ class _OtpPinRowState extends State<_OtpPinRow> {
                 fillColor: Colors.white,
                 hintText: '-',
                 hintStyle: const TextStyle(
-                  fontSize: AppFontSizes.bodyLarge,
+                  fontSize: AppFontSizes.title,
                   color: AuthViewPalette.textGrey,
                   fontWeight: FontWeight.w500,
                 ),

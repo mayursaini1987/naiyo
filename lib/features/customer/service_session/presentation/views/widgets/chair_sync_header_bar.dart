@@ -26,7 +26,9 @@ class ChairSyncHeaderBar extends StatelessWidget {
             children: [
               Material(
                 color: AppColorConstants.cardSurface,
-                shape: const CircleBorder(),
+                shape: const CircleBorder(
+                  side: BorderSide(color: AppColorConstants.border),
+                ),
                 child: InkWell(
                   customBorder: const CircleBorder(),
                   onTap: onBack,
@@ -36,7 +38,7 @@ class ChairSyncHeaderBar extends StatelessWidget {
                     child: Icon(
                       Icons.arrow_back_rounded,
                       size: 20,
-                      color: AppColorConstants.espresso,
+                      color: AppColorConstants.textPrimary,
                     ),
                   ),
                 ),
@@ -51,11 +53,9 @@ class ChairSyncHeaderBar extends StatelessWidget {
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: TextStyle(
-                        fontFamily: 'Georgia',
-                        fontFamilyFallback: ['Times New Roman', 'serif'],
                         fontSize: AppFontSizes.title,
                         fontWeight: FontWeight.w700,
-                        color: AppColorConstants.espresso,
+                        color: AppColorConstants.textPrimary,
                       ),
                     ),
                     const SizedBox(height: 1),
@@ -63,7 +63,7 @@ class ChairSyncHeaderBar extends StatelessWidget {
                       '#$bookingId',
                       style: const TextStyle(
                         fontSize: AppFontSizes.subtitle,
-                        color: AppColorConstants.mutedBrown,
+                        color: AppColorConstants.textSecondary,
                       ),
                     ),
                   ],
@@ -105,7 +105,7 @@ class ChairSyncHeaderBar extends StatelessWidget {
             ],
           ),
         ),
-        const Divider(height: 1, color: AppColorConstants.dividerSand),
+        const Divider(height: 1, color: AppColorConstants.border),
       ],
     );
   }

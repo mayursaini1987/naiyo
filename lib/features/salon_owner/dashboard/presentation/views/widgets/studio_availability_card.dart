@@ -38,7 +38,7 @@ class StudioAvailabilityCard extends StatelessWidget {
                     fontWeight: FontWeight.w600,
                     color: isAcceptingBookings
                         ? AppColorConstants.verifiedGreen
-                        : AppColorConstants.mutedBrown,
+                        : AppColorConstants.textSecondary,
                   ),
                 ),
                 const SizedBox(height: 3),
@@ -49,7 +49,7 @@ class StudioAvailabilityCard extends StatelessWidget {
                   style: const TextStyle(
                     fontSize: AppFontSizes.title,
                     fontWeight: FontWeight.w700,
-                    color: AppColorConstants.espresso,
+                    color: AppColorConstants.textPrimary,
                   ),
                 ),
                 const SizedBox(height: 3),
@@ -59,7 +59,7 @@ class StudioAvailabilityCard extends StatelessWidget {
                       : 'Toggle on to receive new bookings',
                   style: const TextStyle(
                     fontSize: AppFontSizes.subtitle,
-                    color: AppColorConstants.mutedBrown,
+                    color: AppColorConstants.textSecondary,
                   ),
                 ),
               ],

@@ -62,7 +62,7 @@ class StaffAvailabilityCard extends StatelessWidget {
                               decoration: BoxDecoration(
                                 color: member.isOnFloor
                                     ? AppColorConstants.verifiedGreen
-                                    : AppColorConstants.mutedBrown,
+                                    : AppColorConstants.textSecondary,
                                 shape: BoxShape.circle,
                                 border: Border.all(
                                   color: AppColorConstants.white,
@@ -82,7 +82,7 @@ class StaffAvailabilityCard extends StatelessWidget {
                       style: const TextStyle(
                         fontSize: AppFontSizes.subtitle,
                         fontWeight: FontWeight.w600,
-                        color: AppColorConstants.espresso,
+                        color: AppColorConstants.textPrimary,
                       ),
                     ),
                   ],
@@ -105,13 +105,13 @@ class StaffAvailabilityCard extends StatelessWidget {
                       child: Container(
                         margin: const EdgeInsets.all(1.5),
                         decoration: const BoxDecoration(
-                          color: AppColorConstants.creamBadge,
+                          color: AppColorConstants.secondaryContainer,
                           shape: BoxShape.circle,
                         ),
                         child: const Icon(
                           Icons.add_rounded,
                           size: 22,
-                          color: AppColorConstants.espresso,
+                          color: AppColorConstants.primary,
                         ),
                       ),
                     ),
@@ -122,7 +122,7 @@ class StaffAvailabilityCard extends StatelessWidget {
                     style: TextStyle(
                       fontSize: AppFontSizes.subtitle,
                       fontWeight: FontWeight.w500,
-                      color: AppColorConstants.mutedBrown,
+                      color: AppColorConstants.textSecondary,
                     ),
                   ),
                 ],
@@ -141,7 +141,7 @@ class _DashedCirclePainter extends CustomPainter {
     final center = Offset(size.width / 2, size.height / 2);
     final radius = (size.width / 2) - 1;
     final paint = Paint()
-      ..color = AppColorConstants.mutedBrown.withValues(alpha: 0.45)
+      ..color = AppColorConstants.primary.withValues(alpha: 0.45)
       ..strokeWidth = 1.2
       ..style = PaintingStyle.stroke;
 

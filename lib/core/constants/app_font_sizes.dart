@@ -1,28 +1,29 @@
-/// Centralized font size tokens for NAIYO.
+/// Centralized font size tokens for NAIYO using a consecutive 2px base scale
+/// (12, 14, 16, 18, 20, 22, 24, 26, 28) plus large display sizes (36, 48).
 abstract final class AppFontSizes {
-  /// Bottom navigation labels, micro tags, and compact badges (11.5).
-  static const double micro = 11.5;
+  /// Bottom navigation labels, micro tags, and compact badges (12.0).
+  static const double micro = 12.0;
 
   /// Small badges, metadata, and secondary captions (12.0).
   static const double caption = 12.0;
 
-  /// Standard subtitles and supporting descriptions (12.5).
-  static const double subtitle = 12.5;
+  /// Standard subtitles and supporting descriptions (12.0).
+  static const double subtitle = 12.0;
 
-  /// Form labels, filter chips, and compact action links (13.0).
-  static const double label = 13.0;
+  /// Form labels, filter chips, and compact action links (14.0).
+  static const double label = 14.0;
 
   /// Standard body copy and input text (14.0).
   static const double body = 14.0;
 
-  /// Emphasized body copy and list item titles (15.0).
-  static const double bodyLarge = 15.0;
+  /// Emphasized body copy and list item titles (16.0).
+  static const double bodyLarge = 16.0;
 
   /// Primary buttons and elevated CTA labels (16.0).
   static const double button = 16.0;
 
-  /// Card subheaders, prices, and avatar initials (17.0).
-  static const double titleSmall = 17.0;
+  /// Card subheaders, prices, and avatar initials (16.0).
+  static const double titleSmall = 16.0;
 
   /// Section headers and toolbar titles (18.0).
   static const double title = 18.0;
@@ -39,7 +40,7 @@ abstract final class AppFontSizes {
   /// Main screen titles and prominent KPI metrics (26.0).
   static const double pageTitle = 26.0;
 
-  /// Auth headers and large wallet balance figures (28.0).
+  /// Large wallet balance figures and display highlights (28.0).
   static const double displaySmall = 28.0;
 
   /// Live session countdown timer (36.0).

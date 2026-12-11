@@ -28,8 +28,8 @@ class ServiceOptionCard extends StatelessWidget {
           color: AppColorConstants.cardSurface,
           borderRadius: BorderRadius.circular(20),
           border: Border.all(
-            color: isSelected ? AppColorConstants.espresso : AppColorConstants.transparent,
-            width: 1.8,
+            color: isSelected ? AppColorConstants.primary : AppColorConstants.border,
+            width: isSelected ? 1.8 : 1.0,
           ),
         ),
         child: Column(
@@ -47,7 +47,7 @@ class ServiceOptionCard extends StatelessWidget {
                         style: const TextStyle(
                           fontSize: AppFontSizes.bodyLarge,
                           fontWeight: FontWeight.w700,
-                          color: AppColorConstants.espresso,
+                          color: AppColorConstants.textPrimary,
                         ),
                       ),
                       const SizedBox(height: 3),
@@ -61,7 +61,7 @@ class ServiceOptionCard extends StatelessWidget {
                               isSelected ? FontWeight.w600 : FontWeight.w400,
                           color: isSelected
                               ? AppColorConstants.verifiedGreen
-                              : AppColorConstants.mutedBrown,
+                              : AppColorConstants.textSecondary,
                         ),
                       ),
                     ],
@@ -73,7 +73,7 @@ class ServiceOptionCard extends StatelessWidget {
                   style: const TextStyle(
                     fontSize: AppFontSizes.titleSmall,
                     fontWeight: FontWeight.w700,
-                    color: AppColorConstants.espresso,
+                    color: AppColorConstants.textPrimary,
                   ),
                 ),
               ],
@@ -85,7 +85,7 @@ class ServiceOptionCard extends StatelessWidget {
                 style: const TextStyle(
                   fontSize: AppFontSizes.label,
                   height: 1.4,
-                  color: AppColorConstants.mutedBrown,
+                  color: AppColorConstants.textSecondary,
                 ),
               ),
             ],

@@ -11,6 +11,12 @@ abstract final class AuthViewPalette {
   static const Color borderGrey = Color(0xFFE2E2E2);
 }
 
+/// Consistent input text style matching hint typography across auth fields.
+const TextStyle authInputTextStyle = TextStyle(
+  fontSize: AppFontSizes.body,
+  color: AuthViewPalette.textDark,
+);
+
 /// Builds the consistent rounded outline decoration for auth text fields.
 InputDecoration authInputDecoration({
   required String hintText,
@@ -23,6 +29,10 @@ InputDecoration authInputDecoration({
     hintStyle: const TextStyle(
       color: AuthViewPalette.textGrey,
       fontSize: AppFontSizes.body,
+    ),
+    errorStyle: const TextStyle(
+      color: Colors.redAccent,
+      fontSize: AppFontSizes.caption,
     ),
     suffixIcon: suffixIcon,
     contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 15),
@@ -231,7 +241,7 @@ class AuthSocialButtonsRow extends StatelessWidget {
               : const Text(
                   'G',
                   style: TextStyle(
-                    fontSize: AppFontSizes.heading,
+                    fontSize: AppFontSizes.headingLarge,
                     fontWeight: FontWeight.bold,
                     color: Color(0xFFDB4437),
                   ),

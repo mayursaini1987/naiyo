@@ -16,13 +16,13 @@ class CustomerBookingView extends GetView<CustomerBookingController> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppColorConstants.sandBackground,
+      backgroundColor: AppColorConstants.surface,
       body: SafeArea(
         bottom: false,
         child: Obx(() {
           if (controller.isLoading.value && controller.options.value == null) {
             return const Center(
-              child: CircularProgressIndicator(color: AppColorConstants.espresso),
+              child: CircularProgressIndicator(color: AppColorConstants.primary),
             );
           }
 
@@ -98,7 +98,13 @@ class CustomerBookingView extends GetView<CustomerBookingController> {
                     PriceBreakdownCard(
                       serviceName: service.name,
                       price: service.price,
+                      discountAmount: controller.discountAmount,
+                      totalAmount: controller.totalUpfront,
                     ),
+                    const SizedBox(height: 20),
+                    const _SectionTitle('4. Payment & Offers'),
+                    const SizedBox(height: 12),
+                    _PaymentAndOffersCard(controller: controller),
                   ],
                 ),
               ),
@@ -106,7 +112,7 @@ class CustomerBookingView extends GetView<CustomerBookingController> {
                 decoration: const BoxDecoration(
                   color: AppColorConstants.cardSurface,
                   border: Border(
-                    top: BorderSide(color: AppColorConstants.dividerWarm, width: 1),
+                    top: BorderSide(color: AppColorConstants.border, width: 1),
                   ),
                 ),
                 padding: EdgeInsets.fromLTRB(
@@ -120,7 +126,7 @@ class CustomerBookingView extends GetView<CustomerBookingController> {
                       ? null
                       : controller.confirmAndPay,
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: AppColorConstants.espresso,
+                    backgroundColor: AppColorConstants.primary,
                     foregroundColor: AppColorConstants.white,
                     minimumSize: const Size.fromHeight(52),
                     shape: RoundedRectangleBorder(
@@ -164,11 +170,135 @@ class _SectionTitle extends StatelessWidget {
     return Text(
       title,
       style: const TextStyle(
-        fontFamily: 'Georgia',
-        fontFamilyFallback: ['Times New Roman', 'serif'],
         fontSize: AppFontSizes.titleLarge,
         fontWeight: FontWeight.w700,
-        color: AppColorConstants.espresso,
+        color: AppColorConstants.textPrimary,
+      ),
+    );
+  }
+}
+
+class _PaymentAndOffersCard extends StatelessWidget {
+  const _PaymentAndOffersCard({required this.controller});
+
+  final CustomerBookingController controller;
+
+  @override
+  Widget build(BuildContext context) {
+    return Material(
+      color: AppColorConstants.cardSurface,
+      borderRadius: BorderRadius.circular(22),
+      clipBehavior: Clip.antiAlias,
+      child: Padding(
+        padding: const EdgeInsets.all(18),
+        child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          const Text(
+            'Payment Method',
+            style: TextStyle(
+              fontSize: AppFontSizes.label,
+              fontWeight: FontWeight.w700,
+              color: AppColorConstants.textPrimary,
+            ),
+          ),
+          const SizedBox(height: 10),
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            children: CustomerBookingController.paymentMethods.map((method) {
+              final selected = controller.selectedPaymentMethod.value == method;
+              return ChoiceChip(
+                label: Text(method),
+                selected: selected,
+                onSelected: (_) => controller.selectPaymentMethod(method),
+                selectedColor: AppColorConstants.secondaryContainer,
+                backgroundColor: AppColorConstants.surface,
+                labelStyle: TextStyle(
+                  fontSize: AppFontSizes.caption,
+                  fontWeight: FontWeight.w600,
+                  color: selected
+                      ? AppColorConstants.primary
+                      : AppColorConstants.textPrimary,
+                ),
+                side: BorderSide(
+                  color: selected
+                      ? AppColorConstants.primary
+                      : AppColorConstants.border,
+                ),
+              );
+            }).toList(),
+          ),
+          const SizedBox(height: 16),
+          Row(
+            children: [
+              Expanded(
+                child: TextField(
+                  controller: controller.promoCodeController,
+                  textCapitalization: TextCapitalization.characters,
+                  decoration: const InputDecoration(
+                    hintText: 'Promo code (e.g. FRIENDS15)',
+                    isDense: true,
+                    contentPadding: EdgeInsets.symmetric(
+                      horizontal: 14,
+                      vertical: 12,
+                    ),
+                  ),
+                ),
+              ),
+              const SizedBox(width: 10),
+              OutlinedButton(
+                onPressed: controller.applyPromoCode,
+                style: OutlinedButton.styleFrom(
+                  foregroundColor: AppColorConstants.primary,
+                  side: const BorderSide(color: AppColorConstants.primary),
+                  minimumSize: const Size(0, 44),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(14),
+                  ),
+                ),
+                child: const Text('Apply'),
+              ),
+            ],
+          ),
+          if (controller.promoFeedback.value != null) ...[
+            const SizedBox(height: 8),
+            Text(
+              controller.promoFeedback.value!,
+              style: TextStyle(
+                fontSize: AppFontSizes.caption,
+                fontWeight: FontWeight.w600,
+                color: controller.appliedPromoCode.value.isNotEmpty
+                    ? AppColorConstants.verifiedGreen
+                    : AppColorConstants.error,
+              ),
+            ),
+          ],
+          const SizedBox(height: 10),
+          const Divider(height: 1, color: AppColorConstants.border),
+          SwitchListTile.adaptive(
+            contentPadding: EdgeInsets.zero,
+            value: controller.useNaiyoCoins.value,
+            activeTrackColor: AppColorConstants.primary,
+            onChanged: controller.toggleUseCoins,
+            title: const Text(
+              'Redeem 100 Naiyo Coins',
+              style: TextStyle(
+                fontSize: AppFontSizes.body,
+                fontWeight: FontWeight.w600,
+                color: AppColorConstants.textPrimary,
+              ),
+            ),
+            subtitle: const Text(
+              'Save \$5.00 instantly on this booking',
+              style: TextStyle(
+                fontSize: AppFontSizes.caption,
+                color: AppColorConstants.textSecondary,
+              ),
+            ),
+          ),
+        ],
+      ),
       ),
     );
   }

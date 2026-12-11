@@ -27,11 +27,9 @@ class SessionQrCard extends StatelessWidget {
             'Session End & Check-In QR',
             textAlign: TextAlign.center,
             style: TextStyle(
-              fontFamily: 'Georgia',
-              fontFamilyFallback: ['Times New Roman', 'serif'],
               fontSize: AppFontSizes.titleLarge,
               fontWeight: FontWeight.w700,
-              color: AppColorConstants.espresso,
+              color: AppColorConstants.textPrimary,
             ),
           ),
           const SizedBox(height: 6),
@@ -40,7 +38,7 @@ class SessionQrCard extends StatelessWidget {
             textAlign: TextAlign.center,
             style: TextStyle(
               fontSize: AppFontSizes.subtitle,
-              color: AppColorConstants.mutedBrown,
+              color: AppColorConstants.textSecondary,
               height: 1.35,
             ),
           ),
@@ -48,8 +46,9 @@ class SessionQrCard extends StatelessWidget {
           Container(
             padding: const EdgeInsets.all(14),
             decoration: BoxDecoration(
-              color: AppColorConstants.creamBadge,
+              color: AppColorConstants.surface,
               borderRadius: BorderRadius.circular(20),
+              border: Border.all(color: AppColorConstants.border),
             ),
             child: Container(
               width: 146,
@@ -71,7 +70,7 @@ class SessionQrCard extends StatelessWidget {
               fontSize: AppFontSizes.micro,
               fontWeight: FontWeight.w700,
               letterSpacing: 1.2,
-              color: AppColorConstants.espresso,
+              color: AppColorConstants.textPrimary,
             ),
           ),
         ],
@@ -89,7 +88,7 @@ class _ChairSyncQrPainter extends CustomPainter {
   void paint(Canvas canvas, Size size) {
     const grid = 13;
     final cell = size.width / grid;
-    final darkPaint = Paint()..color = AppColorConstants.espresso;
+    final darkPaint = Paint()..color = AppColorConstants.textPrimary;
     final greenPaint = Paint()..color = AppColorConstants.verifiedGreen;
     final seed = payload.codeUnits.fold<int>(0, (acc, c) => acc * 31 + c);
 

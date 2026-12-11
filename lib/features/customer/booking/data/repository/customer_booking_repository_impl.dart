@@ -3,9 +3,92 @@ import 'package:naiyo/core/utils/result.dart';
 import 'package:naiyo/features/customer/booking/data/models/booking_models.dart';
 import 'package:naiyo/features/customer/booking/data/models/booking_options.dart';
 import 'package:naiyo/features/customer/booking/data/models/booking_ticket.dart';
+import 'package:naiyo/features/customer/booking/data/models/customer_booking_item.dart';
 import 'package:naiyo/features/customer/booking/data/repository/customer_booking_repository.dart';
 
 final class CustomerBookingRepositoryImpl implements CustomerBookingRepository {
+  final List<CustomerBookingItem> _bookings = [
+    const CustomerBookingItem(
+      id: 'bk_1',
+      serviceId: '#HR452SA54',
+      dateTimeLabel: 'Aug 25, 2024 - 10:00 AM',
+      studioId: 'studio_maison_noir',
+      studioName: 'Glamour Haven',
+      address: 'G8502 Preston Rd. Inglewood',
+      imageAsset: 'assets/images/home/studio_maison_noir.jpg',
+      serviceName: 'Atelier Cut & Beard',
+      barberName: 'Julien M.',
+      dateLabel: 'Aug 25, 2024',
+      timeSlot: '10:00 AM',
+      totalAmount: 48,
+      remindMe: true,
+      status: CustomerBookingStatus.upcoming,
+    ),
+    const CustomerBookingItem(
+      id: 'bk_2',
+      serviceId: '#HR452SA54',
+      dateTimeLabel: 'Aug 28, 2024 - 10:00 AM',
+      studioId: 'studio_atelier_lumiere',
+      studioName: 'Glamour Haven',
+      address: 'G8502 Preston Rd. Inglewood',
+      imageAsset: 'assets/images/home/studio_atelier_lumiere.jpg',
+      serviceName: 'Signature Skin Fade',
+      barberName: 'Elena V.',
+      dateLabel: 'Aug 28, 2024',
+      timeSlot: '10:00 AM',
+      totalAmount: 38,
+      remindMe: false,
+      status: CustomerBookingStatus.upcoming,
+    ),
+    const CustomerBookingItem(
+      id: 'bk_3',
+      serviceId: '#NY4829A12',
+      dateTimeLabel: 'Aug 12, 2024 - 2:30 PM',
+      studioId: 'studio_maison_noir',
+      studioName: 'Maison Noir Grooming',
+      address: '142 Mercer St, SoHo, New York',
+      imageAsset: 'assets/images/home/service_haircut_fade.jpg',
+      serviceName: 'Atelier Cut & Beard',
+      barberName: 'Julien M.',
+      dateLabel: 'Aug 12, 2024',
+      timeSlot: '2:30 PM',
+      totalAmount: 48,
+      remindMe: false,
+      status: CustomerBookingStatus.completed,
+    ),
+    const CustomerBookingItem(
+      id: 'bk_4',
+      serviceId: '#KB3018C09',
+      dateTimeLabel: 'Jul 29, 2024 - 5:15 PM',
+      studioId: 'studio_kronos_barber',
+      studioName: 'Kronos Beard & Blade',
+      address: '214 Bedford Ave, Brooklyn',
+      imageAsset: 'assets/images/home/studio_kronos_blade.jpg',
+      serviceName: 'Hot Towel Shave',
+      barberName: 'Marcus T.',
+      dateLabel: 'Jul 29, 2024',
+      timeSlot: '5:15 PM',
+      totalAmount: 32,
+      remindMe: false,
+      status: CustomerBookingStatus.completed,
+    ),
+    const CustomerBookingItem(
+      id: 'bk_5',
+      serviceId: '#AL1094X77',
+      dateTimeLabel: 'Jul 18, 2024 - 11:00 AM',
+      studioId: 'studio_atelier_lumiere',
+      studioName: 'Atelier Lumière',
+      address: '78 Franklin St, Tribeca, New York',
+      imageAsset: 'assets/images/home/service_beard_ritual.jpg',
+      serviceName: 'Botanical Scalp Detox',
+      barberName: 'Elena V.',
+      dateLabel: 'Jul 18, 2024',
+      timeSlot: '11:00 AM',
+      totalAmount: 45,
+      remindMe: false,
+      status: CustomerBookingStatus.cancelled,
+    ),
+  ];
   @override
   Future<Result<BookingOptions>> getBookingOptions({
     required String studioId,
@@ -93,20 +176,108 @@ final class CustomerBookingRepositoryImpl implements CustomerBookingRepository {
       final suffix = DateTime.now().millisecondsSinceEpoch % 10000;
       final bookingId = 'NY-${suffix.toString().padLeft(4, '0')}';
 
-      return Success(
-        BookingTicketModel(
-          bookingId: bookingId,
-          qrPayload: 'NAIYO|$bookingId|$studioId|$serviceId|$barberId|$timeSlot',
+      final ticket = BookingTicketModel(
+        bookingId: bookingId,
+        qrPayload: 'NAIYO|$bookingId|$studioId|$serviceId|$barberId|$timeSlot',
+        studioName: studioName,
+        serviceName: serviceName,
+        dateLabel: dateLabel,
+        timeSlot: timeSlot,
+        barberName: barberName,
+        totalAmount: totalAmount,
+      );
+
+      _bookings.insert(
+        0,
+        CustomerBookingItem(
+          id: 'bk_${DateTime.now().millisecondsSinceEpoch}',
+          serviceId: '#$bookingId',
+          dateTimeLabel: '$dateLabel - $timeSlot',
+          studioId: studioId,
           studioName: studioName,
+          address: '142 Mercer St, SoHo, New York',
+          imageAsset: 'assets/images/home/studio_maison_noir.jpg',
           serviceName: serviceName,
+          barberName: barberName,
           dateLabel: dateLabel,
           timeSlot: timeSlot,
-          barberName: barberName,
           totalAmount: totalAmount,
+          remindMe: true,
+          status: CustomerBookingStatus.upcoming,
         ),
       );
+
+      return Success(ticket);
     } catch (e) {
       return ResultError(ServerFailure('Booking confirmation failed: $e'));
+    }
+  }
+
+  @override
+  Future<Result<List<CustomerBookingItem>>> getCustomerBookings() async {
+    try {
+      return Success(List<CustomerBookingItem>.unmodifiable(_bookings));
+    } catch (e) {
+      return ResultError(ServerFailure('Failed to load bookings: $e'));
+    }
+  }
+
+  @override
+  Future<Result<CustomerBookingItem>> toggleRemindMe({
+    required String bookingId,
+    required bool remindMe,
+  }) async {
+    try {
+      final idx = _bookings.indexWhere((b) => b.id == bookingId);
+      if (idx == -1) {
+        return const ResultError(ServerFailure('Booking not found'));
+      }
+      final updated = _bookings[idx].copyWith(remindMe: remindMe);
+      _bookings[idx] = updated;
+      return Success(updated);
+    } catch (e) {
+      return ResultError(ServerFailure('Failed to update reminder: $e'));
+    }
+  }
+
+  @override
+  Future<Result<CustomerBookingItem>> rescheduleBooking({
+    required String bookingId,
+    required String dateLabel,
+    required String timeSlot,
+  }) async {
+    try {
+      final idx = _bookings.indexWhere((b) => b.id == bookingId);
+      if (idx == -1) {
+        return const ResultError(ServerFailure('Booking not found'));
+      }
+      final updated = _bookings[idx].copyWith(
+        dateLabel: dateLabel,
+        timeSlot: timeSlot,
+        dateTimeLabel: '$dateLabel - $timeSlot',
+      );
+      _bookings[idx] = updated;
+      return Success(updated);
+    } catch (e) {
+      return ResultError(ServerFailure('Failed to reschedule booking: $e'));
+    }
+  }
+
+  @override
+  Future<Result<CustomerBookingItem>> cancelBooking(String bookingId) async {
+    try {
+      final idx = _bookings.indexWhere((b) => b.id == bookingId);
+      if (idx == -1) {
+        return const ResultError(ServerFailure('Booking not found'));
+      }
+      final updated = _bookings[idx].copyWith(
+        status: CustomerBookingStatus.cancelled,
+        remindMe: false,
+      );
+      _bookings[idx] = updated;
+      return Success(updated);
+    } catch (e) {
+      return ResultError(ServerFailure('Failed to cancel booking: $e'));
     }
   }
 }

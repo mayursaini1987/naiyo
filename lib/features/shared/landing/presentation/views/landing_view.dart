@@ -33,7 +33,8 @@ class LandingView extends StatelessWidget {
               ),
             ),
             _LandingBottomSheet(
-              onGetStarted: onGetStarted ?? () => Get.toNamed(AppRoutes.signUp),
+              onGetStarted:
+                  onGetStarted ?? () => Get.toNamed(AppRoutes.onboarding),
               onSignIn: onSignIn ?? () => Get.toNamed(AppRoutes.login),
             ),
           ],
@@ -79,7 +80,7 @@ class _LandingBottomSheet extends StatelessWidget {
                 TextSpan(
                   text: 'Your ',
                   style: TextStyle(
-                    fontSize: 25,
+                    fontSize: AppFontSizes.pageTitle,
                     fontWeight: FontWeight.w700,
                     color: AuthViewPalette.textDark,
                     height: 1.25,
@@ -101,7 +102,7 @@ class _LandingBottomSheet extends StatelessWidget {
                 style: TextStyle(
                   fontSize: AppFontSizes.body,
                   color: AuthViewPalette.textGrey,
-                  height: 1.5,
+                  height: 1.45,
                 ),
               ),
               const SizedBox(height: 26),

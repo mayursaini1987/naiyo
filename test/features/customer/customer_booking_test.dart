@@ -64,7 +64,7 @@ void main() {
   });
 
   testWidgets(
-      'Selecting service, slot, and barber updates price and opens QR ticket',
+      'Selecting service, slot, and barber updates price, shows Payment Successful, and opens QR ticket',
       (WidgetTester tester) async {
     setMobileViewport(tester);
     await tester.pumpWidget(buildApp(AppRoutes.customerBooking));
@@ -78,6 +78,14 @@ void main() {
 
     await tester.ensureVisible(find.text('5:15 PM'));
     await tester.tap(find.text('5:15 PM'));
+    await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(
+      find.text('Elena V.'),
+      150,
+      scrollable: find.byWidgetPredicate(
+        (w) => w is Scrollable && w.axisDirection == AxisDirection.down,
+      ),
+    );
     await tester.ensureVisible(find.text('Elena V.'));
     await tester.tap(find.text('Elena V.'));
     await tester.pumpAndSettle();
@@ -85,11 +93,38 @@ void main() {
     await tester.tap(find.text('Pay \$38.00 & Get QR Ticket'));
     await tester.pumpAndSettle();
 
+    expect(find.text('Payment Successful!'), findsOneWidget);
+    expect(find.text('Your Booking has been successfully done'), findsOneWidget);
+    expect(find.text('View E-Receipt'), findsOneWidget);
+    expect(find.text('Back to home'), findsOneWidget);
+
+    await tester.tap(find.text('View E-Receipt'));
+    await tester.pumpAndSettle();
+
     expect(find.text('Booking Confirmed'), findsOneWidget);
     expect(find.textContaining('Booking ID: NY-'), findsOneWidget);
     expect(find.text('Signature Skin Fade'), findsOneWidget);
     expect(find.text('Elena V.'), findsOneWidget);
     expect(find.text('\$38.00'), findsOneWidget);
+  });
+
+  testWidgets('PaymentSuccessView animates in and navigates Back to home',
+      (WidgetTester tester) async {
+    setMobileViewport(tester);
+    await tester.pumpWidget(buildApp(AppRoutes.customerPaymentSuccess));
+
+    // Mid-animation frame before settling
+    await tester.pump(const Duration(milliseconds: 250));
+    expect(find.text('Payment Successful!'), findsOneWidget);
+
+    await tester.pumpAndSettle();
+    expect(find.text('Your Booking has been successfully done'), findsOneWidget);
+    expect(find.bySemanticsLabel('Back'), findsOneWidget);
+
+    await tester.tap(find.text('Back to home'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Nearby Studios'), findsOneWidget);
   });
 
   testWidgets('Book Now from Customer Home navigates to CustomerBookingView',
@@ -109,5 +144,61 @@ void main() {
 
     expect(find.text('Transparent Service & Slot'), findsOneWidget);
     expect(find.text('Maison Noir Grooming'), findsOneWidget);
+  });
+
+  testWidgets(
+      'Customer Bookings tab renders Upcoming, Completed, Cancelled, Remind me, Cancel, and View E-Receipt',
+      (WidgetTester tester) async {
+    setMobileViewport(tester);
+    await tester.pumpWidget(buildApp(AppRoutes.customerShell));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Booking'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Bookings'), findsOneWidget);
+    expect(find.text('Upcoming'), findsOneWidget);
+    expect(find.text('Completed'), findsOneWidget);
+    expect(find.text('Cancelled'), findsOneWidget);
+    expect(find.text('Aug 25, 2024 - 10:00 AM'), findsOneWidget);
+    expect(find.text('Aug 28, 2024 - 10:00 AM'), findsOneWidget);
+    expect(find.text('Glamour Haven'), findsNWidgets(2));
+    expect(find.text('G8502 Preston Rd. Inglewood'), findsNWidgets(2));
+    expect(find.text('Remind me'), findsNWidgets(2));
+    expect(find.text('Cancel'), findsNWidgets(2));
+    expect(find.text('View E-Receipt'), findsNWidgets(2));
+
+    // Toggle Remind me switch
+    final firstSwitch = find.bySemanticsLabel('Remind me').first;
+    await tester.tap(firstSwitch);
+    await tester.pumpAndSettle();
+
+    // Cancel first booking via confirmation bottom sheet
+    await tester.tap(find.text('Cancel').first);
+    await tester.pumpAndSettle();
+    expect(find.text('Cancel Booking?'), findsOneWidget);
+    await tester.tap(find.text('Yes, Cancel'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Aug 25, 2024 - 10:00 AM'), findsNothing);
+
+    // Switch to Completed tab
+    await tester.tap(find.text('Completed'));
+    await tester.pumpAndSettle();
+    expect(find.text('Maison Noir Grooming'), findsOneWidget);
+    expect(find.text('Re-Book'), findsWidgets);
+
+    // Switch to Cancelled tab and verify newly cancelled booking appears
+    await tester.tap(find.text('Cancelled'));
+    await tester.pumpAndSettle();
+    expect(find.text('Aug 25, 2024 - 10:00 AM'), findsOneWidget);
+
+    // Search filters bookings
+    await tester.tap(find.bySemanticsLabel('Search bookings'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField), 'Atelier');
+    await tester.pumpAndSettle();
+    expect(find.text('Atelier Lumière'), findsOneWidget);
+    expect(find.text('Aug 25, 2024 - 10:00 AM'), findsNothing);
   });
 }

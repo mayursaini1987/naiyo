@@ -8,6 +8,7 @@ import 'package:naiyo/features/salon_owner/dashboard/presentation/views/widgets/
 import 'package:naiyo/features/salon_owner/dashboard/presentation/views/widgets/studio_availability_card.dart';
 import 'package:naiyo/features/salon_owner/dashboard/presentation/views/widgets/studio_controls_grid.dart';
 import 'package:naiyo/features/salon_owner/shell/presentation/controllers/owner_shell_controller.dart';
+import 'package:naiyo/features/shared/auth/data/models/user_role.dart';
 import 'package:naiyo/core/constants/app_font_sizes.dart';
 
 /// Salon Owner Home dashboard displaying studio online toggle, staff availability, and studio controls.
@@ -17,12 +18,12 @@ class OwnerDashboardView extends GetView<OwnerDashboardController> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppColorConstants.sandBackground,
+      backgroundColor: AppColorConstants.surface,
       body: SafeArea(
         child: Obx(() {
           if (controller.isLoading.value && controller.dashboard.value == null) {
             return const Center(
-              child: CircularProgressIndicator(color: AppColorConstants.espresso),
+              child: CircularProgressIndicator(color: AppColorConstants.primary),
             );
           }
 
@@ -37,7 +38,7 @@ class OwnerDashboardView extends GetView<OwnerDashboardController> {
           }
 
           return RefreshIndicator(
-            color: AppColorConstants.espresso,
+            color: AppColorConstants.primary,
             onRefresh: controller.loadDashboard,
             child: ListView(
               padding: const EdgeInsets.fromLTRB(18, 12, 18, 24),
@@ -47,9 +48,9 @@ class OwnerDashboardView extends GetView<OwnerDashboardController> {
                   isVerified: dashboard.isVerified,
                   hasUnreadNotifications: dashboard.hasUnreadNotifications,
                   ownerInitial: dashboard.ownerInitial,
-                  onNotificationsTap: () => _showMessage(
-                    context,
-                    'All booking alerts are up to date',
+                  onNotificationsTap: () => Get.toNamed<void>(
+                    AppRoutes.notifications,
+                    arguments: UserRole.salonOwner,
                   ),
                   onProfileTap: () {
                     if (Get.isRegistered<OwnerShellController>()) {
@@ -75,11 +76,9 @@ class OwnerDashboardView extends GetView<OwnerDashboardController> {
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: TextStyle(
-                          fontFamily: 'Georgia',
-                          fontFamilyFallback: ['Times New Roman', 'serif'],
                           fontSize: AppFontSizes.titleLarge,
                           fontWeight: FontWeight.w700,
-                          color: AppColorConstants.espresso,
+                          color: AppColorConstants.textPrimary,
                         ),
                       ),
                     ),
@@ -88,7 +87,7 @@ class OwnerDashboardView extends GetView<OwnerDashboardController> {
                       '${dashboard.onFloorCount} of ${dashboard.staff.length} on floor',
                       style: const TextStyle(
                         fontSize: AppFontSizes.subtitle,
-                        color: AppColorConstants.mutedBrown,
+                        color: AppColorConstants.textSecondary,
                       ),
                     ),
                   ],
@@ -97,30 +96,30 @@ class OwnerDashboardView extends GetView<OwnerDashboardController> {
                 StaffAvailabilityCard(
                   staff: dashboard.staff,
                   onToggleStaff: controller.toggleStaffFloorStatus,
-                  onAddStaff: () => Get.toNamed(AppRoutes.ownerRegistration),
+                  onAddStaff: () => Get.toNamed<void>(AppRoutes.ownerStaff),
                 ),
                 const SizedBox(height: 22),
                 const Text(
                   'Studio Controls',
                   style: TextStyle(
-                    fontFamily: 'Georgia',
-                    fontFamilyFallback: ['Times New Roman', 'serif'],
                     fontSize: AppFontSizes.titleLarge,
                     fontWeight: FontWeight.w700,
-                    color: AppColorConstants.espresso,
+                    color: AppColorConstants.textPrimary,
                   ),
                 ),
                 const SizedBox(height: 12),
                 StudioControlsGrid(
                   dashboard: dashboard,
-                  onEditServices: () => Get.toNamed(AppRoutes.ownerRegistration),
+                  onEditServices: () =>
+                      Get.toNamed<void>(AppRoutes.ownerServices),
                   onServiceScore: () {
                     if (Get.isRegistered<OwnerShellController>()) {
                       Get.find<OwnerShellController>().changeTab(2);
                     }
                   },
-                  onAddStaff: () => Get.toNamed(AppRoutes.ownerRegistration),
-                  onVerification: () => Get.toNamed(AppRoutes.ownerRegistration),
+                  onAddStaff: () => Get.toNamed<void>(AppRoutes.ownerStaff),
+                  onVerification: () =>
+                      Get.toNamed<void>(AppRoutes.ownerRegistration),
                 ),
               ],
             ),
@@ -128,11 +127,5 @@ class OwnerDashboardView extends GetView<OwnerDashboardController> {
         }),
       ),
     );
-  }
-
-  void _showMessage(BuildContext context, String message) {
-    ScaffoldMessenger.of(context)
-      ..hideCurrentSnackBar()
-      ..showSnackBar(SnackBar(content: Text(message)));
   }
 }

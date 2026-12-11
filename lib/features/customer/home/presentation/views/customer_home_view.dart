@@ -1,15 +1,13 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:get/get.dart';
 import 'package:naiyo/app/routes/app_routes.dart';
 import 'package:naiyo/core/constants/app_color_constants.dart';
 import 'package:naiyo/features/customer/home/presentation/controllers/customer_home_controller.dart';
-import 'package:naiyo/features/customer/home/presentation/views/widgets/category_chips_row.dart';
-import 'package:naiyo/features/customer/home/presentation/views/widgets/featured_offer_card.dart';
 import 'package:naiyo/features/customer/home/presentation/views/widgets/home_search_bar.dart';
 import 'package:naiyo/features/customer/home/presentation/views/widgets/home_top_bar.dart';
 import 'package:naiyo/features/customer/home/presentation/views/widgets/studio_card.dart';
 import 'package:naiyo/features/customer/home/presentation/views/widgets/studio_filter_sheet.dart';
+import 'package:naiyo/features/customer/home/presentation/views/widgets/treatment_showcase_section.dart';
 import 'package:naiyo/features/customer/shell/presentation/controllers/customer_shell_controller.dart';
 import 'package:naiyo/core/constants/app_font_sizes.dart';
 
@@ -20,12 +18,12 @@ class CustomerHomeView extends GetView<CustomerHomeController> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppColorConstants.sandBackground,
+      backgroundColor: AppColorConstants.surface,
       body: SafeArea(
         child: Obx(() {
           if (controller.isLoading.value && controller.feed.value == null) {
             return const Center(
-              child: CircularProgressIndicator(color: AppColorConstants.espresso),
+              child: CircularProgressIndicator(color: AppColorConstants.primary),
             );
           }
 
@@ -54,7 +52,7 @@ class CustomerHomeView extends GetView<CustomerHomeController> {
           }
 
           return RefreshIndicator(
-            color: AppColorConstants.espresso,
+            color: AppColorConstants.primary,
             onRefresh: () => controller.loadHomeFeed(
               location: feed.currentLocation,
             ),
@@ -63,17 +61,17 @@ class CustomerHomeView extends GetView<CustomerHomeController> {
               children: [
                 HomeTopBar(
                   location: feed.currentLocation,
-                  onLocationTap: () => _showMessage(
-                    context,
-                    'Location picker coming soon (${feed.currentLocation})',
-                  ),
+                  onLocationTap: () {
+                    controller.prepareLocationSearch();
+                    Get.toNamed<void>(AppRoutes.customerLocation);
+                  },
                   onReferTap: () {
                     if (Get.isRegistered<CustomerShellController>()) {
                       Get.find<CustomerShellController>().changeTab(1);
                     }
                   },
                   onMembershipTap: () =>
-                      Get.toNamed(AppRoutes.customerServiceSession),
+                      Get.toNamed(AppRoutes.customerMembership),
                 ),
                 const SizedBox(height: 14),
                 HomeSearchBar(
@@ -85,17 +83,16 @@ class CustomerHomeView extends GetView<CustomerHomeController> {
                   onSuggestionTap: controller.applySuggestion,
                   onFilterTap: () => _openFilterSheet(context),
                 ),
-                const SizedBox(height: 14),
-                CategoryChipsRow(
-                  selectedCategory: controller.filter.value.category,
-                  onSelect: controller.selectCategory,
-                ),
                 const SizedBox(height: 18),
-                FeaturedOfferCard(
-                  offer: feed.featuredOffer,
-                  onCodeTap: () => _copyOfferCode(
-                    context,
-                    feed.featuredOffer.promoCode,
+                TreatmentShowcaseSection(
+                  selectedCategory: controller.selectedTreatmentCategory.value,
+                  items: controller.visibleTreatments,
+                  favoriteIds: controller.favoriteTreatmentIds.toSet(),
+                  onSelectCategory: controller.selectTreatmentCategory,
+                  onToggleFavorite: controller.toggleFavoriteTreatment,
+                  onBookNow: (item) => Get.toNamed(
+                    AppRoutes.customerBooking,
+                    arguments: controller.resolveStudioForTreatment(item),
                   ),
                 ),
                 const SizedBox(height: 22),
@@ -109,11 +106,9 @@ class CustomerHomeView extends GetView<CustomerHomeController> {
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: TextStyle(
-                          fontFamily: 'Georgia',
-                          fontFamilyFallback: ['Times New Roman', 'serif'],
                           fontSize: AppFontSizes.titleLarge,
                           fontWeight: FontWeight.w700,
-                          color: AppColorConstants.espresso,
+                          color: AppColorConstants.textPrimary,
                         ),
                       ),
                     ),
@@ -122,7 +117,7 @@ class CustomerHomeView extends GetView<CustomerHomeController> {
                       '${feed.openStudiosCount} open now',
                       style: const TextStyle(
                         fontSize: AppFontSizes.subtitle,
-                        color: AppColorConstants.mutedBrown,
+                        color: AppColorConstants.textSecondary,
                         fontWeight: FontWeight.w500,
                       ),
                     ),
@@ -139,7 +134,10 @@ class CustomerHomeView extends GetView<CustomerHomeController> {
                     child: const Text(
                       'No studios match your current search or filters.',
                       textAlign: TextAlign.center,
-                      style: TextStyle(color: AppColorConstants.mutedBrown),
+                      style: TextStyle(
+                        fontSize: AppFontSizes.body,
+                        color: AppColorConstants.textSecondary,
+                      ),
                     ),
                   )
                 else
@@ -148,6 +146,11 @@ class CustomerHomeView extends GetView<CustomerHomeController> {
                       padding: const EdgeInsets.only(bottom: 16),
                       child: StudioCard(
                         studio: studio,
+                        activeCategory: controller.filter.value.category,
+                        onTap: () => Get.toNamed(
+                          AppRoutes.customerSalonDetail,
+                          arguments: studio,
+                        ),
                         onBookNow: () => Get.toNamed(
                           AppRoutes.customerBooking,
                           arguments: studio,
@@ -181,18 +184,5 @@ class CustomerHomeView extends GetView<CustomerHomeController> {
         onReset: controller.resetExtraFilters,
       ),
     );
-  }
-
-  Future<void> _copyOfferCode(BuildContext context, String code) async {
-    await Clipboard.setData(ClipboardData(text: code));
-    if (context.mounted) {
-      _showMessage(context, 'Promo code $code copied');
-    }
-  }
-
-  void _showMessage(BuildContext context, String message) {
-    ScaffoldMessenger.of(context)
-      ..hideCurrentSnackBar()
-      ..showSnackBar(SnackBar(content: Text(message)));
   }
 }

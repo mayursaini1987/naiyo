@@ -23,6 +23,7 @@ class BookingsSegmentedTabs extends StatelessWidget {
       decoration: BoxDecoration(
         color: AppColorConstants.cardSurface,
         borderRadius: BorderRadius.circular(28),
+        border: Border.all(color: AppColorConstants.border),
       ),
       child: Row(
         children: OwnerBookingsTab.values.map((tab) {
@@ -42,7 +43,7 @@ class BookingsSegmentedTabs extends StatelessWidget {
                 alignment: Alignment.center,
                 padding: const EdgeInsets.symmetric(vertical: 11),
                 decoration: BoxDecoration(
-                  color: isSelected ? AppColorConstants.espresso : AppColorConstants.transparent,
+                  color: isSelected ? AppColorConstants.primary : AppColorConstants.transparent,
                   borderRadius: BorderRadius.circular(24),
                 ),
                 child: Text(
@@ -52,7 +53,7 @@ class BookingsSegmentedTabs extends StatelessWidget {
                   style: TextStyle(
                     fontSize: AppFontSizes.label,
                     fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
-                    color: isSelected ? AppColorConstants.white : AppColorConstants.mutedBrown,
+                    color: isSelected ? AppColorConstants.white : AppColorConstants.textSecondary,
                   ),
                 ),
               ),

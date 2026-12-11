@@ -22,7 +22,7 @@ class OwnerAccountHeader extends StatelessWidget {
           width: 46,
           height: 46,
           decoration: const BoxDecoration(
-            color: AppColorConstants.espresso,
+            color: AppColorConstants.primary,
             shape: BoxShape.circle,
           ),
           alignment: Alignment.center,
@@ -45,11 +45,9 @@ class OwnerAccountHeader extends StatelessWidget {
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: const TextStyle(
-                  fontFamily: 'Georgia',
-                  fontFamilyFallback: ['Times New Roman', 'serif'],
                   fontSize: AppFontSizes.titleLarge,
                   fontWeight: FontWeight.w700,
-                  color: AppColorConstants.espresso,
+                  color: AppColorConstants.textPrimary,
                 ),
               ),
               const SizedBox(height: 2),
@@ -59,7 +57,7 @@ class OwnerAccountHeader extends StatelessWidget {
                 overflow: TextOverflow.ellipsis,
                 style: const TextStyle(
                   fontSize: AppFontSizes.subtitle,
-                  color: AppColorConstants.mutedBrown,
+                  color: AppColorConstants.textSecondary,
                 ),
               ),
             ],
@@ -68,7 +66,10 @@ class OwnerAccountHeader extends StatelessWidget {
         const SizedBox(width: 10),
         Material(
           color: AppColorConstants.cardSurface,
-          borderRadius: BorderRadius.circular(20),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(20),
+            side: const BorderSide(color: AppColorConstants.border),
+          ),
           child: InkWell(
             borderRadius: BorderRadius.circular(20),
             onTap: onEditTap,
@@ -79,7 +80,7 @@ class OwnerAccountHeader extends StatelessWidget {
                 style: TextStyle(
                   fontSize: AppFontSizes.label,
                   fontWeight: FontWeight.w600,
-                  color: AppColorConstants.espresso,
+                  color: AppColorConstants.textPrimary,
                 ),
               ),
             ),

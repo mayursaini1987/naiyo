@@ -16,12 +16,12 @@ class OwnerRegistrationView extends GetView<OwnerRegistrationController> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppColorConstants.sandBackground,
+      backgroundColor: AppColorConstants.surface,
       body: SafeArea(
         child: Obx(() {
           if (controller.isLoading.value && controller.status.value == null) {
             return const Center(
-              child: CircularProgressIndicator(color: AppColorConstants.espresso),
+              child: CircularProgressIndicator(color: AppColorConstants.primary),
             );
           }
 
@@ -43,7 +43,9 @@ class OwnerRegistrationView extends GetView<OwnerRegistrationController> {
                   children: [
                     Material(
                       color: AppColorConstants.cardSurface,
-                      shape: const CircleBorder(),
+                      shape: const CircleBorder(
+                        side: BorderSide(color: AppColorConstants.border),
+                      ),
                       child: InkWell(
                         customBorder: const CircleBorder(),
                         onTap: () {
@@ -59,7 +61,7 @@ class OwnerRegistrationView extends GetView<OwnerRegistrationController> {
                           child: Icon(
                             Icons.arrow_back_rounded,
                             size: 20,
-                            color: AppColorConstants.espresso,
+                            color: AppColorConstants.textPrimary,
                           ),
                         ),
                       ),
@@ -72,11 +74,9 @@ class OwnerRegistrationView extends GetView<OwnerRegistrationController> {
                           Text(
                             'Studio Verification',
                             style: TextStyle(
-                              fontFamily: 'Georgia',
-                              fontFamilyFallback: ['Times New Roman', 'serif'],
                               fontSize: AppFontSizes.titleLarge,
                               fontWeight: FontWeight.w700,
-                              color: AppColorConstants.espresso,
+                              color: AppColorConstants.textPrimary,
                             ),
                           ),
                           SizedBox(height: 1),
@@ -84,7 +84,7 @@ class OwnerRegistrationView extends GetView<OwnerRegistrationController> {
                             'Completed within 24 hours',
                             style: TextStyle(
                               fontSize: AppFontSizes.subtitle,
-                              color: AppColorConstants.mutedBrown,
+                              color: AppColorConstants.textSecondary,
                             ),
                           ),
                         ],
@@ -93,7 +93,7 @@ class OwnerRegistrationView extends GetView<OwnerRegistrationController> {
                   ],
                 ),
               ),
-              const Divider(height: 1, color: AppColorConstants.dividerSand),
+              const Divider(height: 1, color: AppColorConstants.border),
               Expanded(
                 child: ListView(
                   padding: const EdgeInsets.fromLTRB(18, 18, 18, 28),
@@ -103,11 +103,9 @@ class OwnerRegistrationView extends GetView<OwnerRegistrationController> {
                     const Text(
                       'Verification Tracker',
                       style: TextStyle(
-                        fontFamily: 'Georgia',
-                        fontFamilyFallback: ['Times New Roman', 'serif'],
                         fontSize: AppFontSizes.titleLarge,
                         fontWeight: FontWeight.w700,
-                        color: AppColorConstants.espresso,
+                        color: AppColorConstants.textPrimary,
                       ),
                     ),
                     const SizedBox(height: 12),
@@ -121,11 +119,25 @@ class OwnerRegistrationView extends GetView<OwnerRegistrationController> {
                         status.selectedServices,
                       ),
                     ),
-                    const SizedBox(height: 22),
+                    const SizedBox(height: 16),
+                    OutlinedButton.icon(
+                      onPressed: () => Get.toNamed<void>(AppRoutes.ownerShopSetup),
+                      icon: const Icon(Icons.edit_document, size: 18),
+                      label: const Text('Edit Studio & KYC Details'),
+                      style: OutlinedButton.styleFrom(
+                        foregroundColor: AppColorConstants.textPrimary,
+                        side: const BorderSide(color: AppColorConstants.border),
+                        minimumSize: const Size.fromHeight(48),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(24),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 12),
                     ElevatedButton(
                       onPressed: () => Get.offAllNamed(AppRoutes.ownerShell),
                       style: ElevatedButton.styleFrom(
-                        backgroundColor: AppColorConstants.espresso,
+                        backgroundColor: AppColorConstants.primary,
                         foregroundColor: AppColorConstants.white,
                         minimumSize: const Size.fromHeight(50),
                         elevation: 0,

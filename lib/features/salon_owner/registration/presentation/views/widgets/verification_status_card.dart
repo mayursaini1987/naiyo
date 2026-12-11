@@ -38,11 +38,9 @@ class VerificationStatusCard extends StatelessWidget {
                 Text(
                   status.studioName,
                   style: const TextStyle(
-                    fontFamily: 'Georgia',
-                    fontFamilyFallback: ['Times New Roman', 'serif'],
                     fontSize: AppFontSizes.titleLarge,
                     fontWeight: FontWeight.w700,
-                    color: AppColorConstants.espresso,
+                    color: AppColorConstants.textPrimary,
                   ),
                 ),
                 const SizedBox(height: 4),
@@ -50,7 +48,7 @@ class VerificationStatusCard extends StatelessWidget {
                   'Estimated completion: ${status.estimatedRemaining}',
                   style: const TextStyle(
                     fontSize: AppFontSizes.subtitle,
-                    color: AppColorConstants.mutedBrown,
+                    color: AppColorConstants.textSecondary,
                   ),
                 ),
               ],
@@ -67,7 +65,7 @@ class VerificationStatusCard extends StatelessWidget {
             child: const Icon(
               Icons.hourglass_bottom_rounded,
               size: 22,
-              color: AppColorConstants.espresso,
+              color: AppColorConstants.verifiedGreen,
             ),
           ),
         ],

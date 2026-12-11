@@ -26,8 +26,8 @@ class SignUpView extends GetView<AuthController> {
                     'Create Account',
                     textAlign: TextAlign.center,
                     style: TextStyle(
-                      fontSize: AppFontSizes.displaySmall,
-                      fontWeight: FontWeight.w600,
+                      fontSize: AppFontSizes.pageTitle,
+                      fontWeight: FontWeight.w700,
                       color: AuthViewPalette.textDark,
                     ),
                   ),
@@ -50,6 +50,7 @@ class SignUpView extends GetView<AuthController> {
                     controller: controller.nameController,
                     keyboardType: TextInputType.name,
                     textCapitalization: TextCapitalization.words,
+                    style: authInputTextStyle,
                     decoration: authInputDecoration(hintText: 'John Doe'),
                     validator: (value) {
                       if (value == null || value.trim().isEmpty) {
@@ -64,8 +65,9 @@ class SignUpView extends GetView<AuthController> {
                   const AuthFieldLabel('Email'),
                   const SizedBox(height: 8),
                   TextFormField(
-                    controller: controller.emailController,
+                    controller: controller.signUpEmailController,
                     keyboardType: TextInputType.emailAddress,
+                    style: authInputTextStyle,
                     decoration: authInputDecoration(
                       hintText: 'example@gmail.com',
                     ),
@@ -82,9 +84,10 @@ class SignUpView extends GetView<AuthController> {
                   const AuthFieldLabel('Password'),
                   const SizedBox(height: 8),
                   TextFormField(
-                    controller: controller.passwordController,
+                    controller: controller.signUpPasswordController,
                     obscureText: controller.isPasswordHidden.value,
                     obscuringCharacter: '•',
+                    style: authInputTextStyle,
                     decoration: authInputDecoration(
                       hintText: '••••••••••••••••',
                       suffixIcon: IconButton(
@@ -191,7 +194,10 @@ class SignUpView extends GetView<AuthController> {
             onPressed: () => Navigator.of(dialogContext).pop(),
             child: const Text(
               'Close',
-              style: TextStyle(color: AuthViewPalette.textGrey),
+              style: TextStyle(
+                fontSize: AppFontSizes.body,
+                color: AuthViewPalette.textGrey,
+              ),
             ),
           ),
           TextButton(
@@ -202,6 +208,7 @@ class SignUpView extends GetView<AuthController> {
             child: const Text(
               'Agree',
               style: TextStyle(
+                fontSize: AppFontSizes.body,
                 color: AuthViewPalette.primaryCoral,
                 fontWeight: FontWeight.w600,
               ),

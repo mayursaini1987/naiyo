@@ -1,4 +1,16 @@
+import 'package:flutter/material.dart';
 import 'package:naiyo/features/customer/home/data/models/studio_category.dart';
+
+/// Highlighted service/amenity offering shown on the Saloon Detail screen.
+class SalonOffering {
+  const SalonOffering({
+    required this.label,
+    required this.icon,
+  });
+
+  final String label;
+  final IconData icon;
+}
 
 /// Domain entity representing a nearby barber shop / salon studio card.
 class SalonStudio {
@@ -13,6 +25,13 @@ class SalonStudio {
     required this.categories,
     this.isOpenNow = true,
     this.imageUrl,
+    this.galleryImages = const [],
+    this.categoryImages = const {},
+    this.subtitle = '',
+    this.reviewCount = 0,
+    this.address = '',
+    this.about = '',
+    this.offerings = const [],
   });
 
   final String id;
@@ -25,4 +44,32 @@ class SalonStudio {
   final List<StudioCategory> categories;
   final bool isOpenNow;
   final String? imageUrl;
+  final List<String> galleryImages;
+  final Map<StudioCategory, String> categoryImages;
+  final String subtitle;
+  final int reviewCount;
+  final String address;
+  final String about;
+  final List<SalonOffering> offerings;
+
+  /// Returns a deduplicated list of images ordered with the most relevant image
+  /// for [selectedCategory] first.
+  List<String> imagesForCategory(StudioCategory selectedCategory) {
+    final ordered = <String>[];
+
+    void addUnique(String? path) {
+      if (path != null && path.isNotEmpty && !ordered.contains(path)) {
+        ordered.add(path);
+      }
+    }
+
+    if (selectedCategory != StudioCategory.all) {
+      addUnique(categoryImages[selectedCategory]);
+    }
+    addUnique(imageUrl);
+    for (final item in galleryImages) {
+      addUnique(item);
+    }
+    return ordered;
+  }
 }

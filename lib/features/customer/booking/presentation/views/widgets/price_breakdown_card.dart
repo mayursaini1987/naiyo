@@ -8,14 +8,20 @@ class PriceBreakdownCard extends StatelessWidget {
     super.key,
     required this.serviceName,
     required this.price,
+    this.discountAmount = 0.0,
+    this.totalAmount,
   });
 
   final String serviceName;
   final double price;
+  final double discountAmount;
+  final double? totalAmount;
 
   @override
   Widget build(BuildContext context) {
     final formattedPrice = '\$${price.toStringAsFixed(2)}';
+    final resolvedTotal = totalAmount ?? (price - discountAmount).clamp(0.0, price);
+    final formattedTotal = '\$${resolvedTotal.toStringAsFixed(2)}';
 
     return Container(
       padding: const EdgeInsets.all(18),
@@ -32,7 +38,7 @@ class PriceBreakdownCard extends StatelessWidget {
                   serviceName,
                   style: const TextStyle(
                     fontSize: AppFontSizes.body,
-                    color: AppColorConstants.mutedBrown,
+                    color: AppColorConstants.textSecondary,
                   ),
                 ),
               ),
@@ -41,7 +47,7 @@ class PriceBreakdownCard extends StatelessWidget {
                 style: const TextStyle(
                   fontSize: AppFontSizes.body,
                   fontWeight: FontWeight.w500,
-                  color: AppColorConstants.espresso,
+                  color: AppColorConstants.textPrimary,
                 ),
               ),
             ],
@@ -54,7 +60,7 @@ class PriceBreakdownCard extends StatelessWidget {
                   'Hygiene & Tool Kit',
                   style: TextStyle(
                     fontSize: AppFontSizes.body,
-                    color: AppColorConstants.mutedBrown,
+                    color: AppColorConstants.textSecondary,
                   ),
                 ),
               ),
@@ -68,8 +74,32 @@ class PriceBreakdownCard extends StatelessWidget {
               ),
             ],
           ),
+          if (discountAmount > 0) ...[
+            const SizedBox(height: 10),
+            Row(
+              children: [
+                const Expanded(
+                  child: Text(
+                    'Promo & Coins Savings',
+                    style: TextStyle(
+                      fontSize: AppFontSizes.body,
+                      color: AppColorConstants.verifiedGreen,
+                    ),
+                  ),
+                ),
+                Text(
+                  '-\$${discountAmount.toStringAsFixed(2)}',
+                  style: const TextStyle(
+                    fontSize: AppFontSizes.label,
+                    fontWeight: FontWeight.w700,
+                    color: AppColorConstants.verifiedGreen,
+                  ),
+                ),
+              ],
+            ),
+          ],
           const SizedBox(height: 14),
-          const Divider(height: 1, color: AppColorConstants.dividerWarm),
+          const Divider(height: 1, color: AppColorConstants.border),
           const SizedBox(height: 14),
           Row(
             children: [
@@ -79,16 +109,16 @@ class PriceBreakdownCard extends StatelessWidget {
                   style: TextStyle(
                     fontSize: AppFontSizes.button,
                     fontWeight: FontWeight.w700,
-                    color: AppColorConstants.espresso,
+                    color: AppColorConstants.textPrimary,
                   ),
                 ),
               ),
               Text(
-                formattedPrice,
+                formattedTotal,
                 style: const TextStyle(
                   fontSize: AppFontSizes.title,
                   fontWeight: FontWeight.w800,
-                  color: AppColorConstants.espresso,
+                  color: AppColorConstants.textPrimary,
                 ),
               ),
             ],

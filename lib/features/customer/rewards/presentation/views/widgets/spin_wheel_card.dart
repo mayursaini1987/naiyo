@@ -42,7 +42,7 @@ class SpinWheelCard extends StatelessWidget {
               fontWeight: FontWeight.w600,
               color: freeSpinsAvailable > 0
                   ? AppColorConstants.verifiedGreen
-                  : AppColorConstants.mutedBrown,
+                  : AppColorConstants.textSecondary,
             ),
           ),
           const SizedBox(height: 6),
@@ -50,11 +50,9 @@ class SpinWheelCard extends StatelessWidget {
             'Spin & Win Grooming Perks',
             textAlign: TextAlign.center,
             style: TextStyle(
-              fontFamily: 'Georgia',
-              fontFamilyFallback: ['Times New Roman', 'serif'],
               fontSize: AppFontSizes.titleLarge,
               fontWeight: FontWeight.w700,
-              color: AppColorConstants.espresso,
+              color: AppColorConstants.textPrimary,
             ),
           ),
           const SizedBox(height: 18),
@@ -90,7 +88,7 @@ class SpinWheelCard extends StatelessWidget {
                   width: 44,
                   height: 44,
                   decoration: BoxDecoration(
-                    color: AppColorConstants.espresso,
+                    color: AppColorConstants.primary,
                     shape: BoxShape.circle,
                     border: Border.all(color: AppColorConstants.white, width: 3),
                   ),
@@ -113,7 +111,7 @@ class SpinWheelCard extends StatelessWidget {
           ElevatedButton(
             onPressed: canSpin ? onSpinTap : null,
             style: ElevatedButton.styleFrom(
-              backgroundColor: AppColorConstants.espresso,
+              backgroundColor: AppColorConstants.primary,
               foregroundColor: AppColorConstants.white,
               minimumSize: const Size.fromHeight(48),
               shape: RoundedRectangleBorder(
@@ -138,11 +136,11 @@ class SpinWheelCard extends StatelessWidget {
 class _WheelSegmentsPainter extends CustomPainter {
   static const List<Color> _segmentColors = [
     AppColorConstants.white,
-    AppColorConstants.espresso,
-    AppColorConstants.creamBadge,
-    AppColorConstants.verifiedGreen,
+    AppColorConstants.primary,
+    AppColorConstants.secondaryContainer,
+    AppColorConstants.textPrimary,
     AppColorConstants.white,
-    AppColorConstants.warmBeige,
+    AppColorConstants.surface,
   ];
 
   @override
@@ -161,7 +159,7 @@ class _WheelSegmentsPainter extends CustomPainter {
     }
 
     final borderPaint = Paint()
-      ..color = AppColorConstants.espresso
+      ..color = AppColorConstants.textPrimary
       ..style = PaintingStyle.stroke
       ..strokeWidth = 2;
     canvas.drawCircle(center, radius - 1, borderPaint);

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:naiyo/app/routes/app_routes.dart';
 import 'package:naiyo/core/constants/app_color_constants.dart';
+import 'package:naiyo/features/customer/booking/data/models/booking_ticket.dart';
 import 'package:naiyo/features/customer/booking/presentation/controllers/customer_booking_controller.dart';
 import 'package:naiyo/core/constants/app_font_sizes.dart';
 
@@ -11,15 +12,20 @@ class BookingQrTicketView extends GetView<CustomerBookingController> {
 
   @override
   Widget build(BuildContext context) {
+    final argTicket = Get.arguments is BookingTicket
+        ? Get.arguments as BookingTicket
+        : null;
+
     return Scaffold(
-      backgroundColor: AppColorConstants.sandBackground,
+      backgroundColor: AppColorConstants.surface,
       appBar: AppBar(
-        backgroundColor: AppColorConstants.sandBackground,
+        backgroundColor: AppColorConstants.surface,
         title: const Text('Booking Confirmed'),
       ),
       body: SafeArea(
         child: Obx(() {
-          final ticket = controller.confirmedTicket.value;
+          final fallbackTicket = controller.confirmedTicket.value;
+          final ticket = argTicket ?? fallbackTicket;
           if (ticket == null) {
             return const Center(child: Text('No ticket available.'));
           }
@@ -60,17 +66,18 @@ class BookingQrTicketView extends GetView<CustomerBookingController> {
                         ticket.studioName,
                         textAlign: TextAlign.center,
                         style: const TextStyle(
-                          fontFamily: 'Georgia',
-                          fontFamilyFallback: ['Times New Roman', 'serif'],
                           fontSize: AppFontSizes.titleLarge,
                           fontWeight: FontWeight.w700,
-                          color: AppColorConstants.espresso,
+                          color: AppColorConstants.textPrimary,
                         ),
                       ),
                       const SizedBox(height: 4),
                       Text(
                         '${ticket.dateLabel} · ${ticket.timeSlot}',
-                        style: const TextStyle(color: AppColorConstants.mutedBrown),
+                        style: const TextStyle(
+                          fontSize: AppFontSizes.subtitle,
+                          color: AppColorConstants.textSecondary,
+                        ),
                       ),
                       const SizedBox(height: 20),
                       Container(
@@ -78,7 +85,7 @@ class BookingQrTicketView extends GetView<CustomerBookingController> {
                         height: 170,
                         padding: const EdgeInsets.all(14),
                         decoration: BoxDecoration(
-                          color: AppColorConstants.creamBadge,
+                          color: AppColorConstants.surface,
                           borderRadius: BorderRadius.circular(20),
                           border: Border.all(color: AppColorConstants.border),
                         ),
@@ -92,11 +99,11 @@ class BookingQrTicketView extends GetView<CustomerBookingController> {
                         textAlign: TextAlign.center,
                         style: TextStyle(
                           fontSize: AppFontSizes.subtitle,
-                          color: AppColorConstants.mutedBrown,
+                          color: AppColorConstants.textSecondary,
                         ),
                       ),
                       const SizedBox(height: 18),
-                      const Divider(height: 1, color: AppColorConstants.dividerWarm),
+                      const Divider(height: 1, color: AppColorConstants.border),
                       const SizedBox(height: 14),
                       _TicketRow(label: 'Service', value: ticket.serviceName),
                       const SizedBox(height: 8),
@@ -116,7 +123,7 @@ class BookingQrTicketView extends GetView<CustomerBookingController> {
                     arguments: ticket,
                   ),
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: AppColorConstants.espresso,
+                    backgroundColor: AppColorConstants.primary,
                     foregroundColor: AppColorConstants.white,
                     minimumSize: const Size.fromHeight(52),
                     shape: RoundedRectangleBorder(
@@ -129,8 +136,8 @@ class BookingQrTicketView extends GetView<CustomerBookingController> {
                 OutlinedButton(
                   onPressed: () => Get.offAllNamed(AppRoutes.customerShell),
                   style: OutlinedButton.styleFrom(
-                    foregroundColor: AppColorConstants.espresso,
-                    side: const BorderSide(color: AppColorConstants.espresso),
+                    foregroundColor: AppColorConstants.textPrimary,
+                    side: const BorderSide(color: AppColorConstants.border),
                     minimumSize: const Size.fromHeight(52),
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(28),
@@ -159,7 +166,7 @@ class _TicketRow extends StatelessWidget {
       children: [
         Text(
           label,
-          style: const TextStyle(color: AppColorConstants.mutedBrown, fontSize: AppFontSizes.label),
+          style: const TextStyle(color: AppColorConstants.textSecondary, fontSize: AppFontSizes.label),
         ),
         const SizedBox(width: 12),
         Expanded(
@@ -167,7 +174,7 @@ class _TicketRow extends StatelessWidget {
             value,
             textAlign: TextAlign.end,
             style: const TextStyle(
-              color: AppColorConstants.espresso,
+              color: AppColorConstants.textPrimary,
               fontWeight: FontWeight.w700,
               fontSize: AppFontSizes.label,
             ),
@@ -188,7 +195,7 @@ class _QrTicketPainter extends CustomPainter {
   void paint(Canvas canvas, Size size) {
     const grid = 15;
     final cell = size.width / grid;
-    final paint = Paint()..color = AppColorConstants.espresso;
+    final paint = Paint()..color = AppColorConstants.textPrimary;
     final hashSeed = payload.codeUnits.fold<int>(0, (acc, c) => acc * 31 + c);
 
     for (var r = 0; r < grid; r++) {

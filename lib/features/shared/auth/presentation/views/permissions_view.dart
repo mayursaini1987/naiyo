@@ -20,16 +20,21 @@ class PermissionsView extends GetView<AuthController> {
             () => Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                Text(
+                const Text(
                   'Stay updated & discover nearby salons',
-                  style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-                        fontWeight: FontWeight.w700,
-                      ),
+                  style: TextStyle(
+                    fontSize: AppFontSizes.pageTitle,
+                    fontWeight: FontWeight.w700,
+                    color: AppColorConstants.textPrimary,
+                  ),
                 ),
                 const SizedBox(height: 8),
                 const Text(
                   'Enable notifications for slot reminders and location access to find top-rated salons near you.',
-                  style: TextStyle(color: AppColorConstants.textSecondary),
+                  style: TextStyle(
+                    fontSize: AppFontSizes.body,
+                    color: AppColorConstants.textSecondary,
+                  ),
                 ),
                 const SizedBox(height: 24),
                 _PermissionCard(

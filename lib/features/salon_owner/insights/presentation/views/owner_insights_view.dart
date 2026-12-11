@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:naiyo/app/routes/app_routes.dart';
 import 'package:naiyo/core/constants/app_color_constants.dart';
 import 'package:naiyo/features/salon_owner/insights/presentation/controllers/owner_insights_controller.dart';
 import 'package:naiyo/features/salon_owner/insights/presentation/views/widgets/bookings_bar_chart_card.dart';
@@ -15,12 +16,12 @@ class OwnerInsightsView extends GetView<OwnerInsightsController> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppColorConstants.sandBackground,
+      backgroundColor: AppColorConstants.surface,
       body: SafeArea(
         child: Obx(() {
           if (controller.isLoading.value && controller.insights.value == null) {
             return const Center(
-              child: CircularProgressIndicator(color: AppColorConstants.espresso),
+              child: CircularProgressIndicator(color: AppColorConstants.primary),
             );
           }
 
@@ -46,11 +47,9 @@ class OwnerInsightsView extends GetView<OwnerInsightsController> {
                         Text(
                           'Studio Insights',
                           style: TextStyle(
-                            fontFamily: 'Georgia',
-                            fontFamilyFallback: ['Times New Roman', 'serif'],
                             fontSize: AppFontSizes.pageTitle,
                             fontWeight: FontWeight.w700,
-                            color: AppColorConstants.espresso,
+                            color: AppColorConstants.textPrimary,
                           ),
                         ),
                         SizedBox(height: 2),
@@ -58,7 +57,7 @@ class OwnerInsightsView extends GetView<OwnerInsightsController> {
                           'Performance & local ranking',
                           style: TextStyle(
                             fontSize: AppFontSizes.subtitle,
-                            color: AppColorConstants.mutedBrown,
+                            color: AppColorConstants.textSecondary,
                           ),
                         ),
                       ],
@@ -112,25 +111,15 @@ class OwnerInsightsView extends GetView<OwnerInsightsController> {
               const SizedBox(height: 22),
               InsightsSuggestionsSection(
                 insights: insights,
-                onExploreMembership: () => _showMessage(
-                  context,
-                  'Partner Membership plans coming soon',
-                ),
-                onRunLocalAds: () => _showMessage(
-                  context,
-                  'Local Studio Ads campaign builder coming soon',
-                ),
+                onExploreMembership: () =>
+                    Get.toNamed<void>(AppRoutes.ownerPartnerMembership),
+                onRunLocalAds: () =>
+                    Get.toNamed<void>(AppRoutes.ownerLocalAds),
               ),
             ],
           );
         }),
       ),
     );
-  }
-
-  void _showMessage(BuildContext context, String message) {
-    ScaffoldMessenger.of(context)
-      ..hideCurrentSnackBar()
-      ..showSnackBar(SnackBar(content: Text(message)));
   }
 }

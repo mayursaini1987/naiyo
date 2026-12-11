@@ -283,6 +283,7 @@ final class AuthRepositoryImpl implements AuthRepository {
       await _storage.remove(AppConstants.keyUserRole);
       await _storage.remove(AppConstants.keyUserName);
       await _storage.remove(AppConstants.keyUserEmail);
+      await _storage.remove(AppConstants.keyUserLocation);
       await _storage.remove(AppConstants.keyOnboardingComplete);
       return const Success(null);
     } catch (e) {
@@ -303,6 +304,12 @@ final class AuthRepositoryImpl implements AuthRepository {
     }
     if (user.email != null) {
       await _storage.writeString(AppConstants.keyUserEmail, user.email!);
+    }
+    if (user.city != null && user.city!.trim().isNotEmpty) {
+      await _storage.writeString(
+        AppConstants.keyUserLocation,
+        user.city!.trim(),
+      );
     }
     await _storage.writeBool(
       AppConstants.keyOnboardingComplete,

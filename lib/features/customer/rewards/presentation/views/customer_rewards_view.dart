@@ -17,12 +17,12 @@ class CustomerRewardsView extends GetView<CustomerRewardsController> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppColorConstants.sandBackground,
+      backgroundColor: AppColorConstants.surface,
       body: SafeArea(
         child: Obx(() {
           if (controller.isLoading.value && controller.summary.value == null) {
             return const Center(
-              child: CircularProgressIndicator(color: AppColorConstants.espresso),
+              child: CircularProgressIndicator(color: AppColorConstants.primary),
             );
           }
 
@@ -59,7 +59,10 @@ class CustomerRewardsView extends GetView<CustomerRewardsController> {
               ),
               const SizedBox(height: 14),
               FriendsFamilyCard(
-                onTap: () => Get.toNamed(AppRoutes.customerBooking),
+                onTap: () => Get.toNamed<void>(
+                  AppRoutes.customerBooking,
+                  arguments: const {'promoCode': 'FRIENDS15'},
+                ),
               ),
               const SizedBox(height: 14),
               Material(
@@ -98,7 +101,7 @@ class CustomerRewardsView extends GetView<CustomerRewardsController> {
                                 style: TextStyle(
                                   fontSize: AppFontSizes.body,
                                   fontWeight: FontWeight.w700,
-                                  color: AppColorConstants.espresso,
+                                  color: AppColorConstants.textPrimary,
                                 ),
                               ),
                               SizedBox(height: 2),
@@ -106,7 +109,7 @@ class CustomerRewardsView extends GetView<CustomerRewardsController> {
                                 'View live timer, QR check-in & review bonus',
                                 style: TextStyle(
                                   fontSize: AppFontSizes.subtitle,
-                                  color: AppColorConstants.mutedBrown,
+                                  color: AppColorConstants.textSecondary,
                                 ),
                               ),
                             ],
@@ -116,7 +119,7 @@ class CustomerRewardsView extends GetView<CustomerRewardsController> {
                         const Icon(
                           Icons.arrow_forward_rounded,
                           size: 18,
-                          color: AppColorConstants.mutedBrown,
+                          color: AppColorConstants.textSecondary,
                         ),
                       ],
                     ),

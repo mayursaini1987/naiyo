@@ -46,11 +46,9 @@ class _StudioFilterSheetState extends State<StudioFilterSheet> {
                 const Text(
                   'Filter Studios',
                   style: TextStyle(
-                    fontFamily: 'Georgia',
-                    fontFamilyFallback: ['Times New Roman', 'serif'],
                     fontSize: AppFontSizes.titleLarge,
                     fontWeight: FontWeight.w700,
-                    color: AppColorConstants.espresso,
+                    color: AppColorConstants.textPrimary,
                   ),
                 ),
                 const Spacer(),
@@ -67,8 +65,9 @@ class _StudioFilterSheetState extends State<StudioFilterSheet> {
             const Text(
               'Minimum Rating',
               style: TextStyle(
+                fontSize: AppFontSizes.bodyLarge,
                 fontWeight: FontWeight.w600,
-                color: AppColorConstants.espresso,
+                color: AppColorConstants.textPrimary,
               ),
             ),
             const SizedBox(height: 8),
@@ -90,8 +89,9 @@ class _StudioFilterSheetState extends State<StudioFilterSheet> {
               title: const Text(
                 'Open now only',
                 style: TextStyle(
+                  fontSize: AppFontSizes.bodyLarge,
                   fontWeight: FontWeight.w600,
-                  color: AppColorConstants.espresso,
+                  color: AppColorConstants.textPrimary,
                 ),
               ),
               value: _onlyOpenNow,
@@ -104,7 +104,7 @@ class _StudioFilterSheetState extends State<StudioFilterSheet> {
                 Navigator.of(context).pop();
               },
               style: ElevatedButton.styleFrom(
-                backgroundColor: AppColorConstants.espresso,
+                backgroundColor: AppColorConstants.primary,
                 foregroundColor: AppColorConstants.white,
               ),
               child: const Text('Apply Filters'),

@@ -7,7 +7,6 @@ import 'package:naiyo/features/salon_owner/account/presentation/controllers/owne
 import 'package:naiyo/features/salon_owner/account/presentation/views/widgets/owner_account_header.dart';
 import 'package:naiyo/features/salon_owner/account/presentation/views/widgets/owner_account_menu_card.dart';
 import 'package:naiyo/features/salon_owner/account/presentation/views/widgets/owner_wallet_card.dart';
-import 'package:naiyo/features/salon_owner/shell/presentation/controllers/owner_shell_controller.dart';
 import 'package:naiyo/core/constants/app_font_sizes.dart';
 
 /// Salon Owner More / Account tab presenting profile, Naiyo Wallet, and partner actions.
@@ -17,12 +16,12 @@ class OwnerAccountView extends GetView<OwnerAccountController> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppColorConstants.sandBackground,
+      backgroundColor: AppColorConstants.surface,
       body: SafeArea(
         child: Obx(() {
           if (controller.isLoading.value && controller.account.value == null) {
             return const Center(
-              child: CircularProgressIndicator(color: AppColorConstants.espresso),
+              child: CircularProgressIndicator(color: AppColorConstants.primary),
             );
           }
 
@@ -43,33 +42,29 @@ class OwnerAccountView extends GetView<OwnerAccountController> {
                 onEditTap: () => _openEditProfileSheet(context, account),
               ),
               const SizedBox(height: 20),
-              OwnerWalletCard(
-                account: account,
-                onWithdraw: () => _handleWithdraw(context, account),
+              GestureDetector(
+                onTap: () => Get.toNamed<void>(AppRoutes.ownerPayouts),
+                child: OwnerWalletCard(
+                  account: account,
+                  onWithdraw: () => _handleWithdraw(context, account),
+                ),
               ),
               const SizedBox(height: 18),
               OwnerAccountMenuCard(
-                onPartnerMembership: () {
-                  if (Get.isRegistered<OwnerShellController>()) {
-                    Get.find<OwnerShellController>().changeTab(2);
-                  }
-                },
-                onReferAndEarn: () => _showMessage(
-                  context,
-                  'Partner referral link copied',
-                ),
-                onAddShop: () => Get.toNamed(AppRoutes.ownerRegistration),
-                onHelpAndPolicies: () => _showMessage(
-                  context,
-                  'Payouts, cancellations & GST support',
-                ),
+                onPartnerMembership: () =>
+                    Get.toNamed<void>(AppRoutes.ownerPartnerMembership),
+                onReferAndEarn: () =>
+                    Get.toNamed<void>(AppRoutes.ownerReferEarn),
+                onAddShop: () => Get.toNamed<void>(AppRoutes.ownerShopSetup),
+                onHelpAndPolicies: () =>
+                    Get.toNamed<void>(AppRoutes.ownerHelpPolicies),
               ),
               const SizedBox(height: 16),
               OutlinedButton(
                 onPressed: () => Get.offAllNamed(AppRoutes.customerShell),
                 style: OutlinedButton.styleFrom(
-                  foregroundColor: AppColorConstants.espresso,
-                  side: const BorderSide(color: AppColorConstants.espresso),
+                  foregroundColor: AppColorConstants.textPrimary,
+                  side: const BorderSide(color: AppColorConstants.border),
                   minimumSize: const Size.fromHeight(48),
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(24),
@@ -79,10 +74,13 @@ class OwnerAccountView extends GetView<OwnerAccountController> {
               ),
               const SizedBox(height: 10),
               TextButton(
-                onPressed: () => Get.offAllNamed(AppRoutes.login),
+                onPressed: controller.signOut,
                 child: const Text(
                   'Back to Sign In',
-                  style: TextStyle(color: AppColorConstants.mutedBrown),
+                  style: TextStyle(
+                    fontSize: AppFontSizes.body,
+                    color: AppColorConstants.textSecondary,
+                  ),
                 ),
               ),
             ],
@@ -182,11 +180,9 @@ class _EditProfileSheetState extends State<_EditProfileSheet> {
             const Text(
               'Edit Owner Profile',
               style: TextStyle(
-                fontFamily: 'Georgia',
-                fontFamilyFallback: ['Times New Roman', 'serif'],
                 fontSize: AppFontSizes.titleLarge,
                 fontWeight: FontWeight.w700,
-                color: AppColorConstants.espresso,
+                color: AppColorConstants.textPrimary,
               ),
             ),
             const SizedBox(height: 14),
@@ -207,7 +203,7 @@ class _EditProfileSheetState extends State<_EditProfileSheet> {
                 if (context.mounted) Navigator.of(context).pop();
               },
               style: ElevatedButton.styleFrom(
-                backgroundColor: AppColorConstants.espresso,
+                backgroundColor: AppColorConstants.primary,
                 foregroundColor: AppColorConstants.white,
                 minimumSize: const Size.fromHeight(48),
                 shape: RoundedRectangleBorder(

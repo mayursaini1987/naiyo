@@ -39,11 +39,9 @@ class _EditServicesSheetState extends State<EditServicesSheet> {
             const Text(
               'Select Studio Services',
               style: TextStyle(
-                fontFamily: 'Georgia',
-                fontFamilyFallback: ['Times New Roman', 'serif'],
                 fontSize: AppFontSizes.titleLarge,
                 fontWeight: FontWeight.w700,
-                color: AppColorConstants.espresso,
+                color: AppColorConstants.textPrimary,
               ),
             ),
             const SizedBox(height: 12),
@@ -80,7 +78,7 @@ class _EditServicesSheetState extends State<EditServicesSheet> {
                 Navigator.of(context).pop();
               },
               style: ElevatedButton.styleFrom(
-                backgroundColor: AppColorConstants.espresso,
+                backgroundColor: AppColorConstants.primary,
                 foregroundColor: AppColorConstants.white,
                 minimumSize: const Size.fromHeight(48),
                 shape: RoundedRectangleBorder(

@@ -38,7 +38,7 @@ class PostSessionFeedbackCard extends StatelessWidget {
                   style: TextStyle(
                     fontSize: AppFontSizes.bodyLarge,
                     fontWeight: FontWeight.w700,
-                    color: AppColorConstants.espresso,
+                    color: AppColorConstants.textPrimary,
                   ),
                 ),
               ),
@@ -48,7 +48,7 @@ class PostSessionFeedbackCard extends StatelessWidget {
                   fontSize: AppFontSizes.caption,
                   color: submitted
                       ? AppColorConstants.verifiedGreen
-                      : AppColorConstants.mutedBrown,
+                      : AppColorConstants.textSecondary,
                   fontWeight: submitted ? FontWeight.w600 : FontWeight.w400,
                 ),
               ),
@@ -67,7 +67,9 @@ class PostSessionFeedbackCard extends StatelessWidget {
                   child: Icon(
                     filled ? Icons.star_rounded : Icons.star_outline_rounded,
                     size: 28,
-                    color: AppColorConstants.espresso,
+                    color: filled
+                        ? AppColorConstants.primary
+                        : AppColorConstants.textSecondary,
                   ),
                 ),
               );
@@ -77,9 +79,9 @@ class PostSessionFeedbackCard extends StatelessWidget {
           ElevatedButton(
             onPressed: submitted || isSubmitting ? null : onSubmit,
             style: ElevatedButton.styleFrom(
-              backgroundColor: AppColorConstants.creamBadge,
-              disabledBackgroundColor: AppColorConstants.creamBadge,
-              foregroundColor: AppColorConstants.espresso,
+              backgroundColor: AppColorConstants.secondaryContainer,
+              disabledBackgroundColor: AppColorConstants.verifiedBg,
+              foregroundColor: AppColorConstants.primary,
               disabledForegroundColor: AppColorConstants.verifiedGreen,
               minimumSize: const Size.fromHeight(44),
               elevation: 0,

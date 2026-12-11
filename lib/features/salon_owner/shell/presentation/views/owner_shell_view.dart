@@ -17,7 +17,7 @@ class OwnerShellView extends GetView<OwnerShellController> {
     return Obx(() {
       final index = controller.currentIndex.value;
       return Scaffold(
-        backgroundColor: AppColorConstants.sandBackground,
+        backgroundColor: AppColorConstants.surface,
         body: IndexedStack(
           index: index,
           children: const [
@@ -31,7 +31,7 @@ class OwnerShellView extends GetView<OwnerShellController> {
           decoration: const BoxDecoration(
             color: AppColorConstants.cardSurface,
             border: Border(
-              top: BorderSide(color: AppColorConstants.dividerWarm, width: 1),
+              top: BorderSide(color: AppColorConstants.border, width: 1),
             ),
           ),
           child: BottomNavigationBar(
@@ -40,8 +40,8 @@ class OwnerShellView extends GetView<OwnerShellController> {
             type: BottomNavigationBarType.fixed,
             backgroundColor: AppColorConstants.cardSurface,
             elevation: 0,
-            selectedItemColor: AppColorConstants.espresso,
-            unselectedItemColor: AppColorConstants.mutedBrown,
+            selectedItemColor: AppColorConstants.primary,
+            unselectedItemColor: AppColorConstants.textSecondary,
             selectedLabelStyle: const TextStyle(
               fontSize: AppFontSizes.micro,
               fontWeight: FontWeight.w700,

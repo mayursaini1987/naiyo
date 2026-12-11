@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:naiyo/app/routes/app_routes.dart';
 import 'package:naiyo/core/constants/app_font_sizes.dart';
 import 'package:naiyo/features/shared/auth/presentation/controllers/auth_controller.dart';
 import 'package:naiyo/features/shared/auth/presentation/views/widgets/auth_widgets.dart';
@@ -28,8 +29,8 @@ class LoginView extends GetView<AuthController> {
                     'Sign In',
                     textAlign: TextAlign.center,
                     style: TextStyle(
-                      fontSize: AppFontSizes.displaySmall,
-                      fontWeight: FontWeight.w600,
+                      fontSize: AppFontSizes.pageTitle,
+                      fontWeight: FontWeight.w700,
                       color: AuthViewPalette.textDark,
                     ),
                   ),
@@ -40,6 +41,7 @@ class LoginView extends GetView<AuthController> {
                     style: TextStyle(
                       fontSize: AppFontSizes.body,
                       color: AuthViewPalette.textGrey,
+                      height: 1.45,
                     ),
                   ),
                   const SizedBox(height: 28),
@@ -59,6 +61,7 @@ class LoginView extends GetView<AuthController> {
                   TextFormField(
                     controller: controller.emailController,
                     keyboardType: TextInputType.emailAddress,
+                    style: authInputTextStyle,
                     decoration: authInputDecoration(
                       hintText: 'example@gmail.com',
                     ),
@@ -78,6 +81,7 @@ class LoginView extends GetView<AuthController> {
                     controller: controller.passwordController,
                     obscureText: controller.isPasswordHidden.value,
                     obscuringCharacter: '•',
+                    style: authInputTextStyle,
                     decoration: authInputDecoration(
                       hintText: '••••••••••••••••',
                       suffixIcon: IconButton(
@@ -165,7 +169,33 @@ class LoginView extends GetView<AuthController> {
                     activeProvider: controller.activeSocialProvider.value,
                     isDisabled: controller.isLoading.value,
                   ),
-                  const SizedBox(height: 32),
+                  const SizedBox(height: 16),
+
+                  Center(
+                    child: TextButton.icon(
+                      onPressed: controller.isLoading.value
+                          ? null
+                          : () {
+                              controller.errorMessage.value = null;
+                              controller.otpSent.value = false;
+                              Get.toNamed(AppRoutes.phoneLogin);
+                            },
+                      icon: const Icon(
+                        Icons.phone_iphone_rounded,
+                        size: 16,
+                        color: AuthViewPalette.primaryCoral,
+                      ),
+                      label: const Text(
+                        'Sign in with Phone OTP',
+                        style: TextStyle(
+                          fontSize: AppFontSizes.label,
+                          color: AuthViewPalette.primaryCoral,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 16),
 
                   // Footer Sign Up Link
                   AuthFooterLink(

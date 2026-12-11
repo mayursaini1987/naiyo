@@ -45,9 +45,14 @@ class DateTimeSelector extends StatelessWidget {
                     ),
                     decoration: BoxDecoration(
                       color: isSelected
-                          ? AppColorConstants.espresso
+                          ? AppColorConstants.primary
                           : AppColorConstants.cardSurface,
                       borderRadius: BorderRadius.circular(28),
+                      border: Border.all(
+                        color: isSelected
+                            ? AppColorConstants.primary
+                            : AppColorConstants.border,
+                      ),
                     ),
                     child: Column(
                       mainAxisSize: MainAxisSize.min,
@@ -59,7 +64,7 @@ class DateTimeSelector extends StatelessWidget {
                             fontWeight: FontWeight.w500,
                             color: isSelected
                                 ? AppColorConstants.white70
-                                : AppColorConstants.mutedBrown,
+                                : AppColorConstants.textSecondary,
                           ),
                         ),
                         const SizedBox(height: 1),
@@ -68,8 +73,9 @@ class DateTimeSelector extends StatelessWidget {
                           style: TextStyle(
                             fontSize: AppFontSizes.label,
                             fontWeight: FontWeight.w700,
-                            color:
-                                isSelected ? AppColorConstants.white : AppColorConstants.espresso,
+                            color: isSelected
+                                ? AppColorConstants.white
+                                : AppColorConstants.textPrimary,
                           ),
                         ),
                       ],
@@ -100,16 +106,23 @@ class DateTimeSelector extends StatelessWidget {
                     padding: const EdgeInsets.symmetric(vertical: 12),
                     decoration: BoxDecoration(
                       color: isSelected
-                          ? AppColorConstants.espresso
+                          ? AppColorConstants.primary
                           : AppColorConstants.cardSurface,
                       borderRadius: BorderRadius.circular(24),
+                      border: Border.all(
+                        color: isSelected
+                            ? AppColorConstants.primary
+                            : AppColorConstants.border,
+                      ),
                     ),
                     child: Text(
                       slot,
                       style: TextStyle(
                         fontSize: AppFontSizes.label,
                         fontWeight: FontWeight.w600,
-                        color: isSelected ? AppColorConstants.white : AppColorConstants.espresso,
+                        color: isSelected
+                            ? AppColorConstants.white
+                            : AppColorConstants.textPrimary,
                       ),
                     ),
                   ),

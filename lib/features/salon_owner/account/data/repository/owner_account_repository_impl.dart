@@ -2,6 +2,7 @@ import 'package:naiyo/core/errors/failures.dart';
 import 'package:naiyo/core/utils/result.dart';
 import 'package:naiyo/features/salon_owner/account/data/models/owner_account.dart';
 import 'package:naiyo/features/salon_owner/account/data/models/owner_account_model.dart';
+import 'package:naiyo/features/salon_owner/account/data/models/owner_payout_record.dart';
 import 'package:naiyo/features/salon_owner/account/data/repository/owner_account_repository.dart';
 
 final class OwnerAccountRepositoryImpl implements OwnerAccountRepository {
@@ -13,6 +14,23 @@ final class OwnerAccountRepositoryImpl implements OwnerAccountRepository {
     coinsBalance: 480,
     bankAccountMask: 'HDFC ••4821',
   );
+
+  final List<OwnerPayoutRecord> _payoutHistory = [
+    const OwnerPayoutRecord(
+      id: 'pay_902',
+      amount: 1860.00,
+      bankAccountMask: 'HDFC ••4821',
+      dateLabel: 'Dec 1, 2026',
+      statusLabel: 'Settled',
+    ),
+    const OwnerPayoutRecord(
+      id: 'pay_879',
+      amount: 1420.00,
+      bankAccountMask: 'HDFC ••4821',
+      dateLabel: 'Nov 24, 2026',
+      statusLabel: 'Settled',
+    ),
+  ];
 
   @override
   Future<Result<OwnerAccount>> getAccount() async {
@@ -47,6 +65,28 @@ final class OwnerAccountRepositoryImpl implements OwnerAccountRepository {
   }
 
   @override
+  Future<Result<OwnerAccount>> updateBankAccount(String bankAccountMask) async {
+    try {
+      if (bankAccountMask.trim().isEmpty) {
+        return const ResultError(
+          ValidationFailure('Bank account details cannot be empty.'),
+        );
+      }
+      _account = OwnerAccountModel(
+        id: _account.id,
+        ownerName: _account.ownerName,
+        phoneNumber: _account.phoneNumber,
+        walletBalance: _account.walletBalance,
+        coinsBalance: _account.coinsBalance,
+        bankAccountMask: bankAccountMask.trim(),
+      );
+      return Success(_account);
+    } catch (e) {
+      return ResultError(ServerFailure('Unable to update bank account: $e'));
+    }
+  }
+
+  @override
   Future<Result<OwnerAccount>> withdrawBalance(double amount) async {
     try {
       if (amount <= 0 || amount > _account.walletBalance) {
@@ -62,9 +102,28 @@ final class OwnerAccountRepositoryImpl implements OwnerAccountRepository {
         coinsBalance: _account.coinsBalance,
         bankAccountMask: _account.bankAccountMask,
       );
+      _payoutHistory.insert(
+        0,
+        OwnerPayoutRecord(
+          id: 'pay_${DateTime.now().millisecondsSinceEpoch % 10000}',
+          amount: amount,
+          bankAccountMask: _account.bankAccountMask,
+          dateLabel: 'Just now',
+          statusLabel: 'Initiated',
+        ),
+      );
       return Success(_account);
     } catch (e) {
       return ResultError(ServerFailure('Withdrawal failed: $e'));
+    }
+  }
+
+  @override
+  Future<Result<List<OwnerPayoutRecord>>> getPayoutHistory() async {
+    try {
+      return Success(List<OwnerPayoutRecord>.unmodifiable(_payoutHistory));
+    } catch (e) {
+      return ResultError(ServerFailure('Unable to load payouts: $e'));
     }
   }
 }
