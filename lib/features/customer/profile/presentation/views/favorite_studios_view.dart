@@ -56,7 +56,7 @@ class FavoriteStudiosView extends StatelessWidget {
                           const Text(
                             'No saved studios yet',
                             style: TextStyle(
-                              fontSize: AppFontSizes.title,
+                              fontSize: AppFontSizes.heading,
                               fontWeight: FontWeight.w700,
                               color: AppColorConstants.textPrimary,
                             ),
@@ -83,7 +83,7 @@ class FavoriteStudiosView extends StatelessWidget {
                       Text(
                         'Saved Salons (${favoriteStudios.length})',
                         style: const TextStyle(
-                          fontSize: AppFontSizes.titleLarge,
+                          fontSize: AppFontSizes.heading,
                           fontWeight: FontWeight.w700,
                           color: AppColorConstants.textPrimary,
                         ),
@@ -112,7 +112,7 @@ class FavoriteStudiosView extends StatelessWidget {
                       Text(
                         'Saved Treatments (${favoriteTreatments.length})',
                         style: const TextStyle(
-                          fontSize: AppFontSizes.titleLarge,
+                          fontSize: AppFontSizes.heading,
                           fontWeight: FontWeight.w700,
                           color: AppColorConstants.textPrimary,
                         ),

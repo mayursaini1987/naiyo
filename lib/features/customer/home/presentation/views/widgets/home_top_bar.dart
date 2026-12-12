@@ -42,7 +42,7 @@ class HomeTopBar extends StatelessWidget {
                         const Text(
                           'Current Location',
                           style: TextStyle(
-                            fontSize: AppFontSizes.micro,
+                            fontSize: AppFontSizes.caption,
                             color: AppColorConstants.textSecondary,
                             fontWeight: FontWeight.w500,
                           ),
@@ -55,7 +55,7 @@ class HomeTopBar extends StatelessWidget {
                                 location,
                                 overflow: TextOverflow.ellipsis,
                                 style: const TextStyle(
-                                  fontSize: AppFontSizes.bodyLarge,
+                                  fontSize: AppFontSizes.body,
                                   fontWeight: FontWeight.w700,
                                   color: AppColorConstants.textPrimary,
                                 ),

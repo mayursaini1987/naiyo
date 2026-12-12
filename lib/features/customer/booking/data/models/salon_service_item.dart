@@ -7,6 +7,7 @@ class SalonServiceItem {
     required this.shortTagline,
     required this.fullDescription,
     required this.price,
+    this.imageAsset,
   });
 
   final String id;
@@ -15,4 +16,5 @@ class SalonServiceItem {
   final String shortTagline;
   final String fullDescription;
   final double price;
+  final String? imageAsset;
 }

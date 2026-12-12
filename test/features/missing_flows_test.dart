@@ -72,13 +72,12 @@ void main() {
     await tester.pumpWidget(buildApp(AppRoutes.customerBooking));
     await tester.pumpAndSettle();
 
-    await tester.scrollUntilVisible(
-      find.text('4. Payment & Offers'),
-      200,
-      scrollable: find.byWidgetPredicate(
-        (w) => w is Scrollable && w.axisDirection == AxisDirection.down,
-      ),
-    );
+    await tester.ensureVisible(find.text('Confirm Booking'));
+    await tester.tap(find.text('Confirm Booking'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Review & Payment'), findsOneWidget);
+    expect(find.text('Payment & Offers'), findsOneWidget);
 
     await tester.enterText(
       find.widgetWithText(TextField, 'Promo code (e.g. FRIENDS15)'),
@@ -89,6 +88,12 @@ void main() {
 
     expect(find.text('NAIYO10 applied (- \$5.00)'), findsOneWidget);
     expect(find.text('Pay \$43.00 & Get QR Ticket'), findsOneWidget);
+
+    await tester.ensureVisible(find.text('Redeem 100 Naiyo Coins'));
+    await tester.tap(find.text('Redeem 100 Naiyo Coins'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Pay \$38.00 & Get QR Ticket'), findsOneWidget);
   });
 
   testWidgets('Salon Owner Staff, Services, KYC Setup, Insights Ads, and Account screens work',
@@ -172,6 +177,8 @@ void main() {
         (w) => w is Scrollable && w.axisDirection == AxisDirection.down,
       ),
     );
+    await tester.ensureVisible(find.text('Edit Studio & KYC Details'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Edit Studio & KYC Details'));
     await tester.pumpAndSettle();
 
@@ -183,6 +190,8 @@ void main() {
         (w) => w is Scrollable && w.axisDirection == AxisDirection.down,
       ),
     );
+    await tester.ensureVisible(find.text('Save & Submit for Verification'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Save & Submit for Verification'));
     await tester.pumpAndSettle();
 

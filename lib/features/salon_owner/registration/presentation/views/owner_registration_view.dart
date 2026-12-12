@@ -74,7 +74,7 @@ class OwnerRegistrationView extends GetView<OwnerRegistrationController> {
                           Text(
                             'Studio Verification',
                             style: TextStyle(
-                              fontSize: AppFontSizes.titleLarge,
+                              fontSize: AppFontSizes.heading,
                               fontWeight: FontWeight.w700,
                               color: AppColorConstants.textPrimary,
                             ),
@@ -83,7 +83,7 @@ class OwnerRegistrationView extends GetView<OwnerRegistrationController> {
                           Text(
                             'Completed within 24 hours',
                             style: TextStyle(
-                              fontSize: AppFontSizes.subtitle,
+                              fontSize: AppFontSizes.caption,
                               color: AppColorConstants.textSecondary,
                             ),
                           ),
@@ -103,7 +103,7 @@ class OwnerRegistrationView extends GetView<OwnerRegistrationController> {
                     const Text(
                       'Verification Tracker',
                       style: TextStyle(
-                        fontSize: AppFontSizes.titleLarge,
+                        fontSize: AppFontSizes.heading,
                         fontWeight: FontWeight.w700,
                         color: AppColorConstants.textPrimary,
                       ),

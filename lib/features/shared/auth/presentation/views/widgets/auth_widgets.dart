@@ -106,7 +106,7 @@ class AuthFieldLabel extends StatelessWidget {
     return Text(
       text,
       style: const TextStyle(
-        fontSize: AppFontSizes.label,
+        fontSize: AppFontSizes.body,
         fontWeight: FontWeight.w500,
         color: AuthViewPalette.textDark,
       ),
@@ -153,7 +153,7 @@ class AuthPrimaryButton extends StatelessWidget {
             : Text(
                 label,
                 style: const TextStyle(
-                  fontSize: AppFontSizes.button,
+                  fontSize: AppFontSizes.body,
                   fontWeight: FontWeight.w600,
                 ),
               ),
@@ -241,7 +241,7 @@ class AuthSocialButtonsRow extends StatelessWidget {
               : const Text(
                   'G',
                   style: TextStyle(
-                    fontSize: AppFontSizes.headingLarge,
+                    fontSize: AppFontSizes.heading,
                     fontWeight: FontWeight.bold,
                     color: Color(0xFFDB4437),
                   ),
@@ -255,7 +255,7 @@ class AuthSocialButtonsRow extends StatelessWidget {
           child: const Text(
             'f',
             style: TextStyle(
-              fontSize: AppFontSizes.headingLarge,
+              fontSize: AppFontSizes.heading,
               fontWeight: FontWeight.bold,
               color: Color(0xFF1877F2),
             ),
@@ -289,7 +289,7 @@ class AuthFooterLink extends StatelessWidget {
           Text(
             promptText,
             style: const TextStyle(
-              fontSize: AppFontSizes.label,
+              fontSize: AppFontSizes.body,
               color: AuthViewPalette.textDark,
             ),
           ),
@@ -298,7 +298,7 @@ class AuthFooterLink extends StatelessWidget {
             child: Text(
               linkText,
               style: const TextStyle(
-                fontSize: AppFontSizes.label,
+                fontSize: AppFontSizes.body,
                 color: AuthViewPalette.primaryCoral,
                 fontWeight: FontWeight.w500,
                 decoration: TextDecoration.underline,

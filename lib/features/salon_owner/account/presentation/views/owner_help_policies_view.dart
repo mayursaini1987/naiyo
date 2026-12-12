@@ -47,7 +47,7 @@ class OwnerHelpPoliciesView extends StatelessWidget {
                     Text(
                       policy.$1,
                       style: const TextStyle(
-                        fontSize: AppFontSizes.bodyLarge,
+                        fontSize: AppFontSizes.body,
                         fontWeight: FontWeight.w700,
                         color: AppColorConstants.textPrimary,
                       ),

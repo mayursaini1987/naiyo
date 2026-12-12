@@ -1,9 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:naiyo/core/constants/app_color_constants.dart';
-import 'package:naiyo/features/customer/booking/data/models/barber_profile.dart';
 import 'package:naiyo/core/constants/app_font_sizes.dart';
+import 'package:naiyo/features/customer/booking/data/models/barber_profile.dart';
 
-/// Selectable barber card displaying avatar placeholder, name, rating, and availability.
+/// Circular stylist selector tile showing portrait avatar, selection checkmark,
+/// name, star rating, and review count.
 class BarberOptionCard extends StatelessWidget {
   const BarberOptionCard({
     super.key,
@@ -18,85 +19,134 @@ class BarberOptionCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return InkWell(
-      borderRadius: BorderRadius.circular(20),
-      onTap: onTap,
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 180),
-        padding: const EdgeInsets.all(14),
-        decoration: BoxDecoration(
-          color: AppColorConstants.cardSurface,
-          borderRadius: BorderRadius.circular(20),
-          border: Border.all(
-            color: isSelected ? AppColorConstants.primary : AppColorConstants.border,
-            width: isSelected ? 1.8 : 1.0,
-          ),
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              children: [
-                Container(
-                  width: 44,
-                  height: 44,
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    color: AppColorConstants.surface,
-                    border: Border.all(color: AppColorConstants.border),
+    final avatarPath = barber.avatarUrl?.trim() ?? '';
+
+    return Semantics(
+      selected: isSelected,
+      button: true,
+      label: '${barber.name}, ${barber.rating.toStringAsFixed(1)} stars',
+      child: InkWell(
+        borderRadius: BorderRadius.circular(18),
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(vertical: 4, horizontal: 2),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Stack(
+                clipBehavior: Clip.none,
+                children: [
+                  AnimatedContainer(
+                    duration: const Duration(milliseconds: 180),
+                    width: 78,
+                    height: 78,
+                    padding: const EdgeInsets.all(2.5),
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      color: AppColorConstants.cardSurface,
+                      border: Border.all(
+                        color: isSelected
+                            ? AppColorConstants.primary
+                            : AppColorConstants.border,
+                        width: isSelected ? 2.2 : 1.0,
+                      ),
+                    ),
+                    child: ClipOval(
+                      child: avatarPath.isEmpty
+                          ? _StylistAvatarFallback(name: barber.name)
+                          : Image.asset(
+                              avatarPath,
+                              fit: BoxFit.cover,
+                              errorBuilder: (_, _, _) =>
+                                  _StylistAvatarFallback(name: barber.name),
+                            ),
+                    ),
                   ),
-                ),
-                const SizedBox(width: 10),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        barber.name,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
-                          fontSize: AppFontSizes.body,
-                          fontWeight: FontWeight.w700,
-                          color: AppColorConstants.textPrimary,
+                  if (isSelected)
+                    Positioned(
+                      top: 0,
+                      right: 0,
+                      child: Container(
+                        width: 24,
+                        height: 24,
+                        decoration: BoxDecoration(
+                          color: AppColorConstants.primary,
+                          shape: BoxShape.circle,
+                          border: Border.all(
+                            color: AppColorConstants.cardSurface,
+                            width: 2,
+                          ),
+                        ),
+                        child: const Icon(
+                          Icons.check_rounded,
+                          size: 13.5,
+                          color: AppColorConstants.white,
                         ),
                       ),
-                      const SizedBox(height: 2),
-                      Row(
-                        children: [
-                          const Icon(
-                            Icons.star_rounded,
-                            size: 14,
-                            color: AppColorConstants.primary,
-                          ),
-                          const SizedBox(width: 3),
-                          Text(
-                            barber.rating.toStringAsFixed(1),
-                            style: const TextStyle(
-                              fontSize: AppFontSizes.subtitle,
-                              color: AppColorConstants.textSecondary,
-                              fontWeight: FontWeight.w500,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ],
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: 12),
-            Text(
-              'Available ${barber.availableSlot}',
-              style: TextStyle(
-                fontSize: AppFontSizes.subtitle,
-                fontWeight: isSelected ? FontWeight.w600 : FontWeight.w400,
-                color: isSelected
-                    ? AppColorConstants.verifiedGreen
-                    : AppColorConstants.textSecondary,
+                    ),
+                ],
               ),
-            ),
-          ],
+              const SizedBox(height: 8),
+              Text(
+                barber.name,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                textAlign: TextAlign.center,
+                style: const TextStyle(
+                  fontSize: AppFontSizes.body,
+                  fontWeight: FontWeight.w700,
+                  color: AppColorConstants.textPrimary,
+                ),
+              ),
+              const SizedBox(height: 3),
+              FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    const Icon(
+                      Icons.star_rounded,
+                      size: 14,
+                      color: AppColorConstants.accent,
+                    ),
+                    const SizedBox(width: 3),
+                    Text(
+                      '${barber.rating.toStringAsFixed(1)} (${barber.reviewCount} reviews)',
+                      style: const TextStyle(
+                        fontSize: AppFontSizes.caption,
+                        color: AppColorConstants.textSecondary,
+                        fontWeight: FontWeight.w500,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _StylistAvatarFallback extends StatelessWidget {
+  const _StylistAvatarFallback({required this.name});
+
+  final String name;
+
+  @override
+  Widget build(BuildContext context) {
+    final initial = name.trim().isEmpty ? '?' : name.trim()[0].toUpperCase();
+    return Container(
+      color: AppColorConstants.secondaryContainer,
+      alignment: Alignment.center,
+      child: Text(
+        initial,
+        style: const TextStyle(
+          fontSize: AppFontSizes.heading,
+          fontWeight: FontWeight.w700,
+          color: AppColorConstants.primary,
         ),
       ),
     );

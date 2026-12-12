@@ -29,7 +29,7 @@ class OwnerAccountHeader extends StatelessWidget {
           child: Text(
             account.initial,
             style: const TextStyle(
-              fontSize: AppFontSizes.titleSmall,
+              fontSize: AppFontSizes.heading,
               fontWeight: FontWeight.w700,
               color: AppColorConstants.white,
             ),
@@ -45,7 +45,7 @@ class OwnerAccountHeader extends StatelessWidget {
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: const TextStyle(
-                  fontSize: AppFontSizes.titleLarge,
+                  fontSize: AppFontSizes.heading,
                   fontWeight: FontWeight.w700,
                   color: AppColorConstants.textPrimary,
                 ),
@@ -56,7 +56,7 @@ class OwnerAccountHeader extends StatelessWidget {
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: const TextStyle(
-                  fontSize: AppFontSizes.subtitle,
+                  fontSize: AppFontSizes.caption,
                   color: AppColorConstants.textSecondary,
                 ),
               ),
@@ -78,7 +78,7 @@ class OwnerAccountHeader extends StatelessWidget {
               child: Text(
                 'Edit',
                 style: TextStyle(
-                  fontSize: AppFontSizes.label,
+                  fontSize: AppFontSizes.body,
                   fontWeight: FontWeight.w600,
                   color: AppColorConstants.textPrimary,
                 ),

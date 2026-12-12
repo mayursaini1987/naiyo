@@ -35,7 +35,7 @@ class OwnerWalletCard extends StatelessWidget {
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
-                    fontSize: AppFontSizes.subtitle,
+                    fontSize: AppFontSizes.caption,
                     color: AppColorConstants.textSecondary,
                     fontWeight: FontWeight.w500,
                   ),
@@ -63,7 +63,7 @@ class OwnerWalletCard extends StatelessWidget {
                     Text(
                       '${account.coinsBalance} Coins',
                       style: const TextStyle(
-                        fontSize: AppFontSizes.micro,
+                        fontSize: AppFontSizes.caption,
                         fontWeight: FontWeight.w700,
                         color: AppColorConstants.verifiedGreen,
                       ),
@@ -77,7 +77,7 @@ class OwnerWalletCard extends StatelessWidget {
           Text(
             account.formattedBalance,
             style: const TextStyle(
-              fontSize: AppFontSizes.displaySmall,
+              fontSize: AppFontSizes.heading,
               fontWeight: FontWeight.w700,
               color: AppColorConstants.textPrimary,
             ),
@@ -93,7 +93,7 @@ class OwnerWalletCard extends StatelessWidget {
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: const TextStyle(
-                    fontSize: AppFontSizes.subtitle,
+                    fontSize: AppFontSizes.caption,
                     color: AppColorConstants.textSecondary,
                   ),
                 ),
@@ -114,7 +114,7 @@ class OwnerWalletCard extends StatelessWidget {
                     borderRadius: BorderRadius.circular(20),
                   ),
                   textStyle: const TextStyle(
-                    fontSize: AppFontSizes.subtitle,
+                    fontSize: AppFontSizes.caption,
                     fontWeight: FontWeight.w600,
                   ),
                 ),

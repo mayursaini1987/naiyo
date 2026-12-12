@@ -128,7 +128,7 @@ class _MembershipHeroCard extends StatelessWidget {
                 child: Text(
                   overview.hasActivePlan ? 'Active Member' : 'Naiyo VIP',
                   style: TextStyle(
-                    fontSize: AppFontSizes.micro,
+                    fontSize: AppFontSizes.caption,
                     fontWeight: FontWeight.w700,
                     color: overview.hasActivePlan
                         ? AppColorConstants.verifiedGreen
@@ -159,7 +159,7 @@ class _MembershipHeroCard extends StatelessWidget {
           Text(
             overview.renewalDateLabel,
             style: const TextStyle(
-              fontSize: AppFontSizes.label,
+              fontSize: AppFontSizes.body,
               color: AppColorConstants.white70,
             ),
           ),
@@ -234,7 +234,7 @@ class _CycleTab extends StatelessWidget {
             label,
             textAlign: TextAlign.center,
             style: TextStyle(
-              fontSize: AppFontSizes.label,
+              fontSize: AppFontSizes.body,
               fontWeight: FontWeight.w600,
               color: selected
                   ? AppColorConstants.white
@@ -290,7 +290,7 @@ class _MembershipPlanCard extends StatelessWidget {
                 child: Text(
                   plan.name,
                   style: const TextStyle(
-                    fontSize: AppFontSizes.titleLarge,
+                    fontSize: AppFontSizes.heading,
                     fontWeight: FontWeight.w700,
                     color: AppColorConstants.textPrimary,
                   ),
@@ -309,7 +309,7 @@ class _MembershipPlanCard extends StatelessWidget {
                   child: const Text(
                     'Current Plan',
                     style: TextStyle(
-                      fontSize: AppFontSizes.micro,
+                      fontSize: AppFontSizes.caption,
                       fontWeight: FontWeight.w700,
                       color: AppColorConstants.verifiedGreen,
                     ),
@@ -328,7 +328,7 @@ class _MembershipPlanCard extends StatelessWidget {
                   child: Text(
                     plan.badge!,
                     style: const TextStyle(
-                      fontSize: AppFontSizes.micro,
+                      fontSize: AppFontSizes.caption,
                       fontWeight: FontWeight.w700,
                       color: AppColorConstants.primary,
                     ),
@@ -340,7 +340,7 @@ class _MembershipPlanCard extends StatelessWidget {
           Text(
             plan.tagline,
             style: const TextStyle(
-              fontSize: AppFontSizes.label,
+              fontSize: AppFontSizes.body,
               color: AppColorConstants.textSecondary,
             ),
           ),
@@ -352,7 +352,7 @@ class _MembershipPlanCard extends StatelessWidget {
               Text(
                 '\$${price.toStringAsFixed(2)}',
                 style: const TextStyle(
-                  fontSize: AppFontSizes.displaySmall,
+                  fontSize: AppFontSizes.heading,
                   fontWeight: FontWeight.w800,
                   color: AppColorConstants.textPrimary,
                 ),
@@ -361,7 +361,7 @@ class _MembershipPlanCard extends StatelessWidget {
               Text(
                 unit,
                 style: const TextStyle(
-                  fontSize: AppFontSizes.label,
+                  fontSize: AppFontSizes.body,
                   color: AppColorConstants.textSecondary,
                 ),
               ),

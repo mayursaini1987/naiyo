@@ -27,7 +27,7 @@ class SessionQrCard extends StatelessWidget {
             'Session End & Check-In QR',
             textAlign: TextAlign.center,
             style: TextStyle(
-              fontSize: AppFontSizes.titleLarge,
+              fontSize: AppFontSizes.heading,
               fontWeight: FontWeight.w700,
               color: AppColorConstants.textPrimary,
             ),
@@ -37,7 +37,7 @@ class SessionQrCard extends StatelessWidget {
             'Barber scans to start and close your timed session',
             textAlign: TextAlign.center,
             style: TextStyle(
-              fontSize: AppFontSizes.subtitle,
+              fontSize: AppFontSizes.caption,
               color: AppColorConstants.textSecondary,
               height: 1.35,
             ),
@@ -67,7 +67,7 @@ class SessionQrCard extends StatelessWidget {
           Text(
             'BOOKING ID: $bookingId',
             style: const TextStyle(
-              fontSize: AppFontSizes.micro,
+              fontSize: AppFontSizes.caption,
               fontWeight: FontWeight.w700,
               letterSpacing: 1.2,
               color: AppColorConstants.textPrimary,

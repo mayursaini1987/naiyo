@@ -39,7 +39,7 @@ class UpcomingBookingCard extends StatelessWidget {
                     Text(
                       booking.timeLabel,
                       style: const TextStyle(
-                        fontSize: AppFontSizes.subtitle,
+                        fontSize: AppFontSizes.caption,
                         color: AppColorConstants.textSecondary,
                       ),
                     ),
@@ -47,7 +47,7 @@ class UpcomingBookingCard extends StatelessWidget {
                     Text(
                       booking.customerName,
                       style: const TextStyle(
-                        fontSize: AppFontSizes.titleSmall,
+                        fontSize: AppFontSizes.body,
                         fontWeight: FontWeight.w700,
                         color: AppColorConstants.textPrimary,
                       ),
@@ -56,7 +56,7 @@ class UpcomingBookingCard extends StatelessWidget {
                     Text(
                       '${booking.serviceName} · ${booking.barberName}',
                       style: const TextStyle(
-                        fontSize: AppFontSizes.label,
+                        fontSize: AppFontSizes.body,
                         color: AppColorConstants.textSecondary,
                       ),
                     ),
@@ -67,7 +67,7 @@ class UpcomingBookingCard extends StatelessWidget {
               Text(
                 '\$${booking.price.toStringAsFixed(0)}',
                 style: const TextStyle(
-                  fontSize: AppFontSizes.titleSmall,
+                  fontSize: AppFontSizes.body,
                   fontWeight: FontWeight.w700,
                   color: AppColorConstants.textPrimary,
                 ),
@@ -85,7 +85,7 @@ class UpcomingBookingCard extends StatelessWidget {
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: const TextStyle(
-                    fontSize: AppFontSizes.subtitle,
+                    fontSize: AppFontSizes.caption,
                     fontWeight: FontWeight.w600,
                     color: AppColorConstants.verifiedGreen,
                   ),
@@ -128,7 +128,7 @@ class UpcomingBookingCard extends StatelessWidget {
                     borderRadius: BorderRadius.circular(20),
                   ),
                   textStyle: const TextStyle(
-                    fontSize: AppFontSizes.subtitle,
+                    fontSize: AppFontSizes.caption,
                     fontWeight: FontWeight.w600,
                   ),
                 ),

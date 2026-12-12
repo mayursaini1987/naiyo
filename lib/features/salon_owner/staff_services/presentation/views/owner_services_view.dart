@@ -63,7 +63,7 @@ class OwnerServicesView extends GetView<OwnerStaffServicesController> {
                           Text(
                             '${controller.activeServicesCount} Active Services',
                             style: const TextStyle(
-                              fontSize: AppFontSizes.bodyLarge,
+                              fontSize: AppFontSizes.body,
                               fontWeight: FontWeight.w700,
                               color: AppColorConstants.textPrimary,
                             ),
@@ -138,7 +138,7 @@ class OwnerServicesView extends GetView<OwnerStaffServicesController> {
                 Text(
                   existing == null ? 'Add Studio Service' : 'Edit Service',
                   style: const TextStyle(
-                    fontSize: AppFontSizes.titleLarge,
+                    fontSize: AppFontSizes.heading,
                     fontWeight: FontWeight.w700,
                     color: AppColorConstants.textPrimary,
                   ),
@@ -257,7 +257,7 @@ class _ServiceCatalogCard extends StatelessWidget {
                     Text(
                       service.name,
                       style: const TextStyle(
-                        fontSize: AppFontSizes.bodyLarge,
+                        fontSize: AppFontSizes.body,
                         fontWeight: FontWeight.w700,
                         color: AppColorConstants.textPrimary,
                       ),
@@ -266,7 +266,7 @@ class _ServiceCatalogCard extends StatelessWidget {
                     Text(
                       '${service.category} · ${service.durationMinutes} min · \$${service.price.toStringAsFixed(0)}',
                       style: const TextStyle(
-                        fontSize: AppFontSizes.subtitle,
+                        fontSize: AppFontSizes.caption,
                         fontWeight: FontWeight.w600,
                         color: AppColorConstants.primary,
                       ),

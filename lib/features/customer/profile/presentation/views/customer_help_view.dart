@@ -45,7 +45,7 @@ class CustomerHelpView extends StatelessWidget {
                   const Text(
                     'Need live help with a booking?',
                     style: TextStyle(
-                      fontSize: AppFontSizes.title,
+                      fontSize: AppFontSizes.heading,
                       fontWeight: FontWeight.w700,
                       color: AppColorConstants.textPrimary,
                     ),
@@ -89,7 +89,7 @@ class CustomerHelpView extends StatelessWidget {
             const Text(
               'Frequently Asked Questions',
               style: TextStyle(
-                fontSize: AppFontSizes.titleLarge,
+                fontSize: AppFontSizes.heading,
                 fontWeight: FontWeight.w700,
                 color: AppColorConstants.textPrimary,
               ),
@@ -109,7 +109,7 @@ class CustomerHelpView extends StatelessWidget {
                     Text(
                       item.$1,
                       style: const TextStyle(
-                        fontSize: AppFontSizes.bodyLarge,
+                        fontSize: AppFontSizes.body,
                         fontWeight: FontWeight.w700,
                         color: AppColorConstants.textPrimary,
                       ),

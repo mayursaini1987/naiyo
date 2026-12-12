@@ -125,7 +125,9 @@ class CustomerBookingController extends GetxController {
           selectedDate.value = loaded.dates.first;
         }
         if (loaded.timeSlots.isNotEmpty) {
-          selectedTimeSlot.value = loaded.timeSlots.first;
+          selectedTimeSlot.value = loaded.timeSlots.length > 1
+              ? loaded.timeSlots[1]
+              : loaded.timeSlots.first;
         }
         if (loaded.barbers.isNotEmpty) {
           selectedBarber.value = loaded.barbers.first;
@@ -194,7 +196,7 @@ class CustomerBookingController extends GetxController {
 
   double get totalUpfront => (subtotal - discountAmount).clamp(0.0, subtotal);
 
-  Future<void> confirmAndPay() async {
+  Future<bool> confirmAndPay({bool navigateOnSuccess = true}) async {
     final currentOptions = options.value;
     final service = selectedService.value;
     final date = selectedDate.value;
@@ -206,7 +208,7 @@ class CustomerBookingController extends GetxController {
         date == null ||
         timeSlot == null ||
         barber == null) {
-      return;
+      return false;
     }
 
     isSubmitting.value = true;
@@ -217,7 +219,7 @@ class CustomerBookingController extends GetxController {
       studioName: currentOptions.studioName,
       serviceId: service.id,
       serviceName: service.name,
-      dateLabel: '${date.topLabel}, ${date.dateLabel}',
+      dateLabel: date.ticketLabel,
       timeSlot: timeSlot,
       barberId: barber.id,
       barberName: barber.name,
@@ -225,14 +227,20 @@ class CustomerBookingController extends GetxController {
     );
 
     isSubmitting.value = false;
-    result.fold(
-      onFailure: (failure) => errorMessage.value = failure.message,
+    return result.fold(
+      onFailure: (failure) {
+        errorMessage.value = failure.message;
+        return false;
+      },
       onSuccess: (ticket) {
         confirmedTicket.value = ticket;
         if (Get.isRegistered<CustomerBookingsController>()) {
           Get.find<CustomerBookingsController>().loadBookings();
         }
-        Get.toNamed(AppRoutes.customerPaymentSuccess);
+        if (navigateOnSuccess) {
+          Get.toNamed<void>(AppRoutes.customerPaymentSuccess);
+        }
+        return true;
       },
     );
   }

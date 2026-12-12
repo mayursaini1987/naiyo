@@ -31,7 +31,7 @@ class ReferEarnCard extends StatelessWidget {
           Text(
             title,
             style: const TextStyle(
-              fontSize: AppFontSizes.title,
+              fontSize: AppFontSizes.heading,
               fontWeight: FontWeight.w700,
               color: AppColorConstants.textPrimary,
             ),
@@ -40,7 +40,7 @@ class ReferEarnCard extends StatelessWidget {
           Text(
             description,
             style: const TextStyle(
-              fontSize: AppFontSizes.subtitle,
+              fontSize: AppFontSizes.caption,
               height: 1.4,
               color: AppColorConstants.textSecondary,
             ),
@@ -60,7 +60,7 @@ class ReferEarnCard extends StatelessWidget {
                     referralCode,
                     overflow: TextOverflow.ellipsis,
                     style: const TextStyle(
-                      fontSize: AppFontSizes.label,
+                      fontSize: AppFontSizes.body,
                       fontWeight: FontWeight.w700,
                       letterSpacing: 0.6,
                       color: AppColorConstants.textPrimary,
@@ -83,7 +83,7 @@ class ReferEarnCard extends StatelessWidget {
                   child: const Text(
                     'Share Link',
                     style: TextStyle(
-                      fontSize: AppFontSizes.subtitle,
+                      fontSize: AppFontSizes.caption,
                       fontWeight: FontWeight.w600,
                     ),
                   ),

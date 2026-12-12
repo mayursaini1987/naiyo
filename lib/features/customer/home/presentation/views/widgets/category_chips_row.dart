@@ -42,7 +42,7 @@ class CategoryChipsRow extends StatelessWidget {
               child: Text(
                 category.label,
                 style: TextStyle(
-                  fontSize: AppFontSizes.subtitle,
+                  fontSize: AppFontSizes.caption,
                   fontWeight: FontWeight.w600,
                   color: isSelected ? AppColorConstants.white : AppColorConstants.textPrimary,
                 ),

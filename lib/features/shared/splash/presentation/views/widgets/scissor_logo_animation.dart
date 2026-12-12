@@ -60,7 +60,7 @@ class _ScissorLogoAnimationState extends State<ScissorLogoAnimation>
                         child: const Text(
                           'N',
                           style: TextStyle(
-                            fontSize: AppFontSizes.displayLarge,
+                            fontSize: AppFontSizes.heading,
                             fontWeight: FontWeight.w900,
                             letterSpacing: 6,
                             color: AppColorConstants.accent,
@@ -71,7 +71,7 @@ class _ScissorLogoAnimationState extends State<ScissorLogoAnimation>
                     const Text(
                       'AIYO',
                       style: TextStyle(
-                        fontSize: AppFontSizes.displayLarge,
+                        fontSize: AppFontSizes.heading,
                         fontWeight: FontWeight.w900,
                         letterSpacing: 6,
                         color: AppColorConstants.white,
@@ -121,7 +121,7 @@ class _ScissorLogoAnimationState extends State<ScissorLogoAnimation>
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(
                       color: AppColorConstants.white70,
-                      fontSize: AppFontSizes.label,
+                      fontSize: AppFontSizes.body,
                       letterSpacing: 0.6,
                     ),
                   ),

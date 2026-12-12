@@ -82,7 +82,7 @@ void main() {
     final landingHeadline = tester.widget<Text>(
       find.textContaining('Ultimate Salon'),
     );
-    expect(landingHeadline.textSpan?.style?.fontSize, AppFontSizes.pageTitle);
+    expect(landingHeadline.textSpan?.style?.fontSize, AppFontSizes.heading);
 
     final landingSubtitle = tester.widget<Text>(
       find.text(
@@ -98,7 +98,7 @@ void main() {
     await tester.pumpAndSettle();
 
     final signUpTitle = tester.widget<Text>(find.text('Create Account'));
-    expect(signUpTitle.style?.fontSize, AppFontSizes.pageTitle);
+    expect(signUpTitle.style?.fontSize, AppFontSizes.heading);
 
     final signUpSubtitle = tester.widget<Text>(
       find.text('Fill your information below or register\nwith your social account.'),
@@ -117,7 +117,7 @@ void main() {
     final loginTitle = tester.widget<Text>(
       find.text('Sign In').first,
     );
-    expect(loginTitle.style?.fontSize, AppFontSizes.pageTitle);
+    expect(loginTitle.style?.fontSize, AppFontSizes.heading);
 
     final loginSubtitle = tester.widget<Text>(
       find.text("Hi! Welcome back, you've been missed"),
@@ -130,11 +130,9 @@ void main() {
     expect(loginInput.style.fontSize, AppFontSizes.body);
 
     expect(AppTheme.light.textTheme.bodyLarge?.fontSize, AppFontSizes.body);
-    expect(AppTheme.light.appBarTheme.titleTextStyle?.fontSize, AppFontSizes.title);
-    expect(AppFontSizes.micro, 12.0);
-    expect(AppFontSizes.subtitle, 12.0);
-    expect(AppFontSizes.label, 14.0);
-    expect(AppFontSizes.bodyLarge, 16.0);
-    expect(AppFontSizes.titleSmall, 16.0);
+    expect(AppTheme.light.appBarTheme.titleTextStyle?.fontSize, AppFontSizes.heading);
+    expect(AppFontSizes.caption, 12.0);
+    expect(AppFontSizes.body, 14.0);
+    expect(AppFontSizes.heading, 18.0);
   });
 }

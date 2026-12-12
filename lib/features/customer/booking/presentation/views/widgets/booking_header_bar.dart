@@ -2,7 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:naiyo/core/constants/app_color_constants.dart';
 import 'package:naiyo/core/constants/app_font_sizes.dart';
 
-/// Top header bar for the booking screen with back button, studio title, and Verified badge.
+/// Top header bar for the Book Appointment screen with circular back button,
+/// centered title, and subtle studio verification indicator.
 class BookingHeaderBar extends StatelessWidget {
   const BookingHeaderBar({
     super.key,
@@ -17,95 +18,84 @@ class BookingHeaderBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Padding(
-          padding: const EdgeInsets.fromLTRB(18, 8, 18, 12),
-          child: Row(
-            children: [
-              Material(
-                color: AppColorConstants.cardSurface,
-                shape: const CircleBorder(
-                  side: BorderSide(color: AppColorConstants.border),
-                ),
-                child: InkWell(
-                  customBorder: const CircleBorder(),
-                  onTap: onBack,
-                  child: const SizedBox(
-                    width: 40,
-                    height: 40,
-                    child: Icon(
-                      Icons.arrow_back_rounded,
-                      size: 20,
-                      color: AppColorConstants.textPrimary,
-                    ),
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(18, 10, 18, 8),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.center,
+        children: [
+          Semantics(
+            label: 'Back',
+            button: true,
+            child: Material(
+              color: AppColorConstants.cardSurface,
+              shape: const CircleBorder(
+                side: BorderSide(color: AppColorConstants.border),
+              ),
+              child: InkWell(
+                customBorder: const CircleBorder(),
+                onTap: onBack,
+                child: const SizedBox(
+                  width: 40,
+                  height: 40,
+                  child: Icon(
+                    Icons.arrow_back_rounded,
+                    size: 20,
+                    color: AppColorConstants.textPrimary,
                   ),
                 ),
               ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
+            ),
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                const Text(
+                  'Book Appointment',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                    fontSize: AppFontSizes.heading,
+                    fontWeight: FontWeight.w700,
+                    color: AppColorConstants.textPrimary,
+                    letterSpacing: -0.2,
+                  ),
+                ),
+                const SizedBox(height: 2),
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  mainAxisSize: MainAxisSize.min,
                   children: [
-                    Text(
-                      studioName,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
-                        fontSize: AppFontSizes.title,
-                        fontWeight: FontWeight.w700,
-                        color: AppColorConstants.textPrimary,
+                    Flexible(
+                      child: Text(
+                        studioName,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(
+                          fontSize: AppFontSizes.caption,
+                          fontWeight: FontWeight.w500,
+                          color: AppColorConstants.textSecondary,
+                        ),
                       ),
                     ),
-                    const SizedBox(height: 1),
-                    const Text(
-                      'Transparent Service & Slot',
-                      style: TextStyle(
-                        fontSize: AppFontSizes.subtitle,
-                        color: AppColorConstants.textSecondary,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              if (isVerified) ...[
-                const SizedBox(width: 8),
-                Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 10,
-                    vertical: 5,
-                  ),
-                  decoration: BoxDecoration(
-                    color: AppColorConstants.verifiedBg,
-                    borderRadius: BorderRadius.circular(16),
-                  ),
-                  child: const Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Icon(
-                        Icons.check_circle_outline_rounded,
+                    if (isVerified) ...[
+                      const SizedBox(width: 4),
+                      const Icon(
+                        Icons.verified_rounded,
                         size: 13.5,
                         color: AppColorConstants.verifiedGreen,
                       ),
-                      SizedBox(width: 4),
-                      Text(
-                        'Verified',
-                        style: TextStyle(
-                          fontSize: AppFontSizes.micro,
-                          fontWeight: FontWeight.w600,
-                          color: AppColorConstants.verifiedGreen,
-                        ),
-                      ),
                     ],
-                  ),
+                  ],
                 ),
               ],
-            ],
+            ),
           ),
-        ),
-        const Divider(height: 1, color: AppColorConstants.border),
-      ],
+          const SizedBox(width: 52),
+        ],
+      ),
     );
   }
 }

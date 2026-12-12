@@ -52,7 +52,7 @@ class LiveTimerCard extends StatelessWidget {
           Text(
             formattedTime,
             style: const TextStyle(
-              fontSize: AppFontSizes.displayMedium,
+              fontSize: AppFontSizes.heading,
               fontWeight: FontWeight.w800,
               letterSpacing: 1.5,
               color: AppColorConstants.textPrimary,
@@ -64,7 +64,7 @@ class LiveTimerCard extends StatelessWidget {
             '${session.serviceName} · ${session.chairLabel}',
             textAlign: TextAlign.center,
             style: const TextStyle(
-              fontSize: AppFontSizes.label,
+              fontSize: AppFontSizes.body,
               color: AppColorConstants.textSecondary,
             ),
           ),
@@ -122,7 +122,7 @@ class LiveTimerCard extends StatelessWidget {
               Text(
                 'Paid \$${session.paidAmount.toStringAsFixed(0)}',
                 style: const TextStyle(
-                  fontSize: AppFontSizes.label,
+                  fontSize: AppFontSizes.body,
                   fontWeight: FontWeight.w700,
                   color: AppColorConstants.verifiedGreen,
                 ),

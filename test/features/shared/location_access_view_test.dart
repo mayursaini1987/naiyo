@@ -66,7 +66,7 @@ void main() {
     expect(find.text('Enter Location Manually'), findsOneWidget);
 
     final titleWidget = tester.widget<Text>(find.text('What is Your Location?'));
-    expect(titleWidget.style?.fontSize, AppFontSizes.pageTitle);
+    expect(titleWidget.style?.fontSize, AppFontSizes.heading);
   });
 
   testWidgets('Allow Location Access navigates to Customer Home when granted',

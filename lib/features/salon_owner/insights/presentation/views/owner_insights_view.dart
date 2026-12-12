@@ -47,7 +47,7 @@ class OwnerInsightsView extends GetView<OwnerInsightsController> {
                         Text(
                           'Studio Insights',
                           style: TextStyle(
-                            fontSize: AppFontSizes.pageTitle,
+                            fontSize: AppFontSizes.heading,
                             fontWeight: FontWeight.w700,
                             color: AppColorConstants.textPrimary,
                           ),
@@ -56,7 +56,7 @@ class OwnerInsightsView extends GetView<OwnerInsightsController> {
                         Text(
                           'Performance & local ranking',
                           style: TextStyle(
-                            fontSize: AppFontSizes.subtitle,
+                            fontSize: AppFontSizes.caption,
                             color: AppColorConstants.textSecondary,
                           ),
                         ),
@@ -85,7 +85,7 @@ class OwnerInsightsView extends GetView<OwnerInsightsController> {
                         Text(
                           insights.rankingBadge,
                           style: const TextStyle(
-                            fontSize: AppFontSizes.micro,
+                            fontSize: AppFontSizes.caption,
                             fontWeight: FontWeight.w700,
                             color: AppColorConstants.verifiedGreen,
                           ),

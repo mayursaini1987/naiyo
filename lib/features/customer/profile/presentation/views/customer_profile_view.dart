@@ -40,7 +40,7 @@ class CustomerProfileView extends GetView<CustomerProfileController> {
               const Text(
                 'Profile & Settings',
                 style: TextStyle(
-                  fontSize: AppFontSizes.pageTitle,
+                  fontSize: AppFontSizes.heading,
                   fontWeight: FontWeight.w700,
                   color: AppColorConstants.textPrimary,
                 ),
@@ -173,7 +173,7 @@ class CustomerProfileView extends GetView<CustomerProfileController> {
               const Text(
                 'Default Payment Method',
                 style: TextStyle(
-                  fontSize: AppFontSizes.titleLarge,
+                  fontSize: AppFontSizes.heading,
                   fontWeight: FontWeight.w700,
                   color: AppColorConstants.textPrimary,
                 ),
@@ -194,7 +194,7 @@ class CustomerProfileView extends GetView<CustomerProfileController> {
                   title: Text(
                     option,
                     style: const TextStyle(
-                      fontSize: AppFontSizes.bodyLarge,
+                      fontSize: AppFontSizes.body,
                       fontWeight: FontWeight.w600,
                     ),
                   ),
@@ -251,7 +251,7 @@ class _ProfileHeaderCard extends StatelessWidget {
                 Text(
                   profile.name,
                   style: const TextStyle(
-                    fontSize: AppFontSizes.title,
+                    fontSize: AppFontSizes.heading,
                     fontWeight: FontWeight.w700,
                     color: AppColorConstants.textPrimary,
                   ),
@@ -262,7 +262,7 @@ class _ProfileHeaderCard extends StatelessWidget {
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: const TextStyle(
-                    fontSize: AppFontSizes.subtitle,
+                    fontSize: AppFontSizes.caption,
                     color: AppColorConstants.textSecondary,
                   ),
                 ),
@@ -330,7 +330,7 @@ class _ProfileActionCard extends StatelessWidget {
                     Text(
                       title,
                       style: const TextStyle(
-                        fontSize: AppFontSizes.bodyLarge,
+                        fontSize: AppFontSizes.body,
                         fontWeight: FontWeight.w700,
                         color: AppColorConstants.textPrimary,
                       ),
@@ -339,7 +339,7 @@ class _ProfileActionCard extends StatelessWidget {
                     Text(
                       subtitle,
                       style: const TextStyle(
-                        fontSize: AppFontSizes.subtitle,
+                        fontSize: AppFontSizes.caption,
                         color: AppColorConstants.textSecondary,
                       ),
                     ),
@@ -420,7 +420,7 @@ class _EditCustomerProfileSheetState extends State<_EditCustomerProfileSheet> {
               const Text(
                 'Edit Profile',
                 style: TextStyle(
-                  fontSize: AppFontSizes.titleLarge,
+                  fontSize: AppFontSizes.heading,
                   fontWeight: FontWeight.w700,
                   color: AppColorConstants.textPrimary,
                 ),

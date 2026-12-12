@@ -76,7 +76,7 @@ class OwnerDashboardView extends GetView<OwnerDashboardController> {
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: TextStyle(
-                          fontSize: AppFontSizes.titleLarge,
+                          fontSize: AppFontSizes.heading,
                           fontWeight: FontWeight.w700,
                           color: AppColorConstants.textPrimary,
                         ),
@@ -86,7 +86,7 @@ class OwnerDashboardView extends GetView<OwnerDashboardController> {
                     Text(
                       '${dashboard.onFloorCount} of ${dashboard.staff.length} on floor',
                       style: const TextStyle(
-                        fontSize: AppFontSizes.subtitle,
+                        fontSize: AppFontSizes.caption,
                         color: AppColorConstants.textSecondary,
                       ),
                     ),
@@ -102,7 +102,7 @@ class OwnerDashboardView extends GetView<OwnerDashboardController> {
                 const Text(
                   'Studio Controls',
                   style: TextStyle(
-                    fontSize: AppFontSizes.titleLarge,
+                    fontSize: AppFontSizes.heading,
                     fontWeight: FontWeight.w700,
                     color: AppColorConstants.textPrimary,
                   ),

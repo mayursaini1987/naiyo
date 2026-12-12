@@ -67,7 +67,7 @@ class UserDetailsView extends GetView<AuthController> {
                   Text(
                     controller.errorMessage.value!,
                     style: const TextStyle(
-                      fontSize: AppFontSizes.label,
+                      fontSize: AppFontSizes.body,
                       color: AppColorConstants.error,
                     ),
                   ),

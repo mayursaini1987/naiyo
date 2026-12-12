@@ -23,7 +23,7 @@ class PermissionsView extends GetView<AuthController> {
                 const Text(
                   'Stay updated & discover nearby salons',
                   style: TextStyle(
-                    fontSize: AppFontSizes.pageTitle,
+                    fontSize: AppFontSizes.heading,
                     fontWeight: FontWeight.w700,
                     color: AppColorConstants.textPrimary,
                   ),
@@ -107,14 +107,14 @@ class _PermissionCard extends StatelessWidget {
                   title,
                   style: const TextStyle(
                     fontWeight: FontWeight.w700,
-                    fontSize: AppFontSizes.bodyLarge,
+                    fontSize: AppFontSizes.body,
                   ),
                 ),
                 const SizedBox(height: 4),
                 Text(
                   subtitle,
                   style: const TextStyle(
-                    fontSize: AppFontSizes.label,
+                    fontSize: AppFontSizes.body,
                     color: AppColorConstants.textSecondary,
                   ),
                 ),

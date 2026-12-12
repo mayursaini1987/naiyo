@@ -160,7 +160,7 @@ class _CategoryTabsRow extends StatelessWidget {
                       child: Text(
                         category.label,
                         style: TextStyle(
-                          fontSize: AppFontSizes.subtitle,
+                          fontSize: AppFontSizes.caption,
                           fontWeight:
                               isSelected ? FontWeight.w600 : FontWeight.w500,
                           color: isSelected
@@ -260,7 +260,7 @@ class _TreatmentBannerCard extends StatelessWidget {
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
                       style: TextStyle(
-                        fontSize: AppFontSizes.label,
+                        fontSize: AppFontSizes.body,
                         fontWeight: FontWeight.w400,
                         height: 1.32,
                         color: AppColorConstants.white.withValues(alpha: 0.92),
@@ -287,7 +287,7 @@ class _TreatmentBannerCard extends StatelessWidget {
                         child: Text(
                           'Book Now',
                           style: TextStyle(
-                            fontSize: AppFontSizes.label,
+                            fontSize: AppFontSizes.body,
                             fontWeight: FontWeight.w700,
                             color: AppColorConstants.espresso,
                           ),

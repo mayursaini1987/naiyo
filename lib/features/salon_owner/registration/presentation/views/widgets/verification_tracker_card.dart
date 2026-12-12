@@ -66,7 +66,7 @@ class _TrackerRow extends StatelessWidget {
                 Text(
                   '${step.stepNumber}. ${step.title}',
                   style: const TextStyle(
-                    fontSize: AppFontSizes.bodyLarge,
+                    fontSize: AppFontSizes.body,
                     fontWeight: FontWeight.w700,
                     color: AppColorConstants.textPrimary,
                   ),
@@ -75,7 +75,7 @@ class _TrackerRow extends StatelessWidget {
                 Text(
                   step.subtitle,
                   style: const TextStyle(
-                    fontSize: AppFontSizes.subtitle,
+                    fontSize: AppFontSizes.caption,
                     height: 1.35,
                     color: AppColorConstants.textSecondary,
                   ),

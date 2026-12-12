@@ -50,7 +50,7 @@ class SpinWheelCard extends StatelessWidget {
             'Spin & Win Grooming Perks',
             textAlign: TextAlign.center,
             style: TextStyle(
-              fontSize: AppFontSizes.titleLarge,
+              fontSize: AppFontSizes.heading,
               fontWeight: FontWeight.w700,
               color: AppColorConstants.textPrimary,
             ),
@@ -101,7 +101,7 @@ class SpinWheelCard extends StatelessWidget {
             Text(
               'Won: $lastPrizeLabel',
               style: const TextStyle(
-                fontSize: AppFontSizes.label,
+                fontSize: AppFontSizes.body,
                 fontWeight: FontWeight.w700,
                 color: AppColorConstants.verifiedGreen,
               ),

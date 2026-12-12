@@ -108,7 +108,7 @@ class CustomerRewardsView extends GetView<CustomerRewardsController> {
                               Text(
                                 'View live timer, QR check-in & review bonus',
                                 style: TextStyle(
-                                  fontSize: AppFontSizes.subtitle,
+                                  fontSize: AppFontSizes.caption,
                                   color: AppColorConstants.textSecondary,
                                 ),
                               ),

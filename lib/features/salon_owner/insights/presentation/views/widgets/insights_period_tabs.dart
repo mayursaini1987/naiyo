@@ -41,7 +41,7 @@ class InsightsPeriodTabs extends StatelessWidget {
                 child: Text(
                   period.label,
                   style: TextStyle(
-                    fontSize: AppFontSizes.label,
+                    fontSize: AppFontSizes.body,
                     fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
                     color: isSelected ? AppColorConstants.white : AppColorConstants.textSecondary,
                   ),

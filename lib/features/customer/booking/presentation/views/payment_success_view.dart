@@ -78,7 +78,7 @@ class _PaymentSuccessViewState extends State<PaymentSuccessView>
                           'Payment Successful!',
                           textAlign: TextAlign.center,
                           style: TextStyle(
-                            fontSize: AppFontSizes.headingLarge,
+                            fontSize: AppFontSizes.heading,
                             fontWeight: FontWeight.w700,
                             color: AppColorConstants.textPrimary,
                           ),
@@ -94,7 +94,7 @@ class _PaymentSuccessViewState extends State<PaymentSuccessView>
                           'Your Booking has been successfully done',
                           textAlign: TextAlign.center,
                           style: TextStyle(
-                            fontSize: AppFontSizes.label,
+                            fontSize: AppFontSizes.body,
                             color: AppColorConstants.textSecondary,
                             height: 1.4,
                           ),
@@ -129,7 +129,7 @@ class _PaymentSuccessViewState extends State<PaymentSuccessView>
                       child: const Text(
                         'View E-Receipt',
                         style: TextStyle(
-                          fontSize: AppFontSizes.button,
+                          fontSize: AppFontSizes.body,
                           fontWeight: FontWeight.w600,
                         ),
                       ),
@@ -149,7 +149,7 @@ class _PaymentSuccessViewState extends State<PaymentSuccessView>
                         child: const Text(
                           'Back to home',
                           style: TextStyle(
-                            fontSize: AppFontSizes.button,
+                            fontSize: AppFontSizes.body,
                             fontWeight: FontWeight.w600,
                           ),
                         ),

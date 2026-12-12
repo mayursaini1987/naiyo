@@ -16,27 +16,27 @@ abstract final class AppTheme {
 
     final textTheme = ThemeData.light().textTheme.copyWith(
       displayLarge: const TextStyle(
-        fontSize: AppFontSizes.displayLarge,
+        fontSize: AppFontSizes.heading,
         fontWeight: FontWeight.w900,
         color: AppColorConstants.textPrimary,
       ),
       displayMedium: const TextStyle(
-        fontSize: AppFontSizes.displayMedium,
+        fontSize: AppFontSizes.heading,
         fontWeight: FontWeight.w700,
         color: AppColorConstants.textPrimary,
       ),
       displaySmall: const TextStyle(
-        fontSize: AppFontSizes.displaySmall,
+        fontSize: AppFontSizes.heading,
         fontWeight: FontWeight.w600,
         color: AppColorConstants.textPrimary,
       ),
       headlineLarge: const TextStyle(
-        fontSize: AppFontSizes.pageTitle,
+        fontSize: AppFontSizes.heading,
         fontWeight: FontWeight.w700,
         color: AppColorConstants.textPrimary,
       ),
       headlineMedium: const TextStyle(
-        fontSize: AppFontSizes.headingLarge,
+        fontSize: AppFontSizes.heading,
         fontWeight: FontWeight.w700,
         color: AppColorConstants.textPrimary,
       ),
@@ -46,17 +46,17 @@ abstract final class AppTheme {
         color: AppColorConstants.textPrimary,
       ),
       titleLarge: const TextStyle(
-        fontSize: AppFontSizes.titleLarge,
+        fontSize: AppFontSizes.heading,
         fontWeight: FontWeight.w700,
         color: AppColorConstants.textPrimary,
       ),
       titleMedium: const TextStyle(
-        fontSize: AppFontSizes.title,
+        fontSize: AppFontSizes.heading,
         fontWeight: FontWeight.w600,
         color: AppColorConstants.textPrimary,
       ),
       titleSmall: const TextStyle(
-        fontSize: AppFontSizes.titleSmall,
+        fontSize: AppFontSizes.body,
         fontWeight: FontWeight.w600,
         color: AppColorConstants.textPrimary,
       ),
@@ -69,15 +69,15 @@ abstract final class AppTheme {
         color: AppColorConstants.textPrimary,
       ),
       bodySmall: const TextStyle(
-        fontSize: AppFontSizes.subtitle,
+        fontSize: AppFontSizes.caption,
         color: AppColorConstants.textSecondary,
       ),
       labelLarge: const TextStyle(
-        fontSize: AppFontSizes.button,
+        fontSize: AppFontSizes.body,
         fontWeight: FontWeight.w600,
       ),
       labelMedium: const TextStyle(
-        fontSize: AppFontSizes.label,
+        fontSize: AppFontSizes.body,
         fontWeight: FontWeight.w500,
       ),
       labelSmall: const TextStyle(
@@ -85,10 +85,16 @@ abstract final class AppTheme {
       ),
     );
 
+    final primaryTextTheme = textTheme.apply(
+      bodyColor: AppColorConstants.white,
+      displayColor: AppColorConstants.white,
+    );
+
     return ThemeData(
       useMaterial3: true,
       colorScheme: colorScheme,
       textTheme: textTheme,
+      primaryTextTheme: primaryTextTheme,
       scaffoldBackgroundColor: AppColorConstants.surface,
       cardTheme: const CardThemeData(color: AppColorConstants.cardSurface),
       appBarTheme: const AppBarTheme(
@@ -97,8 +103,12 @@ abstract final class AppTheme {
         elevation: 0,
         centerTitle: true,
         titleTextStyle: TextStyle(
-          fontSize: AppFontSizes.title,
+          fontSize: AppFontSizes.heading,
           fontWeight: FontWeight.w700,
+          color: AppColorConstants.textPrimary,
+        ),
+        toolbarTextStyle: TextStyle(
+          fontSize: AppFontSizes.body,
           color: AppColorConstants.textPrimary,
         ),
       ),
@@ -114,8 +124,24 @@ abstract final class AppTheme {
           color: AppColorConstants.textSecondary,
         ),
         floatingLabelStyle: const TextStyle(
-          fontSize: AppFontSizes.label,
+          fontSize: AppFontSizes.body,
           color: AppColorConstants.primary,
+        ),
+        helperStyle: const TextStyle(
+          fontSize: AppFontSizes.caption,
+          color: AppColorConstants.textSecondary,
+        ),
+        prefixStyle: const TextStyle(
+          fontSize: AppFontSizes.body,
+          color: AppColorConstants.textPrimary,
+        ),
+        suffixStyle: const TextStyle(
+          fontSize: AppFontSizes.body,
+          color: AppColorConstants.textSecondary,
+        ),
+        counterStyle: const TextStyle(
+          fontSize: AppFontSizes.caption,
+          color: AppColorConstants.textSecondary,
         ),
         errorStyle: const TextStyle(
           fontSize: AppFontSizes.caption,
@@ -150,7 +176,15 @@ abstract final class AppTheme {
             borderRadius: BorderRadius.circular(14),
           ),
           textStyle: const TextStyle(
-            fontSize: AppFontSizes.button,
+            fontSize: AppFontSizes.body,
+            fontWeight: FontWeight.w600,
+          ),
+        ),
+      ),
+      filledButtonTheme: FilledButtonThemeData(
+        style: FilledButton.styleFrom(
+          textStyle: const TextStyle(
+            fontSize: AppFontSizes.body,
             fontWeight: FontWeight.w600,
           ),
         ),
@@ -158,7 +192,7 @@ abstract final class AppTheme {
       outlinedButtonTheme: OutlinedButtonThemeData(
         style: OutlinedButton.styleFrom(
           textStyle: const TextStyle(
-            fontSize: AppFontSizes.button,
+            fontSize: AppFontSizes.body,
             fontWeight: FontWeight.w600,
           ),
         ),
@@ -175,6 +209,80 @@ abstract final class AppTheme {
         contentTextStyle: TextStyle(
           fontSize: AppFontSizes.body,
           color: AppColorConstants.white,
+        ),
+      ),
+      dialogTheme: const DialogThemeData(
+        titleTextStyle: TextStyle(
+          fontSize: AppFontSizes.heading,
+          fontWeight: FontWeight.w700,
+          color: AppColorConstants.textPrimary,
+        ),
+        contentTextStyle: TextStyle(
+          fontSize: AppFontSizes.body,
+          color: AppColorConstants.textSecondary,
+        ),
+      ),
+      bottomNavigationBarTheme: const BottomNavigationBarThemeData(
+        selectedLabelStyle: TextStyle(
+          fontSize: AppFontSizes.caption,
+          fontWeight: FontWeight.w700,
+        ),
+        unselectedLabelStyle: TextStyle(
+          fontSize: AppFontSizes.caption,
+          fontWeight: FontWeight.w500,
+        ),
+      ),
+      tabBarTheme: const TabBarThemeData(
+        labelStyle: TextStyle(
+          fontSize: AppFontSizes.body,
+          fontWeight: FontWeight.w600,
+        ),
+        unselectedLabelStyle: TextStyle(
+          fontSize: AppFontSizes.body,
+          fontWeight: FontWeight.w500,
+        ),
+      ),
+      chipTheme: const ChipThemeData(
+        labelStyle: TextStyle(
+          fontSize: AppFontSizes.body,
+          color: AppColorConstants.textPrimary,
+        ),
+        secondaryLabelStyle: TextStyle(
+          fontSize: AppFontSizes.body,
+          color: AppColorConstants.primary,
+        ),
+      ),
+      listTileTheme: const ListTileThemeData(
+        titleTextStyle: TextStyle(
+          fontSize: AppFontSizes.body,
+          fontWeight: FontWeight.w600,
+          color: AppColorConstants.textPrimary,
+        ),
+        subtitleTextStyle: TextStyle(
+          fontSize: AppFontSizes.caption,
+          color: AppColorConstants.textSecondary,
+        ),
+        leadingAndTrailingTextStyle: TextStyle(
+          fontSize: AppFontSizes.caption,
+          color: AppColorConstants.textSecondary,
+        ),
+      ),
+      tooltipTheme: const TooltipThemeData(
+        textStyle: TextStyle(
+          fontSize: AppFontSizes.caption,
+          color: AppColorConstants.white,
+        ),
+      ),
+      popupMenuTheme: const PopupMenuThemeData(
+        textStyle: TextStyle(
+          fontSize: AppFontSizes.body,
+          color: AppColorConstants.textPrimary,
+        ),
+      ),
+      dropdownMenuTheme: const DropdownMenuThemeData(
+        textStyle: TextStyle(
+          fontSize: AppFontSizes.body,
+          color: AppColorConstants.textPrimary,
         ),
       ),
     );

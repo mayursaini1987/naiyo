@@ -90,7 +90,7 @@ class _MenuRow extends StatelessWidget {
                   Text(
                     title,
                     style: const TextStyle(
-                      fontSize: AppFontSizes.bodyLarge,
+                      fontSize: AppFontSizes.body,
                       fontWeight: FontWeight.w700,
                       color: AppColorConstants.textPrimary,
                     ),
@@ -99,7 +99,7 @@ class _MenuRow extends StatelessWidget {
                   Text(
                     subtitle,
                     style: const TextStyle(
-                      fontSize: AppFontSizes.subtitle,
+                      fontSize: AppFontSizes.caption,
                       color: AppColorConstants.textSecondary,
                     ),
                   ),

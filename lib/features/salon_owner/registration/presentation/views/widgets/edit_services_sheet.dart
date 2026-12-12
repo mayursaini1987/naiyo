@@ -39,7 +39,7 @@ class _EditServicesSheetState extends State<EditServicesSheet> {
             const Text(
               'Select Studio Services',
               style: TextStyle(
-                fontSize: AppFontSizes.titleLarge,
+                fontSize: AppFontSizes.heading,
                 fontWeight: FontWeight.w700,
                 color: AppColorConstants.textPrimary,
               ),

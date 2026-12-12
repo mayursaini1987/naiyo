@@ -77,7 +77,7 @@ class FeaturedOfferCard extends StatelessWidget {
                       Text(
                         badgeLabel,
                         style: const TextStyle(
-                          fontSize: AppFontSizes.micro,
+                          fontSize: AppFontSizes.caption,
                           fontWeight: FontWeight.w600,
                           color: AppColorConstants.white,
                         ),
@@ -97,7 +97,7 @@ class FeaturedOfferCard extends StatelessWidget {
                 Text(
                   offer.eyebrow,
                   style: const TextStyle(
-                    fontSize: AppFontSizes.subtitle,
+                    fontSize: AppFontSizes.caption,
                     fontWeight: FontWeight.w600,
                     color: AppColorConstants.verifiedGreen,
                   ),
@@ -147,7 +147,7 @@ class FeaturedOfferCard extends StatelessWidget {
                 Text(
                   offer.subtitle,
                   style: const TextStyle(
-                    fontSize: AppFontSizes.label,
+                    fontSize: AppFontSizes.body,
                     height: 1.35,
                     color: AppColorConstants.textSecondary,
                   ),

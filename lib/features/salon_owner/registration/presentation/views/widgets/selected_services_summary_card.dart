@@ -32,7 +32,7 @@ class SelectedServicesSummaryCard extends StatelessWidget {
                 Text(
                   'Selected Services ($count)',
                   style: const TextStyle(
-                    fontSize: AppFontSizes.bodyLarge,
+                    fontSize: AppFontSizes.body,
                     fontWeight: FontWeight.w700,
                     color: AppColorConstants.textPrimary,
                   ),
@@ -41,7 +41,7 @@ class SelectedServicesSummaryCard extends StatelessWidget {
                 Text(
                   previewText,
                   style: const TextStyle(
-                    fontSize: AppFontSizes.subtitle,
+                    fontSize: AppFontSizes.caption,
                     height: 1.35,
                     color: AppColorConstants.textSecondary,
                   ),
@@ -62,7 +62,7 @@ class SelectedServicesSummaryCard extends StatelessWidget {
                 borderRadius: BorderRadius.circular(20),
               ),
               textStyle: const TextStyle(
-                fontSize: AppFontSizes.label,
+                fontSize: AppFontSizes.body,
                 fontWeight: FontWeight.w600,
               ),
             ),

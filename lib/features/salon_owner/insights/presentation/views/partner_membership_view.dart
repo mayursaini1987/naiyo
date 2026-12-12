@@ -79,7 +79,7 @@ class _PartnerMembershipViewState extends State<PartnerMembershipView> {
                           ? 'Top 5% SoHo Studio'
                           : 'Active Partner Plan',
                       style: const TextStyle(
-                        fontSize: AppFontSizes.micro,
+                        fontSize: AppFontSizes.caption,
                         fontWeight: FontWeight.w700,
                         color: AppColorConstants.espresso,
                       ),
@@ -131,7 +131,7 @@ class _PartnerMembershipViewState extends State<PartnerMembershipView> {
                           child: Text(
                             plan.name,
                             style: const TextStyle(
-                              fontSize: AppFontSizes.titleLarge,
+                              fontSize: AppFontSizes.heading,
                               fontWeight: FontWeight.w700,
                               color: AppColorConstants.textPrimary,
                             ),
@@ -150,7 +150,7 @@ class _PartnerMembershipViewState extends State<PartnerMembershipView> {
                             child: const Text(
                               'Active',
                               style: TextStyle(
-                                fontSize: AppFontSizes.micro,
+                                fontSize: AppFontSizes.caption,
                                 fontWeight: FontWeight.w700,
                                 color: AppColorConstants.verifiedGreen,
                               ),
@@ -169,7 +169,7 @@ class _PartnerMembershipViewState extends State<PartnerMembershipView> {
                             child: Text(
                               plan.badge!,
                               style: const TextStyle(
-                                fontSize: AppFontSizes.micro,
+                                fontSize: AppFontSizes.caption,
                                 fontWeight: FontWeight.w700,
                                 color: AppColorConstants.primary,
                               ),
@@ -181,7 +181,7 @@ class _PartnerMembershipViewState extends State<PartnerMembershipView> {
                     Text(
                       plan.tagline,
                       style: const TextStyle(
-                        fontSize: AppFontSizes.label,
+                        fontSize: AppFontSizes.body,
                         color: AppColorConstants.textSecondary,
                       ),
                     ),
@@ -189,7 +189,7 @@ class _PartnerMembershipViewState extends State<PartnerMembershipView> {
                     Text(
                       plan.priceLabel,
                       style: const TextStyle(
-                        fontSize: AppFontSizes.headingLarge,
+                        fontSize: AppFontSizes.heading,
                         fontWeight: FontWeight.w800,
                         color: AppColorConstants.textPrimary,
                       ),

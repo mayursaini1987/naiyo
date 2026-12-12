@@ -1,10 +1,12 @@
-/// Barber profile selectable for a booked appointment slot.
+/// Barber or stylist profile selectable for a booked appointment slot.
 class BarberProfile {
   const BarberProfile({
     required this.id,
     required this.name,
     required this.rating,
     required this.availableSlot,
+    this.reviewCount = 42,
+    this.specialty,
     this.avatarUrl,
   });
 
@@ -12,5 +14,7 @@ class BarberProfile {
   final String name;
   final double rating;
   final String availableSlot;
+  final int reviewCount;
+  final String? specialty;
   final String? avatarUrl;
 }

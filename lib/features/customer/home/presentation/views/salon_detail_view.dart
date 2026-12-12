@@ -151,7 +151,7 @@ class _SalonDetailViewState extends State<SalonDetailView> {
                           child: Text(
                             studio.name,
                             style: const TextStyle(
-                              fontSize: AppFontSizes.pageTitle,
+                              fontSize: AppFontSizes.heading,
                               fontWeight: FontWeight.w700,
                               color: AppColorConstants.textPrimary,
                               height: 1.18,
@@ -285,7 +285,7 @@ class _SalonDetailViewState extends State<SalonDetailView> {
                     const Text(
                       'What We Offer',
                       style: TextStyle(
-                        fontSize: AppFontSizes.title,
+                        fontSize: AppFontSizes.heading,
                         fontWeight: FontWeight.w700,
                         color: AppColorConstants.textPrimary,
                       ),
@@ -305,7 +305,7 @@ class _SalonDetailViewState extends State<SalonDetailView> {
                     const Text(
                       'About Salon',
                       style: TextStyle(
-                        fontSize: AppFontSizes.title,
+                        fontSize: AppFontSizes.heading,
                         fontWeight: FontWeight.w700,
                         color: AppColorConstants.textPrimary,
                       ),
@@ -323,7 +323,7 @@ class _SalonDetailViewState extends State<SalonDetailView> {
                     const Text(
                       'Service Menu',
                       style: TextStyle(
-                        fontSize: AppFontSizes.title,
+                        fontSize: AppFontSizes.heading,
                         fontWeight: FontWeight.w700,
                         color: AppColorConstants.textPrimary,
                       ),
@@ -358,7 +358,7 @@ class _SalonDetailViewState extends State<SalonDetailView> {
                     const Text(
                       'Meet Our Barbers',
                       style: TextStyle(
-                        fontSize: AppFontSizes.title,
+                        fontSize: AppFontSizes.heading,
                         fontWeight: FontWeight.w700,
                         color: AppColorConstants.textPrimary,
                       ),
@@ -390,7 +390,7 @@ class _SalonDetailViewState extends State<SalonDetailView> {
                           child: Text(
                             'Client Reviews',
                             style: TextStyle(
-                              fontSize: AppFontSizes.title,
+                              fontSize: AppFontSizes.heading,
                               fontWeight: FontWeight.w700,
                               color: AppColorConstants.textPrimary,
                             ),
@@ -401,7 +401,7 @@ class _SalonDetailViewState extends State<SalonDetailView> {
                           child: const Text(
                             'Write Review',
                             style: TextStyle(
-                              fontSize: AppFontSizes.label,
+                              fontSize: AppFontSizes.body,
                               fontWeight: FontWeight.w600,
                               color: AppColorConstants.primary,
                             ),
@@ -562,7 +562,7 @@ class _SalonDetailViewState extends State<SalonDetailView> {
                       child: const Text(
                         'Details',
                         style: TextStyle(
-                          fontSize: AppFontSizes.title,
+                          fontSize: AppFontSizes.heading,
                           fontWeight: FontWeight.w700,
                           color: AppColorConstants.textPrimary,
                         ),
@@ -627,7 +627,7 @@ class _SalonDetailViewState extends State<SalonDetailView> {
               Text(
                 '\$${studio.startingPrice}',
                 style: const TextStyle(
-                  fontSize: AppFontSizes.headingLarge,
+                  fontSize: AppFontSizes.heading,
                   fontWeight: FontWeight.w700,
                   color: AppColorConstants.textPrimary,
                 ),
@@ -651,7 +651,7 @@ class _SalonDetailViewState extends State<SalonDetailView> {
                   child: const Text(
                     'Book Now',
                     style: TextStyle(
-                      fontSize: AppFontSizes.button,
+                      fontSize: AppFontSizes.body,
                       fontWeight: FontWeight.w600,
                     ),
                   ),
@@ -693,7 +693,7 @@ class _SalonDetailViewState extends State<SalonDetailView> {
               const Text(
                 'Studio Location',
                 style: TextStyle(
-                  fontSize: AppFontSizes.titleLarge,
+                  fontSize: AppFontSizes.heading,
                   fontWeight: FontWeight.w700,
                   color: AppColorConstants.textPrimary,
                 ),
@@ -702,7 +702,7 @@ class _SalonDetailViewState extends State<SalonDetailView> {
               Text(
                 address,
                 style: const TextStyle(
-                  fontSize: AppFontSizes.bodyLarge,
+                  fontSize: AppFontSizes.body,
                   color: AppColorConstants.textSecondary,
                 ),
               ),
@@ -764,7 +764,7 @@ class _SalonDetailViewState extends State<SalonDetailView> {
                 const Text(
                   'Share Your Review',
                   style: TextStyle(
-                    fontSize: AppFontSizes.titleLarge,
+                    fontSize: AppFontSizes.heading,
                     fontWeight: FontWeight.w700,
                     color: AppColorConstants.textPrimary,
                   ),
@@ -875,7 +875,7 @@ class _MenuServiceTile extends StatelessWidget {
                 Text(
                   title,
                   style: const TextStyle(
-                    fontSize: AppFontSizes.bodyLarge,
+                    fontSize: AppFontSizes.body,
                     fontWeight: FontWeight.w700,
                     color: AppColorConstants.textPrimary,
                   ),
@@ -895,7 +895,7 @@ class _MenuServiceTile extends StatelessWidget {
           Text(
             priceLabel,
             style: const TextStyle(
-              fontSize: AppFontSizes.bodyLarge,
+              fontSize: AppFontSizes.body,
               fontWeight: FontWeight.w700,
               color: AppColorConstants.textPrimary,
             ),
@@ -938,6 +938,7 @@ class _BarberMiniCard extends StatelessWidget {
             child: Text(
               name[0],
               style: const TextStyle(
+                fontSize: AppFontSizes.body,
                 fontWeight: FontWeight.w700,
                 color: AppColorConstants.primary,
               ),

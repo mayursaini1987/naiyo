@@ -42,7 +42,7 @@ class BookingsBarChartCard extends StatelessWidget {
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: const TextStyle(
-                    fontSize: AppFontSizes.bodyLarge,
+                    fontSize: AppFontSizes.body,
                     fontWeight: FontWeight.w700,
                     color: AppColorConstants.textPrimary,
                   ),
@@ -52,7 +52,7 @@ class BookingsBarChartCard extends StatelessWidget {
               Text(
                 dateRangeLabel,
                 style: const TextStyle(
-                  fontSize: AppFontSizes.subtitle,
+                  fontSize: AppFontSizes.caption,
                   color: AppColorConstants.textSecondary,
                 ),
               ),

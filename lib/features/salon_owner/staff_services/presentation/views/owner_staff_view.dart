@@ -63,7 +63,7 @@ class OwnerStaffView extends GetView<OwnerStaffServicesController> {
                           Text(
                             '${controller.onFloorCount} of ${controller.staff.length} on floor',
                             style: const TextStyle(
-                              fontSize: AppFontSizes.bodyLarge,
+                              fontSize: AppFontSizes.body,
                               fontWeight: FontWeight.w700,
                               color: AppColorConstants.textPrimary,
                             ),
@@ -132,7 +132,7 @@ class OwnerStaffView extends GetView<OwnerStaffServicesController> {
                   const Text(
                     'Add Barber / Stylist',
                     style: TextStyle(
-                      fontSize: AppFontSizes.titleLarge,
+                      fontSize: AppFontSizes.heading,
                       fontWeight: FontWeight.w700,
                       color: AppColorConstants.textPrimary,
                     ),
@@ -174,7 +174,7 @@ class OwnerStaffView extends GetView<OwnerStaffServicesController> {
                       Text(
                         '$expYears yrs',
                         style: const TextStyle(
-                          fontSize: AppFontSizes.bodyLarge,
+                          fontSize: AppFontSizes.body,
                           fontWeight: FontWeight.w700,
                         ),
                       ),
@@ -268,7 +268,7 @@ class _StaffRosterCard extends StatelessWidget {
                 child: Text(
                   member.name[0].toUpperCase(),
                   style: const TextStyle(
-                    fontSize: AppFontSizes.title,
+                    fontSize: AppFontSizes.heading,
                     fontWeight: FontWeight.w700,
                     color: AppColorConstants.primary,
                   ),
@@ -284,7 +284,7 @@ class _StaffRosterCard extends StatelessWidget {
                         Text(
                           member.name,
                           style: const TextStyle(
-                            fontSize: AppFontSizes.bodyLarge,
+                            fontSize: AppFontSizes.body,
                             fontWeight: FontWeight.w700,
                             color: AppColorConstants.textPrimary,
                           ),
@@ -353,7 +353,7 @@ class _StaffRosterCard extends StatelessWidget {
                 child: Text(
                   member.isOnFloor ? 'On Floor' : 'Off Floor',
                   style: TextStyle(
-                    fontSize: AppFontSizes.micro,
+                    fontSize: AppFontSizes.caption,
                     fontWeight: FontWeight.w600,
                     color: member.isOnFloor
                         ? AppColorConstants.verifiedGreen

@@ -33,7 +33,7 @@ class VerifyCodeView extends GetView<AuthController> {
                   'Verify Code',
                   textAlign: TextAlign.center,
                   style: TextStyle(
-                    fontSize: AppFontSizes.pageTitle,
+                    fontSize: AppFontSizes.heading,
                     fontWeight: FontWeight.w700,
                     color: AuthViewPalette.textDark,
                   ),
@@ -71,7 +71,7 @@ class VerifyCodeView extends GetView<AuthController> {
                     controller.errorMessage.value!,
                     textAlign: TextAlign.center,
                     style: const TextStyle(
-                      fontSize: AppFontSizes.label,
+                      fontSize: AppFontSizes.body,
                       color: Colors.redAccent,
                     ),
                   ),
@@ -81,7 +81,7 @@ class VerifyCodeView extends GetView<AuthController> {
                     controller.statusMessage.value!,
                     textAlign: TextAlign.center,
                     style: const TextStyle(
-                      fontSize: AppFontSizes.label,
+                      fontSize: AppFontSizes.body,
                       color: AppColorConstants.success,
                     ),
                   ),
@@ -91,7 +91,7 @@ class VerifyCodeView extends GetView<AuthController> {
                   "Didn't receive OTP?",
                   textAlign: TextAlign.center,
                   style: TextStyle(
-                    fontSize: AppFontSizes.label,
+                    fontSize: AppFontSizes.body,
                     color: AuthViewPalette.textGrey,
                   ),
                 ),
@@ -120,7 +120,7 @@ class VerifyCodeView extends GetView<AuthController> {
                       child: Text(
                         'Resend code',
                         style: TextStyle(
-                          fontSize: AppFontSizes.label,
+                          fontSize: AppFontSizes.body,
                           color: AuthViewPalette.primaryCoral,
                           fontWeight: FontWeight.w600,
                           decoration: TextDecoration.underline,
@@ -261,7 +261,7 @@ class _OtpPinRowState extends State<_OtpPinRow> {
                   : TextInputAction.next,
               inputFormatters: [FilteringTextInputFormatter.digitsOnly],
               style: const TextStyle(
-                fontSize: AppFontSizes.title,
+                fontSize: AppFontSizes.heading,
                 fontWeight: FontWeight.w600,
                 color: AuthViewPalette.textDark,
               ),
@@ -270,7 +270,7 @@ class _OtpPinRowState extends State<_OtpPinRow> {
                 fillColor: Colors.white,
                 hintText: '-',
                 hintStyle: const TextStyle(
-                  fontSize: AppFontSizes.title,
+                  fontSize: AppFontSizes.heading,
                   color: AuthViewPalette.textGrey,
                   fontWeight: FontWeight.w500,
                 ),

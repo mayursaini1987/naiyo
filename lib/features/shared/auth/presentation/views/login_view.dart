@@ -29,7 +29,7 @@ class LoginView extends GetView<AuthController> {
                     'Sign In',
                     textAlign: TextAlign.center,
                     style: TextStyle(
-                      fontSize: AppFontSizes.pageTitle,
+                      fontSize: AppFontSizes.heading,
                       fontWeight: FontWeight.w700,
                       color: AuthViewPalette.textDark,
                     ),
@@ -119,7 +119,7 @@ class LoginView extends GetView<AuthController> {
                       child: const Text(
                         'Forgot Password?',
                         style: TextStyle(
-                          fontSize: AppFontSizes.label,
+                          fontSize: AppFontSizes.body,
                           color: AuthViewPalette.primaryCoral,
                           fontWeight: FontWeight.w500,
                           decoration: TextDecoration.underline,
@@ -134,7 +134,7 @@ class LoginView extends GetView<AuthController> {
                       controller.errorMessage.value!,
                       textAlign: TextAlign.center,
                       style: const TextStyle(
-                        fontSize: AppFontSizes.label,
+                        fontSize: AppFontSizes.body,
                         color: Colors.redAccent,
                       ),
                     ),
@@ -144,7 +144,7 @@ class LoginView extends GetView<AuthController> {
                       controller.statusMessage.value!,
                       textAlign: TextAlign.center,
                       style: const TextStyle(
-                        fontSize: AppFontSizes.label,
+                        fontSize: AppFontSizes.body,
                         color: AuthViewPalette.primaryCoral,
                       ),
                     ),
@@ -188,7 +188,7 @@ class LoginView extends GetView<AuthController> {
                       label: const Text(
                         'Sign in with Phone OTP',
                         style: TextStyle(
-                          fontSize: AppFontSizes.label,
+                          fontSize: AppFontSizes.body,
                           color: AuthViewPalette.primaryCoral,
                           fontWeight: FontWeight.w600,
                         ),

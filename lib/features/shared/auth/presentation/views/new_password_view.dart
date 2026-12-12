@@ -33,7 +33,7 @@ class NewPasswordView extends GetView<AuthController> {
                     'New Password',
                     textAlign: TextAlign.center,
                     style: TextStyle(
-                      fontSize: AppFontSizes.pageTitle,
+                      fontSize: AppFontSizes.heading,
                       fontWeight: FontWeight.w700,
                       color: AuthViewPalette.textDark,
                     ),
@@ -87,7 +87,7 @@ class NewPasswordView extends GetView<AuthController> {
                       controller.errorMessage.value!,
                       textAlign: TextAlign.center,
                       style: const TextStyle(
-                        fontSize: AppFontSizes.label,
+                        fontSize: AppFontSizes.body,
                         color: Colors.redAccent,
                       ),
                     ),

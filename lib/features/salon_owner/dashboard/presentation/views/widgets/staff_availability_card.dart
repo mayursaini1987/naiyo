@@ -80,7 +80,7 @@ class StaffAvailabilityCard extends StatelessWidget {
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: const TextStyle(
-                        fontSize: AppFontSizes.subtitle,
+                        fontSize: AppFontSizes.caption,
                         fontWeight: FontWeight.w600,
                         color: AppColorConstants.textPrimary,
                       ),
@@ -120,7 +120,7 @@ class StaffAvailabilityCard extends StatelessWidget {
                   const Text(
                     'Add',
                     style: TextStyle(
-                      fontSize: AppFontSizes.subtitle,
+                      fontSize: AppFontSizes.caption,
                       fontWeight: FontWeight.w500,
                       color: AppColorConstants.textSecondary,
                     ),

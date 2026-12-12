@@ -18,78 +18,104 @@ void main() {
     );
   }
 
-  void setMobileViewport(WidgetTester tester) {
-    tester.view.physicalSize = const Size(412, 920);
+  void setMobileViewport(WidgetTester tester, {Size size = const Size(412, 920)}) {
+    tester.view.physicalSize = size;
     tester.view.devicePixelRatio = 1.0;
     addTearDown(tester.view.reset);
   }
 
-  testWidgets('Booking screen renders services, slots, barbers, and upfront total',
+  testWidgets('Booking screen renders service summary, date pills, 2-col time grid, 3 stylists, and Confirm Booking',
       (WidgetTester tester) async {
     setMobileViewport(tester);
     await tester.pumpWidget(buildApp(AppRoutes.customerBooking));
     await tester.pumpAndSettle();
 
+    expect(find.text('Book Appointment'), findsOneWidget);
     expect(find.text('Maison Noir Grooming'), findsOneWidget);
-    expect(find.text('Transparent Service & Slot'), findsOneWidget);
-    expect(find.text('Verified'), findsOneWidget);
 
-    expect(find.text('1. Choose Service'), findsOneWidget);
-    expect(find.text('Atelier Cut & Beard'), findsWidgets);
-    expect(find.text('45 min · Selected'), findsOneWidget);
-    expect(find.text('Signature Skin Fade'), findsOneWidget);
-    expect(find.text('35 min · Taper & wash'), findsOneWidget);
+    expect(find.text('Atelier Cut & Beard'), findsOneWidget);
+    expect(find.text('\$48'), findsOneWidget);
+    expect(find.text('45 min'), findsOneWidget);
+    expect(find.text('Service summary'), findsOneWidget);
 
-    expect(find.text('2. Select Date & Time'), findsOneWidget);
-    expect(find.text('Today'), findsOneWidget);
-    expect(find.text('Dec 5'), findsOneWidget);
-    expect(find.text('4:30 PM'), findsOneWidget);
-    expect(find.text('5:15 PM'), findsOneWidget);
-    expect(find.text('6:00 PM'), findsOneWidget);
+    expect(find.text('Select Date'), findsOneWidget);
+    expect(find.text('Mon 12'), findsOneWidget);
+    expect(find.text('Tue 13'), findsOneWidget);
+    expect(find.text('Wed 14'), findsOneWidget);
+    expect(find.text('Thu 15'), findsOneWidget);
+    expect(find.text('Fri 16'), findsOneWidget);
 
-    expect(find.text('3. Choose Barber'), findsOneWidget);
+    expect(find.text('Select Time'), findsOneWidget);
+    expect(find.text('10:00 AM'), findsOneWidget);
+    expect(find.text('11:30 AM'), findsOneWidget);
+    expect(find.text('1:00 PM'), findsOneWidget);
+    expect(find.text('2:30 PM'), findsOneWidget);
+    expect(find.text('4:00 PM'), findsOneWidget);
+    expect(find.text('5:30 PM'), findsOneWidget);
+
+    expect(find.text('Choose Stylist'), findsOneWidget);
     expect(find.text('Julien M.'), findsOneWidget);
     expect(find.text('Elena V.'), findsOneWidget);
+    expect(find.text('Marcus C.'), findsOneWidget);
+    expect(find.text('4.9 (42 reviews)'), findsOneWidget);
+    expect(find.text('4.8 (36 reviews)'), findsOneWidget);
+    expect(find.text('4.9 (29 reviews)'), findsOneWidget);
 
-    await tester.scrollUntilVisible(
-      find.text('Total Upfront'),
-      200,
-      scrollable: find.byWidgetPredicate(
-        (w) => w is Scrollable && w.axisDirection == AxisDirection.down,
-      ),
-    );
-    expect(find.text('Total Upfront'), findsOneWidget);
-    expect(find.text('\$48.00'), findsWidgets);
-    expect(find.text('Pay \$48.00 & Get QR Ticket'), findsOneWidget);
+    expect(find.text('Confirm Booking'), findsOneWidget);
+    expect(find.text('Home'), findsOneWidget);
+    expect(find.text('Reward'), findsOneWidget);
+    expect(find.text('Booking'), findsOneWidget);
+    expect(find.text('Profile'), findsOneWidget);
+    expect(tester.takeException(), isNull);
   });
 
   testWidgets(
-      'Selecting service, slot, and barber updates price, shows Payment Successful, and opens QR ticket',
+      'Service summary sheet switches services, Confirm Booking opens checkout, and flow reaches Payment Successful & QR ticket',
       (WidgetTester tester) async {
     setMobileViewport(tester);
     await tester.pumpWidget(buildApp(AppRoutes.customerBooking));
     await tester.pumpAndSettle();
 
+    // Open Service summary sheet and switch service
+    await tester.tap(find.text('Service summary'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Service Summary'), findsOneWidget);
+    expect(find.text('Verified'), findsOneWidget);
+    expect(find.text('45 min · Selected'), findsOneWidget);
+    expect(find.text('Signature Skin Fade'), findsOneWidget);
+
     await tester.tap(find.text('Signature Skin Fade'));
     await tester.pumpAndSettle();
-
     expect(find.text('35 min · Selected'), findsOneWidget);
-    expect(find.text('Pay \$38.00 & Get QR Ticket'), findsOneWidget);
 
-    await tester.ensureVisible(find.text('5:15 PM'));
-    await tester.tap(find.text('5:15 PM'));
+    await tester.tap(find.text('Done'));
     await tester.pumpAndSettle();
-    await tester.scrollUntilVisible(
-      find.text('Elena V.'),
-      150,
-      scrollable: find.byWidgetPredicate(
-        (w) => w is Scrollable && w.axisDirection == AxisDirection.down,
-      ),
-    );
-    await tester.ensureVisible(find.text('Elena V.'));
+
+    expect(find.text('Signature Skin Fade'), findsOneWidget);
+    expect(find.text('\$38'), findsOneWidget);
+    expect(find.text('35 min'), findsOneWidget);
+
+    // Select Date, Time, and Stylist
+    await tester.tap(find.text('Tue 13'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('2:30 PM'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Elena V.'));
     await tester.pumpAndSettle();
 
+    // Tap Confirm Booking to open Review & Payment sheet
+    await tester.ensureVisible(find.text('Confirm Booking'));
+    await tester.tap(find.text('Confirm Booking'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Review & Payment'), findsOneWidget);
+    expect(find.text('Total Upfront'), findsOneWidget);
+    expect(find.text('Tue, Dec 13 · 2:30 PM'), findsOneWidget);
+    expect(find.text('Stylist: Elena V.'), findsOneWidget);
+    expect(find.text('Pay \$38.00 & Get QR Ticket'), findsOneWidget);
+
+    await tester.ensureVisible(find.text('Pay \$38.00 & Get QR Ticket'));
     await tester.tap(find.text('Pay \$38.00 & Get QR Ticket'));
     await tester.pumpAndSettle();
 
@@ -105,7 +131,40 @@ void main() {
     expect(find.textContaining('Booking ID: NY-'), findsOneWidget);
     expect(find.text('Signature Skin Fade'), findsOneWidget);
     expect(find.text('Elena V.'), findsOneWidget);
+    expect(find.text('Tue, Dec 13 · 2:30 PM'), findsOneWidget);
     expect(find.text('\$38.00'), findsOneWidget);
+  });
+
+  testWidgets('Booking screen renders cleanly without overflow on compact 360x640 viewport',
+      (WidgetTester tester) async {
+    setMobileViewport(tester, size: const Size(360, 640));
+    await tester.pumpWidget(buildApp(AppRoutes.customerBooking));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Book Appointment'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+
+    final verticalScroll = find.byWidgetPredicate(
+      (w) => w is Scrollable && w.axisDirection == AxisDirection.down,
+    );
+    await tester.scrollUntilVisible(
+      find.text('Choose Stylist'),
+      150,
+      scrollable: verticalScroll,
+    );
+    expect(find.text('Choose Stylist'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+
+    await tester.scrollUntilVisible(
+      find.text('Confirm Booking'),
+      150,
+      scrollable: verticalScroll,
+    );
+    await tester.tap(find.text('Confirm Booking'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Review & Payment'), findsOneWidget);
+    expect(tester.takeException(), isNull);
   });
 
   testWidgets('PaymentSuccessView animates in and navigates Back to home',
@@ -127,6 +186,27 @@ void main() {
     expect(find.text('Nearby Studios'), findsOneWidget);
   });
 
+  testWidgets('Bottom navigation from CustomerBookingView returns to selected CustomerShell tab',
+      (WidgetTester tester) async {
+    setMobileViewport(tester);
+    await tester.pumpWidget(buildApp(AppRoutes.customerShell));
+    await tester.pumpAndSettle();
+
+    final verticalScroll = find.byWidgetPredicate(
+      (w) => w is Scrollable && w.axisDirection == AxisDirection.down,
+    );
+    await tester.drag(verticalScroll, const Offset(0, -250));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Book Now').first);
+    await tester.pumpAndSettle();
+    expect(find.text('Book Appointment'), findsOneWidget);
+
+    await tester.tap(find.text('Reward'));
+    await tester.pumpAndSettle();
+    expect(find.text('Naiyo Rewards'), findsOneWidget);
+  });
+
   testWidgets('Book Now from Customer Home navigates to CustomerBookingView',
       (WidgetTester tester) async {
     setMobileViewport(tester);
@@ -142,8 +222,9 @@ void main() {
     await tester.tap(find.text('Book Now').first);
     await tester.pumpAndSettle();
 
-    expect(find.text('Transparent Service & Slot'), findsOneWidget);
+    expect(find.text('Book Appointment'), findsOneWidget);
     expect(find.text('Maison Noir Grooming'), findsOneWidget);
+    expect(find.text('Service summary'), findsOneWidget);
   });
 
   testWidgets(

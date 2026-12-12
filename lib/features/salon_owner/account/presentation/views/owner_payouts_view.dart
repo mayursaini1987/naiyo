@@ -38,7 +38,7 @@ class OwnerPayoutsView extends GetView<OwnerAccountController> {
                     const Text(
                       'Linked Settlement Account',
                       style: TextStyle(
-                        fontSize: AppFontSizes.subtitle,
+                        fontSize: AppFontSizes.caption,
                         color: AppColorConstants.textSecondary,
                       ),
                     ),
@@ -49,7 +49,7 @@ class OwnerPayoutsView extends GetView<OwnerAccountController> {
                           child: Text(
                             account.bankAccountMask,
                             style: const TextStyle(
-                              fontSize: AppFontSizes.titleLarge,
+                              fontSize: AppFontSizes.heading,
                               fontWeight: FontWeight.w700,
                               color: AppColorConstants.textPrimary,
                             ),
@@ -80,7 +80,7 @@ class OwnerPayoutsView extends GetView<OwnerAccountController> {
                         Text(
                           account.formattedBalance,
                           style: const TextStyle(
-                            fontSize: AppFontSizes.title,
+                            fontSize: AppFontSizes.heading,
                             fontWeight: FontWeight.w700,
                             color: AppColorConstants.textPrimary,
                           ),
@@ -109,7 +109,7 @@ class OwnerPayoutsView extends GetView<OwnerAccountController> {
               const Text(
                 'Payout History',
                 style: TextStyle(
-                  fontSize: AppFontSizes.titleLarge,
+                  fontSize: AppFontSizes.heading,
                   fontWeight: FontWeight.w700,
                   color: AppColorConstants.textPrimary,
                 ),
@@ -146,7 +146,7 @@ class OwnerPayoutsView extends GetView<OwnerAccountController> {
                             Text(
                               record.bankAccountMask,
                               style: const TextStyle(
-                                fontSize: AppFontSizes.bodyLarge,
+                                fontSize: AppFontSizes.body,
                                 fontWeight: FontWeight.w700,
                                 color: AppColorConstants.textPrimary,
                               ),
@@ -167,7 +167,7 @@ class OwnerPayoutsView extends GetView<OwnerAccountController> {
                           Text(
                             '\$${record.amount.toStringAsFixed(2)}',
                             style: const TextStyle(
-                              fontSize: AppFontSizes.bodyLarge,
+                              fontSize: AppFontSizes.body,
                               fontWeight: FontWeight.w700,
                               color: AppColorConstants.textPrimary,
                             ),
@@ -175,7 +175,7 @@ class OwnerPayoutsView extends GetView<OwnerAccountController> {
                           Text(
                             record.statusLabel,
                             style: const TextStyle(
-                              fontSize: AppFontSizes.micro,
+                              fontSize: AppFontSizes.caption,
                               fontWeight: FontWeight.w600,
                               color: AppColorConstants.verifiedGreen,
                             ),
@@ -217,7 +217,7 @@ class OwnerPayoutsView extends GetView<OwnerAccountController> {
               const Text(
                 'Update Bank Account',
                 style: TextStyle(
-                  fontSize: AppFontSizes.titleLarge,
+                  fontSize: AppFontSizes.heading,
                   fontWeight: FontWeight.w700,
                 ),
               ),

@@ -63,7 +63,7 @@ class _KpiCard extends StatelessWidget {
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
             style: const TextStyle(
-              fontSize: AppFontSizes.subtitle,
+              fontSize: AppFontSizes.caption,
               color: AppColorConstants.textSecondary,
               fontWeight: FontWeight.w500,
             ),
@@ -72,7 +72,7 @@ class _KpiCard extends StatelessWidget {
           Text(
             value,
             style: const TextStyle(
-              fontSize: AppFontSizes.pageTitle,
+              fontSize: AppFontSizes.heading,
               fontWeight: FontWeight.w700,
               color: AppColorConstants.textPrimary,
             ),

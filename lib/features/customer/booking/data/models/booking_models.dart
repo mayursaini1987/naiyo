@@ -12,6 +12,7 @@ class SalonServiceItemModel extends SalonServiceItem {
     required super.shortTagline,
     required super.fullDescription,
     required super.price,
+    super.imageAsset,
   });
 }
 
@@ -21,6 +22,8 @@ class BarberProfileModel extends BarberProfile {
     required super.name,
     required super.rating,
     required super.availableSlot,
+    super.reviewCount,
+    super.specialty,
     super.avatarUrl,
   });
 }
@@ -30,6 +33,7 @@ class BookingDateOptionModel extends BookingDateOption {
     required super.id,
     required super.topLabel,
     required super.dateLabel,
+    super.fullDateLabel,
   });
 }
 

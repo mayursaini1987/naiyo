@@ -211,7 +211,7 @@ class _FormSectionCard extends StatelessWidget {
             Text(
               title,
               style: const TextStyle(
-                fontSize: AppFontSizes.title,
+                fontSize: AppFontSizes.heading,
                 fontWeight: FontWeight.w700,
                 color: AppColorConstants.textPrimary,
               ),

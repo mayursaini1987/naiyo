@@ -53,7 +53,7 @@ class LocationAccessView extends GetView<AuthController> {
                           'What is Your Location?',
                           textAlign: TextAlign.center,
                           style: TextStyle(
-                            fontSize: AppFontSizes.pageTitle,
+                            fontSize: AppFontSizes.heading,
                             fontWeight: FontWeight.w700,
                             color: AuthViewPalette.textDark,
                           ),
@@ -74,7 +74,7 @@ class LocationAccessView extends GetView<AuthController> {
                             controller.errorMessage.value!,
                             textAlign: TextAlign.center,
                             style: const TextStyle(
-                              fontSize: AppFontSizes.label,
+                              fontSize: AppFontSizes.body,
                               color: Colors.redAccent,
                             ),
                           ),
@@ -106,7 +106,7 @@ class LocationAccessView extends GetView<AuthController> {
                             child: const Text(
                               'Enter Location Manually',
                               style: TextStyle(
-                                fontSize: AppFontSizes.bodyLarge,
+                                fontSize: AppFontSizes.body,
                                 fontWeight: FontWeight.w500,
                                 color: AuthViewPalette.primaryCoral,
                               ),
@@ -216,7 +216,7 @@ class _ManualLocationSheetState extends State<_ManualLocationSheet> {
               'Enter Your Location',
               textAlign: TextAlign.center,
               style: TextStyle(
-                fontSize: AppFontSizes.titleLarge,
+                fontSize: AppFontSizes.heading,
                 fontWeight: FontWeight.w700,
                 color: AuthViewPalette.textDark,
               ),

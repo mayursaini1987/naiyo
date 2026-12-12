@@ -40,7 +40,7 @@ class BookingsTopBar extends StatelessWidget {
                   'Bookings',
                   textAlign: TextAlign.center,
                   style: TextStyle(
-                    fontSize: AppFontSizes.title,
+                    fontSize: AppFontSizes.heading,
                     fontWeight: FontWeight.w700,
                     color: AppColorConstants.textPrimary,
                   ),

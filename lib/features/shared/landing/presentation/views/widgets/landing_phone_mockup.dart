@@ -4,20 +4,6 @@ import 'package:flutter/material.dart';
 import 'package:naiyo/core/constants/app_font_sizes.dart';
 import 'package:naiyo/features/shared/auth/presentation/views/widgets/auth_widgets.dart';
 
-/// Scaled font sizes derived from [AppFontSizes] for the miniature phone preview.
-abstract final class _MockupFontSizes {
-  static const double _scale = 0.62;
-
-  static const double status = AppFontSizes.bodyLarge * _scale;
-  static const double caption = AppFontSizes.caption * 0.67;
-  static const double body = AppFontSizes.body * _scale;
-  static const double sectionTitle = AppFontSizes.title * _scale;
-  static const double promoTitle = AppFontSizes.button * _scale;
-  static const double promoHighlight = AppFontSizes.pageTitle * _scale;
-  static const double pill = AppFontSizes.micro * 0.55;
-  static const double footnote = AppFontSizes.micro * 0.46;
-}
-
 /// Decorative smartphone preview mockup with curved scissor-cut ribbon for [LandingView].
 class LandingPhoneMockup extends StatelessWidget {
   const LandingPhoneMockup({super.key});
@@ -98,54 +84,61 @@ class _PhoneDeviceFrame extends StatelessWidget {
         borderRadius: const BorderRadius.vertical(top: Radius.circular(28)),
         child: ColoredBox(
           color: Colors.white,
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              const SizedBox(height: 8),
-              const _MockupStatusBar(),
-              const SizedBox(height: 10),
-              const Padding(
-                padding: EdgeInsets.symmetric(horizontal: 12),
-                child: _MockupLocationHeader(),
-              ),
-              const SizedBox(height: 10),
-              const Padding(
-                padding: EdgeInsets.symmetric(horizontal: 12),
-                child: _MockupSearchRow(),
-              ),
-              const SizedBox(height: 12),
-              const Padding(
-                padding: EdgeInsets.symmetric(horizontal: 12),
-                child: _MockupSectionHeader(title: '#SpecialForYou'),
-              ),
-              const SizedBox(height: 8),
-              const _MockupPromoCarousel(),
-              const SizedBox(height: 7),
-              const _MockupCarouselDots(),
-              const SizedBox(height: 11),
-              const Padding(
-                padding: EdgeInsets.symmetric(horizontal: 12),
-                child: _MockupSectionHeader(title: 'Services'),
-              ),
-              const SizedBox(height: 9),
-              const _MockupServicesRow(),
-              const SizedBox(height: 12),
-              const Padding(
-                padding: EdgeInsets.symmetric(horizontal: 12),
-                child: _MockupSectionHeader(title: 'Top Rated Salons'),
-              ),
-              const SizedBox(height: 6),
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 12),
-                child: Container(
-                  height: 28,
-                  decoration: BoxDecoration(
-                    color: const Color(0xFFF6F6F8),
-                    borderRadius: BorderRadius.circular(8),
+          child: FittedBox(
+            fit: BoxFit.fitWidth,
+            alignment: Alignment.topCenter,
+            child: SizedBox(
+              width: 390,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  const SizedBox(height: 14),
+                  const _MockupStatusBar(),
+                  const SizedBox(height: 16),
+                  const Padding(
+                    padding: EdgeInsets.symmetric(horizontal: 20),
+                    child: _MockupLocationHeader(),
                   ),
-                ),
+                  const SizedBox(height: 16),
+                  const Padding(
+                    padding: EdgeInsets.symmetric(horizontal: 20),
+                    child: _MockupSearchRow(),
+                  ),
+                  const SizedBox(height: 20),
+                  const Padding(
+                    padding: EdgeInsets.symmetric(horizontal: 20),
+                    child: _MockupSectionHeader(title: '#SpecialForYou'),
+                  ),
+                  const SizedBox(height: 14),
+                  const _MockupPromoCarousel(),
+                  const SizedBox(height: 12),
+                  const _MockupCarouselDots(),
+                  const SizedBox(height: 18),
+                  const Padding(
+                    padding: EdgeInsets.symmetric(horizontal: 20),
+                    child: _MockupSectionHeader(title: 'Services'),
+                  ),
+                  const SizedBox(height: 15),
+                  const _MockupServicesRow(),
+                  const SizedBox(height: 20),
+                  const Padding(
+                    padding: EdgeInsets.symmetric(horizontal: 20),
+                    child: _MockupSectionHeader(title: 'Top Rated Salons'),
+                  ),
+                  const SizedBox(height: 10),
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 20),
+                    child: Container(
+                      height: 48,
+                      decoration: BoxDecoration(
+                        color: const Color(0xFFF6F6F8),
+                        borderRadius: BorderRadius.circular(14),
+                      ),
+                    ),
+                  ),
+                ],
               ),
-            ],
+            ),
           ),
         ),
       ),
@@ -159,30 +152,30 @@ class _MockupStatusBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 16),
+      padding: const EdgeInsets.symmetric(horizontal: 26),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
           const Text(
             '9:41',
             style: TextStyle(
-              fontSize: _MockupFontSizes.status,
+              fontSize: AppFontSizes.body,
               fontWeight: FontWeight.w700,
               color: Color(0xFF141416),
             ),
           ),
           Container(
-            width: 62,
-            height: 17,
+            width: 105,
+            height: 28,
             decoration: BoxDecoration(
               color: const Color(0xFF141416),
-              borderRadius: BorderRadius.circular(10),
+              borderRadius: BorderRadius.circular(17),
             ),
             alignment: Alignment.centerRight,
-            padding: const EdgeInsets.only(right: 5),
+            padding: const EdgeInsets.only(right: 8),
             child: Container(
-              width: 6,
-              height: 6,
+              width: 10,
+              height: 10,
               decoration: const BoxDecoration(
                 color: Color(0xFF2B3548),
                 shape: BoxShape.circle,
@@ -192,11 +185,11 @@ class _MockupStatusBar extends StatelessWidget {
           const Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Icon(Icons.signal_cellular_alt, size: 10, color: Color(0xFF141416)),
-              SizedBox(width: 2),
-              Icon(Icons.wifi, size: 10, color: Color(0xFF141416)),
-              SizedBox(width: 2),
-              Icon(Icons.battery_full, size: 11, color: Color(0xFF141416)),
+              Icon(Icons.signal_cellular_alt, size: 17, color: Color(0xFF141416)),
+              SizedBox(width: 4),
+              Icon(Icons.wifi, size: 17, color: Color(0xFF141416)),
+              SizedBox(width: 4),
+              Icon(Icons.battery_full, size: 18, color: Color(0xFF141416)),
             ],
           ),
         ],
@@ -219,33 +212,33 @@ class _MockupLocationHeader extends StatelessWidget {
             Text(
               'Location',
               style: TextStyle(
-                fontSize: _MockupFontSizes.caption,
+                fontSize: AppFontSizes.caption,
                 color: Color(0xFF8C8C94),
                 fontWeight: FontWeight.w500,
               ),
             ),
-            SizedBox(height: 1),
+            SizedBox(height: 2),
             Row(
               mainAxisSize: MainAxisSize.min,
               children: [
                 Icon(
                   Icons.location_on,
-                  size: 11,
+                  size: 18,
                   color: AuthViewPalette.primaryCoral,
                 ),
-                SizedBox(width: 2),
+                SizedBox(width: 4),
                 Text(
                   'New York, USA',
                   style: TextStyle(
-                    fontSize: _MockupFontSizes.status,
+                    fontSize: AppFontSizes.body,
                     fontWeight: FontWeight.w600,
                     color: AuthViewPalette.textDark,
                   ),
                 ),
-                SizedBox(width: 1),
+                SizedBox(width: 2),
                 Icon(
                   Icons.keyboard_arrow_down,
-                  size: 12,
+                  size: 20,
                   color: AuthViewPalette.textDark,
                 ),
               ],
@@ -253,8 +246,8 @@ class _MockupLocationHeader extends StatelessWidget {
           ],
         ),
         Container(
-          width: 24,
-          height: 24,
+          width: 40,
+          height: 40,
           decoration: const BoxDecoration(
             color: Color(0xFFF3F3F6),
             shape: BoxShape.circle,
@@ -264,15 +257,15 @@ class _MockupLocationHeader extends StatelessWidget {
             children: [
               const Icon(
                 Icons.notifications,
-                size: 12,
+                size: 20,
                 color: AuthViewPalette.textDark,
               ),
               Positioned(
-                top: 5,
-                right: 6,
+                top: 8,
+                right: 10,
                 child: Container(
-                  width: 4,
-                  height: 4,
+                  width: 7,
+                  height: 7,
                   decoration: const BoxDecoration(
                     color: AuthViewPalette.primaryCoral,
                     shape: BoxShape.circle,
@@ -296,28 +289,28 @@ class _MockupSearchRow extends StatelessWidget {
       children: [
         Expanded(
           child: Container(
-            height: 28,
-            padding: const EdgeInsets.symmetric(horizontal: 8),
+            height: 46,
+            padding: const EdgeInsets.symmetric(horizontal: 14),
             decoration: BoxDecoration(
               color: Colors.white,
-              borderRadius: BorderRadius.circular(8),
-              border: Border.all(color: const Color(0xFFE9E9EE), width: 1),
+              borderRadius: BorderRadius.circular(14),
+              border: Border.all(color: const Color(0xFFE9E9EE), width: 1.5),
             ),
             child: const Row(
               children: [
                 Icon(
                   Icons.search,
-                  size: 13,
+                  size: 22,
                   color: AuthViewPalette.primaryCoral,
                 ),
-                SizedBox(width: 5),
+                SizedBox(width: 8),
                 Expanded(
                   child: Text(
                     'Search Salon, Specialist...',
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(
-                      fontSize: _MockupFontSizes.body,
+                      fontSize: AppFontSizes.body,
                       color: Color(0xFF9E9EA6),
                     ),
                   ),
@@ -326,17 +319,17 @@ class _MockupSearchRow extends StatelessWidget {
             ),
           ),
         ),
-        const SizedBox(width: 7),
+        const SizedBox(width: 12),
         Container(
-          width: 28,
-          height: 28,
+          width: 46,
+          height: 46,
           decoration: BoxDecoration(
             color: AuthViewPalette.primaryCoral,
-            borderRadius: BorderRadius.circular(8),
+            borderRadius: BorderRadius.circular(14),
           ),
           child: const Icon(
             Icons.tune,
-            size: 13,
+            size: 22,
             color: Colors.white,
           ),
         ),
@@ -360,17 +353,17 @@ class _MockupSectionHeader extends StatelessWidget {
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
             style: const TextStyle(
-              fontSize: _MockupFontSizes.sectionTitle,
+              fontSize: AppFontSizes.heading,
               fontWeight: FontWeight.w700,
               color: AuthViewPalette.textDark,
             ),
           ),
         ),
-        const SizedBox(width: 6),
+        const SizedBox(width: 10),
         const Text(
           'See All',
           style: TextStyle(
-            fontSize: _MockupFontSizes.body,
+            fontSize: AppFontSizes.body,
             fontWeight: FontWeight.w500,
             color: AuthViewPalette.primaryCoral,
           ),
@@ -388,14 +381,14 @@ class _MockupPromoCarousel extends StatelessWidget {
     return SingleChildScrollView(
       scrollDirection: Axis.horizontal,
       physics: const NeverScrollableScrollPhysics(),
-      padding: const EdgeInsets.only(left: 12),
+      padding: const EdgeInsets.only(left: 20),
       child: Row(
         children: [
           Container(
-            width: 186,
-            height: 92,
+            width: 315,
+            height: 156,
             decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(11),
+              borderRadius: BorderRadius.circular(18),
               gradient: const LinearGradient(
                 begin: Alignment.centerLeft,
                 end: Alignment.centerRight,
@@ -407,7 +400,7 @@ class _MockupPromoCarousel extends StatelessWidget {
               ),
             ),
             child: ClipRRect(
-              borderRadius: BorderRadius.circular(11),
+              borderRadius: BorderRadius.circular(18),
               child: Stack(
                 children: [
                   // Subtle salon interior architectural lines on the right side
@@ -415,46 +408,46 @@ class _MockupPromoCarousel extends StatelessWidget {
                     right: 0,
                     top: 0,
                     bottom: 0,
-                    width: 82,
+                    width: 138,
                     child: CustomPaint(
                       painter: _SalonInteriorSilhouettePainter(),
                     ),
                   ),
                   Padding(
-                    padding: const EdgeInsets.all(9),
+                    padding: const EdgeInsets.all(15),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Container(
                           padding: const EdgeInsets.symmetric(
-                            horizontal: 6,
-                            vertical: 2,
+                            horizontal: 10,
+                            vertical: 3,
                           ),
                           decoration: BoxDecoration(
                             color: Colors.white,
-                            borderRadius: BorderRadius.circular(8),
+                            borderRadius: BorderRadius.circular(14),
                           ),
                           child: const Text(
                             'Limited time!',
                             style: TextStyle(
-                              fontSize: _MockupFontSizes.pill,
+                              fontSize: AppFontSizes.caption,
                               fontWeight: FontWeight.w700,
                               color: AuthViewPalette.textDark,
                             ),
                           ),
                         ),
-                        const SizedBox(height: 6),
+                        const SizedBox(height: 10),
                         const Text(
                           'Get Special Discount',
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: TextStyle(
-                            fontSize: _MockupFontSizes.promoTitle,
+                            fontSize: AppFontSizes.body,
                             fontWeight: FontWeight.w700,
                             color: Colors.white,
                           ),
                         ),
-                        const SizedBox(height: 2),
+                        const SizedBox(height: 3),
                         const Row(
                           crossAxisAlignment: CrossAxisAlignment.baseline,
                           textBaseline: TextBaseline.alphabetic,
@@ -462,14 +455,14 @@ class _MockupPromoCarousel extends StatelessWidget {
                             Text(
                               'Up to ',
                               style: TextStyle(
-                                fontSize: _MockupFontSizes.caption,
+                                fontSize: AppFontSizes.caption,
                                 color: Colors.white70,
                               ),
                             ),
                             Text(
                               '40',
                               style: TextStyle(
-                                fontSize: _MockupFontSizes.promoHighlight,
+                                fontSize: AppFontSizes.heading,
                                 fontWeight: FontWeight.w800,
                                 color: Colors.white,
                                 height: 1,
@@ -478,7 +471,7 @@ class _MockupPromoCarousel extends StatelessWidget {
                             Text(
                               '%',
                               style: TextStyle(
-                                fontSize: _MockupFontSizes.status,
+                                fontSize: AppFontSizes.body,
                                 fontWeight: FontWeight.w700,
                                 color: Colors.white,
                               ),
@@ -494,25 +487,25 @@ class _MockupPromoCarousel extends StatelessWidget {
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
                                 style: TextStyle(
-                                  fontSize: _MockupFontSizes.footnote,
+                                  fontSize: AppFontSizes.caption,
                                   color: Colors.white70,
                                 ),
                               ),
                             ),
-                            const SizedBox(width: 4),
+                            const SizedBox(width: 6),
                             Container(
                               padding: const EdgeInsets.symmetric(
-                                horizontal: 9,
-                                vertical: 3,
+                                horizontal: 14,
+                                vertical: 5,
                               ),
                               decoration: BoxDecoration(
                                 color: AuthViewPalette.primaryCoral,
-                                borderRadius: BorderRadius.circular(10),
+                                borderRadius: BorderRadius.circular(16),
                               ),
                               child: const Text(
                                 'Claim',
                                 style: TextStyle(
-                                  fontSize: _MockupFontSizes.pill,
+                                  fontSize: AppFontSizes.caption,
                                   fontWeight: FontWeight.w700,
                                   color: Colors.white,
                                 ),
@@ -527,13 +520,13 @@ class _MockupPromoCarousel extends StatelessWidget {
               ),
             ),
           ),
-          const SizedBox(width: 8),
+          const SizedBox(width: 14),
           Container(
-            width: 80,
-            height: 92,
-            padding: const EdgeInsets.all(9),
+            width: 135,
+            height: 156,
+            padding: const EdgeInsets.all(15),
             decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(11),
+              borderRadius: BorderRadius.circular(18),
               color: const Color(0xFF15171A),
             ),
             child: const Column(
@@ -543,16 +536,16 @@ class _MockupPromoCarousel extends StatelessWidget {
                 Text(
                   'Ge',
                   style: TextStyle(
-                    fontSize: _MockupFontSizes.promoTitle,
+                    fontSize: AppFontSizes.body,
                     fontWeight: FontWeight.w700,
                     color: Colors.white,
                   ),
                 ),
-                SizedBox(height: 3),
+                SizedBox(height: 5),
                 Text(
                   'Up',
                   style: TextStyle(
-                    fontSize: _MockupFontSizes.caption,
+                    fontSize: AppFontSizes.caption,
                     color: Colors.white70,
                   ),
                 ),
@@ -575,8 +568,8 @@ class _MockupCarouselDots extends StatelessWidget {
       children: [
         for (var i = 0; i < 4; i++) ...[
           Container(
-            width: 4.5,
-            height: 4.5,
+            width: 7.5,
+            height: 7.5,
             decoration: BoxDecoration(
               shape: BoxShape.circle,
               color: i == 0
@@ -584,7 +577,7 @@ class _MockupCarouselDots extends StatelessWidget {
                   : const Color(0xFFDCDCE2),
             ),
           ),
-          if (i < 3) const SizedBox(width: 4),
+          if (i < 3) const SizedBox(width: 7),
         ],
       ],
     );
@@ -607,39 +600,39 @@ class _MockupServicesRow extends StatelessWidget {
     return SingleChildScrollView(
       scrollDirection: Axis.horizontal,
       physics: const NeverScrollableScrollPhysics(),
-      padding: const EdgeInsets.only(left: 12),
+      padding: const EdgeInsets.only(left: 20),
       child: Row(
         children: [
           for (var i = 0; i < items.length; i++) ...[
             Column(
               children: [
                 Container(
-                  width: 38,
-                  height: 38,
+                  width: 64,
+                  height: 64,
                   decoration: const BoxDecoration(
                     color: Color(0xFFFDECEC),
                     shape: BoxShape.circle,
                   ),
                   child: Icon(
                     items[i].icon,
-                    size: 18,
+                    size: 30,
                     color: i.isEven
                         ? const Color(0xFF332018)
                         : AuthViewPalette.primaryCoral,
                   ),
                 ),
-                const SizedBox(height: 4),
+                const SizedBox(height: 7),
                 Text(
                   items[i].label,
                   style: const TextStyle(
-                    fontSize: _MockupFontSizes.caption,
+                    fontSize: AppFontSizes.caption,
                     fontWeight: FontWeight.w500,
                     color: AuthViewPalette.textDark,
                   ),
                 ),
               ],
             ),
-            if (i < items.length - 1) const SizedBox(width: 11),
+            if (i < items.length - 1) const SizedBox(width: 18),
           ],
         ],
       ),
@@ -656,10 +649,10 @@ class _SalonInteriorSilhouettePainter extends CustomPainter {
     final framePaint = Paint()
       ..color = Colors.white.withValues(alpha: 0.18)
       ..style = PaintingStyle.stroke
-      ..strokeWidth = 1.2;
+      ..strokeWidth = 1.6;
 
     // Stylized salon mirror grid & shelves
-    final mirrorRect = Rect.fromLTWH(size.width * 0.28, 8, size.width * 0.52, size.height - 18);
+    final mirrorRect = Rect.fromLTWH(size.width * 0.28, 14, size.width * 0.52, size.height - 30);
     canvas.drawRect(mirrorRect, glassPaint);
     canvas.drawRect(mirrorRect, framePaint);
     canvas.drawLine(

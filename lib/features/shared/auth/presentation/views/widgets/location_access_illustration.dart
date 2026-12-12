@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:naiyo/core/constants/app_font_sizes.dart';
 import 'package:naiyo/features/shared/auth/presentation/views/widgets/auth_widgets.dart';
 
 /// Vector illustration matching the "What is Your Location?" screen artwork.
@@ -365,17 +366,18 @@ class _LocationAccessIllustrationPainter extends CustomPainter {
         text: 'CURRENT LOCATION',
         style: TextStyle(
           color: _charcoal,
-          fontSize: 6.8,
+          fontSize: AppFontSizes.caption,
           fontWeight: FontWeight.w800,
           letterSpacing: 0.4,
         ),
       ),
       textDirection: TextDirection.ltr,
-    )..layout(maxWidth: 80);
-    textPainter.paint(
-      canvas,
-      Offset(150 - textPainter.width / 2, 141),
-    );
+    )..layout(maxWidth: 142);
+    canvas.save();
+    canvas.translate(150, 141);
+    canvas.scale(0.56);
+    textPainter.paint(canvas, Offset(-textPainter.width / 2, 0));
+    canvas.restore();
 
     // Subtle secondary line below label
     canvas.drawRRect(

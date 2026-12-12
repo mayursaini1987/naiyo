@@ -35,7 +35,7 @@ class HistoryBookingCard extends StatelessWidget {
                     Text(
                       booking.timeLabel,
                       style: const TextStyle(
-                        fontSize: AppFontSizes.subtitle,
+                        fontSize: AppFontSizes.caption,
                         color: AppColorConstants.textSecondary,
                       ),
                     ),
@@ -43,7 +43,7 @@ class HistoryBookingCard extends StatelessWidget {
                     Text(
                       booking.customerName,
                       style: const TextStyle(
-                        fontSize: AppFontSizes.titleSmall,
+                        fontSize: AppFontSizes.body,
                         fontWeight: FontWeight.w700,
                         color: AppColorConstants.textPrimary,
                       ),
@@ -52,7 +52,7 @@ class HistoryBookingCard extends StatelessWidget {
                     Text(
                       '${booking.serviceName} · ${booking.barberName}',
                       style: const TextStyle(
-                        fontSize: AppFontSizes.label,
+                        fontSize: AppFontSizes.body,
                         color: AppColorConstants.textSecondary,
                       ),
                     ),
@@ -63,7 +63,7 @@ class HistoryBookingCard extends StatelessWidget {
               Text(
                 '\$${booking.price.toStringAsFixed(0)}',
                 style: const TextStyle(
-                  fontSize: AppFontSizes.titleSmall,
+                  fontSize: AppFontSizes.body,
                   fontWeight: FontWeight.w700,
                   color: AppColorConstants.textPrimary,
                 ),
@@ -79,7 +79,7 @@ class HistoryBookingCard extends StatelessWidget {
                 child: Text(
                   booking.cancelReason ?? '${booking.bookingCode} · Completed',
                   style: TextStyle(
-                    fontSize: AppFontSizes.subtitle,
+                    fontSize: AppFontSizes.caption,
                     fontWeight: FontWeight.w600,
                     color: booking.cancelReason != null
                         ? AppColorConstants.error

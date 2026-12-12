@@ -55,7 +55,7 @@ class _QrScanSheetState extends State<QrScanSheet> {
                   : 'Scan Client QR to Start Timer',
               textAlign: TextAlign.center,
               style: const TextStyle(
-                fontSize: AppFontSizes.titleLarge,
+                fontSize: AppFontSizes.heading,
                 fontWeight: FontWeight.w700,
                 color: AppColorConstants.textPrimary,
               ),
@@ -65,7 +65,7 @@ class _QrScanSheetState extends State<QrScanSheet> {
               '${widget.booking.customerName} · ${widget.booking.bookingCode}',
               textAlign: TextAlign.center,
               style: const TextStyle(
-                fontSize: AppFontSizes.subtitle,
+                fontSize: AppFontSizes.caption,
                 color: AppColorConstants.textSecondary,
               ),
             ),

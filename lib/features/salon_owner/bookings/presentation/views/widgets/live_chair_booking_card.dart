@@ -56,7 +56,7 @@ class LiveChairBookingCard extends StatelessWidget {
                           '${booking.chairLabel ?? 'Chair 01'} · Live',
                           overflow: TextOverflow.ellipsis,
                           style: const TextStyle(
-                            fontSize: AppFontSizes.micro,
+                            fontSize: AppFontSizes.caption,
                             fontWeight: FontWeight.w600,
                             color: AppColorConstants.verifiedGreen,
                           ),
@@ -89,7 +89,7 @@ class LiveChairBookingCard extends StatelessWidget {
                     Text(
                       booking.customerName,
                       style: const TextStyle(
-                        fontSize: AppFontSizes.title,
+                        fontSize: AppFontSizes.heading,
                         fontWeight: FontWeight.w700,
                         color: AppColorConstants.textPrimary,
                       ),
@@ -98,7 +98,7 @@ class LiveChairBookingCard extends StatelessWidget {
                     Text(
                       '${booking.serviceName} · ${booking.barberName}',
                       style: const TextStyle(
-                        fontSize: AppFontSizes.label,
+                        fontSize: AppFontSizes.body,
                         color: AppColorConstants.textSecondary,
                       ),
                     ),
@@ -109,7 +109,7 @@ class LiveChairBookingCard extends StatelessWidget {
               Text(
                 '\$${booking.price.toStringAsFixed(0)}',
                 style: const TextStyle(
-                  fontSize: AppFontSizes.title,
+                  fontSize: AppFontSizes.heading,
                   fontWeight: FontWeight.w700,
                   color: AppColorConstants.textPrimary,
                 ),
@@ -125,7 +125,7 @@ class LiveChairBookingCard extends StatelessWidget {
                 child: Text(
                   booking.bookingCode,
                   style: const TextStyle(
-                    fontSize: AppFontSizes.label,
+                    fontSize: AppFontSizes.body,
                     fontWeight: FontWeight.w500,
                     color: AppColorConstants.textSecondary,
                   ),
@@ -148,7 +148,7 @@ class LiveChairBookingCard extends StatelessWidget {
                     borderRadius: BorderRadius.circular(20),
                   ),
                   textStyle: const TextStyle(
-                    fontSize: AppFontSizes.subtitle,
+                    fontSize: AppFontSizes.caption,
                     fontWeight: FontWeight.w700,
                   ),
                 ),

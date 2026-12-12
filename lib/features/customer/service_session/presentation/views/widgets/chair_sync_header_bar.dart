@@ -53,7 +53,7 @@ class ChairSyncHeaderBar extends StatelessWidget {
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: TextStyle(
-                        fontSize: AppFontSizes.title,
+                        fontSize: AppFontSizes.heading,
                         fontWeight: FontWeight.w700,
                         color: AppColorConstants.textPrimary,
                       ),
@@ -62,7 +62,7 @@ class ChairSyncHeaderBar extends StatelessWidget {
                     Text(
                       '#$bookingId',
                       style: const TextStyle(
-                        fontSize: AppFontSizes.subtitle,
+                        fontSize: AppFontSizes.caption,
                         color: AppColorConstants.textSecondary,
                       ),
                     ),
@@ -94,7 +94,7 @@ class ChairSyncHeaderBar extends StatelessWidget {
                     Text(
                       isInChair ? 'In Chair' : 'Completed',
                       style: const TextStyle(
-                        fontSize: AppFontSizes.micro,
+                        fontSize: AppFontSizes.caption,
                         fontWeight: FontWeight.w600,
                         color: AppColorConstants.verifiedGreen,
                       ),

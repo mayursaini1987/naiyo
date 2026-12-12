@@ -48,7 +48,7 @@ void main() {
     final titleWidget = tester.widget<Text>(
       find.text('Discover Nearby Beauty\nHavens'),
     );
-    expect(titleWidget.style?.fontSize, AppFontSizes.pageTitle);
+    expect(titleWidget.style?.fontSize, AppFontSizes.heading);
 
     final subtitleWidget = tester.widget<Text>(
       find.text('Unlock the beauty secrets hidden in your neighborhood!'),

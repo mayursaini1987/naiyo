@@ -52,7 +52,7 @@ class CustomerBookingCard extends StatelessWidget {
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: const TextStyle(
-                    fontSize: AppFontSizes.label,
+                    fontSize: AppFontSizes.body,
                     fontWeight: FontWeight.w600,
                     color: AppColorConstants.textPrimary,
                   ),
@@ -63,7 +63,7 @@ class CustomerBookingCard extends StatelessWidget {
                 const Text(
                   'Remind me',
                   style: TextStyle(
-                    fontSize: AppFontSizes.micro,
+                    fontSize: AppFontSizes.caption,
                     fontWeight: FontWeight.w500,
                     color: AppColorConstants.textSecondary,
                   ),
@@ -114,7 +114,7 @@ class CustomerBookingCard extends StatelessWidget {
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: const TextStyle(
-                        fontSize: AppFontSizes.bodyLarge,
+                        fontSize: AppFontSizes.body,
                         fontWeight: FontWeight.w700,
                         color: AppColorConstants.textPrimary,
                       ),
@@ -134,7 +134,7 @@ class CustomerBookingCard extends StatelessWidget {
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             style: const TextStyle(
-                              fontSize: AppFontSizes.subtitle,
+                              fontSize: AppFontSizes.caption,
                               color: AppColorConstants.textSecondary,
                             ),
                           ),
@@ -157,14 +157,14 @@ class CustomerBookingCard extends StatelessWidget {
                                 const TextSpan(
                                   text: 'Service ID : ',
                                   style: TextStyle(
-                                    fontSize: AppFontSizes.subtitle,
+                                    fontSize: AppFontSizes.caption,
                                     color: AppColorConstants.textSecondary,
                                   ),
                                 ),
                                 TextSpan(
                                   text: booking.serviceId,
                                   style: const TextStyle(
-                                    fontSize: AppFontSizes.subtitle,
+                                    fontSize: AppFontSizes.caption,
                                     fontWeight: FontWeight.w600,
                                     color: AppColorConstants.primary,
                                   ),
@@ -199,7 +199,7 @@ class CustomerBookingCard extends StatelessWidget {
                     minimumSize: const Size.fromHeight(42),
                     padding: const EdgeInsets.symmetric(horizontal: 12),
                     textStyle: const TextStyle(
-                      fontSize: AppFontSizes.label,
+                      fontSize: AppFontSizes.body,
                       fontWeight: FontWeight.w600,
                     ),
                   ),
@@ -218,7 +218,7 @@ class CustomerBookingCard extends StatelessWidget {
                     minimumSize: const Size.fromHeight(42),
                     padding: const EdgeInsets.symmetric(horizontal: 12),
                     textStyle: const TextStyle(
-                      fontSize: AppFontSizes.label,
+                      fontSize: AppFontSizes.body,
                       fontWeight: FontWeight.w600,
                     ),
                   ),
@@ -301,7 +301,7 @@ class _StatusBadge extends StatelessWidget {
       child: Text(
         isCompleted ? 'Completed' : 'Cancelled',
         style: TextStyle(
-          fontSize: AppFontSizes.micro,
+          fontSize: AppFontSizes.caption,
           fontWeight: FontWeight.w600,
           color: isCompleted
               ? AppColorConstants.verifiedGreen

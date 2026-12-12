@@ -30,7 +30,7 @@ class PhoneLoginView extends GetView<AuthController> {
                   'Phone Sign In',
                   textAlign: TextAlign.center,
                   style: TextStyle(
-                    fontSize: AppFontSizes.pageTitle,
+                    fontSize: AppFontSizes.heading,
                     fontWeight: FontWeight.w700,
                     color: AuthViewPalette.textDark,
                   ),
@@ -83,7 +83,7 @@ class PhoneLoginView extends GetView<AuthController> {
                     controller.errorMessage.value!,
                     textAlign: TextAlign.center,
                     style: const TextStyle(
-                      fontSize: AppFontSizes.label,
+                      fontSize: AppFontSizes.body,
                       color: Colors.redAccent,
                     ),
                   ),
@@ -106,7 +106,7 @@ class PhoneLoginView extends GetView<AuthController> {
                     child: const Text(
                       'Resend OTP',
                       style: TextStyle(
-                        fontSize: AppFontSizes.label,
+                        fontSize: AppFontSizes.body,
                         color: AuthViewPalette.primaryCoral,
                         fontWeight: FontWeight.w600,
                       ),

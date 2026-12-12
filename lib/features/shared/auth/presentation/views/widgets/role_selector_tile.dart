@@ -60,7 +60,7 @@ class RoleSelectorTile extends StatelessWidget {
                         role.label,
                         overflow: TextOverflow.ellipsis,
                         style: TextStyle(
-                          fontSize: AppFontSizes.label,
+                          fontSize: AppFontSizes.body,
                           fontWeight:
                               isSelected ? FontWeight.w600 : FontWeight.w500,
                           color: isSelected ? _primaryCoral : _textDark,

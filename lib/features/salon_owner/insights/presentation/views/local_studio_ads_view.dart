@@ -63,7 +63,7 @@ class _LocalStudioAdsViewState extends State<LocalStudioAdsView> {
                         child: Text(
                           _campaignLive ? 'Campaign Live' : 'Draft Campaign',
                           style: TextStyle(
-                            fontSize: AppFontSizes.micro,
+                            fontSize: AppFontSizes.caption,
                             fontWeight: FontWeight.w700,
                             color: _campaignLive
                                 ? AppColorConstants.verifiedGreen
@@ -91,7 +91,7 @@ class _LocalStudioAdsViewState extends State<LocalStudioAdsView> {
                   const Text(
                     'Ad Headline',
                     style: TextStyle(
-                      fontSize: AppFontSizes.label,
+                      fontSize: AppFontSizes.body,
                       fontWeight: FontWeight.w700,
                     ),
                   ),
@@ -107,7 +107,7 @@ class _LocalStudioAdsViewState extends State<LocalStudioAdsView> {
                   const Text(
                     'Daily Budget',
                     style: TextStyle(
-                      fontSize: AppFontSizes.label,
+                      fontSize: AppFontSizes.body,
                       fontWeight: FontWeight.w700,
                     ),
                   ),
@@ -128,7 +128,7 @@ class _LocalStudioAdsViewState extends State<LocalStudioAdsView> {
                   const Text(
                     'Target Radius around SoHo',
                     style: TextStyle(
-                      fontSize: AppFontSizes.label,
+                      fontSize: AppFontSizes.body,
                       fontWeight: FontWeight.w700,
                     ),
                   ),
@@ -171,7 +171,7 @@ class _LocalStudioAdsViewState extends State<LocalStudioAdsView> {
                   const Text(
                     'Maison Noir Grooming · Sponsored',
                     style: TextStyle(
-                      fontSize: AppFontSizes.bodyLarge,
+                      fontSize: AppFontSizes.body,
                       fontWeight: FontWeight.w700,
                       color: AppColorConstants.textPrimary,
                     ),

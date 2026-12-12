@@ -52,7 +52,7 @@ class OwnerHeaderBar extends StatelessWidget {
                       Text(
                         'Verified Studio',
                         style: TextStyle(
-                          fontSize: AppFontSizes.micro,
+                          fontSize: AppFontSizes.caption,
                           fontWeight: FontWeight.w600,
                           color: AppColorConstants.verifiedGreen,
                         ),
@@ -67,7 +67,7 @@ class OwnerHeaderBar extends StatelessWidget {
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: const TextStyle(
-                  fontSize: AppFontSizes.pageTitle,
+                  fontSize: AppFontSizes.heading,
                   fontWeight: FontWeight.w700,
                   color: AppColorConstants.textPrimary,
                 ),
@@ -127,7 +127,7 @@ class OwnerHeaderBar extends StatelessWidget {
                 child: Text(
                   ownerInitial,
                   style: const TextStyle(
-                    fontSize: AppFontSizes.bodyLarge,
+                    fontSize: AppFontSizes.body,
                     fontWeight: FontWeight.w700,
                     color: AppColorConstants.white,
                   ),

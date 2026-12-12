@@ -111,7 +111,7 @@ class CustomerBookingsView extends GetView<CustomerBookingsController> {
                 'Cancel Booking?',
                 textAlign: TextAlign.center,
                 style: TextStyle(
-                  fontSize: AppFontSizes.titleLarge,
+                  fontSize: AppFontSizes.heading,
                   fontWeight: FontWeight.w700,
                   color: AppColorConstants.textPrimary,
                 ),
@@ -121,7 +121,7 @@ class CustomerBookingsView extends GetView<CustomerBookingsController> {
                 'Are you sure you want to cancel your appointment at ${booking.studioName} (${booking.serviceId})?',
                 textAlign: TextAlign.center,
                 style: const TextStyle(
-                  fontSize: AppFontSizes.label,
+                  fontSize: AppFontSizes.body,
                   color: AppColorConstants.textSecondary,
                 ),
               ),
@@ -200,7 +200,7 @@ class CustomerBookingsView extends GetView<CustomerBookingsController> {
               Text(
                 booking.studioName,
                 style: const TextStyle(
-                  fontSize: AppFontSizes.titleLarge,
+                  fontSize: AppFontSizes.heading,
                   fontWeight: FontWeight.w700,
                   color: AppColorConstants.textPrimary,
                 ),
@@ -319,7 +319,7 @@ class CustomerBookingsView extends GetView<CustomerBookingsController> {
                 const Text(
                   'Reschedule Appointment',
                   style: TextStyle(
-                    fontSize: AppFontSizes.titleLarge,
+                    fontSize: AppFontSizes.heading,
                     fontWeight: FontWeight.w700,
                     color: AppColorConstants.textPrimary,
                   ),
@@ -400,7 +400,7 @@ class _DetailRow extends StatelessWidget {
         Text(
           label,
           style: const TextStyle(
-            fontSize: AppFontSizes.label,
+            fontSize: AppFontSizes.body,
             color: AppColorConstants.textSecondary,
           ),
         ),
@@ -408,7 +408,7 @@ class _DetailRow extends StatelessWidget {
         Text(
           value,
           style: const TextStyle(
-            fontSize: AppFontSizes.label,
+            fontSize: AppFontSizes.body,
             fontWeight: FontWeight.w700,
             color: AppColorConstants.textPrimary,
           ),
@@ -463,7 +463,7 @@ class _EmptyBookingsState extends StatelessWidget {
               message,
               textAlign: TextAlign.center,
               style: const TextStyle(
-                fontSize: AppFontSizes.bodyLarge,
+                fontSize: AppFontSizes.body,
                 fontWeight: FontWeight.w600,
                 color: AppColorConstants.textPrimary,
               ),

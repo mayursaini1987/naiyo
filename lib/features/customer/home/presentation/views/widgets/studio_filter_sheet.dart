@@ -46,7 +46,7 @@ class _StudioFilterSheetState extends State<StudioFilterSheet> {
                 const Text(
                   'Filter Studios',
                   style: TextStyle(
-                    fontSize: AppFontSizes.titleLarge,
+                    fontSize: AppFontSizes.heading,
                     fontWeight: FontWeight.w700,
                     color: AppColorConstants.textPrimary,
                   ),
@@ -65,7 +65,7 @@ class _StudioFilterSheetState extends State<StudioFilterSheet> {
             const Text(
               'Minimum Rating',
               style: TextStyle(
-                fontSize: AppFontSizes.bodyLarge,
+                fontSize: AppFontSizes.body,
                 fontWeight: FontWeight.w600,
                 color: AppColorConstants.textPrimary,
               ),
@@ -89,7 +89,7 @@ class _StudioFilterSheetState extends State<StudioFilterSheet> {
               title: const Text(
                 'Open now only',
                 style: TextStyle(
-                  fontSize: AppFontSizes.bodyLarge,
+                  fontSize: AppFontSizes.body,
                   fontWeight: FontWeight.w600,
                   color: AppColorConstants.textPrimary,
                 ),

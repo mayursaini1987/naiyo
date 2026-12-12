@@ -45,7 +45,7 @@ class EnterLocationView extends GetView<CustomerHomeController> {
                   child: Text(
                     error,
                     style: const TextStyle(
-                      fontSize: AppFontSizes.label,
+                      fontSize: AppFontSizes.body,
                       color: AppColorConstants.error,
                     ),
                   ),
@@ -55,7 +55,7 @@ class EnterLocationView extends GetView<CustomerHomeController> {
               const Text(
                 'SEARCH RESULT',
                 style: TextStyle(
-                  fontSize: AppFontSizes.micro,
+                  fontSize: AppFontSizes.caption,
                   fontWeight: FontWeight.w500,
                   letterSpacing: 0.9,
                   color: AppColorConstants.textSecondary,
@@ -134,7 +134,7 @@ class _LocationHeaderBar extends StatelessWidget {
             'Enter Your Location',
             textAlign: TextAlign.center,
             style: TextStyle(
-              fontSize: AppFontSizes.title,
+              fontSize: AppFontSizes.heading,
               fontWeight: FontWeight.w600,
               color: AppColorConstants.textPrimary,
             ),
@@ -257,7 +257,7 @@ class _CurrentLocationButton extends StatelessWidget {
             const Text(
               'Use my current location',
               style: TextStyle(
-                fontSize: AppFontSizes.bodyLarge,
+                fontSize: AppFontSizes.body,
                 fontWeight: FontWeight.w600,
                 color: AppColorConstants.textPrimary,
               ),
@@ -302,7 +302,7 @@ class _LocationResultTile extends StatelessWidget {
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: const TextStyle(
-                      fontSize: AppFontSizes.bodyLarge,
+                      fontSize: AppFontSizes.body,
                       fontWeight: FontWeight.w600,
                       color: AppColorConstants.textPrimary,
                     ),

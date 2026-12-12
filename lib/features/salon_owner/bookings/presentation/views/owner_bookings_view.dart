@@ -60,7 +60,7 @@ class _OwnerBookingsViewState extends State<OwnerBookingsView> {
                         Text(
                           'Bookings',
                           style: TextStyle(
-                            fontSize: AppFontSizes.pageTitle,
+                            fontSize: AppFontSizes.heading,
                             fontWeight: FontWeight.w700,
                             color: AppColorConstants.textPrimary,
                           ),
@@ -69,7 +69,7 @@ class _OwnerBookingsViewState extends State<OwnerBookingsView> {
                         Text(
                           'Scan client QR to sync chair timer',
                           style: TextStyle(
-                            fontSize: AppFontSizes.subtitle,
+                            fontSize: AppFontSizes.caption,
                             color: AppColorConstants.textSecondary,
                           ),
                         ),
@@ -115,7 +115,7 @@ class _OwnerBookingsViewState extends State<OwnerBookingsView> {
                         borderRadius: BorderRadius.circular(24),
                       ),
                       textStyle: const TextStyle(
-                        fontSize: AppFontSizes.subtitle,
+                        fontSize: AppFontSizes.caption,
                         fontWeight: FontWeight.w600,
                       ),
                     ),
@@ -163,7 +163,7 @@ class _OwnerBookingsViewState extends State<OwnerBookingsView> {
             const Text(
               'Arriving Next',
               style: TextStyle(
-                fontSize: AppFontSizes.titleLarge,
+                fontSize: AppFontSizes.heading,
                 fontWeight: FontWeight.w700,
                 color: AppColorConstants.textPrimary,
               ),
@@ -297,7 +297,7 @@ class _OwnerBookingsViewState extends State<OwnerBookingsView> {
               Text(
                 'Edit ${booking.bookingCode}',
                 style: const TextStyle(
-                  fontSize: AppFontSizes.titleLarge,
+                  fontSize: AppFontSizes.heading,
                   fontWeight: FontWeight.w700,
                   color: AppColorConstants.textPrimary,
                 ),
@@ -376,7 +376,7 @@ class _OwnerBookingsViewState extends State<OwnerBookingsView> {
               const Text(
                 'Add Walk-In Client',
                 style: TextStyle(
-                  fontSize: AppFontSizes.titleLarge,
+                  fontSize: AppFontSizes.heading,
                   fontWeight: FontWeight.w700,
                   color: AppColorConstants.textPrimary,
                 ),

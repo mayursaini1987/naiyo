@@ -53,7 +53,7 @@ class FriendsFamilyCard extends StatelessWidget {
                     Text(
                       'Save 15% when booking 2+ chairs',
                       style: TextStyle(
-                        fontSize: AppFontSizes.subtitle,
+                        fontSize: AppFontSizes.caption,
                         color: AppColorConstants.textSecondary,
                       ),
                     ),

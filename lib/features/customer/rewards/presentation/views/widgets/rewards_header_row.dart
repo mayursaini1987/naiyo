@@ -25,7 +25,7 @@ class RewardsHeaderRow extends StatelessWidget {
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: TextStyle(
-                  fontSize: AppFontSizes.titleLarge,
+                  fontSize: AppFontSizes.heading,
                   fontWeight: FontWeight.w700,
                   color: AppColorConstants.textPrimary,
                 ),
@@ -34,7 +34,7 @@ class RewardsHeaderRow extends StatelessWidget {
               Text(
                 'Earn wallet coins on every session',
                 style: TextStyle(
-                  fontSize: AppFontSizes.subtitle,
+                  fontSize: AppFontSizes.caption,
                   color: AppColorConstants.textSecondary,
                 ),
               ),
@@ -64,7 +64,7 @@ class RewardsHeaderRow extends StatelessWidget {
               Text(
                 '$coinsBalance Coins',
                 style: const TextStyle(
-                  fontSize: AppFontSizes.subtitle,
+                  fontSize: AppFontSizes.caption,
                   fontWeight: FontWeight.w700,
                   color: AppColorConstants.textPrimary,
                 ),

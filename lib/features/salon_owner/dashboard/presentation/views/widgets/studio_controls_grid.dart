@@ -86,7 +86,7 @@ class StudioControlsGrid extends StatelessWidget {
                 trailing: Text(
                   dashboard.isVerificationDone ? 'Done' : 'Pending',
                   style: TextStyle(
-                    fontSize: AppFontSizes.subtitle,
+                    fontSize: AppFontSizes.caption,
                     fontWeight: FontWeight.w700,
                     color: dashboard.isVerificationDone
                         ? AppColorConstants.verifiedGreen
@@ -148,7 +148,7 @@ class _ControlTile extends StatelessWidget {
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: const TextStyle(
-                  fontSize: AppFontSizes.bodyLarge,
+                  fontSize: AppFontSizes.body,
                   fontWeight: FontWeight.w700,
                   color: AppColorConstants.textPrimary,
                 ),

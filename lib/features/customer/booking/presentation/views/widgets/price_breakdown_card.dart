@@ -67,7 +67,7 @@ class PriceBreakdownCard extends StatelessWidget {
               Text(
                 'Included',
                 style: TextStyle(
-                  fontSize: AppFontSizes.label,
+                  fontSize: AppFontSizes.body,
                   fontWeight: FontWeight.w600,
                   color: AppColorConstants.verifiedGreen,
                 ),
@@ -90,7 +90,7 @@ class PriceBreakdownCard extends StatelessWidget {
                 Text(
                   '-\$${discountAmount.toStringAsFixed(2)}',
                   style: const TextStyle(
-                    fontSize: AppFontSizes.label,
+                    fontSize: AppFontSizes.body,
                     fontWeight: FontWeight.w700,
                     color: AppColorConstants.verifiedGreen,
                   ),
@@ -107,7 +107,7 @@ class PriceBreakdownCard extends StatelessWidget {
                 child: Text(
                   'Total Upfront',
                   style: TextStyle(
-                    fontSize: AppFontSizes.button,
+                    fontSize: AppFontSizes.body,
                     fontWeight: FontWeight.w700,
                     color: AppColorConstants.textPrimary,
                   ),
@@ -116,7 +116,7 @@ class PriceBreakdownCard extends StatelessWidget {
               Text(
                 formattedTotal,
                 style: const TextStyle(
-                  fontSize: AppFontSizes.title,
+                  fontSize: AppFontSizes.heading,
                   fontWeight: FontWeight.w800,
                   color: AppColorConstants.textPrimary,
                 ),

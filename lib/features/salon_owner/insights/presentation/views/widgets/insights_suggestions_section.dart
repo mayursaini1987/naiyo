@@ -24,7 +24,7 @@ class InsightsSuggestionsSection extends StatelessWidget {
         const Text(
           'Suggestions for You',
           style: TextStyle(
-            fontSize: AppFontSizes.titleLarge,
+            fontSize: AppFontSizes.heading,
             fontWeight: FontWeight.w700,
             color: AppColorConstants.textPrimary,
           ),
@@ -63,7 +63,7 @@ class InsightsSuggestionsSection extends StatelessWidget {
                         Text(
                           insights.membershipTitle,
                           style: const TextStyle(
-                            fontSize: AppFontSizes.bodyLarge,
+                            fontSize: AppFontSizes.body,
                             fontWeight: FontWeight.w700,
                             color: AppColorConstants.textPrimary,
                           ),
@@ -72,7 +72,7 @@ class InsightsSuggestionsSection extends StatelessWidget {
                         Text(
                           insights.membershipDescription,
                           style: const TextStyle(
-                            fontSize: AppFontSizes.subtitle,
+                            fontSize: AppFontSizes.caption,
                             height: 1.4,
                             color: AppColorConstants.textSecondary,
                           ),
@@ -135,7 +135,7 @@ class InsightsSuggestionsSection extends StatelessWidget {
                         Text(
                           insights.adsTitle,
                           style: const TextStyle(
-                            fontSize: AppFontSizes.bodyLarge,
+                            fontSize: AppFontSizes.body,
                             fontWeight: FontWeight.w700,
                             color: AppColorConstants.textPrimary,
                           ),
@@ -144,7 +144,7 @@ class InsightsSuggestionsSection extends StatelessWidget {
                         Text(
                           insights.adsSubtitle,
                           style: const TextStyle(
-                            fontSize: AppFontSizes.subtitle,
+                            fontSize: AppFontSizes.caption,
                             color: AppColorConstants.textSecondary,
                           ),
                         ),

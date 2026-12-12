@@ -26,7 +26,7 @@ class NotificationsView extends GetView<NotificationsController> {
               child: const Text(
                 'Mark all read',
                 style: TextStyle(
-                  fontSize: AppFontSizes.label,
+                  fontSize: AppFontSizes.body,
                   fontWeight: FontWeight.w600,
                   color: AppColorConstants.primary,
                 ),
@@ -126,7 +126,7 @@ class _NotificationCard extends StatelessWidget {
                           child: Text(
                             notification.title,
                             style: TextStyle(
-                              fontSize: AppFontSizes.bodyLarge,
+                              fontSize: AppFontSizes.body,
                               fontWeight: notification.isRead
                                   ? FontWeight.w600
                                   : FontWeight.w700,

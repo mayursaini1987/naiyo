@@ -43,11 +43,11 @@ class OwnerShellView extends GetView<OwnerShellController> {
             selectedItemColor: AppColorConstants.primary,
             unselectedItemColor: AppColorConstants.textSecondary,
             selectedLabelStyle: const TextStyle(
-              fontSize: AppFontSizes.micro,
+              fontSize: AppFontSizes.caption,
               fontWeight: FontWeight.w700,
             ),
             unselectedLabelStyle: const TextStyle(
-              fontSize: AppFontSizes.micro,
+              fontSize: AppFontSizes.caption,
               fontWeight: FontWeight.w500,
             ),
             items: const [

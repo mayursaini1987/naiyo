@@ -66,7 +66,7 @@ class OwnerReferEarnView extends StatelessWidget {
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             style: TextStyle(
-                              fontSize: AppFontSizes.label,
+                              fontSize: AppFontSizes.body,
                               color: AppColorConstants.textSecondary,
                             ),
                           ),
@@ -78,7 +78,7 @@ class OwnerReferEarnView extends StatelessWidget {
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             style: TextStyle(
-                              fontSize: AppFontSizes.bodyLarge,
+                              fontSize: AppFontSizes.body,
                               fontWeight: FontWeight.w800,
                               color: AppColorConstants.primary,
                             ),
@@ -123,7 +123,7 @@ class OwnerReferEarnView extends StatelessWidget {
             const Text(
               'Invited Studios',
               style: TextStyle(
-                fontSize: AppFontSizes.titleLarge,
+                fontSize: AppFontSizes.heading,
                 fontWeight: FontWeight.w700,
                 color: AppColorConstants.textPrimary,
               ),
@@ -177,7 +177,7 @@ class _InvitedStudioTile extends StatelessWidget {
                 Text(
                   name,
                   style: const TextStyle(
-                    fontSize: AppFontSizes.bodyLarge,
+                    fontSize: AppFontSizes.body,
                     fontWeight: FontWeight.w700,
                     color: AppColorConstants.textPrimary,
                   ),

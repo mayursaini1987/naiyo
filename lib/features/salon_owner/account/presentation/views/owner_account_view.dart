@@ -180,7 +180,7 @@ class _EditProfileSheetState extends State<_EditProfileSheet> {
             const Text(
               'Edit Owner Profile',
               style: TextStyle(
-                fontSize: AppFontSizes.titleLarge,
+                fontSize: AppFontSizes.heading,
                 fontWeight: FontWeight.w700,
                 color: AppColorConstants.textPrimary,
               ),

@@ -236,8 +236,9 @@ void main() {
     // Book Now navigates to CustomerBookingView for Maison Noir Grooming
     await tester.tap(find.widgetWithText(ElevatedButton, 'Book Now'));
     await tester.pumpAndSettle();
+    expect(find.text('Book Appointment'), findsOneWidget);
     expect(find.text('Maison Noir Grooming'), findsOneWidget);
-    expect(find.text('1. Choose Service'), findsOneWidget);
+    expect(find.text('Service summary'), findsOneWidget);
   });
 
   testWidgets('Tapping a different salon shows its specific details on small viewports',
@@ -367,7 +368,7 @@ void main() {
     );
     await tester.tap(bookNowBtn);
     await tester.pumpAndSettle();
-    expect(find.text('Transparent Service & Slot'), findsOneWidget);
+    expect(find.text('Book Appointment'), findsOneWidget);
     expect(find.text('Maison Noir Grooming'), findsOneWidget);
   });
 }

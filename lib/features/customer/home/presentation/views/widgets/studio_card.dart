@@ -139,7 +139,7 @@ class _StudioCardState extends State<StudioCard> {
                           Text(
                             studio.rating.toStringAsFixed(1),
                             style: const TextStyle(
-                              fontSize: AppFontSizes.subtitle,
+                              fontSize: AppFontSizes.caption,
                               fontWeight: FontWeight.w700,
                               color: AppColorConstants.textPrimary,
                             ),
@@ -153,7 +153,7 @@ class _StudioCardState extends State<StudioCard> {
                 Text(
                   studio.name,
                   style: const TextStyle(
-                    fontSize: AppFontSizes.titleLarge,
+                    fontSize: AppFontSizes.heading,
                     fontWeight: FontWeight.w700,
                     color: AppColorConstants.textPrimary,
                   ),
@@ -162,7 +162,7 @@ class _StudioCardState extends State<StudioCard> {
                 Text(
                   '${studio.distanceMiles.toStringAsFixed(1)} mi · Next slot ${studio.nextSlot}',
                   style: const TextStyle(
-                    fontSize: AppFontSizes.label,
+                    fontSize: AppFontSizes.body,
                     color: AppColorConstants.textSecondary,
                   ),
                 ),
@@ -186,7 +186,7 @@ class _StudioCardState extends State<StudioCard> {
                           Text(
                             '\$${studio.startingPrice}',
                             style: const TextStyle(
-                              fontSize: AppFontSizes.titleLarge,
+                              fontSize: AppFontSizes.heading,
                               fontWeight: FontWeight.w800,
                               color: AppColorConstants.textPrimary,
                             ),
@@ -281,7 +281,7 @@ class _StudioCardState extends State<StudioCard> {
                     child: Text(
                       activeCategoryLabel,
                       style: const TextStyle(
-                        fontSize: AppFontSizes.micro,
+                        fontSize: AppFontSizes.caption,
                         fontWeight: FontWeight.w600,
                         color: AppColorConstants.white,
                       ),
@@ -306,7 +306,7 @@ class _StudioCardState extends State<StudioCard> {
                     child: Text(
                       '${_currentPage + 1}/${images.length}',
                       style: const TextStyle(
-                        fontSize: AppFontSizes.micro,
+                        fontSize: AppFontSizes.caption,
                         fontWeight: FontWeight.w600,
                         color: AppColorConstants.white,
                       ),

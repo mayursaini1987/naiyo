@@ -62,7 +62,7 @@ class OnboardingView extends GetView<OnboardingController> {
                 child: const Text(
                   'Skip',
                   style: TextStyle(
-                    fontSize: AppFontSizes.label,
+                    fontSize: AppFontSizes.body,
                     fontWeight: FontWeight.w500,
                     color: AuthViewPalette.primaryCoral,
                   ),
@@ -158,7 +158,7 @@ class _OnboardingSlideBody extends StatelessWidget {
             slide.title,
             textAlign: TextAlign.center,
             style: const TextStyle(
-              fontSize: AppFontSizes.pageTitle,
+              fontSize: AppFontSizes.heading,
               fontWeight: FontWeight.w700,
               color: AuthViewPalette.textDark,
               height: 1.25,

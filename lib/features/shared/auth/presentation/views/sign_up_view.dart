@@ -26,7 +26,7 @@ class SignUpView extends GetView<AuthController> {
                     'Create Account',
                     textAlign: TextAlign.center,
                     style: TextStyle(
-                      fontSize: AppFontSizes.pageTitle,
+                      fontSize: AppFontSizes.heading,
                       fontWeight: FontWeight.w700,
                       color: AuthViewPalette.textDark,
                     ),
@@ -123,7 +123,7 @@ class SignUpView extends GetView<AuthController> {
                       controller.errorMessage.value!,
                       textAlign: TextAlign.center,
                       style: const TextStyle(
-                        fontSize: AppFontSizes.label,
+                        fontSize: AppFontSizes.body,
                         color: Colors.redAccent,
                       ),
                     ),
@@ -175,7 +175,7 @@ class SignUpView extends GetView<AuthController> {
         title: const Text(
           'Terms & Condition',
           style: TextStyle(
-            fontSize: AppFontSizes.title,
+            fontSize: AppFontSizes.heading,
             fontWeight: FontWeight.w600,
             color: AuthViewPalette.textDark,
           ),
@@ -282,7 +282,7 @@ class _TermsAgreementRow extends StatelessWidget {
                   child: Text(
                     'Agree with ',
                     style: TextStyle(
-                      fontSize: AppFontSizes.label,
+                      fontSize: AppFontSizes.body,
                       color: AuthViewPalette.textDark,
                     ),
                   ),
@@ -295,7 +295,7 @@ class _TermsAgreementRow extends StatelessWidget {
                   child: Text(
                     'Terms & Condition',
                     style: TextStyle(
-                      fontSize: AppFontSizes.label,
+                      fontSize: AppFontSizes.body,
                       color: AuthViewPalette.primaryCoral,
                       fontWeight: FontWeight.w500,
                       decoration: TextDecoration.underline,

@@ -47,7 +47,7 @@ class StudioAvailabilityCard extends StatelessWidget {
                       ? 'Accepting Bookings'
                       : 'Bookings Paused',
                   style: const TextStyle(
-                    fontSize: AppFontSizes.title,
+                    fontSize: AppFontSizes.heading,
                     fontWeight: FontWeight.w700,
                     color: AppColorConstants.textPrimary,
                   ),
@@ -58,7 +58,7 @@ class StudioAvailabilityCard extends StatelessWidget {
                       ? '$activeChairsCount chairs active · Next slot $nextSlot'
                       : 'Toggle on to receive new bookings',
                   style: const TextStyle(
-                    fontSize: AppFontSizes.subtitle,
+                    fontSize: AppFontSizes.caption,
                     color: AppColorConstants.textSecondary,
                   ),
                 ),

@@ -36,7 +36,7 @@ class PostSessionFeedbackCard extends StatelessWidget {
                 child: Text(
                   'Post-Session Feedback',
                   style: TextStyle(
-                    fontSize: AppFontSizes.bodyLarge,
+                    fontSize: AppFontSizes.body,
                     fontWeight: FontWeight.w700,
                     color: AppColorConstants.textPrimary,
                   ),
@@ -94,7 +94,7 @@ class PostSessionFeedbackCard extends StatelessWidget {
                   ? 'Review Submitted · +25 Coins Earned'
                   : 'Submit Review & Earn +25 Coins',
               style: const TextStyle(
-                fontSize: AppFontSizes.label,
+                fontSize: AppFontSizes.body,
                 fontWeight: FontWeight.w700,
               ),
             ),

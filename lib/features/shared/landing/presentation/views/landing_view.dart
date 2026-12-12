@@ -80,7 +80,7 @@ class _LandingBottomSheet extends StatelessWidget {
                 TextSpan(
                   text: 'Your ',
                   style: TextStyle(
-                    fontSize: AppFontSizes.pageTitle,
+                    fontSize: AppFontSizes.heading,
                     fontWeight: FontWeight.w700,
                     color: AuthViewPalette.textDark,
                     height: 1.25,
@@ -88,9 +88,15 @@ class _LandingBottomSheet extends StatelessWidget {
                   children: [
                     TextSpan(
                       text: 'Ultimate Salon',
-                      style: TextStyle(color: AuthViewPalette.primaryCoral),
+                      style: TextStyle(
+                        fontSize: AppFontSizes.heading,
+                        color: AuthViewPalette.primaryCoral,
+                      ),
                     ),
-                    TextSpan(text: '\nBooking App'),
+                    TextSpan(
+                      text: '\nBooking App',
+                      style: TextStyle(fontSize: AppFontSizes.heading),
+                    ),
                   ],
                 ),
                 textAlign: TextAlign.center,
