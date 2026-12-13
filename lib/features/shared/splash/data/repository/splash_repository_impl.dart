@@ -23,11 +23,11 @@ final class SplashRepositoryImpl implements SplashRepository {
       final onboardingDone =
           _storage.readBool(AppConstants.keyOnboardingComplete) ?? false;
 
-      if (role == 'salonOwner') {
+      if (role == 'merchant') {
         return Success(
           onboardingDone
-              ? SessionDestination.ownerDashboard
-              : SessionDestination.ownerRegistration,
+              ? SessionDestination.merchantDashboard
+              : SessionDestination.merchantRegistration,
         );
       }
 

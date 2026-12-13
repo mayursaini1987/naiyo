@@ -53,10 +53,10 @@ class SplashController extends GetxController {
             Get.offAllNamed(AppRoutes.login);
           case SessionDestination.customerHome:
             Get.offAllNamed(AppRoutes.customerShell);
-          case SessionDestination.ownerRegistration:
-            Get.offAllNamed(AppRoutes.ownerRegistration);
-          case SessionDestination.ownerDashboard:
-            Get.offAllNamed(AppRoutes.ownerShell);
+          case SessionDestination.merchantRegistration:
+            Get.offAllNamed(AppRoutes.merchantRegistration);
+          case SessionDestination.merchantDashboard:
+            Get.offAllNamed(AppRoutes.merchantShell);
         }
       },
     );

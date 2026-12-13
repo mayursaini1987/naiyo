@@ -40,7 +40,7 @@ class AuthController extends GetxController {
   final confirmPasswordController = TextEditingController();
   final cityController = TextEditingController();
 
-  final Rx<UserRole> selectedRole = UserRole.customer.obs;
+  final Rx<UserRole> selectedRole = UserRole.consumer.obs;
   final Rx<VerifyCodePurpose> verifyPurpose = VerifyCodePurpose.signUp.obs;
   final RxString verificationEmail = ''.obs;
   final RxBool isPasswordHidden = true.obs;
@@ -735,8 +735,8 @@ class AuthController extends GetxController {
       return;
     }
 
-    if (selectedRole.value == UserRole.salonOwner) {
-      Get.offAllNamed(AppRoutes.ownerRegistration);
+    if (selectedRole.value == UserRole.merchant) {
+      Get.offAllNamed(AppRoutes.merchantRegistration);
       return;
     }
 
@@ -757,8 +757,8 @@ class AuthController extends GetxController {
   }
 
   void continueFromPermissions() {
-    if (selectedRole.value == UserRole.salonOwner) {
-      Get.offAllNamed(AppRoutes.ownerRegistration);
+    if (selectedRole.value == UserRole.merchant) {
+      Get.offAllNamed(AppRoutes.merchantRegistration);
       return;
     }
     Get.toNamed(AppRoutes.userDetails);
@@ -780,15 +780,15 @@ class AuthController extends GetxController {
     isLoading.value = false;
     result.fold(
       onFailure: (_) {
-        if (selectedRole.value == UserRole.salonOwner) {
-          Get.offAllNamed(AppRoutes.ownerRegistration);
+        if (selectedRole.value == UserRole.merchant) {
+          Get.offAllNamed(AppRoutes.merchantRegistration);
         } else {
           Get.offAllNamed(AppRoutes.customerShell);
         }
       },
       onSuccess: (user) {
-        if (user.role == UserRole.salonOwner) {
-          Get.offAllNamed(AppRoutes.ownerRegistration);
+        if (user.role == UserRole.merchant) {
+          Get.offAllNamed(AppRoutes.merchantRegistration);
         } else {
           Get.offAllNamed(AppRoutes.customerShell);
         }

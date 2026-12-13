@@ -10,21 +10,21 @@ import 'package:naiyo/core/network/api_endpoints.dart';
 import 'package:naiyo/core/network/dio_api_client.dart';
 import 'package:naiyo/core/services/permission_service.dart';
 import 'package:naiyo/core/services/storage_service.dart';
-import 'package:naiyo/features/customer/booking/data/models/customer_booking_item.dart';
-import 'package:naiyo/features/customer/booking/data/repository/customer_booking_repository_impl.dart';
-import 'package:naiyo/features/customer/home/data/repository/customer_home_repository_impl.dart';
-import 'package:naiyo/features/customer/membership/data/repository/customer_membership_repository_impl.dart';
-import 'package:naiyo/features/customer/profile/data/repository/customer_profile_repository_impl.dart';
-import 'package:naiyo/features/customer/rewards/data/repository/customer_rewards_repository_impl.dart';
-import 'package:naiyo/features/customer/service_session/data/repository/service_session_repository_impl.dart';
-import 'package:naiyo/features/salon_owner/account/data/repository/owner_account_repository_impl.dart';
-import 'package:naiyo/features/salon_owner/bookings/data/models/owner_booking_status.dart';
-import 'package:naiyo/features/salon_owner/bookings/data/repository/owner_bookings_repository_impl.dart';
-import 'package:naiyo/features/salon_owner/dashboard/data/repository/owner_dashboard_repository_impl.dart';
-import 'package:naiyo/features/salon_owner/insights/data/models/insights_period.dart';
-import 'package:naiyo/features/salon_owner/insights/data/repository/owner_insights_repository_impl.dart';
-import 'package:naiyo/features/salon_owner/registration/data/repository/owner_registration_repository_impl.dart';
-import 'package:naiyo/features/salon_owner/staff_services/data/repository/owner_staff_services_repository_impl.dart';
+import 'package:naiyo/features/consumer/booking/data/models/customer_booking_item.dart';
+import 'package:naiyo/features/consumer/booking/data/repository/customer_booking_repository_impl.dart';
+import 'package:naiyo/features/consumer/home/data/repository/customer_home_repository_impl.dart';
+import 'package:naiyo/features/consumer/membership/data/repository/customer_membership_repository_impl.dart';
+import 'package:naiyo/features/consumer/profile/data/repository/customer_profile_repository_impl.dart';
+import 'package:naiyo/features/consumer/rewards/data/repository/customer_rewards_repository_impl.dart';
+import 'package:naiyo/features/consumer/service_session/data/repository/service_session_repository_impl.dart';
+import 'package:naiyo/features/salon_merchant/account/data/repository/merchant_account_repository_impl.dart';
+import 'package:naiyo/features/salon_merchant/bookings/data/models/merchant_booking_status.dart';
+import 'package:naiyo/features/salon_merchant/bookings/data/repository/merchant_bookings_repository_impl.dart';
+import 'package:naiyo/features/salon_merchant/dashboard/data/repository/merchant_dashboard_repository_impl.dart';
+import 'package:naiyo/features/salon_merchant/insights/data/models/insights_period.dart';
+import 'package:naiyo/features/salon_merchant/insights/data/repository/merchant_insights_repository_impl.dart';
+import 'package:naiyo/features/salon_merchant/registration/data/repository/merchant_registration_repository_impl.dart';
+import 'package:naiyo/features/salon_merchant/staff_services/data/repository/merchant_staff_services_repository_impl.dart';
 import 'package:naiyo/features/shared/auth/data/models/user_role.dart';
 import 'package:naiyo/features/shared/auth/data/repository/auth_repository_impl.dart';
 import 'package:naiyo/features/shared/notifications/data/repository/notifications_repository_impl.dart';
@@ -331,7 +331,7 @@ void main() {
 
       final res = await client.post(
         '/auth/login',
-        body: {'email': 'test@naiyo.app', 'password': 'password123', 'role': 'customer'},
+        body: {'email': 'test@naiyo.app', 'password': 'password123', 'role': 'consumer'},
       );
       expect(res.isFailure, isTrue);
       expect(dio.interceptors.whereType<LogInterceptor>(), hasLength(1));
@@ -375,7 +375,7 @@ void main() {
                 'user': {
                   'id': 'u-1',
                   'phoneNumber': '9876543210',
-                  'role': body['role'] ?? 'customer',
+                  'role': body['role'] ?? 'consumer',
                   'name': body['name'] ?? 'Rohan',
                   'email': body['email'] ?? 'rohan@naiyo.com',
                   'city': 'Jaipur',
@@ -391,7 +391,7 @@ void main() {
               return _jsonEnvelope({
                 'id': 'u-1',
                 'phoneNumber': '9876543210',
-                'role': 'customer',
+                'role': 'consumer',
                 'name': body['name'],
                 'email': body['email'],
                 'city': body['city'],
@@ -619,19 +619,19 @@ void main() {
                   'message': 'Chair 02 ready',
                   'timeAgo': '2m ago',
                   'type': 'chairSync',
-                  'role': 'customer',
+                  'role': 'consumer',
                   'isRead': false,
                 },
               ]);
             case ApiEndpoints.notificationsMarkRead:
             case ApiEndpoints.notificationsMarkAllRead:
               return _jsonEnvelope(null);
-            case ApiEndpoints.ownerAccount:
-            case ApiEndpoints.ownerAccountBank:
-            case ApiEndpoints.ownerAccountWithdraw:
+            case ApiEndpoints.merchantAccount:
+            case ApiEndpoints.merchantAccountBank:
+            case ApiEndpoints.merchantAccountWithdraw:
               return _jsonEnvelope({
-                'id': 'owner-1',
-                'ownerName': body['ownerName'] ?? 'Rohan',
+                'id': 'merchant-1',
+                'merchantName': body['merchantName'] ?? 'Rohan',
                 'phoneNumber': body['phoneNumber'] ?? '9876543211',
                 'balance': 12000.0,
                 'coinsBalance': 480,
@@ -663,7 +663,7 @@ void main() {
                 'isVerificationDone': true,
                 'verificationSubtitle': 'Verified',
                 'hasUnreadNotifications': false,
-                'ownerInitial': 'T',
+                'merchantInitial': 'T',
               });
             case ApiEndpoints.dashboardToggle:
               return _jsonEnvelope({
@@ -779,7 +779,7 @@ void main() {
     });
 
     test(
-      'AuthRepositoryImpl hits all auth endpoints and maps owner role',
+      'AuthRepositoryImpl hits all auth endpoints and maps merchant role',
       () async {
         final repo = AuthRepositoryImpl(
           storageService: storage,
@@ -788,17 +788,17 @@ void main() {
         );
 
         final login = await repo.signInWithEmail(
-          email: 'owner@naiyo.com',
+          email: 'merchant@naiyo.com',
           password: 'password',
-          role: UserRole.salonOwner,
+          role: UserRole.merchant,
         );
         expect(login.isSuccess, isTrue);
         login.fold(
           onFailure: (f) => fail(f.message),
-          onSuccess: (u) => expect(u.role, UserRole.salonOwner),
+          onSuccess: (u) => expect(u.role, UserRole.merchant),
         );
         expect(storage.readString(AppConstants.keyAuthToken), 'tok-abc');
-        expect(storage.readString(AppConstants.keyUserRole), 'salonOwner');
+        expect(storage.readString(AppConstants.keyUserRole), 'merchant');
 
         final emailOtp = await repo.sendEmailVerificationCode(email: 'a@b.com');
         expect(emailOtp.isSuccess, isTrue);
@@ -830,7 +830,7 @@ void main() {
           (await repo.verifyOtp(
             phoneNumber: '9876543210',
             otp: '1234',
-            role: UserRole.customer,
+            role: UserRole.consumer,
           )).isSuccess,
           isTrue,
         );
@@ -845,7 +845,7 @@ void main() {
         expect(
           (await repo.signInWithSocial(
             provider: 'google',
-            role: UserRole.customer,
+            role: UserRole.consumer,
           )).isSuccess,
           isTrue,
         );
@@ -854,7 +854,7 @@ void main() {
       },
     );
 
-    test('Customer repositories parse PHP payloads including decimal strings and 0/1 flags', () async {
+    test('Consumer repositories parse PHP payloads including decimal strings and 0/1 flags', () async {
       final homeRepo = CustomerHomeRepositoryImpl(apiClient: apiClient);
       final feed = await homeRepo.getHomeFeed(location: 'Jaipur');
       feed.fold(
@@ -984,18 +984,18 @@ void main() {
 
       final notifRepo = NotificationsRepositoryImpl(apiClient: apiClient);
       expect(
-        (await notifRepo.getNotifications(UserRole.customer)).isSuccess,
+        (await notifRepo.getNotifications(UserRole.consumer)).isSuccess,
         isTrue,
       );
       expect((await notifRepo.markAsRead('n1')).isSuccess, isTrue);
       expect(
-        (await notifRepo.markAllAsRead(UserRole.customer)).isSuccess,
+        (await notifRepo.markAllAsRead(UserRole.consumer)).isSuccess,
         isTrue,
       );
     });
 
-    test('Owner repositories execute all dashboard, bookings, staff/services, insights, registration, and account endpoints', () async {
-      final dashRepo = OwnerDashboardRepositoryImpl(apiClient: apiClient);
+    test('Merchant repositories execute all dashboard, bookings, staff/services, insights, registration, and account endpoints', () async {
+      final dashRepo = MerchantDashboardRepositoryImpl(apiClient: apiClient);
       expect((await dashRepo.getDashboard()).isSuccess, isTrue);
       expect(
         (await dashRepo.toggleStudioAvailability(false)).isSuccess,
@@ -1003,17 +1003,17 @@ void main() {
       );
       expect((await dashRepo.toggleStaffFloorStatus('st-1')).isSuccess, isTrue);
 
-      final ownerBookRepo = OwnerBookingsRepositoryImpl(apiClient: apiClient);
-      final bookings = await ownerBookRepo.getBookings();
+      final merchantBookRepo = MerchantBookingsRepositoryImpl(apiClient: apiClient);
+      final bookings = await merchantBookRepo.getBookings();
       bookings.fold(
         onFailure: (f) => fail(f.message),
         onSuccess: (items) =>
-            expect(items.single.status, OwnerBookingStatus.live),
+            expect(items.single.status, MerchantBookingStatus.live),
       );
-      expect((await ownerBookRepo.startSessionByQr('bk-1')).isSuccess, isTrue);
-      expect((await ownerBookRepo.endSessionByQr('bk-1')).isSuccess, isTrue);
+      expect((await merchantBookRepo.startSessionByQr('bk-1')).isSuccess, isTrue);
+      expect((await merchantBookRepo.endSessionByQr('bk-1')).isSuccess, isTrue);
       expect(
-        (await ownerBookRepo.updateHistoryBooking(
+        (await merchantBookRepo.updateHistoryBooking(
           bookingId: 'bk-1',
           serviceName: 'Cut',
           barberName: 'Julien',
@@ -1022,7 +1022,7 @@ void main() {
         isTrue,
       );
       expect(
-        (await ownerBookRepo.createWalkInBooking(
+        (await merchantBookRepo.createWalkInBooking(
           customerName: 'Walkin',
           serviceName: 'Cut',
           barberName: 'Julien',
@@ -1032,14 +1032,14 @@ void main() {
         isTrue,
       );
       expect(
-        (await ownerBookRepo.cancelBooking(
+        (await merchantBookRepo.cancelBooking(
           bookingId: 'bk-1',
           reason: 'Busy',
         )).isSuccess,
         isTrue,
       );
 
-      final staffRepo = OwnerStaffServicesRepositoryImpl(apiClient: apiClient);
+      final staffRepo = MerchantStaffServicesRepositoryImpl(apiClient: apiClient);
       expect((await staffRepo.getStaff()).isSuccess, isTrue);
       expect(
         (await staffRepo.addStaff(
@@ -1068,13 +1068,13 @@ void main() {
       expect((await staffRepo.toggleServiceActive('srv-1')).isSuccess, isTrue);
       expect((await staffRepo.removeService('srv-1')).isSuccess, isTrue);
 
-      final insightsRepo = OwnerInsightsRepositoryImpl(apiClient: apiClient);
+      final insightsRepo = MerchantInsightsRepositoryImpl(apiClient: apiClient);
       expect(
         (await insightsRepo.getInsights(InsightsPeriod.weekly)).isSuccess,
         isTrue,
       );
 
-      final regRepo = OwnerRegistrationRepositoryImpl(apiClient: apiClient);
+      final regRepo = MerchantRegistrationRepositoryImpl(apiClient: apiClient);
       expect((await regRepo.getVerificationStatus()).isSuccess, isTrue);
       expect(
         (await regRepo.updateSelectedServices(['Haircut'])).isSuccess,
@@ -1094,14 +1094,14 @@ void main() {
         isTrue,
       );
 
-      final accRepo = OwnerAccountRepositoryImpl(
+      final accRepo = MerchantAccountRepositoryImpl(
         apiClient: apiClient,
         storageService: storage,
       );
       expect((await accRepo.getAccount()).isSuccess, isTrue);
       expect(
         (await accRepo.updateProfile(
-          ownerName: 'Rohan',
+          merchantName: 'Rohan',
           phoneNumber: '987',
         )).isSuccess,
         isTrue,
@@ -1109,7 +1109,7 @@ void main() {
       expect((await accRepo.updateBankAccount('HDFC 4821')).isSuccess, isTrue);
       expect((await accRepo.withdrawBalance(200)).isSuccess, isTrue);
       expect((await accRepo.getPayoutHistory()).isSuccess, isTrue);
-      await storage.writeString(AppConstants.keyAuthToken, 'owner-tok');
+      await storage.writeString(AppConstants.keyAuthToken, 'merchant-tok');
       expect((await accRepo.signOut()).isSuccess, isTrue);
       expect(
         calledEndpoints.contains('POST ${ApiEndpoints.authLogout}'),

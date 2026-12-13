@@ -7,7 +7,7 @@ import 'package:naiyo/core/constants/app_font_sizes.dart';
 import 'package:naiyo/core/widgets/primary_button.dart';
 import 'package:naiyo/features/shared/auth/presentation/controllers/auth_controller.dart';
 
-/// Collects basic customer details before entering the customer home shell.
+/// Collects basic consumer details before entering the consumer home shell.
 class UserDetailsView extends GetView<AuthController> {
   const UserDetailsView({super.key});
 

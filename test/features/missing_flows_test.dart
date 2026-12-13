@@ -36,7 +36,7 @@ void main() {
     addTearDown(tester.view.reset);
   }
 
-  testWidgets('Customer Profile tab navigates to Membership, Favorites, Notifications, and Help',
+  testWidgets('Consumer Profile tab navigates to Membership, Favorites, Notifications, and Help',
       (WidgetTester tester) async {
     setMobileViewport(tester);
     await tester.pumpWidget(buildApp(AppRoutes.customerShell));
@@ -73,7 +73,7 @@ void main() {
     expect(find.text('Chair 02 is Live'), findsOneWidget);
   });
 
-  testWidgets('Customer Booking applies FRIENDS15 promo and Naiyo Coins discount',
+  testWidgets('Consumer Booking applies FRIENDS15 promo and Naiyo Coins discount',
       (WidgetTester tester) async {
     setMobileViewport(tester);
     await tester.pumpWidget(buildApp(AppRoutes.customerBooking));
@@ -103,10 +103,10 @@ void main() {
     expect(find.text('Pay \$38.00 & Get QR Ticket'), findsOneWidget);
   });
 
-  testWidgets('Salon Owner Staff, Services, KYC Setup, Insights Ads, and Account screens work',
+  testWidgets('Salon Merchant Staff, Services, KYC Setup, Insights Ads, and Account screens work',
       (WidgetTester tester) async {
     setMobileViewport(tester);
-    await tester.pumpWidget(buildApp(AppRoutes.ownerShell));
+    await tester.pumpWidget(buildApp(AppRoutes.merchantShell));
     await tester.pumpAndSettle();
 
     // Notifications bell opens NotificationsView
@@ -116,7 +116,7 @@ void main() {
     await tester.pageBack();
     await tester.pumpAndSettle();
 
-    // Edit Services opens OwnerServicesView
+    // Edit Services opens MerchantServicesView
     await tester.tap(find.text('Edit Services'));
     await tester.pumpAndSettle();
     expect(find.text('Service Catalog'), findsOneWidget);
@@ -124,7 +124,7 @@ void main() {
     await tester.pageBack();
     await tester.pumpAndSettle();
 
-    // Add Staff opens OwnerStaffView
+    // Add Staff opens MerchantStaffView
     await tester.tap(find.text('Add Staff'));
     await tester.pumpAndSettle();
     expect(find.text('Staff & Barbers'), findsOneWidget);
@@ -171,10 +171,10 @@ void main() {
     expect(find.text('Help & Partner Policies'), findsOneWidget);
   });
 
-  testWidgets('Owner Registration navigates to Studio & KYC Setup form',
+  testWidgets('Merchant Registration navigates to Studio & KYC Setup form',
       (WidgetTester tester) async {
     setMobileViewport(tester);
-    await tester.pumpWidget(buildApp(AppRoutes.ownerRegistration));
+    await tester.pumpWidget(buildApp(AppRoutes.merchantRegistration));
     await tester.pumpAndSettle();
 
     await tester.scrollUntilVisible(

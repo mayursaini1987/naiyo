@@ -2,9 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:naiyo/core/constants/app_color_constants.dart';
 import 'package:naiyo/core/constants/app_font_sizes.dart';
-import 'package:naiyo/features/customer/home/presentation/views/widgets/home_banner_image.dart';
+import 'package:naiyo/features/consumer/home/presentation/views/widgets/home_banner_image.dart';
 
-/// Editorial smartphone preview mockup showcasing NAIYO's live Customer Home
+/// Editorial smartphone preview mockup showcasing NAIYO's live Consumer Home
 /// layout, warm salon palette, and floating Chair Sync / privilege accents.
 class LandingPhoneMockup extends StatefulWidget {
   const LandingPhoneMockup({super.key});

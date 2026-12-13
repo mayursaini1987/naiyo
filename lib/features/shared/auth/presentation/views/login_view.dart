@@ -6,7 +6,7 @@ import 'package:naiyo/features/shared/auth/presentation/controllers/auth_control
 import 'package:naiyo/features/shared/auth/presentation/views/widgets/auth_widgets.dart';
 import 'package:naiyo/features/shared/auth/presentation/views/widgets/role_selector_tile.dart';
 
-/// Email/password and social sign-in view supporting Customer and Salon Owner roles.
+/// Email/password and social sign-in view supporting Consumer and Salon Merchant roles.
 class LoginView extends GetView<AuthController> {
   const LoginView({super.key});
 
@@ -46,7 +46,7 @@ class LoginView extends GetView<AuthController> {
                   ),
                   SizedBox(height: 28.h),
 
-                  // User Role Selector (Customer / Salon Owner)
+                  // User Role Selector (Consumer / Salon Merchant)
                   const AuthFieldLabel('Continue as'),
                   SizedBox(height: 8.h),
                   RoleSelectorTile(

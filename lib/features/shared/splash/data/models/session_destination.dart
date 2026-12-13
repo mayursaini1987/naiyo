@@ -3,6 +3,6 @@ enum SessionDestination {
   landing,
   login,
   customerHome,
-  ownerRegistration,
-  ownerDashboard,
+  merchantRegistration,
+  merchantDashboard,
 }

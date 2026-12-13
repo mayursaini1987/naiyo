@@ -596,7 +596,7 @@ final class AuthRepositoryImpl implements AuthRepository {
         name: name.trim(),
         email: resolvedEmail,
         city: city?.trim(),
-        isOnboardingComplete: sessionUser.role == UserRole.customer,
+        isOnboardingComplete: sessionUser.role == UserRole.consumer,
       );
       final existingToken = _storage.readString(AppConstants.keyAuthToken);
       await _saveSession(

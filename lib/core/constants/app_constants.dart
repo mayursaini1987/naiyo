@@ -2,7 +2,7 @@
 abstract final class AppConstants {
   static const String appName = 'NAIYO';
   static const String tagline = 'Smart Grooming & Salon Booking';
-  static const int ownerVerificationSlaHours = 24;
+  static const int merchantVerificationSlaHours = 24;
 
   // Storage keys
   static const String keyAuthToken = 'auth_token';

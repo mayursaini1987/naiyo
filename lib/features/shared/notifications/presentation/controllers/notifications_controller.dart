@@ -13,7 +13,7 @@ class NotificationsController extends GetxController {
   final NotificationsRepository _repository;
 
   final RxList<AppNotification> notifications = <AppNotification>[].obs;
-  final Rx<UserRole> activeRole = UserRole.customer.obs;
+  final Rx<UserRole> activeRole = UserRole.consumer.obs;
   final RxBool isLoading = false.obs;
   final RxnString errorMessage = RxnString();
 
@@ -36,7 +36,7 @@ class NotificationsController extends GetxController {
         return UserRole.fromString(stored);
       }
     }
-    return UserRole.customer;
+    return UserRole.consumer;
   }
 
   Future<void> loadNotifications() async {

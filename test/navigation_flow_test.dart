@@ -288,20 +288,20 @@ void main() {
     expect(find.text('Permissions'), findsOneWidget);
   });
 
-  testWidgets('Customer end-to-end flow navigates through onboarding to home',
+  testWidgets('Consumer end-to-end flow navigates through onboarding to home',
       (WidgetTester tester) async {
     setMobileViewport(tester);
     await tester.pumpWidget(buildApp());
     await tester.pumpAndSettle();
 
-    // Enter valid credentials as Customer -> Permissions
+    // Enter valid credentials as Consumer -> Permissions
     final fields = find.byType(TextFormField);
-    await tester.enterText(fields.at(0), 'customer@naiyo.app');
+    await tester.enterText(fields.at(0), 'consumer@naiyo.app');
     await tester.enterText(fields.at(1), 'secret123');
     await tester.tap(find.widgetWithText(ElevatedButton, 'Sign In'));
     await tester.pumpAndSettle();
 
-    // Permissions -> User Details -> Customer Shell
+    // Permissions -> User Details -> Consumer Shell
     expect(find.text('Permissions'), findsOneWidget);
     await tester.tap(find.text('Continue'));
     await tester.pumpAndSettle();
@@ -312,7 +312,7 @@ void main() {
 
     expect(find.text('Nearby Studios'), findsOneWidget);
 
-    // Check Customer Booking & Profile tabs
+    // Check Consumer Booking & Profile tabs
     await tester.tap(find.text('Booking'));
     await tester.pumpAndSettle();
     expect(find.text('Bookings'), findsOneWidget);
@@ -326,18 +326,18 @@ void main() {
     expect(find.text('Booking Confirmed'), findsOneWidget);
   });
 
-  testWidgets('Salon Owner end-to-end flow navigates to Studio Verification',
+  testWidgets('Salon Merchant end-to-end flow navigates to Studio Verification',
       (WidgetTester tester) async {
     setMobileViewport(tester);
     await tester.pumpWidget(buildApp());
     await tester.pumpAndSettle();
 
-    // Select Salon Owner & sign in via email/password -> Permissions -> Studio Verification
-    await tester.tap(find.text('Salon Owner'));
+    // Select Salon Merchant & sign in via email/password -> Permissions -> Studio Verification
+    await tester.tap(find.text('Salon Merchant'));
     await tester.pumpAndSettle();
 
     final fields = find.byType(TextFormField);
-    await tester.enterText(fields.at(0), 'owner@naiyo.app');
+    await tester.enterText(fields.at(0), 'merchant@naiyo.app');
     await tester.enterText(fields.at(1), 'secret123');
     await tester.tap(find.widgetWithText(ElevatedButton, 'Sign In'));
     await tester.pumpAndSettle();
@@ -358,7 +358,7 @@ void main() {
 
     expect(find.text('Maison Noir'), findsOneWidget);
 
-    // Switch through Owner tabs and jump to Customer flow
+    // Switch through Merchant tabs and jump to Consumer flow
     await tester.tap(find.text('More'));
     await tester.pumpAndSettle();
     expect(find.text('Pranav Sharma'), findsOneWidget);
@@ -371,18 +371,18 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    await tester.tap(find.text('Switch to Customer Flow'));
+    await tester.tap(find.text('Switch to Consumer Flow'));
     await tester.pumpAndSettle();
     expect(find.text('Nearby Studios'), findsOneWidget);
   });
 
-  testWidgets('Social sign-in respects selected Salon Owner role',
+  testWidgets('Social sign-in respects selected Salon Merchant role',
       (WidgetTester tester) async {
     setMobileViewport(tester);
     await tester.pumpWidget(buildApp());
     await tester.pumpAndSettle();
 
-    await tester.tap(find.text('Salon Owner'));
+    await tester.tap(find.text('Salon Merchant'));
     await tester.pumpAndSettle();
 
     await tester.tap(find.bySemanticsLabel('Continue with Google'));
@@ -396,7 +396,7 @@ void main() {
   });
 
   testWidgets(
-      'Social buttons render Apple, Google, Facebook and prefill Customer details',
+      'Social buttons render Apple, Google, Facebook and prefill Consumer details',
       (WidgetTester tester) async {
     setMobileViewport(tester);
     final fakeSocial = _WidgetFakeSocialAuthService(cancelOnApple: true);

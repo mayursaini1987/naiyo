@@ -76,7 +76,7 @@ void main() {
     expect(titleWidget.style?.fontSize, AppFontSizes.heading);
   });
 
-  testWidgets('Allow Location Access navigates to Customer Home when granted',
+  testWidgets('Allow Location Access navigates to Consumer Home when granted',
       (WidgetTester tester) async {
     setViewport(tester, const Size(412, 920));
     await tester.pumpWidget(buildApp());

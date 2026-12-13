@@ -34,7 +34,7 @@ abstract final class ApiEndpoints {
   static const String servicesToggle = '/services/toggle';
   static const String servicesDelete = '/services/delete';
 
-  // Customer Profile, Membership, Rewards, Session
+  // Consumer Profile, Membership, Rewards, Session
   static const String profile = '/profile';
   static const String profilePayment = '/profile/payment';
   static const String membership = '/membership';
@@ -50,13 +50,13 @@ abstract final class ApiEndpoints {
   static const String notificationsMarkRead = '/notifications/mark_read';
   static const String notificationsMarkAllRead = '/notifications/mark_all_read';
 
-  // Owner Dashboard, Insights, Registration, Account
+  // Merchant Dashboard, Insights, Registration, Account
   static const String dashboard = '/dashboard';
   static const String dashboardToggle = '/dashboard/toggle';
   static const String insights = '/insights';
   static const String registration = '/registration';
   static const String registrationServices = '/registration/services';
-  static const String ownerAccount = '/owner_account';
-  static const String ownerAccountBank = '/owner_account/bank';
-  static const String ownerAccountWithdraw = '/owner_account/withdraw';
+  static const String merchantAccount = '/merchant_account';
+  static const String merchantAccountBank = '/merchant_account/bank';
+  static const String merchantAccountWithdraw = '/merchant_account/withdraw';
 }

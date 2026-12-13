@@ -3,7 +3,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:naiyo/core/constants/app_font_sizes.dart';
 import 'package:naiyo/features/shared/auth/data/models/user_role.dart';
 
-/// Segmented role selector allowing choice between Customer and Salon Owner flows.
+/// Segmented role selector allowing choice between Consumer and Salon Merchant flows.
 class RoleSelectorTile extends StatelessWidget {
   const RoleSelectorTile({
     super.key,
@@ -28,8 +28,8 @@ class RoleSelectorTile extends StatelessWidget {
         return Expanded(
           child: Padding(
             padding: EdgeInsets.only(
-              right: role == UserRole.customer ? 6.w : 0,
-              left: role == UserRole.salonOwner ? 6.w : 0,
+              right: role == UserRole.consumer ? 6.w : 0,
+              left: role == UserRole.merchant ? 6.w : 0,
             ),
             child: InkWell(
               borderRadius: BorderRadius.circular(10.r),
@@ -49,7 +49,7 @@ class RoleSelectorTile extends StatelessWidget {
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
                     Icon(
-                      role == UserRole.customer
+                      role == UserRole.consumer
                           ? Icons.person_outline_rounded
                           : Icons.storefront_outlined,
                       size: 18.r,

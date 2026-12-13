@@ -14,27 +14,27 @@ abstract final class AppRoutes {
   static const String userDetails = '/auth/details';
   static const String notifications = '/notifications';
 
-  // End-user (Customer)
-  static const String customerShell = '/customer';
-  static const String customerLocation = '/customer/location';
-  static const String customerSalonDetail = '/customer/salon-detail';
-  static const String customerBooking = '/customer/booking';
-  static const String customerPaymentSuccess = '/customer/booking/payment-success';
-  static const String customerBookingTicket = '/customer/booking/ticket';
-  static const String customerServiceSession = '/customer/service-session';
-  static const String customerMembership = '/customer/membership';
-  static const String customerFavorites = '/customer/favorites';
-  static const String customerHelp = '/customer/help';
+  // End-user (Consumer)
+  static const String customerShell = '/consumer';
+  static const String customerLocation = '/consumer/location';
+  static const String customerSalonDetail = '/consumer/salon-detail';
+  static const String customerBooking = '/consumer/booking';
+  static const String customerPaymentSuccess = '/consumer/booking/payment-success';
+  static const String customerBookingTicket = '/consumer/booking/ticket';
+  static const String customerServiceSession = '/consumer/service-session';
+  static const String customerMembership = '/consumer/membership';
+  static const String customerFavorites = '/consumer/favorites';
+  static const String customerHelp = '/consumer/help';
 
-  // Salon Owner (Barber/Shop)
-  static const String ownerRegistration = '/owner/registration';
-  static const String ownerShopSetup = '/owner/shop-setup';
-  static const String ownerShell = '/owner';
-  static const String ownerStaff = '/owner/staff';
-  static const String ownerServices = '/owner/services';
-  static const String ownerPartnerMembership = '/owner/partner-membership';
-  static const String ownerLocalAds = '/owner/local-ads';
-  static const String ownerPayouts = '/owner/payouts';
-  static const String ownerReferEarn = '/owner/refer-earn';
-  static const String ownerHelpPolicies = '/owner/help-policies';
+  // Salon Merchant (Barber/Shop)
+  static const String merchantRegistration = '/merchant/registration';
+  static const String merchantShopSetup = '/merchant/shop-setup';
+  static const String merchantShell = '/merchant';
+  static const String merchantStaff = '/merchant/staff';
+  static const String merchantServices = '/merchant/services';
+  static const String merchantPartnerMembership = '/merchant/partner-membership';
+  static const String merchantLocalAds = '/merchant/local-ads';
+  static const String merchantPayouts = '/merchant/payouts';
+  static const String merchantReferEarn = '/merchant/refer-earn';
+  static const String merchantHelpPolicies = '/merchant/help-policies';
 }

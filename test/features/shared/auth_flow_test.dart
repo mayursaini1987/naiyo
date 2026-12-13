@@ -71,7 +71,7 @@ class _FakeApiClient implements ApiClient {
         'user': {
           'id': 'u-99',
           'phoneNumber': '',
-          'role': 'customer',
+          'role': 'consumer',
           'email': 'logger@naiyo.app',
           'isOnboardingComplete': false,
         },
@@ -113,12 +113,12 @@ void main() {
       );
     });
 
-    test('customer OTP + profile completion routes to customerHome on next launch',
+    test('consumer OTP + profile completion routes to customerHome on next launch',
         () async {
       final loginResult = await authRepository.verifyOtp(
         phoneNumber: '9876543210',
         otp: '1234',
-        role: UserRole.customer,
+        role: UserRole.consumer,
       );
       expect(loginResult.isSuccess, isTrue);
 
@@ -135,32 +135,32 @@ void main() {
       );
     });
 
-    test('salon owner login without completed registration routes to ownerRegistration',
+    test('salon merchant login without completed registration routes to merchantRegistration',
         () async {
       await authRepository.verifyOtp(
         phoneNumber: '9876543211',
         otp: '1234',
-        role: UserRole.salonOwner,
+        role: UserRole.merchant,
       );
 
-      expect(storage.readString(AppConstants.keyUserRole), 'salonOwner');
+      expect(storage.readString(AppConstants.keyUserRole), 'merchant');
 
       final sessionResult = await splashRepository.checkSessionStatus();
       sessionResult.fold(
         onFailure: (f) => fail(f.message),
-        onSuccess: (dest) => expect(dest, SessionDestination.ownerRegistration),
+        onSuccess: (dest) => expect(dest, SessionDestination.merchantRegistration),
       );
     });
 
-    test('email sign-in persists customer role and routes after profile setup',
+    test('email sign-in persists consumer role and routes after profile setup',
         () async {
       final signInResult = await authRepository.signInWithEmail(
         email: 'user@naiyo.app',
         password: 'password123',
-        role: UserRole.customer,
+        role: UserRole.consumer,
       );
       expect(signInResult.isSuccess, isTrue);
-      expect(storage.readString(AppConstants.keyUserRole), 'customer');
+      expect(storage.readString(AppConstants.keyUserRole), 'consumer');
 
       final profileResult = await authRepository.completeProfile(
         name: 'Aarav',
@@ -176,19 +176,19 @@ void main() {
       );
     });
 
-    test('social sign-in persists salonOwner role for owner registration',
+    test('social sign-in persists merchant role for merchant registration',
         () async {
       final socialResult = await authRepository.signInWithSocial(
         provider: 'google',
-        role: UserRole.salonOwner,
+        role: UserRole.merchant,
       );
       expect(socialResult.isSuccess, isTrue);
-      expect(storage.readString(AppConstants.keyUserRole), 'salonOwner');
+      expect(storage.readString(AppConstants.keyUserRole), 'merchant');
 
       final sessionResult = await splashRepository.checkSessionStatus();
       sessionResult.fold(
         onFailure: (f) => fail(f.message),
-        onSuccess: (dest) => expect(dest, SessionDestination.ownerRegistration),
+        onSuccess: (dest) => expect(dest, SessionDestination.merchantRegistration),
       );
     });
 
@@ -221,7 +221,7 @@ void main() {
       await authRepository.signInWithEmail(
         email: 'reset@naiyo.app',
         password: 'oldPassword1',
-        role: UserRole.customer,
+        role: UserRole.consumer,
       );
 
       final shortResult = await authRepository.resetPassword(
@@ -255,7 +255,7 @@ void main() {
       for (final provider in ['apple', 'google', 'facebook']) {
         final result = await wiredRepo.signInWithSocial(
           provider: provider,
-          role: UserRole.customer,
+          role: UserRole.consumer,
         );
         expect(result.isSuccess, isTrue);
         expect(fakeSocial.lastProvider?.id, provider);
@@ -272,7 +272,7 @@ void main() {
       fakeSocial.shouldCancel = true;
       final cancelResult = await wiredRepo.signInWithSocial(
         provider: 'apple',
-        role: UserRole.customer,
+        role: UserRole.consumer,
       );
       cancelResult.fold(
         onFailure: (f) => expect(f, isA<AuthCancelledFailure>()),
@@ -283,7 +283,7 @@ void main() {
       fakeSocial.failureToThrow = const SocialAuthException('Provider error');
       final errorResult = await wiredRepo.signInWithSocial(
         provider: 'facebook',
-        role: UserRole.customer,
+        role: UserRole.consumer,
       );
       errorResult.fold(
         onFailure: (f) => expect(f, isA<ServerFailure>()),
@@ -322,13 +322,13 @@ void main() {
       final emailResult = await repo.signInWithEmail(
         email: 'logger@naiyo.app',
         password: secretPassword,
-        role: UserRole.customer,
+        role: UserRole.consumer,
       );
       expect(emailResult.isSuccess, isTrue);
 
       final socialResult = await repo.signInWithSocial(
         provider: 'google',
-        role: UserRole.customer,
+        role: UserRole.consumer,
       );
       expect(socialResult.isSuccess, isTrue);
 

@@ -1,19 +1,17 @@
-/// Distinguishes End-User and Salon Owner flows.
+/// Distinguishes End-User and Salon Merchant flows.
 enum UserRole {
-  customer('customer', 'Customer'),
-  salonOwner('salonOwner', 'Salon Owner');
+  consumer('consumer', 'Consumer'),
+  merchant('merchant', 'Salon Merchant');
 
   const UserRole(this.storageValue, this.label);
 
   final String storageValue;
   final String label;
 
-  /// Role identifier expected by the PHP/MySQL backend (`customer` or `owner`).
-  String get apiValue => this == salonOwner ? 'owner' : 'customer';
+  /// Role identifier expected by the PHP/MySQL backend (`consumer` or `merchant`).
+  String get apiValue => this == merchant ? 'merchant' : 'consumer';
 
   static UserRole fromString(String? raw) {
-    return (raw == salonOwner.storageValue || raw == 'owner')
-        ? salonOwner
-        : customer;
+    return raw == merchant.storageValue ? merchant : consumer;
   }
 }
