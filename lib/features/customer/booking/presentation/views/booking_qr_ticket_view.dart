@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
 import 'package:naiyo/app/routes/app_routes.dart';
 import 'package:naiyo/core/constants/app_color_constants.dart';
@@ -31,84 +32,84 @@ class BookingQrTicketView extends GetView<CustomerBookingController> {
           }
 
           return SingleChildScrollView(
-            padding: const EdgeInsets.all(20),
+            padding: EdgeInsets.all(20.r),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 Container(
-                  padding: const EdgeInsets.all(22),
+                  padding: EdgeInsets.all(22.r),
                   decoration: BoxDecoration(
                     color: AppColorConstants.cardSurface,
-                    borderRadius: BorderRadius.circular(26),
+                    borderRadius: BorderRadius.circular(26.r),
                   ),
                   child: Column(
                     children: [
                       Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 12,
-                          vertical: 6,
+                        padding: EdgeInsets.symmetric(
+                          horizontal: 12.w,
+                          vertical: 6.h,
                         ),
                         decoration: BoxDecoration(
                           color: AppColorConstants.verifiedBg,
-                          borderRadius: BorderRadius.circular(16),
+                          borderRadius: BorderRadius.circular(16.r),
                         ),
                         child: Text(
                           'Booking ID: ${ticket.bookingId}',
-                          style: const TextStyle(
-                            fontSize: AppFontSizes.caption,
+                          style: TextStyle(
+                            fontSize: AppFontSizes.caption.sp,
                             fontWeight: FontWeight.w700,
                             color: AppColorConstants.verifiedGreen,
                           ),
                         ),
                       ),
-                      const SizedBox(height: 14),
+                      SizedBox(height: 14.h),
                       Text(
                         ticket.studioName,
                         textAlign: TextAlign.center,
-                        style: const TextStyle(
-                          fontSize: AppFontSizes.heading,
+                        style: TextStyle(
+                          fontSize: AppFontSizes.heading.sp,
                           fontWeight: FontWeight.w700,
                           color: AppColorConstants.textPrimary,
                         ),
                       ),
-                      const SizedBox(height: 4),
+                      SizedBox(height: 4.h),
                       Text(
                         '${ticket.dateLabel} · ${ticket.timeSlot}',
-                        style: const TextStyle(
-                          fontSize: AppFontSizes.caption,
+                        style: TextStyle(
+                          fontSize: AppFontSizes.caption.sp,
                           color: AppColorConstants.textSecondary,
                         ),
                       ),
-                      const SizedBox(height: 20),
+                      SizedBox(height: 20.h),
                       Container(
-                        width: 170,
-                        height: 170,
-                        padding: const EdgeInsets.all(14),
+                        width: 170.r,
+                        height: 170.r,
+                        padding: EdgeInsets.all(14.r),
                         decoration: BoxDecoration(
                           color: AppColorConstants.surface,
-                          borderRadius: BorderRadius.circular(20),
+                          borderRadius: BorderRadius.circular(20.r),
                           border: Border.all(color: AppColorConstants.border),
                         ),
                         child: CustomPaint(
                           painter: _QrTicketPainter(ticket.qrPayload),
                         ),
                       ),
-                      const SizedBox(height: 14),
-                      const Text(
+                      SizedBox(height: 14.h),
+                      Text(
                         'Show this QR ticket to your barber on arrival to start the live service timer.',
                         textAlign: TextAlign.center,
                         style: TextStyle(
-                          fontSize: AppFontSizes.caption,
+                          fontSize: AppFontSizes.caption.sp,
                           color: AppColorConstants.textSecondary,
                         ),
                       ),
-                      const SizedBox(height: 18),
+                      SizedBox(height: 18.h),
                       const Divider(height: 1, color: AppColorConstants.border),
-                      const SizedBox(height: 14),
+                      SizedBox(height: 14.h),
                       _TicketRow(label: 'Service', value: ticket.serviceName),
-                      const SizedBox(height: 8),
+                      SizedBox(height: 8.h),
                       _TicketRow(label: 'Barber', value: ticket.barberName),
-                      const SizedBox(height: 8),
+                      SizedBox(height: 8.h),
                       _TicketRow(
                         label: 'Paid Upfront',
                         value: '\$${ticket.totalAmount.toStringAsFixed(2)}',
@@ -116,7 +117,7 @@ class BookingQrTicketView extends GetView<CustomerBookingController> {
                     ],
                   ),
                 ),
-                const SizedBox(height: 24),
+                SizedBox(height: 24.h),
                 ElevatedButton(
                   onPressed: () => Get.toNamed(
                     AppRoutes.customerServiceSession,
@@ -125,22 +126,22 @@ class BookingQrTicketView extends GetView<CustomerBookingController> {
                   style: ElevatedButton.styleFrom(
                     backgroundColor: AppColorConstants.primary,
                     foregroundColor: AppColorConstants.white,
-                    minimumSize: const Size.fromHeight(52),
+                    minimumSize: Size.fromHeight(52.h),
                     shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(28),
+                      borderRadius: BorderRadius.circular(28.r),
                     ),
                   ),
                   child: const Text('Open Chair Sync Pass'),
                 ),
-                const SizedBox(height: 10),
+                SizedBox(height: 10.h),
                 OutlinedButton(
                   onPressed: () => Get.offAllNamed(AppRoutes.customerShell),
                   style: OutlinedButton.styleFrom(
                     foregroundColor: AppColorConstants.textPrimary,
                     side: const BorderSide(color: AppColorConstants.border),
-                    minimumSize: const Size.fromHeight(52),
+                    minimumSize: Size.fromHeight(52.h),
                     shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(28),
+                      borderRadius: BorderRadius.circular(28.r),
                     ),
                   ),
                   child: const Text('Back to Home'),
@@ -166,17 +167,20 @@ class _TicketRow extends StatelessWidget {
       children: [
         Text(
           label,
-          style: const TextStyle(color: AppColorConstants.textSecondary, fontSize: AppFontSizes.body),
+          style: TextStyle(
+            color: AppColorConstants.textSecondary,
+            fontSize: AppFontSizes.body.sp,
+          ),
         ),
-        const SizedBox(width: 12),
+        SizedBox(width: 12.w),
         Expanded(
           child: Text(
             value,
             textAlign: TextAlign.end,
-            style: const TextStyle(
+            style: TextStyle(
               color: AppColorConstants.textPrimary,
               fontWeight: FontWeight.w700,
-              fontSize: AppFontSizes.body,
+              fontSize: AppFontSizes.body.sp,
             ),
           ),
         ),

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
 import 'package:naiyo/app/routes/app_routes.dart';
 import 'package:naiyo/core/constants/app_color_constants.dart';
@@ -71,14 +72,14 @@ class CustomerBookingView extends GetView<CustomerBookingController> {
               ),
               Expanded(
                 child: ListView(
-                  padding: const EdgeInsets.fromLTRB(18, 10, 18, 20),
+                  padding: EdgeInsets.fromLTRB(18.w, 10.h, 18.w, 20.h),
                   children: [
                     BookingServiceSummaryCard(
                       service: service,
                       onSummaryTap: () =>
                           showServiceSummarySheet(context, controller),
                     ),
-                    const SizedBox(height: 22),
+                    SizedBox(height: 22.h),
                     DateTimeSelector(
                       dates: options.dates,
                       selectedDate: controller.selectedDate.value,
@@ -87,16 +88,16 @@ class CustomerBookingView extends GetView<CustomerBookingController> {
                       onSelectDate: controller.selectDate,
                       onSelectTimeSlot: controller.selectTimeSlot,
                     ),
-                    const SizedBox(height: 22),
-                    const Text(
+                    SizedBox(height: 22.h),
+                    Text(
                       'Choose Stylist',
                       style: TextStyle(
-                        fontSize: AppFontSizes.heading,
+                        fontSize: AppFontSizes.heading.sp,
                         fontWeight: FontWeight.w700,
                         color: AppColorConstants.textPrimary,
                       ),
                     ),
-                    const SizedBox(height: 14),
+                    SizedBox(height: 14.h),
                     Row(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: options.barbers.asMap().entries.map((entry) {
@@ -107,7 +108,7 @@ class CustomerBookingView extends GetView<CustomerBookingController> {
                             padding: EdgeInsets.only(
                               right: index == options.barbers.length - 1
                                   ? 0
-                                  : 10,
+                                  : 10.w,
                             ),
                             child: BarberOptionCard(
                               barber: barber,
@@ -120,30 +121,30 @@ class CustomerBookingView extends GetView<CustomerBookingController> {
                       }).toList(),
                     ),
                     if (controller.appliedPromoCode.value.isNotEmpty) ...[
-                      const SizedBox(height: 14),
+                      SizedBox(height: 14.h),
                       Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 12,
-                          vertical: 8,
+                        padding: EdgeInsets.symmetric(
+                          horizontal: 12.w,
+                          vertical: 8.h,
                         ),
                         decoration: BoxDecoration(
                           color: AppColorConstants.verifiedBg,
-                          borderRadius: BorderRadius.circular(14),
+                          borderRadius: BorderRadius.circular(14.r),
                         ),
                         child: Row(
                           mainAxisSize: MainAxisSize.min,
                           children: [
-                            const Icon(
+                            Icon(
                               Icons.local_offer_outlined,
-                              size: 15,
+                              size: 15.r,
                               color: AppColorConstants.verifiedGreen,
                             ),
-                            const SizedBox(width: 6),
+                            SizedBox(width: 6.w),
                             Expanded(
                               child: Text(
                                 '${controller.appliedPromoCode.value} applied · \$${controller.totalUpfront.toStringAsFixed(2)} at checkout',
-                                style: const TextStyle(
-                                  fontSize: AppFontSizes.caption,
+                                style: TextStyle(
+                                  fontSize: AppFontSizes.caption.sp,
                                   fontWeight: FontWeight.w600,
                                   color: AppColorConstants.verifiedGreen,
                                 ),
@@ -153,7 +154,7 @@ class CustomerBookingView extends GetView<CustomerBookingController> {
                         ),
                       ),
                     ],
-                    const SizedBox(height: 22),
+                    SizedBox(height: 22.h),
                     ElevatedButton(
                       onPressed: controller.isSubmitting.value
                           ? null
@@ -161,16 +162,16 @@ class CustomerBookingView extends GetView<CustomerBookingController> {
                       style: ElevatedButton.styleFrom(
                         backgroundColor: AppColorConstants.primary,
                         foregroundColor: AppColorConstants.white,
-                        minimumSize: const Size.fromHeight(52),
+                        minimumSize: Size.fromHeight(52.h),
                         shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(26),
+                          borderRadius: BorderRadius.circular(26.r),
                         ),
                         elevation: 0,
                       ),
-                      child: const Text(
+                      child: Text(
                         'Confirm Booking',
                         style: TextStyle(
-                          fontSize: AppFontSizes.body,
+                          fontSize: AppFontSizes.body.sp,
                           fontWeight: FontWeight.w600,
                         ),
                       ),

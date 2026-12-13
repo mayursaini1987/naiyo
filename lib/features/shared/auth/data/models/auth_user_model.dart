@@ -14,26 +14,35 @@ class AuthUserModel extends AuthUser {
   });
 
   factory AuthUserModel.fromJson(Map<String, dynamic> json) {
+    final rawOnboarding =
+        json['isOnboardingComplete'] ?? json['is_onboarding_complete'];
+    final isOnboardingComplete = switch (rawOnboarding) {
+      bool b => b,
+      num n => n != 0,
+      _ => false,
+    };
+
     return AuthUserModel(
       id: json['id'] as String? ?? '',
-      phoneNumber: json['phone_number'] as String? ?? '',
+      phoneNumber:
+          (json['phoneNumber'] ?? json['phone_number']) as String? ?? '',
       role: UserRole.fromString(json['role'] as String?),
       name: json['name'] as String?,
       email: json['email'] as String?,
       city: json['city'] as String?,
-      isOnboardingComplete: json['is_onboarding_complete'] as bool? ?? false,
+      isOnboardingComplete: isOnboardingComplete,
     );
   }
 
   Map<String, dynamic> toJson() {
     return {
       'id': id,
-      'phone_number': phoneNumber,
+      'phoneNumber': phoneNumber,
       'role': role.storageValue,
       'name': name,
       'email': email,
       'city': city,
-      'is_onboarding_complete': isOnboardingComplete,
+      'isOnboardingComplete': isOnboardingComplete,
     };
   }
 }

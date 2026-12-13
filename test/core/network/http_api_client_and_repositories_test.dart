@@ -1,0 +1,657 @@
+import 'dart:convert';
+
+import 'package:flutter_test/flutter_test.dart';
+import 'package:http/http.dart' as http;
+import 'package:http/testing.dart';
+import 'package:naiyo/core/constants/app_constants.dart';
+import 'package:naiyo/core/errors/failures.dart';
+import 'package:naiyo/core/network/api_endpoints.dart';
+import 'package:naiyo/core/network/http_api_client.dart';
+import 'package:naiyo/core/services/permission_service.dart';
+import 'package:naiyo/core/services/storage_service.dart';
+import 'package:naiyo/features/customer/booking/data/models/customer_booking_item.dart';
+import 'package:naiyo/features/customer/booking/data/repository/customer_booking_repository_impl.dart';
+import 'package:naiyo/features/customer/home/data/repository/customer_home_repository_impl.dart';
+import 'package:naiyo/features/customer/membership/data/repository/customer_membership_repository_impl.dart';
+import 'package:naiyo/features/customer/profile/data/repository/customer_profile_repository_impl.dart';
+import 'package:naiyo/features/customer/rewards/data/repository/customer_rewards_repository_impl.dart';
+import 'package:naiyo/features/customer/service_session/data/repository/service_session_repository_impl.dart';
+import 'package:naiyo/features/salon_owner/account/data/repository/owner_account_repository_impl.dart';
+import 'package:naiyo/features/salon_owner/bookings/data/models/owner_booking_status.dart';
+import 'package:naiyo/features/salon_owner/bookings/data/repository/owner_bookings_repository_impl.dart';
+import 'package:naiyo/features/salon_owner/dashboard/data/repository/owner_dashboard_repository_impl.dart';
+import 'package:naiyo/features/salon_owner/insights/data/models/insights_period.dart';
+import 'package:naiyo/features/salon_owner/insights/data/repository/owner_insights_repository_impl.dart';
+import 'package:naiyo/features/salon_owner/registration/data/repository/owner_registration_repository_impl.dart';
+import 'package:naiyo/features/salon_owner/staff_services/data/repository/owner_staff_services_repository_impl.dart';
+import 'package:naiyo/features/shared/auth/data/models/user_role.dart';
+import 'package:naiyo/features/shared/auth/data/repository/auth_repository_impl.dart';
+import 'package:naiyo/features/shared/notifications/data/repository/notifications_repository_impl.dart';
+
+http.Response _jsonEnvelope(Object? data, {int status = 200, bool success = true, String message = 'OK'}) {
+  return http.Response(
+    jsonEncode({'success': success, 'message': message, 'data': data}),
+    status,
+    headers: {'content-type': 'application/json'},
+  );
+}
+
+void main() {
+  group('HttpApiClient', () {
+    test('attaches Bearer token, Content-Type, and query params', () async {
+      final storage = InMemoryStorageService();
+      await storage.writeString(AppConstants.keyAuthToken, 'jwt-123');
+
+      late Uri capturedUri;
+      late Map<String, String> capturedHeaders;
+      late String capturedBody;
+
+      final client = HttpApiClient(
+        storageService: storage,
+        baseUrl: 'http://localhost/naiyo_backend/api',
+        client: MockClient((request) async {
+          capturedUri = request.url;
+          capturedHeaders = request.headers;
+          capturedBody = request.body;
+          return _jsonEnvelope({'ok': true});
+        }),
+      );
+
+      final getRes = await client.get('/studios', queryParameters: {'id': 's1'});
+      expect(getRes.isSuccess, isTrue);
+      expect(capturedUri.toString(), 'http://localhost/naiyo_backend/api/studios?id=s1');
+      expect(capturedHeaders['Authorization'], 'Bearer jwt-123');
+
+      final postRes = await client.post('/auth/login', body: {'email': 'a@b.com'});
+      expect(postRes.isSuccess, isTrue);
+      expect(capturedHeaders['Content-Type'], 'application/json; charset=UTF-8');
+      expect(jsonDecode(capturedBody), {'email': 'a@b.com'});
+    });
+
+    test('maps 422 to ValidationFailure and 401/invalid JSON to ServerFailure', () async {
+      final storage = InMemoryStorageService();
+      final client = HttpApiClient(
+        storageService: storage,
+        baseUrl: 'http://localhost/naiyo_backend/api',
+        client: MockClient((request) async {
+          if (request.url.path.endsWith('/422')) {
+            return _jsonEnvelope(null, status: 422, success: false, message: 'Bad input');
+          }
+          if (request.url.path.endsWith('/401')) {
+            return _jsonEnvelope(null, status: 401, success: false, message: 'Unauthorized');
+          }
+          return http.Response('<html>bad</html>', 500);
+        }),
+      );
+
+      final r422 = await client.post('/422');
+      r422.fold(
+        onFailure: (f) {
+          expect(f, isA<ValidationFailure>());
+          expect(f.message, 'Bad input');
+        },
+        onSuccess: (_) => fail('Expected failure'),
+      );
+
+      final r401 = await client.get('/401');
+      r401.fold(
+        onFailure: (f) {
+          expect(f, isA<ServerFailure>());
+          expect(f.message, 'Unauthorized');
+        },
+        onSuccess: (_) => fail('Expected failure'),
+      );
+
+      final rHtml = await client.get('/broken');
+      expect(rHtml.isFailure, isTrue);
+    });
+  });
+
+  group('Live repository integrations', () {
+    late InMemoryStorageService storage;
+    late List<String> calledEndpoints;
+    late HttpApiClient apiClient;
+
+    setUp(() {
+      storage = InMemoryStorageService();
+      calledEndpoints = <String>[];
+
+      apiClient = HttpApiClient(
+        storageService: storage,
+        baseUrl: 'http://localhost/naiyo_backend/api',
+        client: MockClient((request) async {
+          final path = request.url.path.replaceFirst('/naiyo_backend/api', '');
+          calledEndpoints.add('${request.method} $path');
+          final body = request.body.isNotEmpty
+              ? jsonDecode(request.body) as Map<String, dynamic>
+              : <String, dynamic>{};
+
+          switch (path) {
+            case ApiEndpoints.authLogin:
+            case ApiEndpoints.authRegister:
+            case ApiEndpoints.authVerifyOtp:
+            case ApiEndpoints.authSocial:
+              if (body['verifyOnly'] == true) {
+                return _jsonEnvelope({'verified': true});
+              }
+              return _jsonEnvelope({
+                'token': 'tok-abc',
+                'user': {
+                  'id': 'u-1',
+                  'phoneNumber': '9876543210',
+                  'role': body['role'] ?? 'customer',
+                  'name': body['name'] ?? 'Rohan',
+                  'email': body['email'] ?? 'rohan@naiyo.com',
+                  'city': 'Jaipur',
+                  'isOnboardingComplete': true,
+                },
+              });
+            case ApiEndpoints.authSendOtp:
+              return _jsonEnvelope({'expiresIn': 600, 'demoCode': '1234'});
+            case ApiEndpoints.authResetPassword:
+            case ApiEndpoints.authLogout:
+              return _jsonEnvelope(null);
+            case ApiEndpoints.authCompleteProfile:
+              return _jsonEnvelope({
+                'id': 'u-1',
+                'phoneNumber': '9876543210',
+                'role': 'customer',
+                'name': body['name'],
+                'email': body['email'],
+                'city': body['city'],
+                'isOnboardingComplete': true,
+              });
+            case ApiEndpoints.home:
+              return _jsonEnvelope({
+                'currentLocation': 'Jaipur',
+                'openStudiosCount': 2,
+                'featuredOffer': {
+                  'id': 'offer-1',
+                  'title': 'Flat 20% off',
+                  'subtitle': 'On first booking',
+                  'promoCode': 'NAIYO15',
+                },
+                'studios': [
+                  {
+                    'id': 'studio-1',
+                    'name': 'The Grooming House',
+                    'address': 'C-Scheme, Jaipur',
+                    'city': 'Jaipur',
+                    'rating': '4.80',
+                    'review_count': 248,
+                    'distance_km': '1.20',
+                    'is_verified': 1,
+                    'is_accepting_bookings': 1,
+                    'starting_price': '40.00',
+                  },
+                ],
+              });
+            case ApiEndpoints.homeSuggestions:
+              return _jsonEnvelope(['The Grooming House']);
+            case ApiEndpoints.studios:
+              return _jsonEnvelope({
+                'id': 'studio-1',
+                'name': 'The Grooming House',
+                'is_verified': 1,
+                'services': [
+                  {
+                    'id': 'srv-1',
+                    'name': 'Haircut',
+                    'category': 'Hair',
+                    'duration_minutes': 30,
+                    'price': '45.00',
+                    'description': 'Precision cut',
+                  },
+                ],
+                'staff': [
+                  {
+                    'id': 'st-1',
+                    'name': 'Julien M.',
+                    'specialty': 'Fade',
+                    'rating': '4.90',
+                    'shift_label': '10:00 AM',
+                  },
+                ],
+              });
+            case ApiEndpoints.bookings:
+              return _jsonEnvelope([
+                {
+                  'id': 'bk-1',
+                  'bookingCode': 'NYO-1001',
+                  'customerName': 'Aarav',
+                  'serviceId': 'srv-1',
+                  'dateTimeLabel': 'Dec 12 - 4:00 PM',
+                  'studioId': 'studio-1',
+                  'studioName': 'The Grooming House',
+                  'address': 'Jaipur',
+                  'imageAsset': '',
+                  'serviceName': 'Haircut',
+                  'barberName': 'Julien M.',
+                  'dateLabel': 'Dec 12',
+                  'timeSlot': '4:00 PM',
+                  'timeLabel': 'Dec 12 - 4:00 PM',
+                  'totalAmount': 45,
+                  'price': 45,
+                  'remindMe': true,
+                  'status': 'live',
+                  'chairLabel': 'Chair 02',
+                  'remainingSeconds': 1200,
+                  'totalMinutes': 45,
+                },
+              ]);
+            case ApiEndpoints.bookingsConfirm:
+              return _jsonEnvelope({
+                'bookingId': 'bk-2',
+                'bookingCode': 'NYO-1002',
+                'qrPayload': 'NAIYO|bk-2',
+                'studioName': 'The Grooming House',
+                'serviceName': 'Haircut',
+                'dateLabel': body['dateLabel'],
+                'timeSlot': body['timeSlot'],
+                'barberName': body['barberName'],
+                'totalAmount': body['totalAmount'],
+              }, status: 201);
+            case ApiEndpoints.bookingsRemind:
+            case ApiEndpoints.bookingsReschedule:
+            case ApiEndpoints.bookingsCancel:
+            case ApiEndpoints.bookingsStart:
+            case ApiEndpoints.bookingsEnd:
+            case ApiEndpoints.bookingsUpdate:
+            case ApiEndpoints.bookingsWalkIn:
+              return _jsonEnvelope({
+                'id': body['bookingId'] ?? 'bk-walk',
+                'bookingCode': 'NYO-1001',
+                'customerName': body['customerName'] ?? 'Aarav',
+                'serviceId': 'srv-1',
+                'dateTimeLabel': 'Dec 13 - 5:00 PM',
+                'studioId': 'studio-1',
+                'studioName': 'The Grooming House',
+                'address': 'Jaipur',
+                'serviceName': body['serviceName'] ?? 'Haircut',
+                'barberName': body['barberName'] ?? 'Julien M.',
+                'dateLabel': body['dateLabel'] ?? 'Dec 13',
+                'timeSlot': body['timeSlot'] ?? '5:00 PM',
+                'timeLabel': 'Dec 13 - 5:00 PM',
+                'totalAmount': body['price'] ?? 45,
+                'price': body['price'] ?? 45,
+                'remindMe': body['remindMe'] ?? false,
+                'status': path == ApiEndpoints.bookingsCancel
+                    ? 'cancelled'
+                    : (path == ApiEndpoints.bookingsEnd
+                        ? 'completed'
+                        : (path == ApiEndpoints.bookingsStart
+                            ? 'live'
+                            : 'upcoming')),
+                'chairLabel': 'Chair 01',
+                'remainingSeconds': 2700,
+              });
+            case ApiEndpoints.membership:
+              return _jsonEnvelope({
+                'activePlanId': 'plan-plus',
+                'renewalDateLabel': '12 Jan 2027',
+                'savedThisMonth': 25,
+                'plans': [
+                  {
+                    'id': 'plan-plus',
+                    'name': 'Naiyo Plus',
+                    'tagline': 'More savings',
+                    'monthlyPrice': 599,
+                    'annualPrice': 5999,
+                    'perks': ['10% off'],
+                    'badge': 'Recommended',
+                    'isPopular': true,
+                  },
+                ],
+              });
+            case ApiEndpoints.membershipSubscribe:
+            case ApiEndpoints.membershipCancel:
+              return _jsonEnvelope({'activePlanId': body['planId']});
+            case ApiEndpoints.profile:
+              return _jsonEnvelope({
+                'name': body['name'] ?? 'Aarav',
+                'email': body['email'] ?? 'aarav@naiyo.com',
+                'phoneNumber': body['phoneNumber'] ?? '9876543210',
+                'location': body['location'] ?? 'Jaipur',
+                'savedPaymentMethod': 'UPI',
+                'memberTierLabel': 'Naiyo Plus',
+              });
+            case ApiEndpoints.profilePayment:
+              return _jsonEnvelope({'savedPaymentMethod': body['methodLabel']});
+            case ApiEndpoints.rewards:
+              return _jsonEnvelope({
+                'coinsBalance': 240,
+                'freeSpinsAvailable': 1,
+                'wheelPrizes': ['+50 Coins', 'Hot Towel'],
+                'referralCode': 'NAIYO-240',
+                'referralTitle': 'Refer & Earn',
+                'referralDescription': 'Earn 100 coins',
+              });
+            case ApiEndpoints.rewardsSpin:
+              return _jsonEnvelope({
+                'segmentIndex': 0,
+                'prizeLabel': '+50 Coins',
+                'coinsWon': 50,
+                'remainingSpins': 0,
+              });
+            case ApiEndpoints.serviceSession:
+              return _jsonEnvelope({
+                'bookingId': 'bk-1',
+                'bookingCode': 'NYO-1001',
+                'studioName': 'The Grooming House',
+                'barberName': 'Julien M.',
+                'chairLabel': 'Chair 02',
+                'serviceName': 'Haircut',
+                'paidAmount': 45,
+                'remainingSeconds': 900,
+                'totalMinutes': 45,
+                'qrPayload': 'NAIYO|NYO-1001|CHAIR_SYNC',
+                'isInChair': true,
+              });
+            case ApiEndpoints.serviceSessionFeedback:
+              return _jsonEnvelope({
+                'bookingId': body['bookingId'],
+                'rating': body['rating'],
+                'coinsEarned': 25,
+                'comment': body['comment'],
+              });
+            case ApiEndpoints.notifications:
+              return _jsonEnvelope([
+                {
+                  'id': 'n1',
+                  'title': 'Live Chair',
+                  'message': 'Chair 02 ready',
+                  'timeAgo': '2m ago',
+                  'type': 'chairSync',
+                  'role': 'customer',
+                  'isRead': false,
+                },
+              ]);
+            case ApiEndpoints.notificationsMarkRead:
+            case ApiEndpoints.notificationsMarkAllRead:
+              return _jsonEnvelope(null);
+            case ApiEndpoints.ownerAccount:
+            case ApiEndpoints.ownerAccountBank:
+            case ApiEndpoints.ownerAccountWithdraw:
+              return _jsonEnvelope({
+                'id': 'owner-1',
+                'ownerName': body['ownerName'] ?? 'Rohan',
+                'phoneNumber': body['phoneNumber'] ?? '9876543211',
+                'balance': 12000.0,
+                'coinsBalance': 480,
+                'bankAccountMask': body['bankAccountMask'] ?? '**** 4821',
+                'payoutHistory': [
+                  {
+                    'id': 'p1',
+                    'amount': 450.5,
+                    'bankAccountMask': '**** 4821',
+                    'dateLabel': '12 Dec 2026',
+                    'statusLabel': 'Pending',
+                  },
+                ],
+              });
+            case ApiEndpoints.dashboard:
+              return _jsonEnvelope({
+                'studioName': 'The Grooming House',
+                'isVerified': true,
+                'isAcceptingBookings': true,
+                'activeChairsCount': 1,
+                'nextSlot': 'Today, 12:30 PM',
+                'staff': [
+                  {'id': 'st-1', 'name': 'Julien', 'isOnFloor': true},
+                ],
+                'activeServicesCount': 4,
+                'serviceScorePercent': 92,
+                'averageRating': 4.8,
+                'reviewCount': 248,
+                'isVerificationDone': true,
+                'verificationSubtitle': 'Verified',
+                'hasUnreadNotifications': false,
+                'ownerInitial': 'T',
+              });
+            case ApiEndpoints.dashboardToggle:
+              return _jsonEnvelope({'isAcceptingBookings': body['isAcceptingBookings']});
+            case ApiEndpoints.staff:
+            case ApiEndpoints.staffToggle:
+              return request.method == 'GET'
+                  ? _jsonEnvelope([
+                      {
+                        'id': 'st-1',
+                        'name': 'Julien M.',
+                        'specialty': 'Fade',
+                        'experienceYears': 5,
+                        'rating': 4.9,
+                        'shiftLabel': '10-7',
+                        'isOnFloor': true,
+                        'isIdVerified': true,
+                        'isSelfieVerified': true,
+                      },
+                    ])
+                  : _jsonEnvelope({
+                      'id': body['staffId'] ?? 'st-2',
+                      'name': body['name'] ?? 'Julien M.',
+                      'specialty': body['specialty'] ?? 'Fade',
+                      'experienceYears': 5,
+                      'rating': 4.8,
+                      'shiftLabel': '10-7',
+                      'isOnFloor': false,
+                      'isIdVerified': true,
+                      'isSelfieVerified': true,
+                    });
+            case ApiEndpoints.staffDelete:
+            case ApiEndpoints.servicesDelete:
+              return _jsonEnvelope(null);
+            case ApiEndpoints.services:
+            case ApiEndpoints.servicesToggle:
+              return request.method == 'GET'
+                  ? _jsonEnvelope([
+                      {
+                        'id': 'srv-1',
+                        'name': 'Haircut',
+                        'category': 'Hair',
+                        'durationMinutes': 30,
+                        'price': 45,
+                        'description': 'Clean cut',
+                        'isActive': true,
+                      },
+                    ])
+                  : _jsonEnvelope({
+                      'id': body['serviceId'] ?? body['id'] ?? 'srv-2',
+                      'name': body['name'] ?? 'Haircut',
+                      'category': body['category'] ?? 'Hair',
+                      'durationMinutes': 30,
+                      'price': body['price'] ?? 45,
+                      'description': 'Clean cut',
+                      'isActive': false,
+                    });
+            case ApiEndpoints.insights:
+              return _jsonEnvelope({
+                'period': 'weekly',
+                'totalBookings': 14,
+                'revenue': 630,
+                'rankingBadge': 'Top 5%',
+                'revenueLabel': 'Weekly Revenue',
+                'formattedRevenue': '\$630',
+                'revenueDelta': '+14%',
+                'completedCuts': 14,
+                'onTimeSyncText': '98% on-time',
+                'chartTitle': 'Daily Bookings',
+                'dateRangeLabel': 'Last 7 days',
+                'bars': [
+                  {'label': 'M', 'value': 2, 'highlight': 'peak'},
+                ],
+                'membershipTitle': 'Boost',
+                'membershipDescription': 'Grow',
+                'adsTitle': 'Ads',
+                'adsSubtitle': 'Local',
+              });
+            case ApiEndpoints.registration:
+              return _jsonEnvelope({
+                'studio': {
+                  'id': 'studio-1',
+                  'name': body['studioName'] ?? 'The Grooming House',
+                  'address': 'C-Scheme',
+                  'city': 'Jaipur',
+                  'isVerified': true,
+                },
+                'studioName': body['studioName'] ?? 'The Grooming House',
+                'currentStep': 4,
+                'totalSteps': 4,
+                'estimatedRemaining': 'Verified & Live',
+                'selectedServices': ['Haircut'],
+                'status': 'verified',
+              });
+            case ApiEndpoints.registrationServices:
+              return _jsonEnvelope({'selectedServices': body['services']});
+            default:
+              return _jsonEnvelope(null, status: 404, success: false, message: 'Not found');
+          }
+        }),
+      );
+    });
+
+    test('AuthRepositoryImpl hits all auth endpoints and maps owner role', () async {
+      final repo = AuthRepositoryImpl(
+        storageService: storage,
+        permissionService: DefaultPermissionService(),
+        apiClient: apiClient,
+      );
+
+      final login = await repo.signInWithEmail(
+        email: 'owner@naiyo.com',
+        password: 'password',
+        role: UserRole.salonOwner,
+      );
+      expect(login.isSuccess, isTrue);
+      login.fold(
+        onFailure: (f) => fail(f.message),
+        onSuccess: (u) => expect(u.role, UserRole.salonOwner),
+      );
+      expect(storage.readString(AppConstants.keyAuthToken), 'tok-abc');
+      expect(storage.readString(AppConstants.keyUserRole), 'salonOwner');
+
+      expect((await repo.sendEmailVerificationCode(email: 'a@b.com')).isSuccess, isTrue);
+      expect((await repo.verifyEmailCode(email: 'a@b.com', code: '1234')).isSuccess, isTrue);
+      expect((await repo.resetPassword(email: 'a@b.com', newPassword: 'secret1')).isSuccess, isTrue);
+      expect((await repo.sendOtp(phoneNumber: '9876543210')).isSuccess, isTrue);
+      expect((await repo.verifyOtp(phoneNumber: '9876543210', otp: '1234', role: UserRole.customer)).isSuccess, isTrue);
+      expect((await repo.completeProfile(name: 'Aarav', email: 'a@b.com', city: 'Jaipur')).isSuccess, isTrue);
+      expect((await repo.signInWithSocial(provider: 'google', role: UserRole.customer)).isSuccess, isTrue);
+      expect((await repo.signOut()).isSuccess, isTrue);
+      expect(storage.readString(AppConstants.keyAuthToken), isNull);
+    });
+
+    test('Customer repositories parse PHP payloads including decimal strings and 0/1 flags', () async {
+      final homeRepo = CustomerHomeRepositoryImpl(apiClient: apiClient);
+      final feed = await homeRepo.getHomeFeed(location: 'Jaipur');
+      feed.fold(
+        onFailure: (f) => fail(f.message),
+        onSuccess: (data) {
+          expect(data.studios.length, 1);
+          expect(data.studios.first.rating, 4.8);
+          expect(data.studios.first.isVerified, isTrue);
+          expect(data.studios.first.startingPrice, 40);
+        },
+      );
+      expect((await homeRepo.getSearchSuggestions('Grooming')).isSuccess, isTrue);
+
+      final bookingRepo = CustomerBookingRepositoryImpl(apiClient: apiClient);
+      final options = await bookingRepo.getBookingOptions(studioId: 'studio-1');
+      options.fold(
+        onFailure: (f) => fail(f.message),
+        onSuccess: (opts) {
+          expect(opts.services.single.price, 45.0);
+          expect(opts.barbers.single.name, 'Julien M.');
+        },
+      );
+      expect(
+        (await bookingRepo.confirmBooking(
+          studioId: 'studio-1',
+          studioName: 'The Grooming House',
+          serviceId: 'srv-1',
+          serviceName: 'Haircut',
+          dateLabel: 'Dec 12',
+          timeSlot: '4:00 PM',
+          barberId: 'st-1',
+          barberName: 'Julien M.',
+          totalAmount: 45,
+        )).isSuccess,
+        isTrue,
+      );
+      final list = await bookingRepo.getCustomerBookings();
+      list.fold(
+        onFailure: (f) => fail(f.message),
+        onSuccess: (items) => expect(items.single.status, CustomerBookingStatus.upcoming),
+      );
+      expect((await bookingRepo.toggleRemindMe(bookingId: 'bk-1', remindMe: false)).isSuccess, isTrue);
+      expect((await bookingRepo.rescheduleBooking(bookingId: 'bk-1', dateLabel: 'Dec 13', timeSlot: '5:00 PM')).isSuccess, isTrue);
+      expect((await bookingRepo.cancelBooking('bk-1')).isSuccess, isTrue);
+
+      final membershipRepo = CustomerMembershipRepositoryImpl(apiClient: apiClient);
+      expect((await membershipRepo.getMembershipOverview()).isSuccess, isTrue);
+      expect((await membershipRepo.subscribeToPlan('plan-plus')).isSuccess, isTrue);
+      expect((await membershipRepo.cancelMembership()).isSuccess, isTrue);
+
+      final profileRepo = CustomerProfileRepositoryImpl(storage, apiClient: apiClient);
+      expect((await profileRepo.getProfile()).isSuccess, isTrue);
+      expect((await profileRepo.updateProfile(name: 'Aarav', email: 'a@b.com', phoneNumber: '999', location: 'Jaipur')).isSuccess, isTrue);
+      expect((await profileRepo.updatePaymentMethod('Card')).isSuccess, isTrue);
+
+      final rewardsRepo = CustomerRewardsRepositoryImpl(apiClient: apiClient);
+      expect((await rewardsRepo.getRewardSummary()).isSuccess, isTrue);
+      expect((await rewardsRepo.spinWheel()).isSuccess, isTrue);
+
+      final sessionRepo = ServiceSessionRepositoryImpl(apiClient: apiClient);
+      expect((await sessionRepo.getActiveSession()).isSuccess, isTrue);
+      expect((await sessionRepo.submitFeedback(bookingId: 'bk-1', rating: 5)).isSuccess, isTrue);
+
+      final notifRepo = NotificationsRepositoryImpl(apiClient: apiClient);
+      expect((await notifRepo.getNotifications(UserRole.customer)).isSuccess, isTrue);
+      expect((await notifRepo.markAsRead('n1')).isSuccess, isTrue);
+      expect((await notifRepo.markAllAsRead(UserRole.customer)).isSuccess, isTrue);
+    });
+
+    test('Owner repositories execute all dashboard, bookings, staff/services, insights, registration, and account endpoints', () async {
+      final dashRepo = OwnerDashboardRepositoryImpl(apiClient: apiClient);
+      expect((await dashRepo.getDashboard()).isSuccess, isTrue);
+      expect((await dashRepo.toggleStudioAvailability(false)).isSuccess, isTrue);
+      expect((await dashRepo.toggleStaffFloorStatus('st-1')).isSuccess, isTrue);
+
+      final ownerBookRepo = OwnerBookingsRepositoryImpl(apiClient: apiClient);
+      final bookings = await ownerBookRepo.getBookings();
+      bookings.fold(
+        onFailure: (f) => fail(f.message),
+        onSuccess: (items) => expect(items.single.status, OwnerBookingStatus.live),
+      );
+      expect((await ownerBookRepo.startSessionByQr('bk-1')).isSuccess, isTrue);
+      expect((await ownerBookRepo.endSessionByQr('bk-1')).isSuccess, isTrue);
+      expect((await ownerBookRepo.updateHistoryBooking(bookingId: 'bk-1', serviceName: 'Cut', barberName: 'Julien', price: 50)).isSuccess, isTrue);
+      expect((await ownerBookRepo.createWalkInBooking(customerName: 'Walkin', serviceName: 'Cut', barberName: 'Julien', price: 35, totalMinutes: 30)).isSuccess, isTrue);
+      expect((await ownerBookRepo.cancelBooking(bookingId: 'bk-1', reason: 'Busy')).isSuccess, isTrue);
+
+      final staffRepo = OwnerStaffServicesRepositoryImpl(apiClient: apiClient);
+      expect((await staffRepo.getStaff()).isSuccess, isTrue);
+      expect((await staffRepo.addStaff(name: 'Sam', specialty: 'Cut', experienceYears: 3, shiftLabel: '10-6', isIdVerified: true, isSelfieVerified: true)).isSuccess, isTrue);
+      expect((await staffRepo.toggleStaffFloor('st-1')).isSuccess, isTrue);
+      expect((await staffRepo.removeStaff('st-1')).isSuccess, isTrue);
+      expect((await staffRepo.getServices()).isSuccess, isTrue);
+      expect((await staffRepo.upsertService(name: 'Beard', category: 'Beard', durationMinutes: 25, price: 30, description: 'Trim')).isSuccess, isTrue);
+      expect((await staffRepo.toggleServiceActive('srv-1')).isSuccess, isTrue);
+      expect((await staffRepo.removeService('srv-1')).isSuccess, isTrue);
+
+      final insightsRepo = OwnerInsightsRepositoryImpl(apiClient: apiClient);
+      expect((await insightsRepo.getInsights(InsightsPeriod.weekly)).isSuccess, isTrue);
+
+      final regRepo = OwnerRegistrationRepositoryImpl(apiClient: apiClient);
+      expect((await regRepo.getVerificationStatus()).isSuccess, isTrue);
+      expect((await regRepo.updateSelectedServices(['Haircut'])).isSuccess, isTrue);
+      expect((await regRepo.submitShopSetup(studioName: 'The Grooming House', address: 'Jaipur', phoneNumber: '987', gstNumber: 'GST', panNumber: 'PAN', bankAccountMask: '4821', photosUploaded: true, hygieneSigned: true)).isSuccess, isTrue);
+
+      final accRepo = OwnerAccountRepositoryImpl(apiClient: apiClient);
+      expect((await accRepo.getAccount()).isSuccess, isTrue);
+      expect((await accRepo.updateProfile(ownerName: 'Rohan', phoneNumber: '987')).isSuccess, isTrue);
+      expect((await accRepo.updateBankAccount('HDFC 4821')).isSuccess, isTrue);
+      expect((await accRepo.withdrawBalance(200)).isSuccess, isTrue);
+      expect((await accRepo.getPayoutHistory()).isSuccess, isTrue);
+    });
+  });
+}

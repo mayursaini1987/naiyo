@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
 import 'package:naiyo/core/constants/app_color_constants.dart';
 import 'package:naiyo/core/constants/app_font_sizes.dart';
@@ -24,32 +25,32 @@ class OwnerPayoutsView extends GetView<OwnerAccountController> {
           }
 
           return ListView(
-            padding: const EdgeInsets.fromLTRB(18, 12, 18, 28),
+            padding: EdgeInsets.fromLTRB(18.w, 12.h, 18.w, 28.h),
             children: [
               Container(
-                padding: const EdgeInsets.all(18),
+                padding: EdgeInsets.all(18.r),
                 decoration: BoxDecoration(
                   color: AppColorConstants.cardSurface,
-                  borderRadius: BorderRadius.circular(24),
+                  borderRadius: BorderRadius.circular(24.r),
                 ),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Text(
+                    Text(
                       'Linked Settlement Account',
                       style: TextStyle(
-                        fontSize: AppFontSizes.caption,
+                        fontSize: AppFontSizes.caption.sp,
                         color: AppColorConstants.textSecondary,
                       ),
                     ),
-                    const SizedBox(height: 6),
+                    SizedBox(height: 6.h),
                     Row(
                       children: [
                         Expanded(
                           child: Text(
                             account.bankAccountMask,
-                            style: const TextStyle(
-                              fontSize: AppFontSizes.heading,
+                            style: TextStyle(
+                              fontSize: AppFontSizes.heading.sp,
                               fontWeight: FontWeight.w700,
                               color: AppColorConstants.textPrimary,
                             ),
@@ -62,25 +63,25 @@ class OwnerPayoutsView extends GetView<OwnerAccountController> {
                         ),
                       ],
                     ),
-                    const SizedBox(height: 12),
+                    SizedBox(height: 12.h),
                     const Divider(height: 1, color: AppColorConstants.border),
-                    const SizedBox(height: 12),
+                    SizedBox(height: 12.h),
                     Row(
                       children: [
-                        const Expanded(
+                        Expanded(
                           child: Text(
                             'Available for instant payout:',
                             style: TextStyle(
-                              fontSize: AppFontSizes.body,
+                              fontSize: AppFontSizes.body.sp,
                               color: AppColorConstants.textSecondary,
                             ),
                           ),
                         ),
-                        const SizedBox(width: 8),
+                        SizedBox(width: 8.w),
                         Text(
                           account.formattedBalance,
-                          style: const TextStyle(
-                            fontSize: AppFontSizes.heading,
+                          style: TextStyle(
+                            fontSize: AppFontSizes.heading.sp,
                             fontWeight: FontWeight.w700,
                             color: AppColorConstants.textPrimary,
                           ),
@@ -88,15 +89,15 @@ class OwnerPayoutsView extends GetView<OwnerAccountController> {
                       ],
                     ),
                     if (account.walletBalance > 0) ...[
-                      const SizedBox(height: 14),
+                      SizedBox(height: 14.h),
                       ElevatedButton(
                         onPressed: controller.withdrawAll,
                         style: ElevatedButton.styleFrom(
                           backgroundColor: AppColorConstants.primary,
                           foregroundColor: AppColorConstants.white,
-                          minimumSize: const Size.fromHeight(46),
+                          minimumSize: Size.fromHeight(46.h),
                           shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(24),
+                            borderRadius: BorderRadius.circular(24.r),
                           ),
                         ),
                         child: const Text('Withdraw Balance Now'),
@@ -105,56 +106,56 @@ class OwnerPayoutsView extends GetView<OwnerAccountController> {
                   ],
                 ),
               ),
-              const SizedBox(height: 22),
-              const Text(
+              SizedBox(height: 22.h),
+              Text(
                 'Payout History',
                 style: TextStyle(
-                  fontSize: AppFontSizes.heading,
+                  fontSize: AppFontSizes.heading.sp,
                   fontWeight: FontWeight.w700,
                   color: AppColorConstants.textPrimary,
                 ),
               ),
-              const SizedBox(height: 12),
+              SizedBox(height: 12.h),
               ...controller.payoutHistory.map(
                 (record) => Container(
-                  margin: const EdgeInsets.only(bottom: 12),
-                  padding: const EdgeInsets.all(16),
+                  margin: EdgeInsets.only(bottom: 12.h),
+                  padding: EdgeInsets.all(16.r),
                   decoration: BoxDecoration(
                     color: AppColorConstants.cardSurface,
-                    borderRadius: BorderRadius.circular(20),
+                    borderRadius: BorderRadius.circular(20.r),
                   ),
                   child: Row(
                     children: [
                       Container(
-                        width: 40,
-                        height: 40,
+                        width: 40.r,
+                        height: 40.r,
                         decoration: const BoxDecoration(
                           color: AppColorConstants.verifiedBg,
                           shape: BoxShape.circle,
                         ),
-                        child: const Icon(
+                        child: Icon(
                           Icons.account_balance_outlined,
-                          size: 18,
+                          size: 18.r,
                           color: AppColorConstants.verifiedGreen,
                         ),
                       ),
-                      const SizedBox(width: 12),
+                      SizedBox(width: 12.w),
                       Expanded(
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(
                               record.bankAccountMask,
-                              style: const TextStyle(
-                                fontSize: AppFontSizes.body,
+                              style: TextStyle(
+                                fontSize: AppFontSizes.body.sp,
                                 fontWeight: FontWeight.w700,
                                 color: AppColorConstants.textPrimary,
                               ),
                             ),
                             Text(
                               record.dateLabel,
-                              style: const TextStyle(
-                                fontSize: AppFontSizes.caption,
+                              style: TextStyle(
+                                fontSize: AppFontSizes.caption.sp,
                                 color: AppColorConstants.textSecondary,
                               ),
                             ),
@@ -166,16 +167,16 @@ class OwnerPayoutsView extends GetView<OwnerAccountController> {
                         children: [
                           Text(
                             '\$${record.amount.toStringAsFixed(2)}',
-                            style: const TextStyle(
-                              fontSize: AppFontSizes.body,
+                            style: TextStyle(
+                              fontSize: AppFontSizes.body.sp,
                               fontWeight: FontWeight.w700,
                               color: AppColorConstants.textPrimary,
                             ),
                           ),
                           Text(
                             record.statusLabel,
-                            style: const TextStyle(
-                              fontSize: AppFontSizes.caption,
+                            style: TextStyle(
+                              fontSize: AppFontSizes.caption.sp,
                               fontWeight: FontWeight.w600,
                               color: AppColorConstants.verifiedGreen,
                             ),
@@ -199,36 +200,36 @@ class OwnerPayoutsView extends GetView<OwnerAccountController> {
       context: context,
       isScrollControlled: true,
       backgroundColor: AppColorConstants.cardSurface,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(24.r)),
       ),
       builder: (sheetCtx) => SafeArea(
         child: Padding(
           padding: EdgeInsets.fromLTRB(
-            22,
-            20,
-            22,
-            24 + MediaQuery.of(sheetCtx).viewInsets.bottom,
+            22.w,
+            20.h,
+            22.w,
+            24.h + MediaQuery.of(sheetCtx).viewInsets.bottom,
           ),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              const Text(
+              Text(
                 'Update Bank Account',
                 style: TextStyle(
-                  fontSize: AppFontSizes.heading,
+                  fontSize: AppFontSizes.heading.sp,
                   fontWeight: FontWeight.w700,
                 ),
               ),
-              const SizedBox(height: 12),
+              SizedBox(height: 12.h),
               TextField(
                 controller: bankCtrl,
                 decoration: const InputDecoration(
                   labelText: 'Bank Name & Account Mask',
                 ),
               ),
-              const SizedBox(height: 16),
+              SizedBox(height: 16.h),
               ElevatedButton(
                 onPressed: () async {
                   final ok = await controller.updateBankAccount(bankCtrl.text);
@@ -237,9 +238,9 @@ class OwnerPayoutsView extends GetView<OwnerAccountController> {
                 style: ElevatedButton.styleFrom(
                   backgroundColor: AppColorConstants.primary,
                   foregroundColor: AppColorConstants.white,
-                  minimumSize: const Size.fromHeight(48),
+                  minimumSize: Size.fromHeight(48.h),
                   shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(24),
+                    borderRadius: BorderRadius.circular(24.r),
                   ),
                 ),
                 child: const Text('Save Bank Account'),

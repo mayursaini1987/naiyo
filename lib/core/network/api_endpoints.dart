@@ -1,0 +1,62 @@
+/// Route paths for all NAIYO backend folder endpoints.
+abstract final class ApiEndpoints {
+  // Auth
+  static const String authLogin = '/auth/login';
+  static const String authRegister = '/auth/register';
+  static const String authSendOtp = '/auth/send_otp';
+  static const String authVerifyOtp = '/auth/verify_otp';
+  static const String authCompleteProfile = '/auth/complete_profile';
+  static const String authResetPassword = '/auth/reset_password';
+  static const String authSocial = '/auth/social';
+  static const String authLogout = '/auth/logout';
+
+  // Home & Studios
+  static const String home = '/home';
+  static const String homeSuggestions = '/home/suggestions';
+  static const String studios = '/studios';
+
+  // Bookings
+  static const String bookings = '/bookings';
+  static const String bookingsConfirm = '/bookings/confirm';
+  static const String bookingsRemind = '/bookings/remind';
+  static const String bookingsReschedule = '/bookings/reschedule';
+  static const String bookingsCancel = '/bookings/cancel';
+  static const String bookingsStart = '/bookings/start';
+  static const String bookingsEnd = '/bookings/end';
+  static const String bookingsUpdate = '/bookings/update';
+  static const String bookingsWalkIn = '/bookings/walkin';
+
+  // Staff & Services
+  static const String staff = '/staff';
+  static const String staffToggle = '/staff/toggle';
+  static const String staffDelete = '/staff/delete';
+  static const String services = '/services';
+  static const String servicesToggle = '/services/toggle';
+  static const String servicesDelete = '/services/delete';
+
+  // Customer Profile, Membership, Rewards, Session
+  static const String profile = '/profile';
+  static const String profilePayment = '/profile/payment';
+  static const String membership = '/membership';
+  static const String membershipSubscribe = '/membership/subscribe';
+  static const String membershipCancel = '/membership/cancel';
+  static const String rewards = '/rewards';
+  static const String rewardsSpin = '/rewards/spin';
+  static const String serviceSession = '/service_session';
+  static const String serviceSessionFeedback = '/service_session/feedback';
+
+  // Notifications
+  static const String notifications = '/notifications';
+  static const String notificationsMarkRead = '/notifications/mark_read';
+  static const String notificationsMarkAllRead = '/notifications/mark_all_read';
+
+  // Owner Dashboard, Insights, Registration, Account
+  static const String dashboard = '/dashboard';
+  static const String dashboardToggle = '/dashboard/toggle';
+  static const String insights = '/insights';
+  static const String registration = '/registration';
+  static const String registrationServices = '/registration/services';
+  static const String ownerAccount = '/owner_account';
+  static const String ownerAccountBank = '/owner_account/bank';
+  static const String ownerAccountWithdraw = '/owner_account/withdraw';
+}

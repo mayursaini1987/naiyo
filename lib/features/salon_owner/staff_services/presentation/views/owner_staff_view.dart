@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
 import 'package:naiyo/core/constants/app_color_constants.dart';
 import 'package:naiyo/core/constants/app_font_sizes.dart';
@@ -33,46 +34,47 @@ class OwnerStaffView extends GetView<OwnerStaffServicesController> {
           }
 
           return ListView(
-            padding: const EdgeInsets.fromLTRB(18, 12, 18, 88),
+            padding: EdgeInsets.fromLTRB(18.w, 12.h, 18.w, 88.h),
             children: [
               Container(
-                padding: const EdgeInsets.all(16),
+                padding: EdgeInsets.all(16.r),
                 decoration: BoxDecoration(
                   color: AppColorConstants.cardSurface,
-                  borderRadius: BorderRadius.circular(22),
+                  borderRadius: BorderRadius.circular(22.r),
                 ),
                 child: Row(
                   children: [
                     Container(
-                      width: 44,
-                      height: 44,
+                      width: 44.r,
+                      height: 44.r,
                       decoration: const BoxDecoration(
                         color: AppColorConstants.verifiedBg,
                         shape: BoxShape.circle,
                       ),
-                      child: const Icon(
+                      child: Icon(
                         Icons.verified_user_outlined,
+                        size: 22.r,
                         color: AppColorConstants.verifiedGreen,
                       ),
                     ),
-                    const SizedBox(width: 12),
+                    SizedBox(width: 12.w),
                     Expanded(
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
                             '${controller.onFloorCount} of ${controller.staff.length} on floor',
-                            style: const TextStyle(
-                              fontSize: AppFontSizes.body,
+                            style: TextStyle(
+                              fontSize: AppFontSizes.body.sp,
                               fontWeight: FontWeight.w700,
                               color: AppColorConstants.textPrimary,
                             ),
                           ),
-                          const SizedBox(height: 2),
-                          const Text(
+                          SizedBox(height: 2.h),
+                          Text(
                             'ID & selfie verification required before going live',
                             style: TextStyle(
-                              fontSize: AppFontSizes.caption,
+                              fontSize: AppFontSizes.caption.sp,
                               color: AppColorConstants.textSecondary,
                             ),
                           ),
@@ -82,10 +84,10 @@ class OwnerStaffView extends GetView<OwnerStaffServicesController> {
                   ],
                 ),
               ),
-              const SizedBox(height: 16),
+              SizedBox(height: 16.h),
               ...controller.staff.map(
                 (member) => Padding(
-                  padding: const EdgeInsets.only(bottom: 12),
+                  padding: EdgeInsets.only(bottom: 12.h),
                   child: _StaffRosterCard(
                     member: member,
                     onToggleFloor: () => controller.toggleStaffFloor(member.id),
@@ -112,55 +114,55 @@ class OwnerStaffView extends GetView<OwnerStaffServicesController> {
       context: context,
       isScrollControlled: true,
       backgroundColor: AppColorConstants.cardSurface,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(24.r)),
       ),
       builder: (sheetCtx) => StatefulBuilder(
         builder: (ctx, setModalState) => SafeArea(
           child: Padding(
             padding: EdgeInsets.fromLTRB(
-              22,
-              20,
-              22,
-              24 + MediaQuery.of(sheetCtx).viewInsets.bottom,
+              22.w,
+              20.h,
+              22.w,
+              24.h + MediaQuery.of(sheetCtx).viewInsets.bottom,
             ),
             child: SingleChildScrollView(
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  const Text(
+                  Text(
                     'Add Barber / Stylist',
                     style: TextStyle(
-                      fontSize: AppFontSizes.heading,
+                      fontSize: AppFontSizes.heading.sp,
                       fontWeight: FontWeight.w700,
                       color: AppColorConstants.textPrimary,
                     ),
                   ),
-                  const SizedBox(height: 14),
+                  SizedBox(height: 14.h),
                   TextField(
                     controller: nameCtrl,
                     decoration: const InputDecoration(labelText: 'Full Name'),
                   ),
-                  const SizedBox(height: 12),
+                  SizedBox(height: 12.h),
                   TextField(
                     controller: specialtyCtrl,
                     decoration: const InputDecoration(
                       labelText: 'Specialty (e.g. Skin Fade, Beard)',
                     ),
                   ),
-                  const SizedBox(height: 12),
+                  SizedBox(height: 12.h),
                   TextField(
                     controller: shiftCtrl,
                     decoration: const InputDecoration(labelText: 'Shift Hours'),
                   ),
-                  const SizedBox(height: 12),
+                  SizedBox(height: 12.h),
                   Row(
                     children: [
-                      const Text(
+                      Text(
                         'Experience (years):',
                         style: TextStyle(
-                          fontSize: AppFontSizes.body,
+                          fontSize: AppFontSizes.body.sp,
                           fontWeight: FontWeight.w600,
                         ),
                       ),
@@ -173,8 +175,8 @@ class OwnerStaffView extends GetView<OwnerStaffServicesController> {
                       ),
                       Text(
                         '$expYears yrs',
-                        style: const TextStyle(
-                          fontSize: AppFontSizes.body,
+                        style: TextStyle(
+                          fontSize: AppFontSizes.body.sp,
                           fontWeight: FontWeight.w700,
                         ),
                       ),
@@ -199,7 +201,7 @@ class OwnerStaffView extends GetView<OwnerStaffServicesController> {
                         setModalState(() => selfieChecked = v ?? false),
                     title: const Text('Live Selfie Verified'),
                   ),
-                  const SizedBox(height: 12),
+                  SizedBox(height: 12.h),
                   ElevatedButton(
                     onPressed: () async {
                       final ok = await controller.addStaff(
@@ -217,9 +219,9 @@ class OwnerStaffView extends GetView<OwnerStaffServicesController> {
                     style: ElevatedButton.styleFrom(
                       backgroundColor: AppColorConstants.primary,
                       foregroundColor: AppColorConstants.white,
-                      minimumSize: const Size.fromHeight(48),
+                      minimumSize: Size.fromHeight(48.h),
                       shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(24),
+                        borderRadius: BorderRadius.circular(24.r),
                       ),
                     ),
                     child: const Text('Save Staff Member'),
@@ -252,10 +254,10 @@ class _StaffRosterCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.all(16),
+      padding: EdgeInsets.all(16.r),
       decoration: BoxDecoration(
         color: AppColorConstants.cardSurface,
-        borderRadius: BorderRadius.circular(22),
+        borderRadius: BorderRadius.circular(22.r),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -263,18 +265,18 @@ class _StaffRosterCard extends StatelessWidget {
           Row(
             children: [
               CircleAvatar(
-                radius: 22,
+                radius: 22.r,
                 backgroundColor: AppColorConstants.secondaryContainer,
                 child: Text(
                   member.name[0].toUpperCase(),
-                  style: const TextStyle(
-                    fontSize: AppFontSizes.heading,
+                  style: TextStyle(
+                    fontSize: AppFontSizes.heading.sp,
                     fontWeight: FontWeight.w700,
                     color: AppColorConstants.primary,
                   ),
                 ),
               ),
-              const SizedBox(width: 12),
+              SizedBox(width: 12.w),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -283,17 +285,17 @@ class _StaffRosterCard extends StatelessWidget {
                       children: [
                         Text(
                           member.name,
-                          style: const TextStyle(
-                            fontSize: AppFontSizes.body,
+                          style: TextStyle(
+                            fontSize: AppFontSizes.body.sp,
                             fontWeight: FontWeight.w700,
                             color: AppColorConstants.textPrimary,
                           ),
                         ),
                         if (member.isFullyVerified) ...[
-                          const SizedBox(width: 6),
-                          const Icon(
+                          SizedBox(width: 6.w),
+                          Icon(
                             Icons.verified_rounded,
-                            size: 16,
+                            size: 16.r,
                             color: AppColorConstants.verifiedGreen,
                           ),
                         ],
@@ -301,8 +303,8 @@ class _StaffRosterCard extends StatelessWidget {
                     ),
                     Text(
                       '${member.specialty} · ${member.experienceYears} yrs exp',
-                      style: const TextStyle(
-                        fontSize: AppFontSizes.caption,
+                      style: TextStyle(
+                        fontSize: AppFontSizes.caption.sp,
                         color: AppColorConstants.textSecondary,
                       ),
                     ),
@@ -316,44 +318,44 @@ class _StaffRosterCard extends StatelessWidget {
               ),
             ],
           ),
-          const SizedBox(height: 10),
+          SizedBox(height: 10.h),
           const Divider(height: 1, color: AppColorConstants.border),
-          const SizedBox(height: 10),
+          SizedBox(height: 10.h),
           Row(
             children: [
-              const Icon(
+              Icon(
                 Icons.schedule_rounded,
-                size: 15,
+                size: 15.r,
                 color: AppColorConstants.textSecondary,
               ),
-              const SizedBox(width: 6),
+              SizedBox(width: 6.w),
               Expanded(
                 child: Text(
                   member.shiftLabel,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
-                    fontSize: AppFontSizes.caption,
+                  style: TextStyle(
+                    fontSize: AppFontSizes.caption.sp,
                     color: AppColorConstants.textSecondary,
                   ),
                 ),
               ),
-              const SizedBox(width: 8),
+              SizedBox(width: 8.w),
               Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 8,
-                  vertical: 3,
+                padding: EdgeInsets.symmetric(
+                  horizontal: 8.w,
+                  vertical: 3.h,
                 ),
                 decoration: BoxDecoration(
                   color: member.isOnFloor
                       ? AppColorConstants.verifiedBg
                       : AppColorConstants.surface,
-                  borderRadius: BorderRadius.circular(10),
+                  borderRadius: BorderRadius.circular(10.r),
                 ),
                 child: Text(
                   member.isOnFloor ? 'On Floor' : 'Off Floor',
                   style: TextStyle(
-                    fontSize: AppFontSizes.caption,
+                    fontSize: AppFontSizes.caption.sp,
                     fontWeight: FontWeight.w600,
                     color: member.isOnFloor
                         ? AppColorConstants.verifiedGreen
@@ -364,9 +366,9 @@ class _StaffRosterCard extends StatelessWidget {
               IconButton(
                 tooltip: 'Remove staff',
                 onPressed: onRemove,
-                icon: const Icon(
+                icon: Icon(
                   Icons.delete_outline_rounded,
-                  size: 18,
+                  size: 18.r,
                   color: AppColorConstants.textSecondary,
                 ),
               ),

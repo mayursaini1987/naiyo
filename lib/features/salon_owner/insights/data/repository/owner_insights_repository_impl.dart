@@ -1,4 +1,6 @@
 import 'package:naiyo/core/errors/failures.dart';
+import 'package:naiyo/core/network/api_client.dart';
+import 'package:naiyo/core/network/api_endpoints.dart';
 import 'package:naiyo/core/utils/result.dart';
 import 'package:naiyo/features/salon_owner/insights/data/models/booking_bar_point.dart';
 import 'package:naiyo/features/salon_owner/insights/data/models/insights_period.dart';
@@ -7,8 +9,29 @@ import 'package:naiyo/features/salon_owner/insights/data/models/studio_insights_
 import 'package:naiyo/features/salon_owner/insights/data/repository/owner_insights_repository.dart';
 
 final class OwnerInsightsRepositoryImpl implements OwnerInsightsRepository {
+  OwnerInsightsRepositoryImpl({ApiClient? apiClient}) : _api = apiClient;
+
+  final ApiClient? _api;
+
   @override
   Future<Result<StudioInsights>> getInsights(InsightsPeriod period) async {
+    final api = _api;
+    if (api != null) {
+      final response = await api.get(
+        ApiEndpoints.insights,
+        queryParameters: {'period': period.name},
+      );
+      return response.fold(
+        onFailure: ResultError.new,
+        onSuccess: (envelope) => Success(
+          StudioInsightsModel.fromJson(
+            extractApiMap(envelope),
+            fallbackPeriod: period,
+          ),
+        ),
+      );
+    }
+
     try {
       final insights = switch (period) {
         InsightsPeriod.daily => const StudioInsightsModel(

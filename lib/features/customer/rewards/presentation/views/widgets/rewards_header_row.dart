@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:naiyo/core/constants/app_color_constants.dart';
 import 'package:naiyo/core/constants/app_font_sizes.dart';
 
@@ -16,7 +17,7 @@ class RewardsHeaderRow extends StatelessWidget {
     return Row(
       crossAxisAlignment: CrossAxisAlignment.center,
       children: [
-        const Expanded(
+        Expanded(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -25,46 +26,46 @@ class RewardsHeaderRow extends StatelessWidget {
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: TextStyle(
-                  fontSize: AppFontSizes.heading,
+                  fontSize: AppFontSizes.heading.sp,
                   fontWeight: FontWeight.w700,
                   color: AppColorConstants.textPrimary,
                 ),
               ),
-              SizedBox(height: 2),
+              SizedBox(height: 2.h),
               Text(
                 'Earn wallet coins on every session',
                 style: TextStyle(
-                  fontSize: AppFontSizes.caption,
+                  fontSize: AppFontSizes.caption.sp,
                   color: AppColorConstants.textSecondary,
                 ),
               ),
             ],
           ),
         ),
-        const SizedBox(width: 10),
+        SizedBox(width: 10.w),
         Container(
-          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
+          padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 7.h),
           decoration: BoxDecoration(
             color: AppColorConstants.cardSurface,
-            borderRadius: BorderRadius.circular(20),
+            borderRadius: BorderRadius.circular(20.r),
             border: Border.all(color: AppColorConstants.border),
           ),
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
               Container(
-                width: 14,
-                height: 14,
+                width: 14.r,
+                height: 14.r,
                 decoration: const BoxDecoration(
                   color: AppColorConstants.verifiedGreen,
                   shape: BoxShape.circle,
                 ),
               ),
-              const SizedBox(width: 6),
+              SizedBox(width: 6.w),
               Text(
                 '$coinsBalance Coins',
-                style: const TextStyle(
-                  fontSize: AppFontSizes.caption,
+                style: TextStyle(
+                  fontSize: AppFontSizes.caption.sp,
                   fontWeight: FontWeight.w700,
                   color: AppColorConstants.textPrimary,
                 ),

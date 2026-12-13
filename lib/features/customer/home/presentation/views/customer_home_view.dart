@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
 import 'package:naiyo/app/routes/app_routes.dart';
 import 'package:naiyo/core/constants/app_color_constants.dart';
@@ -31,7 +32,7 @@ class CustomerHomeView extends GetView<CustomerHomeController> {
           if (feed == null) {
             return Center(
               child: Padding(
-                padding: const EdgeInsets.all(24),
+                padding: EdgeInsets.all(24.r),
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
@@ -40,7 +41,7 @@ class CustomerHomeView extends GetView<CustomerHomeController> {
                           'Unable to load nearby studios.',
                       textAlign: TextAlign.center,
                     ),
-                    const SizedBox(height: 12),
+                    SizedBox(height: 12.h),
                     ElevatedButton(
                       onPressed: controller.loadHomeFeed,
                       child: const Text('Retry'),
@@ -57,7 +58,7 @@ class CustomerHomeView extends GetView<CustomerHomeController> {
               location: feed.currentLocation,
             ),
             child: ListView(
-              padding: const EdgeInsets.fromLTRB(18, 10, 18, 24),
+              padding: EdgeInsets.fromLTRB(18.w, 10.h, 18.w, 24.h),
               children: [
                 HomeTopBar(
                   location: feed.currentLocation,
@@ -73,7 +74,7 @@ class CustomerHomeView extends GetView<CustomerHomeController> {
                   onMembershipTap: () =>
                       Get.toNamed(AppRoutes.customerMembership),
                 ),
-                const SizedBox(height: 14),
+                SizedBox(height: 14.h),
                 HomeSearchBar(
                   controller: controller.searchController,
                   suggestions: controller.searchSuggestions.toList(),
@@ -83,7 +84,7 @@ class CustomerHomeView extends GetView<CustomerHomeController> {
                   onSuggestionTap: controller.applySuggestion,
                   onFilterTap: () => _openFilterSheet(context),
                 ),
-                const SizedBox(height: 18),
+                SizedBox(height: 18.h),
                 TreatmentShowcaseSection(
                   selectedCategory: controller.selectedTreatmentCategory.value,
                   items: controller.visibleTreatments,
@@ -95,47 +96,47 @@ class CustomerHomeView extends GetView<CustomerHomeController> {
                     arguments: controller.resolveStudioForTreatment(item),
                   ),
                 ),
-                const SizedBox(height: 22),
+                SizedBox(height: 22.h),
                 Row(
                   crossAxisAlignment: CrossAxisAlignment.baseline,
                   textBaseline: TextBaseline.alphabetic,
                   children: [
-                    const Expanded(
+                    Expanded(
                       child: Text(
                         'Nearby Studios',
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: TextStyle(
-                          fontSize: AppFontSizes.heading,
+                          fontSize: AppFontSizes.heading.sp,
                           fontWeight: FontWeight.w700,
                           color: AppColorConstants.textPrimary,
                         ),
                       ),
                     ),
-                    const SizedBox(width: 12),
+                    SizedBox(width: 12.w),
                     Text(
                       '${feed.openStudiosCount} open now',
-                      style: const TextStyle(
-                        fontSize: AppFontSizes.caption,
+                      style: TextStyle(
+                        fontSize: AppFontSizes.caption.sp,
                         color: AppColorConstants.textSecondary,
                         fontWeight: FontWeight.w500,
                       ),
                     ),
                   ],
                 ),
-                const SizedBox(height: 14),
+                SizedBox(height: 14.h),
                 if (controller.visibleStudios.isEmpty)
                   Container(
-                    padding: const EdgeInsets.all(24),
+                    padding: EdgeInsets.all(24.r),
                     decoration: BoxDecoration(
                       color: AppColorConstants.cardSurface,
-                      borderRadius: BorderRadius.circular(24),
+                      borderRadius: BorderRadius.circular(24.r),
                     ),
-                    child: const Text(
+                    child: Text(
                       'No studios match your current search or filters.',
                       textAlign: TextAlign.center,
                       style: TextStyle(
-                        fontSize: AppFontSizes.body,
+                        fontSize: AppFontSizes.body.sp,
                         color: AppColorConstants.textSecondary,
                       ),
                     ),
@@ -143,7 +144,7 @@ class CustomerHomeView extends GetView<CustomerHomeController> {
                 else
                   ...controller.visibleStudios.map(
                     (studio) => Padding(
-                      padding: const EdgeInsets.only(bottom: 16),
+                      padding: EdgeInsets.only(bottom: 16.h),
                       child: StudioCard(
                         studio: studio,
                         activeCategory: controller.filter.value.category,
@@ -171,8 +172,8 @@ class CustomerHomeView extends GetView<CustomerHomeController> {
     showModalBottomSheet<void>(
       context: context,
       backgroundColor: AppColorConstants.cardSurface,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(24.r)),
       ),
       builder: (_) => StudioFilterSheet(
         initialMinRating: active.minRating,

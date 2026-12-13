@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:naiyo/core/constants/app_color_constants.dart';
 import 'package:naiyo/features/salon_owner/dashboard/data/models/staff_member_status.dart';
 import 'package:naiyo/core/constants/app_font_sizes.dart';
@@ -21,10 +22,10 @@ class StaffAvailabilityCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 18),
+      padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 18.h),
       decoration: BoxDecoration(
         color: AppColorConstants.cardSurface,
-        borderRadius: BorderRadius.circular(24),
+        borderRadius: BorderRadius.circular(24.r),
       ),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -32,33 +33,33 @@ class StaffAvailabilityCard extends StatelessWidget {
           ...staff.map(
             (member) => Expanded(
               child: InkWell(
-                borderRadius: BorderRadius.circular(16),
+                borderRadius: BorderRadius.circular(16.r),
                 onTap: () => onToggleStaff(member.id),
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     SizedBox(
-                      width: 54,
-                      height: 54,
+                      width: 54.r,
+                      height: 54.r,
                       child: Stack(
                         children: [
                           Container(
-                            width: 54,
-                            height: 54,
+                            width: 54.r,
+                            height: 54.r,
                             decoration: BoxDecoration(
                               shape: BoxShape.circle,
                               border: Border.all(
                                 color: AppColorConstants.border,
-                                width: 1.2,
+                                width: 1.2.r,
                               ),
                             ),
                           ),
                           Positioned(
-                            right: 2,
-                            bottom: 2,
+                            right: 2.r,
+                            bottom: 2.r,
                             child: Container(
-                              width: 11,
-                              height: 11,
+                              width: 11.r,
+                              height: 11.r,
                               decoration: BoxDecoration(
                                 color: member.isOnFloor
                                     ? AppColorConstants.verifiedGreen
@@ -66,7 +67,7 @@ class StaffAvailabilityCard extends StatelessWidget {
                                 shape: BoxShape.circle,
                                 border: Border.all(
                                   color: AppColorConstants.white,
-                                  width: 1.8,
+                                  width: 1.8.r,
                                 ),
                               ),
                             ),
@@ -74,13 +75,13 @@ class StaffAvailabilityCard extends StatelessWidget {
                         ],
                       ),
                     ),
-                    const SizedBox(height: 8),
+                    SizedBox(height: 8.h),
                     Text(
                       member.name,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
-                        fontSize: AppFontSizes.caption,
+                      style: TextStyle(
+                        fontSize: AppFontSizes.caption.sp,
                         fontWeight: FontWeight.w600,
                         color: AppColorConstants.textPrimary,
                       ),
@@ -92,35 +93,35 @@ class StaffAvailabilityCard extends StatelessWidget {
           ),
           Expanded(
             child: InkWell(
-              borderRadius: BorderRadius.circular(16),
+              borderRadius: BorderRadius.circular(16.r),
               onTap: onAddStaff,
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   SizedBox(
-                    width: 54,
-                    height: 54,
+                    width: 54.r,
+                    height: 54.r,
                     child: CustomPaint(
                       painter: _DashedCirclePainter(),
                       child: Container(
-                        margin: const EdgeInsets.all(1.5),
+                        margin: EdgeInsets.all(1.5.r),
                         decoration: const BoxDecoration(
                           color: AppColorConstants.secondaryContainer,
                           shape: BoxShape.circle,
                         ),
-                        child: const Icon(
+                        child: Icon(
                           Icons.add_rounded,
-                          size: 22,
+                          size: 22.r,
                           color: AppColorConstants.primary,
                         ),
                       ),
                     ),
                   ),
-                  const SizedBox(height: 8),
-                  const Text(
+                  SizedBox(height: 8.h),
+                  Text(
                     'Add',
                     style: TextStyle(
-                      fontSize: AppFontSizes.caption,
+                      fontSize: AppFontSizes.caption.sp,
                       fontWeight: FontWeight.w500,
                       color: AppColorConstants.textSecondary,
                     ),

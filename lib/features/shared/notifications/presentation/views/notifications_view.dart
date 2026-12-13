@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
 import 'package:naiyo/core/constants/app_color_constants.dart';
 import 'package:naiyo/core/constants/app_font_sizes.dart';
@@ -23,10 +24,10 @@ class NotificationsView extends GetView<NotificationsController> {
             }
             return TextButton(
               onPressed: controller.markAllAsRead,
-              child: const Text(
+              child: Text(
                 'Mark all read',
                 style: TextStyle(
-                  fontSize: AppFontSizes.body,
+                  fontSize: AppFontSizes.body.sp,
                   fontWeight: FontWeight.w600,
                   color: AppColorConstants.primary,
                 ),
@@ -45,13 +46,13 @@ class NotificationsView extends GetView<NotificationsController> {
 
           final items = controller.notifications;
           if (items.isEmpty) {
-            return const Center(
+            return Center(
               child: Padding(
-                padding: EdgeInsets.all(24),
+                padding: EdgeInsets.all(24.r),
                 child: Text(
                   'You have no notifications yet.',
                   style: TextStyle(
-                    fontSize: AppFontSizes.body,
+                    fontSize: AppFontSizes.body.sp,
                     color: AppColorConstants.textSecondary,
                   ),
                 ),
@@ -60,9 +61,9 @@ class NotificationsView extends GetView<NotificationsController> {
           }
 
           return ListView.separated(
-            padding: const EdgeInsets.fromLTRB(18, 12, 18, 24),
+            padding: EdgeInsets.fromLTRB(18.w, 12.h, 18.w, 24.h),
             itemCount: items.length,
-            separatorBuilder: (_, _) => const SizedBox(height: 12),
+            separatorBuilder: (_, _) => SizedBox(height: 12.h),
             itemBuilder: (context, index) {
               final item = items[index];
               return _NotificationCard(
@@ -92,14 +93,14 @@ class _NotificationCard extends StatelessWidget {
 
     return Material(
       color: AppColorConstants.cardSurface,
-      borderRadius: BorderRadius.circular(22),
+      borderRadius: BorderRadius.circular(22.r),
       child: InkWell(
-        borderRadius: BorderRadius.circular(22),
+        borderRadius: BorderRadius.circular(22.r),
         onTap: onTap,
         child: Container(
-          padding: const EdgeInsets.all(16),
+          padding: EdgeInsets.all(16.r),
           decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(22),
+            borderRadius: BorderRadius.circular(22.r),
             border: Border.all(
               color: notification.isRead
                   ? AppColorConstants.border
@@ -110,12 +111,12 @@ class _NotificationCard extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Container(
-                width: 42,
-                height: 42,
+                width: 42.r,
+                height: 42.r,
                 decoration: BoxDecoration(color: iconBg, shape: BoxShape.circle),
-                child: Icon(icon, size: 20, color: iconColor),
+                child: Icon(icon, size: 20.r, color: iconColor),
               ),
-              const SizedBox(width: 12),
+              SizedBox(width: 12.w),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -126,7 +127,7 @@ class _NotificationCard extends StatelessWidget {
                           child: Text(
                             notification.title,
                             style: TextStyle(
-                              fontSize: AppFontSizes.body,
+                              fontSize: AppFontSizes.body.sp,
                               fontWeight: notification.isRead
                                   ? FontWeight.w600
                                   : FontWeight.w700,
@@ -136,8 +137,8 @@ class _NotificationCard extends StatelessWidget {
                         ),
                         if (!notification.isRead)
                           Container(
-                            width: 8,
-                            height: 8,
+                            width: 8.r,
+                            height: 8.r,
                             decoration: const BoxDecoration(
                               color: AppColorConstants.primary,
                               shape: BoxShape.circle,
@@ -145,20 +146,20 @@ class _NotificationCard extends StatelessWidget {
                           ),
                       ],
                     ),
-                    const SizedBox(height: 4),
+                    SizedBox(height: 4.h),
                     Text(
                       notification.message,
-                      style: const TextStyle(
-                        fontSize: AppFontSizes.body,
+                      style: TextStyle(
+                        fontSize: AppFontSizes.body.sp,
                         color: AppColorConstants.textSecondary,
                         height: 1.4,
                       ),
                     ),
-                    const SizedBox(height: 6),
+                    SizedBox(height: 6.h),
                     Text(
                       notification.timeAgo,
-                      style: const TextStyle(
-                        fontSize: AppFontSizes.caption,
+                      style: TextStyle(
+                        fontSize: AppFontSizes.caption.sp,
                         color: AppColorConstants.textSecondary,
                         fontWeight: FontWeight.w500,
                       ),

@@ -1,9 +1,10 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
 import 'package:naiyo/core/constants/app_color_constants.dart';
+import 'package:naiyo/core/constants/app_font_sizes.dart';
 import 'package:naiyo/core/widgets/primary_button.dart';
 import 'package:naiyo/features/shared/auth/presentation/controllers/auth_controller.dart';
-import 'package:naiyo/core/constants/app_font_sizes.dart';
 
 /// Requests notification and location permissions during onboarding.
 class PermissionsView extends GetView<AuthController> {
@@ -15,28 +16,28 @@ class PermissionsView extends GetView<AuthController> {
       appBar: AppBar(title: const Text('Permissions')),
       body: SafeArea(
         child: Padding(
-          padding: const EdgeInsets.all(24),
+          padding: EdgeInsets.all(24.r),
           child: Obx(
             () => Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                const Text(
+                Text(
                   'Stay updated & discover nearby salons',
                   style: TextStyle(
-                    fontSize: AppFontSizes.heading,
+                    fontSize: AppFontSizes.heading.sp,
                     fontWeight: FontWeight.w700,
                     color: AppColorConstants.textPrimary,
                   ),
                 ),
-                const SizedBox(height: 8),
-                const Text(
+                SizedBox(height: 8.h),
+                Text(
                   'Enable notifications for slot reminders and location access to find top-rated salons near you.',
                   style: TextStyle(
-                    fontSize: AppFontSizes.body,
+                    fontSize: AppFontSizes.body.sp,
                     color: AppColorConstants.textSecondary,
                   ),
                 ),
-                const SizedBox(height: 24),
+                SizedBox(height: 24.h),
                 _PermissionCard(
                   icon: Icons.notifications_active_outlined,
                   title: 'Notification Access',
@@ -44,7 +45,7 @@ class PermissionsView extends GetView<AuthController> {
                   granted: controller.notificationsGranted.value,
                   onAllow: controller.requestNotifications,
                 ),
-                const SizedBox(height: 16),
+                SizedBox(height: 16.h),
                 _PermissionCard(
                   icon: Icons.location_on_outlined,
                   title: 'Location Access',
@@ -84,10 +85,10 @@ class _PermissionCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.all(16),
+      padding: EdgeInsets.all(16.r),
       decoration: BoxDecoration(
         color: AppColorConstants.cardSurface,
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(16.r),
         border: Border.all(
           color: granted ? AppColorConstants.success : AppColorConstants.border,
         ),
@@ -95,33 +96,34 @@ class _PermissionCard extends StatelessWidget {
       child: Row(
         children: [
           CircleAvatar(
+            radius: 20.r,
             backgroundColor: AppColorConstants.accentSoft,
-            child: Icon(icon, color: AppColorConstants.primary),
+            child: Icon(icon, size: 22.r, color: AppColorConstants.primary),
           ),
-          const SizedBox(width: 14),
+          SizedBox(width: 14.w),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
                   title,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontWeight: FontWeight.w700,
-                    fontSize: AppFontSizes.body,
+                    fontSize: AppFontSizes.body.sp,
                   ),
                 ),
-                const SizedBox(height: 4),
+                SizedBox(height: 4.h),
                 Text(
                   subtitle,
-                  style: const TextStyle(
-                    fontSize: AppFontSizes.body,
+                  style: TextStyle(
+                    fontSize: AppFontSizes.body.sp,
                     color: AppColorConstants.textSecondary,
                   ),
                 ),
               ],
             ),
           ),
-          const SizedBox(width: 8),
+          SizedBox(width: 8.w),
           TextButton(
             onPressed: granted ? null : onAllow,
             child: Text(granted ? 'Allowed' : 'Allow'),

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
 import 'package:naiyo/app/routes/app_routes.dart';
 import 'package:naiyo/core/constants/app_color_constants.dart';
@@ -16,8 +17,8 @@ void showServiceSummarySheet(
     context: context,
     isScrollControlled: true,
     backgroundColor: AppColorConstants.cardSurface,
-    shape: const RoundedRectangleBorder(
-      borderRadius: BorderRadius.vertical(top: Radius.circular(26)),
+    shape: RoundedRectangleBorder(
+      borderRadius: BorderRadius.vertical(top: Radius.circular(26.r)),
     ),
     builder: (sheetCtx) => _ServiceSummarySheet(controller: controller),
   );
@@ -32,8 +33,8 @@ void showBookingCheckoutSheet(
     context: context,
     isScrollControlled: true,
     backgroundColor: AppColorConstants.cardSurface,
-    shape: const RoundedRectangleBorder(
-      borderRadius: BorderRadius.vertical(top: Radius.circular(26)),
+    shape: RoundedRectangleBorder(
+      borderRadius: BorderRadius.vertical(top: Radius.circular(26.r)),
     ),
     builder: (sheetCtx) => _BookingCheckoutSheet(controller: controller),
   );
@@ -60,20 +61,20 @@ class _ServiceSummarySheet extends StatelessWidget {
           }
 
           return SingleChildScrollView(
-            padding: const EdgeInsets.fromLTRB(20, 12, 20, 24),
+            padding: EdgeInsets.fromLTRB(20.w, 12.h, 20.w, 24.h),
             child: Column(
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 const _SheetHandle(),
-                const SizedBox(height: 14),
+                SizedBox(height: 14.h),
                 Row(
                   children: [
-                    const Expanded(
+                    Expanded(
                       child: Text(
                         'Service Summary',
                         style: TextStyle(
-                          fontSize: AppFontSizes.heading,
+                          fontSize: AppFontSizes.heading.sp,
                           fontWeight: FontWeight.w700,
                           color: AppColorConstants.textPrimary,
                         ),
@@ -89,7 +90,7 @@ class _ServiceSummarySheet extends StatelessWidget {
                     ),
                   ],
                 ),
-                const SizedBox(height: 6),
+                SizedBox(height: 6.h),
                 Row(
                   children: [
                     Flexible(
@@ -97,37 +98,37 @@ class _ServiceSummarySheet extends StatelessWidget {
                         options.studioName,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
-                          fontSize: AppFontSizes.body,
+                        style: TextStyle(
+                          fontSize: AppFontSizes.body.sp,
                           fontWeight: FontWeight.w600,
                           color: AppColorConstants.textSecondary,
                         ),
                       ),
                     ),
                     if (options.isVerified) ...[
-                      const SizedBox(width: 8),
+                      SizedBox(width: 8.w),
                       Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 9,
-                          vertical: 4,
+                        padding: EdgeInsets.symmetric(
+                          horizontal: 9.w,
+                          vertical: 4.h,
                         ),
                         decoration: BoxDecoration(
                           color: AppColorConstants.verifiedBg,
-                          borderRadius: BorderRadius.circular(14),
+                          borderRadius: BorderRadius.circular(14.r),
                         ),
-                        child: const Row(
+                        child: Row(
                           mainAxisSize: MainAxisSize.min,
                           children: [
                             Icon(
                               Icons.check_circle_outline_rounded,
-                              size: 13,
+                              size: 13.r,
                               color: AppColorConstants.verifiedGreen,
                             ),
-                            SizedBox(width: 4),
+                            SizedBox(width: 4.w),
                             Text(
                               'Verified',
                               style: TextStyle(
-                                fontSize: AppFontSizes.caption,
+                                fontSize: AppFontSizes.caption.sp,
                                 fontWeight: FontWeight.w600,
                                 color: AppColorConstants.verifiedGreen,
                               ),
@@ -138,10 +139,10 @@ class _ServiceSummarySheet extends StatelessWidget {
                     ],
                   ],
                 ),
-                const SizedBox(height: 16),
+                SizedBox(height: 16.h),
                 ...options.services.map(
                   (item) => Padding(
-                    padding: const EdgeInsets.only(bottom: 12),
+                    padding: EdgeInsets.only(bottom: 12.h),
                     child: ServiceOptionCard(
                       service: item,
                       isSelected: item.id == selected.id,
@@ -149,15 +150,15 @@ class _ServiceSummarySheet extends StatelessWidget {
                     ),
                   ),
                 ),
-                const SizedBox(height: 6),
+                SizedBox(height: 6.h),
                 ElevatedButton(
                   onPressed: () => Navigator.of(context).pop(),
                   style: ElevatedButton.styleFrom(
                     backgroundColor: AppColorConstants.primary,
                     foregroundColor: AppColorConstants.white,
-                    minimumSize: const Size.fromHeight(50),
+                    minimumSize: Size.fromHeight(50.h),
                     shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(26),
+                      borderRadius: BorderRadius.circular(26.r),
                     ),
                     elevation: 0,
                   ),
@@ -201,24 +202,24 @@ class _BookingCheckoutSheet extends StatelessWidget {
 
           return SingleChildScrollView(
             padding: EdgeInsets.fromLTRB(
-              20,
-              12,
-              20,
-              22 + MediaQuery.of(context).viewInsets.bottom,
+              20.w,
+              12.h,
+              20.w,
+              22.h + MediaQuery.of(context).viewInsets.bottom,
             ),
             child: Column(
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 const _SheetHandle(),
-                const SizedBox(height: 14),
+                SizedBox(height: 14.h),
                 Row(
                   children: [
-                    const Expanded(
+                    Expanded(
                       child: Text(
                         'Review & Payment',
                         style: TextStyle(
-                          fontSize: AppFontSizes.heading,
+                          fontSize: AppFontSizes.heading.sp,
                           fontWeight: FontWeight.w700,
                           color: AppColorConstants.textPrimary,
                         ),
@@ -234,12 +235,12 @@ class _BookingCheckoutSheet extends StatelessWidget {
                     ),
                   ],
                 ),
-                const SizedBox(height: 8),
+                SizedBox(height: 8.h),
                 Container(
-                  padding: const EdgeInsets.all(14),
+                  padding: EdgeInsets.all(14.r),
                   decoration: BoxDecoration(
                     color: AppColorConstants.surface,
-                    borderRadius: BorderRadius.circular(18),
+                    borderRadius: BorderRadius.circular(18.r),
                     border: Border.all(color: AppColorConstants.border),
                   ),
                   child: Column(
@@ -247,24 +248,24 @@ class _BookingCheckoutSheet extends StatelessWidget {
                     children: [
                       Text(
                         options.studioName,
-                        style: const TextStyle(
-                          fontSize: AppFontSizes.body,
+                        style: TextStyle(
+                          fontSize: AppFontSizes.body.sp,
                           fontWeight: FontWeight.w700,
                           color: AppColorConstants.textPrimary,
                         ),
                       ),
-                      const SizedBox(height: 6),
+                      SizedBox(height: 6.h),
                       _SummaryInfoLine(
                         icon: Icons.content_cut_rounded,
                         text:
                             '${service.name} · ${service.durationMinutes} min',
                       ),
-                      const SizedBox(height: 4),
+                      SizedBox(height: 4.h),
                       _SummaryInfoLine(
                         icon: Icons.calendar_today_outlined,
                         text: '${date.ticketLabel} · $slot',
                       ),
-                      const SizedBox(height: 4),
+                      SizedBox(height: 4.h),
                       _SummaryInfoLine(
                         icon: Icons.person_outline_rounded,
                         text: 'Stylist: ${barber.name}',
@@ -272,11 +273,11 @@ class _BookingCheckoutSheet extends StatelessWidget {
                     ],
                   ),
                 ),
-                const SizedBox(height: 14),
+                SizedBox(height: 14.h),
                 DecoratedBox(
                   decoration: BoxDecoration(
                     color: AppColorConstants.surface,
-                    borderRadius: BorderRadius.circular(22),
+                    borderRadius: BorderRadius.circular(22.r),
                     border: Border.all(color: AppColorConstants.border),
                   ),
                   child: PriceBreakdownCard(
@@ -286,19 +287,19 @@ class _BookingCheckoutSheet extends StatelessWidget {
                     totalAmount: controller.totalUpfront,
                   ),
                 ),
-                const SizedBox(height: 16),
-                const Text(
+                SizedBox(height: 16.h),
+                Text(
                   'Payment & Offers',
                   style: TextStyle(
-                    fontSize: AppFontSizes.body,
+                    fontSize: AppFontSizes.body.sp,
                     fontWeight: FontWeight.w700,
                     color: AppColorConstants.textPrimary,
                   ),
                 ),
-                const SizedBox(height: 10),
+                SizedBox(height: 10.h),
                 Wrap(
-                  spacing: 8,
-                  runSpacing: 8,
+                  spacing: 8.w,
+                  runSpacing: 8.h,
                   children: CustomerBookingController.paymentMethods.map((method) {
                     final selected =
                         controller.selectedPaymentMethod.value == method;
@@ -309,7 +310,7 @@ class _BookingCheckoutSheet extends StatelessWidget {
                       selectedColor: AppColorConstants.secondaryContainer,
                       backgroundColor: AppColorConstants.surface,
                       labelStyle: TextStyle(
-                        fontSize: AppFontSizes.caption,
+                        fontSize: AppFontSizes.caption.sp,
                         fontWeight: FontWeight.w600,
                         color: selected
                             ? AppColorConstants.primary
@@ -323,32 +324,32 @@ class _BookingCheckoutSheet extends StatelessWidget {
                     );
                   }).toList(),
                 ),
-                const SizedBox(height: 14),
+                SizedBox(height: 14.h),
                 Row(
                   children: [
                     Expanded(
                       child: TextField(
                         controller: controller.promoCodeController,
                         textCapitalization: TextCapitalization.characters,
-                        decoration: const InputDecoration(
+                        decoration: InputDecoration(
                           hintText: 'Promo code (e.g. FRIENDS15)',
                           isDense: true,
                           contentPadding: EdgeInsets.symmetric(
-                            horizontal: 14,
-                            vertical: 12,
+                            horizontal: 14.w,
+                            vertical: 12.h,
                           ),
                         ),
                       ),
                     ),
-                    const SizedBox(width: 10),
+                    SizedBox(width: 10.w),
                     OutlinedButton(
                       onPressed: controller.applyPromoCode,
                       style: OutlinedButton.styleFrom(
                         foregroundColor: AppColorConstants.primary,
                         side: const BorderSide(color: AppColorConstants.primary),
-                        minimumSize: const Size(0, 44),
+                        minimumSize: Size(0, 44.h),
                         shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(14),
+                          borderRadius: BorderRadius.circular(14.r),
                         ),
                       ),
                       child: const Text('Apply'),
@@ -356,11 +357,11 @@ class _BookingCheckoutSheet extends StatelessWidget {
                   ],
                 ),
                 if (controller.promoFeedback.value != null) ...[
-                  const SizedBox(height: 8),
+                  SizedBox(height: 8.h),
                   Text(
                     controller.promoFeedback.value!,
                     style: TextStyle(
-                      fontSize: AppFontSizes.caption,
+                      fontSize: AppFontSizes.caption.sp,
                       fontWeight: FontWeight.w600,
                       color: controller.appliedPromoCode.value.isNotEmpty
                           ? AppColorConstants.verifiedGreen
@@ -368,41 +369,41 @@ class _BookingCheckoutSheet extends StatelessWidget {
                     ),
                   ),
                 ],
-                const SizedBox(height: 8),
+                SizedBox(height: 8.h),
                 const Divider(height: 1, color: AppColorConstants.border),
                 SwitchListTile.adaptive(
                   contentPadding: EdgeInsets.zero,
                   value: controller.useNaiyoCoins.value,
                   activeTrackColor: AppColorConstants.primary,
                   onChanged: controller.toggleUseCoins,
-                  title: const Text(
+                  title: Text(
                     'Redeem 100 Naiyo Coins',
                     style: TextStyle(
-                      fontSize: AppFontSizes.body,
+                      fontSize: AppFontSizes.body.sp,
                       fontWeight: FontWeight.w600,
                       color: AppColorConstants.textPrimary,
                     ),
                   ),
-                  subtitle: const Text(
+                  subtitle: Text(
                     'Save \$5.00 instantly on this booking',
                     style: TextStyle(
-                      fontSize: AppFontSizes.caption,
+                      fontSize: AppFontSizes.caption.sp,
                       color: AppColorConstants.textSecondary,
                     ),
                   ),
                 ),
                 if (controller.errorMessage.value != null) ...[
-                  const SizedBox(height: 8),
+                  SizedBox(height: 8.h),
                   Text(
                     controller.errorMessage.value!,
-                    style: const TextStyle(
-                      fontSize: AppFontSizes.caption,
+                    style: TextStyle(
+                      fontSize: AppFontSizes.caption.sp,
                       color: AppColorConstants.error,
                       fontWeight: FontWeight.w600,
                     ),
                   ),
                 ],
-                const SizedBox(height: 12),
+                SizedBox(height: 12.h),
                 ElevatedButton(
                   onPressed: controller.isSubmitting.value
                       ? null
@@ -419,25 +420,25 @@ class _BookingCheckoutSheet extends StatelessWidget {
                   style: ElevatedButton.styleFrom(
                     backgroundColor: AppColorConstants.primary,
                     foregroundColor: AppColorConstants.white,
-                    minimumSize: const Size.fromHeight(52),
+                    minimumSize: Size.fromHeight(52.h),
                     shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(26),
+                      borderRadius: BorderRadius.circular(26.r),
                     ),
                     elevation: 0,
                   ),
                   child: controller.isSubmitting.value
-                      ? const SizedBox(
-                          width: 22,
-                          height: 22,
-                          child: CircularProgressIndicator(
+                      ? SizedBox(
+                          width: 22.r,
+                          height: 22.r,
+                          child: const CircularProgressIndicator(
                             strokeWidth: 2.2,
                             color: AppColorConstants.white,
                           ),
                         )
                       : Text(
                           'Pay \$${controller.totalUpfront.toStringAsFixed(2)} & Get QR Ticket',
-                          style: const TextStyle(
-                            fontSize: AppFontSizes.body,
+                          style: TextStyle(
+                            fontSize: AppFontSizes.body.sp,
                             fontWeight: FontWeight.w600,
                           ),
                         ),
@@ -458,11 +459,11 @@ class _SheetHandle extends StatelessWidget {
   Widget build(BuildContext context) {
     return Center(
       child: Container(
-        width: 40,
-        height: 4,
+        width: 40.w,
+        height: 4.h,
         decoration: BoxDecoration(
           color: AppColorConstants.border,
-          borderRadius: BorderRadius.circular(2),
+          borderRadius: BorderRadius.circular(2.r),
         ),
       ),
     );
@@ -479,15 +480,15 @@ class _SummaryInfoLine extends StatelessWidget {
   Widget build(BuildContext context) {
     return Row(
       children: [
-        Icon(icon, size: 15, color: AppColorConstants.primary),
-        const SizedBox(width: 8),
+        Icon(icon, size: 15.r, color: AppColorConstants.primary),
+        SizedBox(width: 8.w),
         Expanded(
           child: Text(
             text,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: const TextStyle(
-              fontSize: AppFontSizes.body,
+            style: TextStyle(
+              fontSize: AppFontSizes.body.sp,
               color: AppColorConstants.textSecondary,
             ),
           ),

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
 import 'package:naiyo/core/constants/app_font_sizes.dart';
 import 'package:naiyo/features/shared/auth/presentation/controllers/auth_controller.dart';
@@ -14,38 +15,38 @@ class SignUpView extends GetView<AuthController> {
       backgroundColor: Colors.white,
       body: SafeArea(
         child: SingleChildScrollView(
-          padding: const EdgeInsets.symmetric(horizontal: 24.0),
+          padding: EdgeInsets.symmetric(horizontal: 24.w),
           child: Form(
             key: controller.signUpFormKey,
             child: Obx(
               () => Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  const SizedBox(height: 36),
-                  const Text(
+                  SizedBox(height: 36.h),
+                  Text(
                     'Create Account',
                     textAlign: TextAlign.center,
                     style: TextStyle(
-                      fontSize: AppFontSizes.heading,
+                      fontSize: AppFontSizes.heading.sp,
                       fontWeight: FontWeight.w700,
                       color: AuthViewPalette.textDark,
                     ),
                   ),
-                  const SizedBox(height: 12),
-                  const Text(
+                  SizedBox(height: 12.h),
+                  Text(
                     'Fill your information below or register\nwith your social account.',
                     textAlign: TextAlign.center,
                     style: TextStyle(
-                      fontSize: AppFontSizes.body,
+                      fontSize: AppFontSizes.body.sp,
                       color: AuthViewPalette.textGrey,
                       height: 1.45,
                     ),
                   ),
-                  const SizedBox(height: 28),
+                  SizedBox(height: 28.h),
 
                   // Name Label & Field
                   const AuthFieldLabel('Name'),
-                  const SizedBox(height: 8),
+                  SizedBox(height: 8.h),
                   TextFormField(
                     controller: controller.nameController,
                     keyboardType: TextInputType.name,
@@ -59,11 +60,11 @@ class SignUpView extends GetView<AuthController> {
                       return null;
                     },
                   ),
-                  const SizedBox(height: 18),
+                  SizedBox(height: 18.h),
 
                   // Email Label & Field
                   const AuthFieldLabel('Email'),
-                  const SizedBox(height: 8),
+                  SizedBox(height: 8.h),
                   TextFormField(
                     controller: controller.signUpEmailController,
                     keyboardType: TextInputType.emailAddress,
@@ -78,11 +79,11 @@ class SignUpView extends GetView<AuthController> {
                       return null;
                     },
                   ),
-                  const SizedBox(height: 18),
+                  SizedBox(height: 18.h),
 
                   // Password Label & Field
                   const AuthFieldLabel('Password'),
-                  const SizedBox(height: 8),
+                  SizedBox(height: 8.h),
                   TextFormField(
                     controller: controller.signUpPasswordController,
                     obscureText: controller.isPasswordHidden.value,
@@ -96,7 +97,7 @@ class SignUpView extends GetView<AuthController> {
                               ? Icons.visibility_off_outlined
                               : Icons.visibility_outlined,
                           color: AuthViewPalette.textDark,
-                          size: 20,
+                          size: 20.r,
                         ),
                         onPressed: controller.togglePasswordVisibility,
                       ),
@@ -108,7 +109,7 @@ class SignUpView extends GetView<AuthController> {
                       return null;
                     },
                   ),
-                  const SizedBox(height: 14),
+                  SizedBox(height: 14.h),
 
                   // Terms & Condition Checkbox Row
                   _TermsAgreementRow(
@@ -118,17 +119,17 @@ class SignUpView extends GetView<AuthController> {
                   ),
 
                   if (controller.errorMessage.value != null) ...[
-                    const SizedBox(height: 12),
+                    SizedBox(height: 12.h),
                     Text(
                       controller.errorMessage.value!,
                       textAlign: TextAlign.center,
-                      style: const TextStyle(
-                        fontSize: AppFontSizes.body,
+                      style: TextStyle(
+                        fontSize: AppFontSizes.body.sp,
                         color: Colors.redAccent,
                       ),
                     ),
                   ],
-                  const SizedBox(height: 24),
+                  SizedBox(height: 24.h),
 
                   // Sign Up Button
                   AuthPrimaryButton(
@@ -136,11 +137,11 @@ class SignUpView extends GetView<AuthController> {
                     isLoading: controller.isLoading.value,
                     onPressed: controller.signUp,
                   ),
-                  const SizedBox(height: 30),
+                  SizedBox(height: 30.h),
 
                   // Divider "Or sign up with"
                   const AuthSocialDivider(label: 'Or sign up with'),
-                  const SizedBox(height: 24),
+                  SizedBox(height: 24.h),
 
                   // Social Sign Up Buttons
                   AuthSocialButtonsRow(
@@ -148,7 +149,7 @@ class SignUpView extends GetView<AuthController> {
                     activeProvider: controller.activeSocialProvider.value,
                     isDisabled: controller.isLoading.value,
                   ),
-                  const SizedBox(height: 28),
+                  SizedBox(height: 28.h),
 
                   // Footer Sign In Link
                   AuthFooterLink(
@@ -156,7 +157,7 @@ class SignUpView extends GetView<AuthController> {
                     linkText: 'Sign In',
                     onTap: controller.onBackToSignIn,
                   ),
-                  const SizedBox(height: 24),
+                  SizedBox(height: 24.h),
                 ],
               ),
             ),
@@ -171,20 +172,22 @@ class SignUpView extends GetView<AuthController> {
       context: context,
       builder: (dialogContext) => AlertDialog(
         backgroundColor: Colors.white,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-        title: const Text(
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(16.r),
+        ),
+        title: Text(
           'Terms & Condition',
           style: TextStyle(
-            fontSize: AppFontSizes.heading,
+            fontSize: AppFontSizes.heading.sp,
             fontWeight: FontWeight.w600,
             color: AuthViewPalette.textDark,
           ),
         ),
-        content: const Text(
+        content: Text(
           'By creating a NAIYO account, you agree to our booking policies, '
           'chair-sync notifications, and privacy guidelines for salon reservations.',
           style: TextStyle(
-            fontSize: AppFontSizes.body,
+            fontSize: AppFontSizes.body.sp,
             color: AuthViewPalette.textGrey,
             height: 1.45,
           ),
@@ -192,10 +195,10 @@ class SignUpView extends GetView<AuthController> {
         actions: [
           TextButton(
             onPressed: () => Navigator.of(dialogContext).pop(),
-            child: const Text(
+            child: Text(
               'Close',
               style: TextStyle(
-                fontSize: AppFontSizes.body,
+                fontSize: AppFontSizes.body.sp,
                 color: AuthViewPalette.textGrey,
               ),
             ),
@@ -205,10 +208,10 @@ class SignUpView extends GetView<AuthController> {
               controller.toggleAgreeToTerms(true);
               Navigator.of(dialogContext).pop();
             },
-            child: const Text(
+            child: Text(
               'Agree',
               style: TextStyle(
-                fontSize: AppFontSizes.body,
+                fontSize: AppFontSizes.body.sp,
                 color: AuthViewPalette.primaryCoral,
                 fontWeight: FontWeight.w600,
               ),
@@ -241,28 +244,28 @@ class _TermsAgreementRow extends StatelessWidget {
           label: 'Agree with Terms & Condition',
           child: InkWell(
             onTap: onToggle,
-            borderRadius: BorderRadius.circular(6),
+            borderRadius: BorderRadius.circular(6.r),
             child: Padding(
-              padding: const EdgeInsets.symmetric(vertical: 4),
+              padding: EdgeInsets.symmetric(vertical: 4.h),
               child: AnimatedContainer(
                 duration: const Duration(milliseconds: 160),
-                width: 20,
-                height: 20,
+                width: 20.r,
+                height: 20.r,
                 decoration: BoxDecoration(
                   color: agreed ? AuthViewPalette.primaryCoral : Colors.white,
-                  borderRadius: BorderRadius.circular(5),
+                  borderRadius: BorderRadius.circular(5.r),
                   border: Border.all(
                     color: agreed
                         ? AuthViewPalette.primaryCoral
                         : AuthViewPalette.borderGrey,
-                    width: 1.4,
+                    width: 1.4.r,
                   ),
                 ),
                 alignment: Alignment.center,
                 child: agreed
-                    ? const Icon(
+                    ? Icon(
                         Icons.check,
-                        size: 14,
+                        size: 14.r,
                         color: Colors.white,
                       )
                     : null,
@@ -270,19 +273,19 @@ class _TermsAgreementRow extends StatelessWidget {
             ),
           ),
         ),
-        const SizedBox(width: 10),
+        SizedBox(width: 10.w),
         Expanded(
           child: Wrap(
             crossAxisAlignment: WrapCrossAlignment.center,
             children: [
               GestureDetector(
                 onTap: onToggle,
-                child: const Padding(
-                  padding: EdgeInsets.symmetric(vertical: 4),
+                child: Padding(
+                  padding: EdgeInsets.symmetric(vertical: 4.h),
                   child: Text(
                     'Agree with ',
                     style: TextStyle(
-                      fontSize: AppFontSizes.body,
+                      fontSize: AppFontSizes.body.sp,
                       color: AuthViewPalette.textDark,
                     ),
                   ),
@@ -290,12 +293,12 @@ class _TermsAgreementRow extends StatelessWidget {
               ),
               GestureDetector(
                 onTap: onViewTerms,
-                child: const Padding(
-                  padding: EdgeInsets.symmetric(vertical: 4),
+                child: Padding(
+                  padding: EdgeInsets.symmetric(vertical: 4.h),
                   child: Text(
                     'Terms & Condition',
                     style: TextStyle(
-                      fontSize: AppFontSizes.body,
+                      fontSize: AppFontSizes.body.sp,
                       color: AuthViewPalette.primaryCoral,
                       fontWeight: FontWeight.w500,
                       decoration: TextDecoration.underline,

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:naiyo/core/constants/app_color_constants.dart';
 import 'package:naiyo/core/constants/app_font_sizes.dart';
 import 'package:naiyo/features/customer/booking/data/models/salon_service_item.dart';
@@ -22,34 +23,34 @@ class BookingServiceSummaryCard extends StatelessWidget {
     return Container(
       decoration: BoxDecoration(
         color: AppColorConstants.cardSurface,
-        borderRadius: BorderRadius.circular(22),
+        borderRadius: BorderRadius.circular(22.r),
         border: Border.all(
           color: AppColorConstants.border.withValues(alpha: 0.7),
         ),
-        boxShadow: const [
+        boxShadow: [
           BoxShadow(
             color: AppColorConstants.shadowLight,
-            blurRadius: 16,
-            offset: Offset(0, 6),
+            blurRadius: 16.r,
+            offset: Offset(0, 6.h),
           ),
         ],
       ),
       child: Material(
         color: AppColorConstants.transparent,
-        borderRadius: BorderRadius.circular(22),
+        borderRadius: BorderRadius.circular(22.r),
         child: InkWell(
-          borderRadius: BorderRadius.circular(22),
+          borderRadius: BorderRadius.circular(22.r),
           onTap: onSummaryTap,
           child: Padding(
-            padding: const EdgeInsets.all(14),
+            padding: EdgeInsets.all(14.r),
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.center,
               children: [
                 ClipRRect(
-                  borderRadius: BorderRadius.circular(14),
+                  borderRadius: BorderRadius.circular(14.r),
                   child: SizedBox(
-                    width: 88,
-                    height: 88,
+                    width: 88.r,
+                    height: 88.r,
                     child: imagePath.isEmpty
                         ? const _ServiceThumbnailFallback()
                         : Image.asset(
@@ -60,7 +61,7 @@ class BookingServiceSummaryCard extends StatelessWidget {
                           ),
                   ),
                 ),
-                const SizedBox(width: 16),
+                SizedBox(width: 16.w),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -70,67 +71,67 @@ class BookingServiceSummaryCard extends StatelessWidget {
                         service.name,
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
-                          fontSize: AppFontSizes.heading,
+                        style: TextStyle(
+                          fontSize: AppFontSizes.heading.sp,
                           fontWeight: FontWeight.w700,
                           color: AppColorConstants.textPrimary,
                           height: 1.2,
                         ),
                       ),
-                      const SizedBox(height: 6),
+                      SizedBox(height: 6.h),
                       Row(
                         children: [
                           Text(
                             '\$${service.price.toStringAsFixed(0)}',
-                            style: const TextStyle(
-                              fontSize: AppFontSizes.body,
+                            style: TextStyle(
+                              fontSize: AppFontSizes.body.sp,
                               fontWeight: FontWeight.w700,
                               color: AppColorConstants.primary,
                             ),
                           ),
-                          const SizedBox(width: 6),
-                          const Text(
+                          SizedBox(width: 6.w),
+                          Text(
                             '•',
                             style: TextStyle(
-                              fontSize: AppFontSizes.body,
+                              fontSize: AppFontSizes.body.sp,
                               color: AppColorConstants.textSecondary,
                             ),
                           ),
-                          const SizedBox(width: 6),
+                          SizedBox(width: 6.w),
                           Flexible(
                             child: Text(
                               '${service.durationMinutes} min',
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
-                              style: const TextStyle(
-                                fontSize: AppFontSizes.body,
+                              style: TextStyle(
+                                fontSize: AppFontSizes.body.sp,
                                 fontWeight: FontWeight.w500,
                                 color: AppColorConstants.textPrimary,
                               ),
                             ),
                           ),
-                          const SizedBox(width: 5),
-                          const Icon(
+                          SizedBox(width: 5.w),
+                          Icon(
                             Icons.access_time_rounded,
-                            size: 15,
+                            size: 15.r,
                             color: AppColorConstants.textSecondary,
                           ),
                         ],
                       ),
-                      const SizedBox(height: 10),
+                      SizedBox(height: 10.h),
                       Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 14,
-                          vertical: 6,
+                        padding: EdgeInsets.symmetric(
+                          horizontal: 14.w,
+                          vertical: 6.h,
                         ),
                         decoration: BoxDecoration(
                           color: AppColorConstants.primary,
-                          borderRadius: BorderRadius.circular(20),
+                          borderRadius: BorderRadius.circular(20.r),
                         ),
-                        child: const Text(
+                        child: Text(
                           'Service summary',
                           style: TextStyle(
-                            fontSize: AppFontSizes.caption,
+                            fontSize: AppFontSizes.caption.sp,
                             fontWeight: FontWeight.w600,
                             color: AppColorConstants.white,
                           ),
@@ -156,9 +157,9 @@ class _ServiceThumbnailFallback extends StatelessWidget {
     return Container(
       color: AppColorConstants.secondaryContainer,
       alignment: Alignment.center,
-      child: const Icon(
+      child: Icon(
         Icons.content_cut_rounded,
-        size: 28,
+        size: 28.r,
         color: AppColorConstants.primary,
       ),
     );
@@ -182,18 +183,18 @@ class ServiceOptionCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return InkWell(
-      borderRadius: BorderRadius.circular(20),
+      borderRadius: BorderRadius.circular(20.r),
       onTap: onTap,
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 180),
-        padding: const EdgeInsets.all(16),
+        padding: EdgeInsets.all(16.r),
         decoration: BoxDecoration(
           color: AppColorConstants.cardSurface,
-          borderRadius: BorderRadius.circular(20),
+          borderRadius: BorderRadius.circular(20.r),
           border: Border.all(
             color:
                 isSelected ? AppColorConstants.primary : AppColorConstants.border,
-            width: isSelected ? 1.8 : 1.0,
+            width: isSelected ? 1.8.r : 1.0.r,
           ),
         ),
         child: Column(
@@ -208,19 +209,19 @@ class ServiceOptionCard extends StatelessWidget {
                     children: [
                       Text(
                         service.name,
-                        style: const TextStyle(
-                          fontSize: AppFontSizes.body,
+                        style: TextStyle(
+                          fontSize: AppFontSizes.body.sp,
                           fontWeight: FontWeight.w700,
                           color: AppColorConstants.textPrimary,
                         ),
                       ),
-                      const SizedBox(height: 3),
+                      SizedBox(height: 3.h),
                       Text(
                         isSelected
                             ? '${service.durationMinutes} min · Selected'
                             : '${service.durationMinutes} min · ${service.shortTagline}',
                         style: TextStyle(
-                          fontSize: AppFontSizes.caption,
+                          fontSize: AppFontSizes.caption.sp,
                           fontWeight:
                               isSelected ? FontWeight.w600 : FontWeight.w400,
                           color: isSelected
@@ -231,11 +232,11 @@ class ServiceOptionCard extends StatelessWidget {
                     ],
                   ),
                 ),
-                const SizedBox(width: 12),
+                SizedBox(width: 12.w),
                 Text(
                   '\$${service.price.toStringAsFixed(0)}',
-                  style: const TextStyle(
-                    fontSize: AppFontSizes.body,
+                  style: TextStyle(
+                    fontSize: AppFontSizes.body.sp,
                     fontWeight: FontWeight.w700,
                     color: AppColorConstants.textPrimary,
                   ),
@@ -243,11 +244,11 @@ class ServiceOptionCard extends StatelessWidget {
               ],
             ),
             if (isSelected) ...[
-              const SizedBox(height: 10),
+              SizedBox(height: 10.h),
               Text(
                 service.fullDescription,
-                style: const TextStyle(
-                  fontSize: AppFontSizes.body,
+                style: TextStyle(
+                  fontSize: AppFontSizes.body.sp,
                   height: 1.4,
                   color: AppColorConstants.textSecondary,
                 ),

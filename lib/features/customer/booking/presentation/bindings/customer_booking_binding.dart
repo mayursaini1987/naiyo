@@ -1,4 +1,5 @@
 import 'package:get/get.dart';
+import 'package:naiyo/core/network/api_client.dart';
 import 'package:naiyo/features/customer/booking/data/repository/customer_booking_repository.dart';
 import 'package:naiyo/features/customer/booking/data/repository/customer_booking_repository_impl.dart';
 import 'package:naiyo/features/customer/booking/presentation/controllers/customer_booking_controller.dart';
@@ -10,7 +11,11 @@ class CustomerBookingBinding extends Bindings {
   void dependencies() {
     if (!Get.isRegistered<CustomerBookingRepository>()) {
       Get.lazyPut<CustomerBookingRepository>(
-        CustomerBookingRepositoryImpl.new,
+        () => CustomerBookingRepositoryImpl(
+          apiClient: Get.isRegistered<ApiClient>()
+              ? Get.find<ApiClient>()
+              : null,
+        ),
         fenix: true,
       );
     }

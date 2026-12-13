@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:naiyo/core/constants/app_color_constants.dart';
 import 'package:naiyo/features/salon_owner/insights/data/models/booking_bar_point.dart';
 import 'package:naiyo/core/constants/app_font_sizes.dart';
@@ -26,10 +27,10 @@ class BookingsBarChartCard extends StatelessWidget {
     );
 
     return Container(
-      padding: const EdgeInsets.all(18),
+      padding: EdgeInsets.all(18.r),
       decoration: BoxDecoration(
         color: AppColorConstants.cardSurface,
-        borderRadius: BorderRadius.circular(24),
+        borderRadius: BorderRadius.circular(24.r),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -41,31 +42,31 @@ class BookingsBarChartCard extends StatelessWidget {
                   title,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
-                    fontSize: AppFontSizes.body,
+                  style: TextStyle(
+                    fontSize: AppFontSizes.body.sp,
                     fontWeight: FontWeight.w700,
                     color: AppColorConstants.textPrimary,
                   ),
                 ),
               ),
-              const SizedBox(width: 10),
+              SizedBox(width: 10.w),
               Text(
                 dateRangeLabel,
-                style: const TextStyle(
-                  fontSize: AppFontSizes.caption,
+                style: TextStyle(
+                  fontSize: AppFontSizes.caption.sp,
                   color: AppColorConstants.textSecondary,
                 ),
               ),
             ],
           ),
-          const SizedBox(height: 20),
+          SizedBox(height: 20.h),
           SizedBox(
-            height: 138,
+            height: 138.h,
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.end,
               children: bars.map((point) {
                 final ratio = (point.value / maxValue).clamp(0.15, 1.0);
-                final barHeight = 104 * ratio;
+                final barHeight = 104.h * ratio;
                 final barColor = switch (point.highlight) {
                   BarHighlight.regular => AppColorConstants.border,
                   BarHighlight.peak => AppColorConstants.primary,
@@ -77,7 +78,7 @@ class BookingsBarChartCard extends StatelessWidget {
 
                 return Expanded(
                   child: Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 5),
+                    padding: EdgeInsets.symmetric(horizontal: 5.w),
                     child: Column(
                       mainAxisAlignment: MainAxisAlignment.end,
                       children: [
@@ -86,17 +87,17 @@ class BookingsBarChartCard extends StatelessWidget {
                           height: barHeight,
                           decoration: BoxDecoration(
                             color: barColor,
-                            borderRadius: const BorderRadius.vertical(
-                              top: Radius.circular(8),
-                              bottom: Radius.circular(2),
+                            borderRadius: BorderRadius.vertical(
+                              top: Radius.circular(8.r),
+                              bottom: Radius.circular(2.r),
                             ),
                           ),
                         ),
-                        const SizedBox(height: 8),
+                        SizedBox(height: 8.h),
                         Text(
                           point.label,
                           style: TextStyle(
-                            fontSize: AppFontSizes.caption,
+                            fontSize: AppFontSizes.caption.sp,
                             fontWeight: point.highlight == BarHighlight.current
                                 ? FontWeight.w700
                                 : FontWeight.w500,

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:naiyo/core/constants/app_color_constants.dart';
 import 'package:naiyo/core/constants/app_font_sizes.dart';
 
@@ -32,27 +33,27 @@ class OwnerHeaderBar extends StatelessWidget {
             children: [
               if (isVerified) ...[
                 Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 10,
-                    vertical: 4,
+                  padding: EdgeInsets.symmetric(
+                    horizontal: 10.w,
+                    vertical: 4.h,
                   ),
                   decoration: BoxDecoration(
                     color: AppColorConstants.verifiedBg,
-                    borderRadius: BorderRadius.circular(16),
+                    borderRadius: BorderRadius.circular(16.r),
                   ),
-                  child: const Row(
+                  child: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       Icon(
                         Icons.verified_outlined,
-                        size: 13.5,
+                        size: 13.5.r,
                         color: AppColorConstants.verifiedGreen,
                       ),
-                      SizedBox(width: 5),
+                      SizedBox(width: 5.w),
                       Text(
                         'Verified Studio',
                         style: TextStyle(
-                          fontSize: AppFontSizes.caption,
+                          fontSize: AppFontSizes.caption.sp,
                           fontWeight: FontWeight.w600,
                           color: AppColorConstants.verifiedGreen,
                         ),
@@ -60,14 +61,14 @@ class OwnerHeaderBar extends StatelessWidget {
                     ],
                   ),
                 ),
-                const SizedBox(height: 6),
+                SizedBox(height: 6.h),
               ],
               Text(
                 studioName,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: const TextStyle(
-                  fontSize: AppFontSizes.heading,
+                style: TextStyle(
+                  fontSize: AppFontSizes.heading.sp,
                   fontWeight: FontWeight.w700,
                   color: AppColorConstants.textPrimary,
                 ),
@@ -75,7 +76,7 @@ class OwnerHeaderBar extends StatelessWidget {
             ],
           ),
         ),
-        const SizedBox(width: 12),
+        SizedBox(width: 12.w),
         Material(
           color: AppColorConstants.cardSurface,
           shape: const CircleBorder(
@@ -85,23 +86,23 @@ class OwnerHeaderBar extends StatelessWidget {
             customBorder: const CircleBorder(),
             onTap: onNotificationsTap,
             child: SizedBox(
-              width: 42,
-              height: 42,
+              width: 42.r,
+              height: 42.r,
               child: Stack(
                 alignment: Alignment.center,
                 children: [
-                  const Icon(
+                  Icon(
                     Icons.notifications_none_rounded,
-                    size: 21,
+                    size: 21.r,
                     color: AppColorConstants.textPrimary,
                   ),
                   if (hasUnreadNotifications)
                     Positioned(
-                      top: 10,
-                      right: 11,
+                      top: 10.r,
+                      right: 11.r,
                       child: Container(
-                        width: 7,
-                        height: 7,
+                        width: 7.r,
+                        height: 7.r,
                         decoration: const BoxDecoration(
                           color: AppColorConstants.primary,
                           shape: BoxShape.circle,
@@ -113,7 +114,7 @@ class OwnerHeaderBar extends StatelessWidget {
             ),
           ),
         ),
-        const SizedBox(width: 10),
+        SizedBox(width: 10.w),
         Material(
           color: AppColorConstants.primary,
           shape: const CircleBorder(),
@@ -121,13 +122,13 @@ class OwnerHeaderBar extends StatelessWidget {
             customBorder: const CircleBorder(),
             onTap: onProfileTap,
             child: SizedBox(
-              width: 42,
-              height: 42,
+              width: 42.r,
+              height: 42.r,
               child: Center(
                 child: Text(
                   ownerInitial,
-                  style: const TextStyle(
-                    fontSize: AppFontSizes.body,
+                  style: TextStyle(
+                    fontSize: AppFontSizes.body.sp,
                     fontWeight: FontWeight.w700,
                     color: AppColorConstants.white,
                   ),

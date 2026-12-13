@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:naiyo/core/constants/app_color_constants.dart';
 import 'package:naiyo/core/constants/app_font_sizes.dart';
 
@@ -19,7 +20,7 @@ class BookingHeaderBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.fromLTRB(18, 10, 18, 8),
+      padding: EdgeInsets.fromLTRB(18.w, 10.h, 18.w, 8.h),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.center,
         children: [
@@ -34,36 +35,36 @@ class BookingHeaderBar extends StatelessWidget {
               child: InkWell(
                 customBorder: const CircleBorder(),
                 onTap: onBack,
-                child: const SizedBox(
-                  width: 40,
-                  height: 40,
+                child: SizedBox(
+                  width: 40.r,
+                  height: 40.r,
                   child: Icon(
                     Icons.arrow_back_rounded,
-                    size: 20,
+                    size: 20.r,
                     color: AppColorConstants.textPrimary,
                   ),
                 ),
               ),
             ),
           ),
-          const SizedBox(width: 12),
+          SizedBox(width: 12.w),
           Expanded(
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                const Text(
+                Text(
                   'Book Appointment',
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   textAlign: TextAlign.center,
                   style: TextStyle(
-                    fontSize: AppFontSizes.heading,
+                    fontSize: AppFontSizes.heading.sp,
                     fontWeight: FontWeight.w700,
                     color: AppColorConstants.textPrimary,
                     letterSpacing: -0.2,
                   ),
                 ),
-                const SizedBox(height: 2),
+                SizedBox(height: 2.h),
                 Row(
                   mainAxisAlignment: MainAxisAlignment.center,
                   mainAxisSize: MainAxisSize.min,
@@ -73,18 +74,18 @@ class BookingHeaderBar extends StatelessWidget {
                         studioName,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
-                          fontSize: AppFontSizes.caption,
+                        style: TextStyle(
+                          fontSize: AppFontSizes.caption.sp,
                           fontWeight: FontWeight.w500,
                           color: AppColorConstants.textSecondary,
                         ),
                       ),
                     ),
                     if (isVerified) ...[
-                      const SizedBox(width: 4),
-                      const Icon(
+                      SizedBox(width: 4.w),
+                      Icon(
                         Icons.verified_rounded,
-                        size: 13.5,
+                        size: 13.5.r,
                         color: AppColorConstants.verifiedGreen,
                       ),
                     ],
@@ -93,7 +94,7 @@ class BookingHeaderBar extends StatelessWidget {
               ],
             ),
           ),
-          const SizedBox(width: 52),
+          SizedBox(width: 52.w),
         ],
       ),
     );

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:naiyo/core/constants/app_color_constants.dart';
 import 'package:naiyo/features/salon_owner/account/data/models/owner_account.dart';
 import 'package:naiyo/core/constants/app_font_sizes.dart';
@@ -19,8 +20,8 @@ class OwnerAccountHeader extends StatelessWidget {
     return Row(
       children: [
         Container(
-          width: 46,
-          height: 46,
+          width: 46.r,
+          height: 46.r,
           decoration: const BoxDecoration(
             color: AppColorConstants.primary,
             shape: BoxShape.circle,
@@ -28,14 +29,14 @@ class OwnerAccountHeader extends StatelessWidget {
           alignment: Alignment.center,
           child: Text(
             account.initial,
-            style: const TextStyle(
-              fontSize: AppFontSizes.heading,
+            style: TextStyle(
+              fontSize: AppFontSizes.heading.sp,
               fontWeight: FontWeight.w700,
               color: AppColorConstants.white,
             ),
           ),
         ),
-        const SizedBox(width: 12),
+        SizedBox(width: 12.w),
         Expanded(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -44,41 +45,41 @@ class OwnerAccountHeader extends StatelessWidget {
                 account.ownerName,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: const TextStyle(
-                  fontSize: AppFontSizes.heading,
+                style: TextStyle(
+                  fontSize: AppFontSizes.heading.sp,
                   fontWeight: FontWeight.w700,
                   color: AppColorConstants.textPrimary,
                 ),
               ),
-              const SizedBox(height: 2),
+              SizedBox(height: 2.h),
               Text(
                 account.phoneNumber,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: const TextStyle(
-                  fontSize: AppFontSizes.caption,
+                style: TextStyle(
+                  fontSize: AppFontSizes.caption.sp,
                   color: AppColorConstants.textSecondary,
                 ),
               ),
             ],
           ),
         ),
-        const SizedBox(width: 10),
+        SizedBox(width: 10.w),
         Material(
           color: AppColorConstants.cardSurface,
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(20),
+            borderRadius: BorderRadius.circular(20.r),
             side: const BorderSide(color: AppColorConstants.border),
           ),
           child: InkWell(
-            borderRadius: BorderRadius.circular(20),
+            borderRadius: BorderRadius.circular(20.r),
             onTap: onEditTap,
-            child: const Padding(
-              padding: EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+            child: Padding(
+              padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 8.h),
               child: Text(
                 'Edit',
                 style: TextStyle(
-                  fontSize: AppFontSizes.body,
+                  fontSize: AppFontSizes.body.sp,
                   fontWeight: FontWeight.w600,
                   color: AppColorConstants.textPrimary,
                 ),

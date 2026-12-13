@@ -1,3 +1,4 @@
+import 'package:naiyo/core/network/json_parsers.dart';
 import 'package:naiyo/features/customer/booking/data/models/booking_ticket.dart';
 
 /// Lifecycle tabs shown on the customer Bookings screen.
@@ -40,6 +41,55 @@ class CustomerBookingItem {
   final double totalAmount;
   final bool remindMe;
   final CustomerBookingStatus status;
+
+  factory CustomerBookingItem.fromJson(Map<String, dynamic> json) {
+    final rawStatus =
+        parseJsonString(json['status'], 'upcoming').toLowerCase();
+    final parsedStatus = switch (rawStatus) {
+      'completed' => CustomerBookingStatus.completed,
+      'cancelled' => CustomerBookingStatus.cancelled,
+      _ => CustomerBookingStatus.upcoming,
+    };
+
+    final rawImage =
+        parseJsonString(json['imageAsset'] ?? json['image_asset']);
+    final code = parseJsonString(
+      json['bookingCode'] ?? json['booking_code'] ?? json['serviceId'],
+    );
+    final displayServiceId = code.startsWith('#') ? code : '#$code';
+    final dateLabel = parseJsonString(json['dateLabel'] ?? json['date_label']);
+    final timeSlot = parseJsonString(json['timeSlot'] ?? json['time_slot']);
+    final dateTimeLabel = parseJsonString(
+      json['dateTimeLabel'] ?? json['date_time_label'],
+      [dateLabel, timeSlot].where((s) => s.isNotEmpty).join(' - '),
+    );
+
+    return CustomerBookingItem(
+      id: parseJsonString(json['id']),
+      serviceId: displayServiceId == '#' ? '#NYO' : displayServiceId,
+      dateTimeLabel: dateTimeLabel,
+      studioId: parseJsonString(json['studioId'] ?? json['studio_id']),
+      studioName: parseJsonString(
+        json['studioName'] ?? json['studio_name'],
+        'Naiyo Studio',
+      ),
+      address: parseJsonString(json['address']),
+      imageAsset: rawImage.isNotEmpty
+          ? rawImage
+          : 'assets/images/home/studio_maison_noir.jpg',
+      serviceName:
+          parseJsonString(json['serviceName'] ?? json['service_name']),
+      barberName: parseJsonString(
+        json['barberName'] ?? json['barber_name'],
+        'Any barber',
+      ),
+      dateLabel: dateLabel,
+      timeSlot: timeSlot,
+      totalAmount: parseJsonDouble(json['totalAmount'] ?? json['price']),
+      remindMe: parseJsonBool(json['remindMe'] ?? json['remind_me']),
+      status: parsedStatus,
+    );
+  }
 
   CustomerBookingItem copyWith({
     String? dateLabel,

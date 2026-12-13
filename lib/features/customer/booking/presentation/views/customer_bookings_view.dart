@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
 import 'package:naiyo/app/routes/app_routes.dart';
 import 'package:naiyo/core/constants/app_color_constants.dart';
@@ -53,9 +54,9 @@ class CustomerBookingsView extends GetView<CustomerBookingsController> {
                         onBookNow: () => Get.toNamed(AppRoutes.customerBooking),
                       )
                     : ListView.separated(
-                        padding: const EdgeInsets.fromLTRB(18, 18, 18, 24),
+                        padding: EdgeInsets.fromLTRB(18.w, 18.h, 18.w, 24.h),
                         itemCount: items.length,
-                        separatorBuilder: (_, _) => const SizedBox(height: 16),
+                        separatorBuilder: (_, _) => SizedBox(height: 16.h),
                         itemBuilder: (context, index) {
                           final booking = items[index];
                           return GestureDetector(
@@ -97,35 +98,35 @@ class CustomerBookingsView extends GetView<CustomerBookingsController> {
     final shouldCancel = await showModalBottomSheet<bool>(
       context: context,
       backgroundColor: AppColorConstants.white,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(24.r)),
       ),
       builder: (sheetCtx) => SafeArea(
         child: Padding(
-          padding: const EdgeInsets.fromLTRB(22, 20, 22, 24),
+          padding: EdgeInsets.fromLTRB(22.w, 20.h, 22.w, 24.h),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              const Text(
+              Text(
                 'Cancel Booking?',
                 textAlign: TextAlign.center,
                 style: TextStyle(
-                  fontSize: AppFontSizes.heading,
+                  fontSize: AppFontSizes.heading.sp,
                   fontWeight: FontWeight.w700,
                   color: AppColorConstants.textPrimary,
                 ),
               ),
-              const SizedBox(height: 8),
+              SizedBox(height: 8.h),
               Text(
                 'Are you sure you want to cancel your appointment at ${booking.studioName} (${booking.serviceId})?',
                 textAlign: TextAlign.center,
-                style: const TextStyle(
-                  fontSize: AppFontSizes.body,
+                style: TextStyle(
+                  fontSize: AppFontSizes.body.sp,
                   color: AppColorConstants.textSecondary,
                 ),
               ),
-              const SizedBox(height: 20),
+              SizedBox(height: 20.h),
               Row(
                 children: [
                   Expanded(
@@ -135,12 +136,12 @@ class CustomerBookingsView extends GetView<CustomerBookingsController> {
                         foregroundColor: AppColorConstants.textPrimary,
                         side: const BorderSide(color: AppColorConstants.border),
                         shape: const StadiumBorder(),
-                        minimumSize: const Size.fromHeight(46),
+                        minimumSize: Size.fromHeight(46.h),
                       ),
                       child: const Text('Keep Booking'),
                     ),
                   ),
-                  const SizedBox(width: 12),
+                  SizedBox(width: 12.w),
                   Expanded(
                     child: ElevatedButton(
                       onPressed: () => Navigator.of(sheetCtx).pop(true),
@@ -149,7 +150,7 @@ class CustomerBookingsView extends GetView<CustomerBookingsController> {
                         foregroundColor: AppColorConstants.white,
                         elevation: 0,
                         shape: const StadiumBorder(),
-                        minimumSize: const Size.fromHeight(46),
+                        minimumSize: Size.fromHeight(46.h),
                       ),
                       child: const Text('Yes, Cancel'),
                     ),
@@ -187,45 +188,45 @@ class CustomerBookingsView extends GetView<CustomerBookingsController> {
     showModalBottomSheet<void>(
       context: context,
       backgroundColor: AppColorConstants.white,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(24.r)),
       ),
       builder: (sheetCtx) => SafeArea(
         child: Padding(
-          padding: const EdgeInsets.fromLTRB(22, 20, 22, 24),
+          padding: EdgeInsets.fromLTRB(22.w, 20.h, 22.w, 24.h),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               Text(
                 booking.studioName,
-                style: const TextStyle(
-                  fontSize: AppFontSizes.heading,
+                style: TextStyle(
+                  fontSize: AppFontSizes.heading.sp,
                   fontWeight: FontWeight.w700,
                   color: AppColorConstants.textPrimary,
                 ),
               ),
-              const SizedBox(height: 4),
+              SizedBox(height: 4.h),
               Text(
                 '${booking.serviceName} · ${booking.barberName}',
-                style: const TextStyle(
-                  fontSize: AppFontSizes.body,
+                style: TextStyle(
+                  fontSize: AppFontSizes.body.sp,
                   color: AppColorConstants.textSecondary,
                 ),
               ),
-              const SizedBox(height: 14),
+              SizedBox(height: 14.h),
               Container(
-                padding: const EdgeInsets.all(14),
+                padding: EdgeInsets.all(14.r),
                 decoration: BoxDecoration(
                   color: AppColorConstants.surface,
-                  borderRadius: BorderRadius.circular(16),
+                  borderRadius: BorderRadius.circular(16.r),
                 ),
                 child: Column(
                   children: [
                     _DetailRow(label: 'Booking ID', value: booking.serviceId),
-                    const SizedBox(height: 6),
+                    SizedBox(height: 6.h),
                     _DetailRow(label: 'Date & Time', value: booking.dateTimeLabel),
-                    const SizedBox(height: 6),
+                    SizedBox(height: 6.h),
                     _DetailRow(
                       label: 'Total Paid',
                       value: '\$${booking.totalAmount.toStringAsFixed(2)}',
@@ -233,7 +234,7 @@ class CustomerBookingsView extends GetView<CustomerBookingsController> {
                   ],
                 ),
               ),
-              const SizedBox(height: 16),
+              SizedBox(height: 16.h),
               if (isUpcoming) ...[
                 ElevatedButton.icon(
                   onPressed: () {
@@ -243,29 +244,29 @@ class CustomerBookingsView extends GetView<CustomerBookingsController> {
                       arguments: booking.toTicket(),
                     );
                   },
-                  icon: const Icon(Icons.qr_code_2_rounded, size: 18),
+                  icon: Icon(Icons.qr_code_2_rounded, size: 18.r),
                   label: const Text('Open Chair Sync Pass'),
                   style: ElevatedButton.styleFrom(
                     backgroundColor: AppColorConstants.primary,
                     foregroundColor: AppColorConstants.white,
                     elevation: 0,
                     shape: const StadiumBorder(),
-                    minimumSize: const Size.fromHeight(46),
+                    minimumSize: Size.fromHeight(46.h),
                   ),
                 ),
-                const SizedBox(height: 10),
+                SizedBox(height: 10.h),
                 OutlinedButton.icon(
                   onPressed: () {
                     Navigator.of(sheetCtx).pop();
                     _openRescheduleSheet(context, booking);
                   },
-                  icon: const Icon(Icons.schedule_rounded, size: 18),
+                  icon: Icon(Icons.schedule_rounded, size: 18.r),
                   label: const Text('Reschedule Appointment'),
                   style: OutlinedButton.styleFrom(
                     foregroundColor: AppColorConstants.primary,
                     side: const BorderSide(color: AppColorConstants.primary),
                     shape: const StadiumBorder(),
-                    minimumSize: const Size.fromHeight(46),
+                    minimumSize: Size.fromHeight(46.h),
                   ),
                 ),
               ] else
@@ -282,7 +283,7 @@ class CustomerBookingsView extends GetView<CustomerBookingsController> {
                     foregroundColor: AppColorConstants.white,
                     elevation: 0,
                     shape: const StadiumBorder(),
-                    minimumSize: const Size.fromHeight(46),
+                    minimumSize: Size.fromHeight(46.h),
                   ),
                   child: const Text('View E-Receipt'),
                 ),
@@ -305,28 +306,28 @@ class CustomerBookingsView extends GetView<CustomerBookingsController> {
     showModalBottomSheet<void>(
       context: context,
       backgroundColor: AppColorConstants.white,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(24.r)),
       ),
       builder: (sheetCtx) => StatefulBuilder(
         builder: (ctx, setModalState) => SafeArea(
           child: Padding(
-            padding: const EdgeInsets.fromLTRB(22, 20, 22, 24),
+            padding: EdgeInsets.fromLTRB(22.w, 20.h, 22.w, 24.h),
             child: Column(
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                const Text(
+                Text(
                   'Reschedule Appointment',
                   style: TextStyle(
-                    fontSize: AppFontSizes.heading,
+                    fontSize: AppFontSizes.heading.sp,
                     fontWeight: FontWeight.w700,
                     color: AppColorConstants.textPrimary,
                   ),
                 ),
-                const SizedBox(height: 12),
+                SizedBox(height: 12.h),
                 Wrap(
-                  spacing: 8,
+                  spacing: 8.w,
                   children: dates.map((d) {
                     final active = d == selectedDate;
                     return ChoiceChip(
@@ -336,10 +337,10 @@ class CustomerBookingsView extends GetView<CustomerBookingsController> {
                     );
                   }).toList(),
                 ),
-                const SizedBox(height: 12),
+                SizedBox(height: 12.h),
                 Wrap(
-                  spacing: 8,
-                  runSpacing: 8,
+                  spacing: 8.w,
+                  runSpacing: 8.h,
                   children: slots.map((s) {
                     final active = s == selectedSlot;
                     return ChoiceChip(
@@ -349,7 +350,7 @@ class CustomerBookingsView extends GetView<CustomerBookingsController> {
                     );
                   }).toList(),
                 ),
-                const SizedBox(height: 18),
+                SizedBox(height: 18.h),
                 ElevatedButton(
                   onPressed: () async {
                     final ok = await controller.rescheduleBooking(
@@ -374,7 +375,7 @@ class CustomerBookingsView extends GetView<CustomerBookingsController> {
                     backgroundColor: AppColorConstants.primary,
                     foregroundColor: AppColorConstants.white,
                     shape: const StadiumBorder(),
-                    minimumSize: const Size.fromHeight(48),
+                    minimumSize: Size.fromHeight(48.h),
                   ),
                   child: const Text('Confirm New Slot'),
                 ),
@@ -399,16 +400,16 @@ class _DetailRow extends StatelessWidget {
       children: [
         Text(
           label,
-          style: const TextStyle(
-            fontSize: AppFontSizes.body,
+          style: TextStyle(
+            fontSize: AppFontSizes.body.sp,
             color: AppColorConstants.textSecondary,
           ),
         ),
         const Spacer(),
         Text(
           value,
-          style: const TextStyle(
-            fontSize: AppFontSizes.body,
+          style: TextStyle(
+            fontSize: AppFontSizes.body.sp,
             fontWeight: FontWeight.w700,
             color: AppColorConstants.textPrimary,
           ),
@@ -441,35 +442,35 @@ class _EmptyBookingsState extends StatelessWidget {
 
     return Center(
       child: Padding(
-        padding: const EdgeInsets.all(28),
+        padding: EdgeInsets.all(28.r),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
             Container(
-              width: 60,
-              height: 60,
+              width: 60.r,
+              height: 60.r,
               decoration: const BoxDecoration(
                 color: AppColorConstants.secondaryContainer,
                 shape: BoxShape.circle,
               ),
-              child: const Icon(
+              child: Icon(
                 Icons.calendar_today_outlined,
                 color: AppColorConstants.primary,
-                size: 26,
+                size: 26.r,
               ),
             ),
-            const SizedBox(height: 14),
+            SizedBox(height: 14.h),
             Text(
               message,
               textAlign: TextAlign.center,
-              style: const TextStyle(
-                fontSize: AppFontSizes.body,
+              style: TextStyle(
+                fontSize: AppFontSizes.body.sp,
                 fontWeight: FontWeight.w600,
                 color: AppColorConstants.textPrimary,
               ),
             ),
             if (!hasSearchQuery && tab == CustomerBookingStatus.upcoming) ...[
-              const SizedBox(height: 16),
+              SizedBox(height: 16.h),
               ElevatedButton(
                 onPressed: onBookNow,
                 style: ElevatedButton.styleFrom(
@@ -477,7 +478,7 @@ class _EmptyBookingsState extends StatelessWidget {
                   foregroundColor: AppColorConstants.white,
                   elevation: 0,
                   shape: const StadiumBorder(),
-                  minimumSize: const Size(180, 44),
+                  minimumSize: Size(180.w, 44.h),
                 ),
                 child: const Text('Book Appointment'),
               ),

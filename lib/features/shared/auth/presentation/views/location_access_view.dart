@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
 import 'package:naiyo/core/constants/app_font_sizes.dart';
 import 'package:naiyo/features/shared/auth/presentation/controllers/auth_controller.dart';
@@ -24,7 +25,7 @@ class LocationAccessView extends GetView<AuthController> {
         child: LayoutBuilder(
           builder: (context, constraints) {
             return SingleChildScrollView(
-              padding: const EdgeInsets.symmetric(horizontal: 24),
+              padding: EdgeInsets.symmetric(horizontal: 24.w),
               child: ConstrainedBox(
                 constraints: BoxConstraints(minHeight: constraints.maxHeight),
                 child: IntrinsicHeight(
@@ -33,7 +34,7 @@ class LocationAccessView extends GetView<AuthController> {
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
                         if (returnResult && Navigator.of(context).canPop()) ...[
-                          const SizedBox(height: 16),
+                          SizedBox(height: 16.h),
                           Align(
                             alignment: Alignment.centerLeft,
                             child: AuthBackButton(
@@ -42,44 +43,44 @@ class LocationAccessView extends GetView<AuthController> {
                           ),
                         ],
                         const Spacer(flex: 3),
-                        const SizedBox(
-                          height: 240,
-                          child: Center(
+                        SizedBox(
+                          height: 240.h,
+                          child: const Center(
                             child: LocationAccessIllustration(),
                           ),
                         ),
-                        const SizedBox(height: 36),
-                        const Text(
+                        SizedBox(height: 36.h),
+                        Text(
                           'What is Your Location?',
                           textAlign: TextAlign.center,
                           style: TextStyle(
-                            fontSize: AppFontSizes.heading,
+                            fontSize: AppFontSizes.heading.sp,
                             fontWeight: FontWeight.w700,
                             color: AuthViewPalette.textDark,
                           ),
                         ),
-                        const SizedBox(height: 12),
-                        const Text(
+                        SizedBox(height: 12.h),
+                        Text(
                           'We need to know your location in order to suggest\nnearby services.',
                           textAlign: TextAlign.center,
                           style: TextStyle(
-                            fontSize: AppFontSizes.body,
+                            fontSize: AppFontSizes.body.sp,
                             color: AuthViewPalette.textGrey,
                             height: 1.45,
                           ),
                         ),
                         if (controller.errorMessage.value != null) ...[
-                          const SizedBox(height: 16),
+                          SizedBox(height: 16.h),
                           Text(
                             controller.errorMessage.value!,
                             textAlign: TextAlign.center,
-                            style: const TextStyle(
-                              fontSize: AppFontSizes.body,
+                            style: TextStyle(
+                              fontSize: AppFontSizes.body.sp,
                               color: Colors.redAccent,
                             ),
                           ),
                         ],
-                        const SizedBox(height: 36),
+                        SizedBox(height: 36.h),
                         AuthPrimaryButton(
                           label: 'Allow Location Access',
                           isLoading: controller.isLoading.value,
@@ -87,7 +88,7 @@ class LocationAccessView extends GetView<AuthController> {
                             returnResult: returnResult,
                           ),
                         ),
-                        const SizedBox(height: 22),
+                        SizedBox(height: 22.h),
                         Center(
                           child: TextButton(
                             onPressed: controller.isLoading.value
@@ -98,15 +99,15 @@ class LocationAccessView extends GetView<AuthController> {
                                     ),
                             style: TextButton.styleFrom(
                               foregroundColor: AuthViewPalette.primaryCoral,
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 16,
-                                vertical: 8,
+                              padding: EdgeInsets.symmetric(
+                                horizontal: 16.w,
+                                vertical: 8.h,
                               ),
                             ),
-                            child: const Text(
+                            child: Text(
                               'Enter Location Manually',
                               style: TextStyle(
-                                fontSize: AppFontSizes.body,
+                                fontSize: AppFontSizes.body.sp,
                                 fontWeight: FontWeight.w500,
                                 color: AuthViewPalette.primaryCoral,
                               ),
@@ -114,7 +115,7 @@ class LocationAccessView extends GetView<AuthController> {
                           ),
                         ),
                         const Spacer(flex: 2),
-                        const SizedBox(height: 16),
+                        SizedBox(height: 16.h),
                       ],
                     ),
                   ),
@@ -135,8 +136,8 @@ class LocationAccessView extends GetView<AuthController> {
       context: context,
       isScrollControlled: true,
       backgroundColor: Colors.white,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(24.r)),
       ),
       builder: (_) => _ManualLocationSheet(
         initialLocation: controller.cityController.text.trim(),
@@ -194,7 +195,7 @@ class _ManualLocationSheetState extends State<_ManualLocationSheet> {
     final bottomInset = MediaQuery.of(context).viewInsets.bottom;
 
     return Padding(
-      padding: EdgeInsets.fromLTRB(24, 20, 24, 24 + bottomInset),
+      padding: EdgeInsets.fromLTRB(24.w, 20.h, 24.w, 24.h + bottomInset),
       child: Form(
         key: _formKey,
         child: Column(
@@ -203,25 +204,25 @@ class _ManualLocationSheetState extends State<_ManualLocationSheet> {
           children: [
             Center(
               child: Container(
-                width: 40,
-                height: 4,
+                width: 40.w,
+                height: 4.h,
                 decoration: BoxDecoration(
                   color: AuthViewPalette.borderGrey,
-                  borderRadius: BorderRadius.circular(2),
+                  borderRadius: BorderRadius.circular(2.r),
                 ),
               ),
             ),
-            const SizedBox(height: 18),
-            const Text(
+            SizedBox(height: 18.h),
+            Text(
               'Enter Your Location',
               textAlign: TextAlign.center,
               style: TextStyle(
-                fontSize: AppFontSizes.heading,
+                fontSize: AppFontSizes.heading.sp,
                 fontWeight: FontWeight.w700,
                 color: AuthViewPalette.textDark,
               ),
             ),
-            const SizedBox(height: 16),
+            SizedBox(height: 16.h),
             TextFormField(
               controller: _locationController,
               autofocus: true,
@@ -239,23 +240,23 @@ class _ManualLocationSheetState extends State<_ManualLocationSheet> {
                 return null;
               },
             ),
-            const SizedBox(height: 14),
+            SizedBox(height: 14.h),
             Wrap(
-              spacing: 8,
-              runSpacing: 8,
+              spacing: 8.w,
+              runSpacing: 8.h,
               children: _suggestedAreas.map((area) {
                 return ActionChip(
                   label: Text(
                     area,
-                    style: const TextStyle(
-                      fontSize: AppFontSizes.caption,
+                    style: TextStyle(
+                      fontSize: AppFontSizes.caption.sp,
                       color: AuthViewPalette.textDark,
                     ),
                   ),
                   backgroundColor: const Color(0xFFFDF2F1),
                   side: const BorderSide(color: AuthViewPalette.borderGrey),
                   shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(20),
+                    borderRadius: BorderRadius.circular(20.r),
                   ),
                   onPressed: () {
                     _locationController.text = area;
@@ -266,7 +267,7 @@ class _ManualLocationSheetState extends State<_ManualLocationSheet> {
                 );
               }).toList(),
             ),
-            const SizedBox(height: 22),
+            SizedBox(height: 22.h),
             AuthPrimaryButton(
               label: 'Confirm Location',
               isLoading: false,

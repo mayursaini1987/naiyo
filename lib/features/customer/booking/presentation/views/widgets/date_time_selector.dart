@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:naiyo/core/constants/app_color_constants.dart';
 import 'package:naiyo/core/constants/app_font_sizes.dart';
 import 'package:naiyo/features/customer/booking/data/models/booking_date_option.dart';
@@ -27,15 +28,15 @@ class DateTimeSelector extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const Text(
+        Text(
           'Select Date',
           style: TextStyle(
-            fontSize: AppFontSizes.heading,
+            fontSize: AppFontSizes.heading.sp,
             fontWeight: FontWeight.w700,
             color: AppColorConstants.textPrimary,
           ),
         ),
-        const SizedBox(height: 12),
+        SizedBox(height: 12.h),
         SingleChildScrollView(
           scrollDirection: Axis.horizontal,
           clipBehavior: Clip.none,
@@ -46,14 +47,14 @@ class DateTimeSelector extends StatelessWidget {
               final isSelected = date.id == selectedDate?.id;
               return Padding(
                 padding: EdgeInsets.only(
-                  right: index == dates.length - 1 ? 0 : 10,
+                  right: index == dates.length - 1 ? 0 : 10.w,
                 ),
                 child: _SelectablePill(
                   label: date.chipLabel,
                   isSelected: isSelected,
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 15,
-                    vertical: 10,
+                  padding: EdgeInsets.symmetric(
+                    horizontal: 15.w,
+                    vertical: 10.h,
                   ),
                   onTap: () => onSelectDate(date),
                 ),
@@ -61,35 +62,35 @@ class DateTimeSelector extends StatelessWidget {
             }).toList(),
           ),
         ),
-        const SizedBox(height: 22),
-        const Text(
+        SizedBox(height: 22.h),
+        Text(
           'Select Time',
           style: TextStyle(
-            fontSize: AppFontSizes.heading,
+            fontSize: AppFontSizes.heading.sp,
             fontWeight: FontWeight.w700,
             color: AppColorConstants.textPrimary,
           ),
         ),
-        const SizedBox(height: 12),
+        SizedBox(height: 12.h),
         for (var i = 0; i < timeSlots.length; i += 2) ...[
-          if (i > 0) const SizedBox(height: 10),
+          if (i > 0) SizedBox(height: 10.h),
           Row(
             children: [
               Expanded(
                 child: _SelectablePill(
                   label: timeSlots[i],
                   isSelected: timeSlots[i] == selectedTimeSlot,
-                  padding: const EdgeInsets.symmetric(vertical: 13),
+                  padding: EdgeInsets.symmetric(vertical: 13.h),
                   onTap: () => onSelectTimeSlot(timeSlots[i]),
                 ),
               ),
-              const SizedBox(width: 12),
+              SizedBox(width: 12.w),
               if (i + 1 < timeSlots.length)
                 Expanded(
                   child: _SelectablePill(
                     label: timeSlots[i + 1],
                     isSelected: timeSlots[i + 1] == selectedTimeSlot,
-                    padding: const EdgeInsets.symmetric(vertical: 13),
+                    padding: EdgeInsets.symmetric(vertical: 13.h),
                     onTap: () => onSelectTimeSlot(timeSlots[i + 1]),
                   ),
                 )
@@ -120,9 +121,9 @@ class _SelectablePill extends StatelessWidget {
   Widget build(BuildContext context) {
     return Material(
       color: AppColorConstants.transparent,
-      borderRadius: BorderRadius.circular(14),
+      borderRadius: BorderRadius.circular(14.r),
       child: InkWell(
-        borderRadius: BorderRadius.circular(14),
+        borderRadius: BorderRadius.circular(14.r),
         onTap: onTap,
         child: AnimatedContainer(
           duration: const Duration(milliseconds: 180),
@@ -132,7 +133,7 @@ class _SelectablePill extends StatelessWidget {
             color: isSelected
                 ? AppColorConstants.primary
                 : AppColorConstants.cardSurface,
-            borderRadius: BorderRadius.circular(14),
+            borderRadius: BorderRadius.circular(14.r),
             border: Border.all(
               color: isSelected
                   ? AppColorConstants.primary
@@ -142,8 +143,8 @@ class _SelectablePill extends StatelessWidget {
                 ? [
                     BoxShadow(
                       color: AppColorConstants.primary.withValues(alpha: 0.22),
-                      blurRadius: 8,
-                      offset: const Offset(0, 3),
+                      blurRadius: 8.r,
+                      offset: Offset(0, 3.h),
                     ),
                   ]
                 : null,
@@ -153,7 +154,7 @@ class _SelectablePill extends StatelessWidget {
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
             style: TextStyle(
-              fontSize: AppFontSizes.body,
+              fontSize: AppFontSizes.body.sp,
               fontWeight: isSelected ? FontWeight.w600 : FontWeight.w500,
               color: isSelected
                   ? AppColorConstants.white

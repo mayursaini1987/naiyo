@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:naiyo/core/constants/app_color_constants.dart';
 
 /// Animated coral confirmation badge with a scaling circle, celebratory ripple,
@@ -7,17 +8,18 @@ class PaymentSuccessBadge extends StatelessWidget {
   const PaymentSuccessBadge({
     super.key,
     required this.progress,
-    this.size = 108,
+    this.size,
   });
 
   /// Overall animation progress from `0.0` to `1.0`.
   final Animation<double> progress;
 
   /// Diameter of the primary coral badge circle.
-  final double size;
+  final double? size;
 
   @override
   Widget build(BuildContext context) {
+    final resolvedSize = size ?? 108.r;
     final circleScale = Tween<double>(begin: 0.0, end: 1.0).animate(
       CurvedAnimation(
         parent: progress,
@@ -39,11 +41,11 @@ class PaymentSuccessBadge extends StatelessWidget {
         final rippleValue = rippleProgress.value;
         final rippleOpacity =
             (rippleValue > 0 && rippleValue < 1) ? (1.0 - rippleValue) * 0.28 : 0.0;
-        final rippleDiameter = size + (44 * rippleValue);
+        final rippleDiameter = resolvedSize + (44.r * rippleValue);
 
         return SizedBox(
-          width: size + 48,
-          height: size + 48,
+          width: resolvedSize + 48.r,
+          height: resolvedSize + 48.r,
           child: Stack(
             alignment: Alignment.center,
             children: [
@@ -55,15 +57,15 @@ class PaymentSuccessBadge extends StatelessWidget {
                     shape: BoxShape.circle,
                     border: Border.all(
                       color: AppColorConstants.primary.withValues(alpha: rippleOpacity),
-                      width: 3.5 * (1.0 - rippleValue * 0.5),
+                      width: 3.5.r * (1.0 - rippleValue * 0.5),
                     ),
                   ),
                 ),
               Transform.scale(
                 scale: circleScale.value,
                 child: Container(
-                  width: size,
-                  height: size,
+                  width: resolvedSize,
+                  height: resolvedSize,
                   decoration: const BoxDecoration(
                     color: AppColorConstants.primary,
                     shape: BoxShape.circle,

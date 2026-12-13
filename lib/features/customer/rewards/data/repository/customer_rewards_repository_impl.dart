@@ -1,4 +1,6 @@
 import 'package:naiyo/core/errors/failures.dart';
+import 'package:naiyo/core/network/api_client.dart';
+import 'package:naiyo/core/network/api_endpoints.dart';
 import 'package:naiyo/core/utils/result.dart';
 import 'package:naiyo/features/customer/rewards/data/models/reward_models.dart';
 import 'package:naiyo/features/customer/rewards/data/models/reward_summary.dart';
@@ -6,6 +8,9 @@ import 'package:naiyo/features/customer/rewards/data/models/spin_outcome.dart';
 import 'package:naiyo/features/customer/rewards/data/repository/customer_rewards_repository.dart';
 
 final class CustomerRewardsRepositoryImpl implements CustomerRewardsRepository {
+  CustomerRewardsRepositoryImpl({ApiClient? apiClient}) : _api = apiClient;
+
+  final ApiClient? _api;
   int _freeSpins = 1;
 
   static const List<String> _prizes = [
@@ -19,6 +24,16 @@ final class CustomerRewardsRepositoryImpl implements CustomerRewardsRepository {
 
   @override
   Future<Result<RewardSummary>> getRewardSummary() async {
+    final api = _api;
+    if (api != null) {
+      final response = await api.get(ApiEndpoints.rewards);
+      return response.fold(
+        onFailure: ResultError.new,
+        onSuccess: (envelope) =>
+            Success(RewardSummaryModel.fromJson(extractApiMap(envelope))),
+      );
+    }
+
     try {
       return Success(
         RewardSummaryModel(
@@ -38,6 +53,16 @@ final class CustomerRewardsRepositoryImpl implements CustomerRewardsRepository {
 
   @override
   Future<Result<SpinOutcome>> spinWheel() async {
+    final api = _api;
+    if (api != null) {
+      final response = await api.post(ApiEndpoints.rewardsSpin);
+      return response.fold(
+        onFailure: ResultError.new,
+        onSuccess: (envelope) =>
+            Success(SpinOutcomeModel.fromJson(extractApiMap(envelope))),
+      );
+    }
+
     try {
       if (_freeSpins <= 0) {
         return const ResultError(

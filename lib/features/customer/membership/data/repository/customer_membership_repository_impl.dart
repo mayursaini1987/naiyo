@@ -1,10 +1,16 @@
 import 'package:naiyo/core/errors/failures.dart';
+import 'package:naiyo/core/network/api_client.dart';
+import 'package:naiyo/core/network/api_endpoints.dart';
 import 'package:naiyo/core/utils/result.dart';
 import 'package:naiyo/features/customer/membership/data/models/membership_plan.dart';
 import 'package:naiyo/features/customer/membership/data/repository/customer_membership_repository.dart';
 
 final class CustomerMembershipRepositoryImpl
     implements CustomerMembershipRepository {
+  CustomerMembershipRepositoryImpl({ApiClient? apiClient}) : _api = apiClient;
+
+  final ApiClient? _api;
+
   static const List<MembershipPlan> _plans = [
     MembershipPlan(
       id: 'plan_silver',
@@ -44,6 +50,16 @@ final class CustomerMembershipRepositoryImpl
 
   @override
   Future<Result<MembershipOverview>> getMembershipOverview() async {
+    final api = _api;
+    if (api != null) {
+      final response = await api.get(ApiEndpoints.membership);
+      return response.fold(
+        onFailure: ResultError.new,
+        onSuccess: (envelope) =>
+            Success(MembershipOverview.fromJson(extractApiMap(envelope))),
+      );
+    }
+
     try {
       return Success(_overview);
     } catch (e) {
@@ -53,6 +69,21 @@ final class CustomerMembershipRepositoryImpl
 
   @override
   Future<Result<MembershipOverview>> subscribeToPlan(String planId) async {
+    final api = _api;
+    if (api != null) {
+      final response = await api.post(
+        ApiEndpoints.membershipSubscribe,
+        body: {'planId': planId},
+      );
+      if (response.isFailure) {
+        return response.fold(
+          onFailure: ResultError.new,
+          onSuccess: (_) => const ResultError(ServerFailure('Subscribe failed')),
+        );
+      }
+      return getMembershipOverview();
+    }
+
     try {
       final exists = _plans.any((p) => p.id == planId);
       if (!exists) {
@@ -71,6 +102,18 @@ final class CustomerMembershipRepositoryImpl
 
   @override
   Future<Result<MembershipOverview>> cancelMembership() async {
+    final api = _api;
+    if (api != null) {
+      final response = await api.post(ApiEndpoints.membershipCancel);
+      if (response.isFailure) {
+        return response.fold(
+          onFailure: ResultError.new,
+          onSuccess: (_) => const ResultError(ServerFailure('Cancel failed')),
+        );
+      }
+      return getMembershipOverview();
+    }
+
     try {
       _overview = _overview.copyWith(
         clearActivePlan: true,

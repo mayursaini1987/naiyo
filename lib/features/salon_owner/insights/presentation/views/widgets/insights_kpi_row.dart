@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:naiyo/core/constants/app_color_constants.dart';
 import 'package:naiyo/features/salon_owner/insights/data/models/studio_insights.dart';
 import 'package:naiyo/core/constants/app_font_sizes.dart';
@@ -23,7 +24,7 @@ class InsightsKpiRow extends StatelessWidget {
             footer: insights.revenueDelta,
           ),
         ),
-        const SizedBox(width: 12),
+        SizedBox(width: 12.w),
         Expanded(
           child: _KpiCard(
             label: 'Completed Cuts',
@@ -50,10 +51,10 @@ class _KpiCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.all(18),
+      padding: EdgeInsets.all(18.r),
       decoration: BoxDecoration(
         color: AppColorConstants.cardSurface,
-        borderRadius: BorderRadius.circular(22),
+        borderRadius: BorderRadius.circular(22.r),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -62,28 +63,28 @@ class _KpiCard extends StatelessWidget {
             label,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: const TextStyle(
-              fontSize: AppFontSizes.caption,
+            style: TextStyle(
+              fontSize: AppFontSizes.caption.sp,
               color: AppColorConstants.textSecondary,
               fontWeight: FontWeight.w500,
             ),
           ),
-          const SizedBox(height: 8),
+          SizedBox(height: 8.h),
           Text(
             value,
-            style: const TextStyle(
-              fontSize: AppFontSizes.heading,
+            style: TextStyle(
+              fontSize: AppFontSizes.heading.sp,
               fontWeight: FontWeight.w700,
               color: AppColorConstants.textPrimary,
             ),
           ),
-          const SizedBox(height: 8),
+          SizedBox(height: 8.h),
           Text(
             footer,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: const TextStyle(
-              fontSize: AppFontSizes.caption,
+            style: TextStyle(
+              fontSize: AppFontSizes.caption.sp,
               fontWeight: FontWeight.w600,
               color: AppColorConstants.verifiedGreen,
             ),

@@ -1,4 +1,6 @@
 import 'package:naiyo/core/errors/failures.dart';
+import 'package:naiyo/core/network/api_client.dart';
+import 'package:naiyo/core/network/api_endpoints.dart';
 import 'package:naiyo/core/utils/result.dart';
 import 'package:naiyo/features/salon_owner/bookings/data/models/owner_booking.dart';
 import 'package:naiyo/features/salon_owner/bookings/data/models/owner_booking_model.dart';
@@ -6,6 +8,10 @@ import 'package:naiyo/features/salon_owner/bookings/data/models/owner_booking_st
 import 'package:naiyo/features/salon_owner/bookings/data/repository/owner_bookings_repository.dart';
 
 final class OwnerBookingsRepositoryImpl implements OwnerBookingsRepository {
+  OwnerBookingsRepositoryImpl({ApiClient? apiClient}) : _api = apiClient;
+
+  final ApiClient? _api;
+
   final List<OwnerBooking> _items = [
     const OwnerBookingModel(
       id: 'bk_4829',
@@ -68,6 +74,20 @@ final class OwnerBookingsRepositoryImpl implements OwnerBookingsRepository {
 
   @override
   Future<Result<List<OwnerBooking>>> getBookings() async {
+    final api = _api;
+    if (api != null) {
+      final response = await api.get(ApiEndpoints.bookings);
+      return response.fold(
+        onFailure: ResultError.new,
+        onSuccess: (envelope) {
+          final list = extractApiMapList(envelope)
+              .map(OwnerBookingModel.fromJson)
+              .toList();
+          return Success(list);
+        },
+      );
+    }
+
     try {
       return Success(List<OwnerBooking>.unmodifiable(_items));
     } catch (e) {
@@ -77,6 +97,19 @@ final class OwnerBookingsRepositoryImpl implements OwnerBookingsRepository {
 
   @override
   Future<Result<OwnerBooking>> startSessionByQr(String bookingId) async {
+    final api = _api;
+    if (api != null) {
+      final response = await api.post(
+        ApiEndpoints.bookingsStart,
+        body: {'bookingId': bookingId},
+      );
+      return response.fold(
+        onFailure: ResultError.new,
+        onSuccess: (envelope) =>
+            Success(OwnerBookingModel.fromJson(extractApiMap(envelope))),
+      );
+    }
+
     try {
       final index = _items.indexWhere((b) => b.id == bookingId);
       if (index == -1) {
@@ -108,6 +141,19 @@ final class OwnerBookingsRepositoryImpl implements OwnerBookingsRepository {
 
   @override
   Future<Result<OwnerBooking>> endSessionByQr(String bookingId) async {
+    final api = _api;
+    if (api != null) {
+      final response = await api.post(
+        ApiEndpoints.bookingsEnd,
+        body: {'bookingId': bookingId},
+      );
+      return response.fold(
+        onFailure: ResultError.new,
+        onSuccess: (envelope) =>
+            Success(OwnerBookingModel.fromJson(extractApiMap(envelope))),
+      );
+    }
+
     try {
       final index = _items.indexWhere((b) => b.id == bookingId);
       if (index == -1) {
@@ -142,6 +188,24 @@ final class OwnerBookingsRepositoryImpl implements OwnerBookingsRepository {
     required String barberName,
     required double price,
   }) async {
+    final api = _api;
+    if (api != null) {
+      final response = await api.post(
+        ApiEndpoints.bookingsUpdate,
+        body: {
+          'bookingId': bookingId,
+          'serviceName': serviceName.trim(),
+          'barberName': barberName.trim(),
+          'price': price,
+        },
+      );
+      return response.fold(
+        onFailure: ResultError.new,
+        onSuccess: (envelope) =>
+            Success(OwnerBookingModel.fromJson(extractApiMap(envelope))),
+      );
+    }
+
     try {
       final index = _items.indexWhere((b) => b.id == bookingId);
       if (index == -1) {
@@ -178,12 +242,35 @@ final class OwnerBookingsRepositoryImpl implements OwnerBookingsRepository {
     required double price,
     required int totalMinutes,
   }) async {
+    if (customerName.trim().isEmpty) {
+      return const ResultError(
+        ValidationFailure('Customer name is required.'),
+      );
+    }
+
+    final api = _api;
+    if (api != null) {
+      final response = await api.post(
+        ApiEndpoints.bookingsWalkIn,
+        body: {
+          'customerName': customerName.trim(),
+          'serviceName': serviceName.trim().isEmpty
+              ? 'Atelier Cut & Beard'
+              : serviceName.trim(),
+          'barberName':
+              barberName.trim().isEmpty ? 'Any barber' : barberName.trim(),
+          'price': price,
+          'totalMinutes': totalMinutes,
+        },
+      );
+      return response.fold(
+        onFailure: ResultError.new,
+        onSuccess: (envelope) =>
+            Success(OwnerBookingModel.fromJson(extractApiMap(envelope))),
+      );
+    }
+
     try {
-      if (customerName.trim().isEmpty) {
-        return const ResultError(
-          ValidationFailure('Customer name is required.'),
-        );
-      }
       final suffix = DateTime.now().millisecondsSinceEpoch % 9000 + 1000;
       final created = OwnerBookingModel(
         id: 'bk_walkin_$suffix',
@@ -211,6 +298,22 @@ final class OwnerBookingsRepositoryImpl implements OwnerBookingsRepository {
     required String bookingId,
     required String reason,
   }) async {
+    final api = _api;
+    if (api != null) {
+      final response = await api.post(
+        ApiEndpoints.bookingsCancel,
+        body: {
+          'bookingId': bookingId,
+          'reason': reason.trim().isEmpty ? 'Cancelled by studio' : reason.trim(),
+        },
+      );
+      return response.fold(
+        onFailure: ResultError.new,
+        onSuccess: (envelope) =>
+            Success(OwnerBookingModel.fromJson(extractApiMap(envelope))),
+      );
+    }
+
     try {
       final index = _items.indexWhere((b) => b.id == bookingId);
       if (index == -1) {

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
 import 'package:naiyo/core/constants/app_color_constants.dart';
 import 'package:naiyo/features/salon_owner/account/presentation/views/owner_account_view.dart';
@@ -42,12 +43,12 @@ class OwnerShellView extends GetView<OwnerShellController> {
             elevation: 0,
             selectedItemColor: AppColorConstants.primary,
             unselectedItemColor: AppColorConstants.textSecondary,
-            selectedLabelStyle: const TextStyle(
-              fontSize: AppFontSizes.caption,
+            selectedLabelStyle: TextStyle(
+              fontSize: AppFontSizes.caption.sp,
               fontWeight: FontWeight.w700,
             ),
-            unselectedLabelStyle: const TextStyle(
-              fontSize: AppFontSizes.caption,
+            unselectedLabelStyle: TextStyle(
+              fontSize: AppFontSizes.caption.sp,
               fontWeight: FontWeight.w500,
             ),
             items: const [

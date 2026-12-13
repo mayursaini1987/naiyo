@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:naiyo/core/constants/app_color_constants.dart';
 import 'package:naiyo/features/salon_owner/dashboard/data/models/owner_dashboard.dart';
 import 'package:naiyo/core/constants/app_font_sizes.dart';
@@ -30,9 +31,9 @@ class StudioControlsGrid extends StatelessWidget {
               child: _ControlTile(
                 icon: Icons.content_cut_rounded,
                 iconColor: AppColorConstants.primary,
-                trailing: const Icon(
+                trailing: Icon(
                   Icons.arrow_forward_rounded,
-                  size: 16,
+                  size: 16.r,
                   color: AppColorConstants.textSecondary,
                 ),
                 title: 'Edit Services',
@@ -40,15 +41,15 @@ class StudioControlsGrid extends StatelessWidget {
                 onTap: onEditServices,
               ),
             ),
-            const SizedBox(width: 12),
+            SizedBox(width: 12.w),
             Expanded(
               child: _ControlTile(
                 icon: Icons.verified_user_outlined,
                 iconColor: AppColorConstants.verifiedGreen,
                 trailing: Text(
                   '${dashboard.serviceScorePercent}%',
-                  style: const TextStyle(
-                    fontSize: AppFontSizes.body,
+                  style: TextStyle(
+                    fontSize: AppFontSizes.body.sp,
                     fontWeight: FontWeight.w700,
                     color: AppColorConstants.verifiedGreen,
                   ),
@@ -61,16 +62,16 @@ class StudioControlsGrid extends StatelessWidget {
             ),
           ],
         ),
-        const SizedBox(height: 12),
+        SizedBox(height: 12.h),
         Row(
           children: [
             Expanded(
               child: _ControlTile(
                 icon: Icons.person_add_alt_1_outlined,
                 iconColor: AppColorConstants.primary,
-                trailing: const Icon(
+                trailing: Icon(
                   Icons.arrow_forward_rounded,
-                  size: 16,
+                  size: 16.r,
                   color: AppColorConstants.textSecondary,
                 ),
                 title: 'Add Staff',
@@ -78,7 +79,7 @@ class StudioControlsGrid extends StatelessWidget {
                 onTap: onAddStaff,
               ),
             ),
-            const SizedBox(width: 12),
+            SizedBox(width: 12.w),
             Expanded(
               child: _ControlTile(
                 icon: Icons.check_circle_outline_rounded,
@@ -86,7 +87,7 @@ class StudioControlsGrid extends StatelessWidget {
                 trailing: Text(
                   dashboard.isVerificationDone ? 'Done' : 'Pending',
                   style: TextStyle(
-                    fontSize: AppFontSizes.caption,
+                    fontSize: AppFontSizes.caption.sp,
                     fontWeight: FontWeight.w700,
                     color: dashboard.isVerificationDone
                         ? AppColorConstants.verifiedGreen
@@ -126,40 +127,40 @@ class _ControlTile extends StatelessWidget {
   Widget build(BuildContext context) {
     return Material(
       color: AppColorConstants.cardSurface,
-      borderRadius: BorderRadius.circular(22),
+      borderRadius: BorderRadius.circular(22.r),
       child: InkWell(
-        borderRadius: BorderRadius.circular(22),
+        borderRadius: BorderRadius.circular(22.r),
         onTap: onTap,
         child: Padding(
-          padding: const EdgeInsets.all(16),
+          padding: EdgeInsets.all(16.r),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  Icon(icon, size: 21, color: iconColor),
+                  Icon(icon, size: 21.r, color: iconColor),
                   trailing,
                 ],
               ),
-              const SizedBox(height: 16),
+              SizedBox(height: 16.h),
               Text(
                 title,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: const TextStyle(
-                  fontSize: AppFontSizes.body,
+                style: TextStyle(
+                  fontSize: AppFontSizes.body.sp,
                   fontWeight: FontWeight.w700,
                   color: AppColorConstants.textPrimary,
                 ),
               ),
-              const SizedBox(height: 3),
+              SizedBox(height: 3.h),
               Text(
                 subtitle,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: const TextStyle(
-                  fontSize: AppFontSizes.caption,
+                style: TextStyle(
+                  fontSize: AppFontSizes.caption.sp,
                   color: AppColorConstants.textSecondary,
                 ),
               ),

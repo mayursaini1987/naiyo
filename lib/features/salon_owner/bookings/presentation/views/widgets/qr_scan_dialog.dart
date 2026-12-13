@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:naiyo/core/constants/app_color_constants.dart';
 import 'package:naiyo/core/constants/app_font_sizes.dart';
 import 'package:naiyo/features/salon_owner/bookings/data/models/owner_booking.dart';
@@ -40,10 +41,10 @@ class _QrScanSheetState extends State<QrScanSheet> {
     return SafeArea(
       child: Padding(
         padding: EdgeInsets.fromLTRB(
-          24,
-          24,
-          24,
-          24 + MediaQuery.of(context).viewInsets.bottom,
+          24.w,
+          24.h,
+          24.w,
+          24.h + MediaQuery.of(context).viewInsets.bottom,
         ),
         child: Column(
           mainAxisSize: MainAxisSize.min,
@@ -54,42 +55,42 @@ class _QrScanSheetState extends State<QrScanSheet> {
                   ? 'Scan QR to Complete Session'
                   : 'Scan Client QR to Start Timer',
               textAlign: TextAlign.center,
-              style: const TextStyle(
-                fontSize: AppFontSizes.heading,
+              style: TextStyle(
+                fontSize: AppFontSizes.heading.sp,
                 fontWeight: FontWeight.w700,
                 color: AppColorConstants.textPrimary,
               ),
             ),
-            const SizedBox(height: 6),
+            SizedBox(height: 6.h),
             Text(
               '${widget.booking.customerName} · ${widget.booking.bookingCode}',
               textAlign: TextAlign.center,
-              style: const TextStyle(
-                fontSize: AppFontSizes.caption,
+              style: TextStyle(
+                fontSize: AppFontSizes.caption.sp,
                 color: AppColorConstants.textSecondary,
               ),
             ),
-            const SizedBox(height: 18),
+            SizedBox(height: 18.h),
             Center(
               child: Container(
-                width: 120,
-                height: 120,
+                width: 120.r,
+                height: 120.r,
                 decoration: BoxDecoration(
                   color: AppColorConstants.surface,
-                  borderRadius: BorderRadius.circular(22),
+                  borderRadius: BorderRadius.circular(22.r),
                   border: Border.all(
                     color: AppColorConstants.verifiedGreen,
-                    width: 2,
+                    width: 2.r,
                   ),
                 ),
-                child: const Icon(
+                child: Icon(
                   Icons.qr_code_scanner_rounded,
-                  size: 56,
+                  size: 56.r,
                   color: AppColorConstants.textPrimary,
                 ),
               ),
             ),
-            const SizedBox(height: 14),
+            SizedBox(height: 14.h),
             TextField(
               controller: _codeController,
               textAlign: TextAlign.center,
@@ -98,7 +99,7 @@ class _QrScanSheetState extends State<QrScanSheet> {
                 isDense: true,
               ),
             ),
-            const SizedBox(height: 18),
+            SizedBox(height: 18.h),
             ElevatedButton(
               onPressed: () {
                 Navigator.of(context).pop();
@@ -107,9 +108,9 @@ class _QrScanSheetState extends State<QrScanSheet> {
               style: ElevatedButton.styleFrom(
                 backgroundColor: AppColorConstants.primary,
                 foregroundColor: AppColorConstants.white,
-                minimumSize: const Size.fromHeight(50),
+                minimumSize: Size.fromHeight(50.h),
                 shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(26),
+                  borderRadius: BorderRadius.circular(26.r),
                 ),
               ),
               child: Text(

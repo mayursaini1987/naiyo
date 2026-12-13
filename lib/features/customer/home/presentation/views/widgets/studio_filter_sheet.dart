@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:naiyo/core/constants/app_color_constants.dart';
 import 'package:naiyo/core/constants/app_font_sizes.dart';
 
@@ -36,17 +37,17 @@ class _StudioFilterSheetState extends State<StudioFilterSheet> {
   Widget build(BuildContext context) {
     return SafeArea(
       child: Padding(
-        padding: const EdgeInsets.all(24),
+        padding: EdgeInsets.all(24.r),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Row(
               children: [
-                const Text(
+                Text(
                   'Filter Studios',
                   style: TextStyle(
-                    fontSize: AppFontSizes.heading,
+                    fontSize: AppFontSizes.heading.sp,
                     fontWeight: FontWeight.w700,
                     color: AppColorConstants.textPrimary,
                   ),
@@ -61,18 +62,18 @@ class _StudioFilterSheetState extends State<StudioFilterSheet> {
                 ),
               ],
             ),
-            const SizedBox(height: 16),
-            const Text(
+            SizedBox(height: 16.h),
+            Text(
               'Minimum Rating',
               style: TextStyle(
-                fontSize: AppFontSizes.body,
+                fontSize: AppFontSizes.body.sp,
                 fontWeight: FontWeight.w600,
                 color: AppColorConstants.textPrimary,
               ),
             ),
-            const SizedBox(height: 8),
+            SizedBox(height: 8.h),
             Wrap(
-              spacing: 8,
+              spacing: 8.w,
               children: [0.0, 4.5, 4.8].map((rating) {
                 final selected = _minRating == rating;
                 final label = rating == 0.0 ? 'Any' : '$rating+ ★';
@@ -83,13 +84,13 @@ class _StudioFilterSheetState extends State<StudioFilterSheet> {
                 );
               }).toList(),
             ),
-            const SizedBox(height: 12),
+            SizedBox(height: 12.h),
             SwitchListTile(
               contentPadding: EdgeInsets.zero,
-              title: const Text(
+              title: Text(
                 'Open now only',
                 style: TextStyle(
-                  fontSize: AppFontSizes.body,
+                  fontSize: AppFontSizes.body.sp,
                   fontWeight: FontWeight.w600,
                   color: AppColorConstants.textPrimary,
                 ),
@@ -97,7 +98,7 @@ class _StudioFilterSheetState extends State<StudioFilterSheet> {
               value: _onlyOpenNow,
               onChanged: (value) => setState(() => _onlyOpenNow = value),
             ),
-            const SizedBox(height: 16),
+            SizedBox(height: 16.h),
             ElevatedButton(
               onPressed: () {
                 widget.onApply(_minRating, _onlyOpenNow);

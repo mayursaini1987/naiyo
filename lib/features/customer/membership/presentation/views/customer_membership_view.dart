@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
 import 'package:naiyo/core/constants/app_color_constants.dart';
 import 'package:naiyo/core/constants/app_font_sizes.dart';
@@ -37,18 +38,18 @@ class CustomerMembershipView extends GetView<CustomerMembershipController> {
           final annual = controller.isAnnualBilling.value;
 
           return ListView(
-            padding: const EdgeInsets.fromLTRB(18, 12, 18, 28),
+            padding: EdgeInsets.fromLTRB(18.w, 12.h, 18.w, 28.h),
             children: [
               _MembershipHeroCard(overview: overview),
-              const SizedBox(height: 18),
+              SizedBox(height: 18.h),
               _BillingToggleRow(
                 isAnnual: annual,
                 onChanged: controller.toggleBillingCycle,
               ),
-              const SizedBox(height: 16),
+              SizedBox(height: 16.h),
               ...overview.plans.map(
                 (plan) => Padding(
-                  padding: const EdgeInsets.only(bottom: 14),
+                  padding: EdgeInsets.only(bottom: 14.h),
                   child: _MembershipPlanCard(
                     plan: plan,
                     isAnnual: annual,
@@ -100,14 +101,14 @@ class _MembershipHeroCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.all(20),
+      padding: EdgeInsets.all(20.r),
       decoration: BoxDecoration(
         gradient: const LinearGradient(
           colors: [AppColorConstants.espresso, Color(0xFF4B3126)],
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
         ),
-        borderRadius: BorderRadius.circular(24),
+        borderRadius: BorderRadius.circular(24.r),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -115,20 +116,20 @@ class _MembershipHeroCard extends StatelessWidget {
           Row(
             children: [
               Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 10,
-                  vertical: 4,
+                padding: EdgeInsets.symmetric(
+                  horizontal: 10.w,
+                  vertical: 4.h,
                 ),
                 decoration: BoxDecoration(
                   color: overview.hasActivePlan
                       ? AppColorConstants.verifiedBg
                       : AppColorConstants.creamBadge,
-                  borderRadius: BorderRadius.circular(14),
+                  borderRadius: BorderRadius.circular(14.r),
                 ),
                 child: Text(
                   overview.hasActivePlan ? 'Active Member' : 'Naiyo VIP',
                   style: TextStyle(
-                    fontSize: AppFontSizes.caption,
+                    fontSize: AppFontSizes.caption.sp,
                     fontWeight: FontWeight.w700,
                     color: overview.hasActivePlan
                         ? AppColorConstants.verifiedGreen
@@ -137,29 +138,29 @@ class _MembershipHeroCard extends StatelessWidget {
                 ),
               ),
               const Spacer(),
-              const Icon(
+              Icon(
                 Icons.workspace_premium_rounded,
                 color: AppColorConstants.accent,
-                size: 26,
+                size: 26.r,
               ),
             ],
           ),
-          const SizedBox(height: 14),
+          SizedBox(height: 14.h),
           Text(
             overview.hasActivePlan
                 ? 'You saved \$${overview.savedThisMonth.toStringAsFixed(0)} this month'
                 : 'Save up to 15% on every salon visit',
-            style: const TextStyle(
-              fontSize: AppFontSizes.heading,
+            style: TextStyle(
+              fontSize: AppFontSizes.heading.sp,
               fontWeight: FontWeight.w700,
               color: AppColorConstants.white,
             ),
           ),
-          const SizedBox(height: 6),
+          SizedBox(height: 6.h),
           Text(
             overview.renewalDateLabel,
-            style: const TextStyle(
-              fontSize: AppFontSizes.body,
+            style: TextStyle(
+              fontSize: AppFontSizes.body.sp,
               color: AppColorConstants.white70,
             ),
           ),
@@ -181,10 +182,10 @@ class _BillingToggleRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.all(4),
+      padding: EdgeInsets.all(4.r),
       decoration: BoxDecoration(
         color: AppColorConstants.cardSurface,
-        borderRadius: BorderRadius.circular(24),
+        borderRadius: BorderRadius.circular(24.r),
         border: Border.all(color: AppColorConstants.border),
       ),
       child: Row(
@@ -224,17 +225,17 @@ class _CycleTab extends StatelessWidget {
   Widget build(BuildContext context) {
     return Material(
       color: selected ? AppColorConstants.primary : AppColorConstants.transparent,
-      borderRadius: BorderRadius.circular(20),
+      borderRadius: BorderRadius.circular(20.r),
       child: InkWell(
-        borderRadius: BorderRadius.circular(20),
+        borderRadius: BorderRadius.circular(20.r),
         onTap: onTap,
         child: Padding(
-          padding: const EdgeInsets.symmetric(vertical: 10),
+          padding: EdgeInsets.symmetric(vertical: 10.h),
           child: Text(
             label,
             textAlign: TextAlign.center,
             style: TextStyle(
-              fontSize: AppFontSizes.body,
+              fontSize: AppFontSizes.body.sp,
               fontWeight: FontWeight.w600,
               color: selected
                   ? AppColorConstants.white
@@ -270,15 +271,15 @@ class _MembershipPlanCard extends StatelessWidget {
     final unit = isAnnual ? '/yr' : '/mo';
 
     return Container(
-      padding: const EdgeInsets.all(18),
+      padding: EdgeInsets.all(18.r),
       decoration: BoxDecoration(
         color: AppColorConstants.cardSurface,
-        borderRadius: BorderRadius.circular(24),
+        borderRadius: BorderRadius.circular(24.r),
         border: Border.all(
           color: isActive || plan.isPopular
               ? AppColorConstants.primary
               : AppColorConstants.border,
-          width: isActive ? 1.8 : 1,
+          width: isActive ? 1.8.r : 1.r,
         ),
       ),
       child: Column(
@@ -289,8 +290,8 @@ class _MembershipPlanCard extends StatelessWidget {
               Expanded(
                 child: Text(
                   plan.name,
-                  style: const TextStyle(
-                    fontSize: AppFontSizes.heading,
+                  style: TextStyle(
+                    fontSize: AppFontSizes.heading.sp,
                     fontWeight: FontWeight.w700,
                     color: AppColorConstants.textPrimary,
                   ),
@@ -298,18 +299,18 @@ class _MembershipPlanCard extends StatelessWidget {
               ),
               if (isActive)
                 Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 10,
-                    vertical: 4,
+                  padding: EdgeInsets.symmetric(
+                    horizontal: 10.w,
+                    vertical: 4.h,
                   ),
                   decoration: BoxDecoration(
                     color: AppColorConstants.verifiedBg,
-                    borderRadius: BorderRadius.circular(14),
+                    borderRadius: BorderRadius.circular(14.r),
                   ),
-                  child: const Text(
+                  child: Text(
                     'Current Plan',
                     style: TextStyle(
-                      fontSize: AppFontSizes.caption,
+                      fontSize: AppFontSizes.caption.sp,
                       fontWeight: FontWeight.w700,
                       color: AppColorConstants.verifiedGreen,
                     ),
@@ -317,18 +318,18 @@ class _MembershipPlanCard extends StatelessWidget {
                 )
               else if (plan.badge != null)
                 Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 10,
-                    vertical: 4,
+                  padding: EdgeInsets.symmetric(
+                    horizontal: 10.w,
+                    vertical: 4.h,
                   ),
                   decoration: BoxDecoration(
                     color: AppColorConstants.secondaryContainer,
-                    borderRadius: BorderRadius.circular(14),
+                    borderRadius: BorderRadius.circular(14.r),
                   ),
                   child: Text(
                     plan.badge!,
-                    style: const TextStyle(
-                      fontSize: AppFontSizes.caption,
+                    style: TextStyle(
+                      fontSize: AppFontSizes.caption.sp,
                       fontWeight: FontWeight.w700,
                       color: AppColorConstants.primary,
                     ),
@@ -336,54 +337,54 @@ class _MembershipPlanCard extends StatelessWidget {
                 ),
             ],
           ),
-          const SizedBox(height: 4),
+          SizedBox(height: 4.h),
           Text(
             plan.tagline,
-            style: const TextStyle(
-              fontSize: AppFontSizes.body,
+            style: TextStyle(
+              fontSize: AppFontSizes.body.sp,
               color: AppColorConstants.textSecondary,
             ),
           ),
-          const SizedBox(height: 14),
+          SizedBox(height: 14.h),
           Row(
             crossAxisAlignment: CrossAxisAlignment.baseline,
             textBaseline: TextBaseline.alphabetic,
             children: [
               Text(
                 '\$${price.toStringAsFixed(2)}',
-                style: const TextStyle(
-                  fontSize: AppFontSizes.heading,
+                style: TextStyle(
+                  fontSize: AppFontSizes.heading.sp,
                   fontWeight: FontWeight.w800,
                   color: AppColorConstants.textPrimary,
                 ),
               ),
-              const SizedBox(width: 4),
+              SizedBox(width: 4.w),
               Text(
                 unit,
-                style: const TextStyle(
-                  fontSize: AppFontSizes.body,
+                style: TextStyle(
+                  fontSize: AppFontSizes.body.sp,
                   color: AppColorConstants.textSecondary,
                 ),
               ),
             ],
           ),
-          const SizedBox(height: 14),
+          SizedBox(height: 14.h),
           ...plan.perks.map(
             (perk) => Padding(
-              padding: const EdgeInsets.only(bottom: 8),
+              padding: EdgeInsets.only(bottom: 8.h),
               child: Row(
                 children: [
-                  const Icon(
+                  Icon(
                     Icons.check_circle_rounded,
-                    size: 18,
+                    size: 18.r,
                     color: AppColorConstants.verifiedGreen,
                   ),
-                  const SizedBox(width: 8),
+                  SizedBox(width: 8.w),
                   Expanded(
                     child: Text(
                       perk,
-                      style: const TextStyle(
-                        fontSize: AppFontSizes.body,
+                      style: TextStyle(
+                        fontSize: AppFontSizes.body.sp,
                         color: AppColorConstants.textPrimary,
                       ),
                     ),
@@ -392,16 +393,16 @@ class _MembershipPlanCard extends StatelessWidget {
               ),
             ),
           ),
-          const SizedBox(height: 10),
+          SizedBox(height: 10.h),
           if (isActive)
             OutlinedButton(
               onPressed: isUpdating ? null : onCancel,
               style: OutlinedButton.styleFrom(
                 foregroundColor: AppColorConstants.error,
                 side: const BorderSide(color: AppColorConstants.border),
-                minimumSize: const Size.fromHeight(48),
+                minimumSize: Size.fromHeight(48.h),
                 shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(24),
+                  borderRadius: BorderRadius.circular(24.r),
                 ),
               ),
               child: const Text('Cancel Plan'),
@@ -412,10 +413,10 @@ class _MembershipPlanCard extends StatelessWidget {
               style: ElevatedButton.styleFrom(
                 backgroundColor: AppColorConstants.primary,
                 foregroundColor: AppColorConstants.white,
-                minimumSize: const Size.fromHeight(48),
+                minimumSize: Size.fromHeight(48.h),
                 elevation: 0,
                 shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(24),
+                  borderRadius: BorderRadius.circular(24.r),
                 ),
               ),
               child: Text('Join ${plan.name}'),

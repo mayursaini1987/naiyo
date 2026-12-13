@@ -1,3 +1,5 @@
+import 'package:naiyo/core/network/json_parsers.dart';
+
 /// Represents a historical or newly initiated wallet payout transaction.
 class OwnerPayoutRecord {
   const OwnerPayoutRecord({
@@ -13,4 +15,17 @@ class OwnerPayoutRecord {
   final String bankAccountMask;
   final String dateLabel;
   final String statusLabel;
+
+  factory OwnerPayoutRecord.fromJson(Map<String, dynamic> json) {
+    return OwnerPayoutRecord(
+      id: parseJsonString(json['id']),
+      amount: parseJsonDouble(json['amount']),
+      bankAccountMask: parseJsonString(json['bankAccountMask'], '**** 4821'),
+      dateLabel: parseJsonString(json['dateLabel'] ?? json['date_label']),
+      statusLabel: parseJsonString(
+        json['statusLabel'] ?? json['status'],
+        'Pending',
+      ),
+    );
+  }
 }

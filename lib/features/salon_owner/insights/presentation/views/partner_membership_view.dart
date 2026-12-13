@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:naiyo/core/constants/app_color_constants.dart';
 import 'package:naiyo/core/constants/app_font_sizes.dart';
 
@@ -50,55 +51,55 @@ class _PartnerMembershipViewState extends State<PartnerMembershipView> {
       ),
       body: SafeArea(
         child: ListView(
-          padding: const EdgeInsets.fromLTRB(18, 12, 18, 28),
+          padding: EdgeInsets.fromLTRB(18.w, 12.h, 18.w, 28.h),
           children: [
             Container(
-              padding: const EdgeInsets.all(20),
+              padding: EdgeInsets.all(20.r),
               decoration: BoxDecoration(
                 gradient: const LinearGradient(
                   colors: [AppColorConstants.espresso, Color(0xFF4B3126)],
                   begin: Alignment.topLeft,
                   end: Alignment.bottomRight,
                 ),
-                borderRadius: BorderRadius.circular(24),
+                borderRadius: BorderRadius.circular(24.r),
               ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 10,
-                      vertical: 4,
+                    padding: EdgeInsets.symmetric(
+                      horizontal: 10.w,
+                      vertical: 4.h,
                     ),
                     decoration: BoxDecoration(
                       color: AppColorConstants.creamBadge,
-                      borderRadius: BorderRadius.circular(14),
+                      borderRadius: BorderRadius.circular(14.r),
                     ),
                     child: Text(
                       _activePlanId == null
                           ? 'Top 5% SoHo Studio'
                           : 'Active Partner Plan',
-                      style: const TextStyle(
-                        fontSize: AppFontSizes.caption,
+                      style: TextStyle(
+                        fontSize: AppFontSizes.caption.sp,
                         fontWeight: FontWeight.w700,
                         color: AppColorConstants.espresso,
                       ),
                     ),
                   ),
-                  const SizedBox(height: 12),
-                  const Text(
+                  SizedBox(height: 12.h),
+                  Text(
                     'Unlock Top 3 Studio Ranking',
                     style: TextStyle(
-                      fontSize: AppFontSizes.heading,
+                      fontSize: AppFontSizes.heading.sp,
                       fontWeight: FontWeight.w700,
                       color: AppColorConstants.white,
                     ),
                   ),
-                  const SizedBox(height: 6),
-                  const Text(
+                  SizedBox(height: 6.h),
+                  Text(
                     'Studios with Partner Membership see 2.4x higher weekly bookings from nearby clients.',
                     style: TextStyle(
-                      fontSize: AppFontSizes.body,
+                      fontSize: AppFontSizes.body.sp,
                       color: AppColorConstants.white70,
                       height: 1.4,
                     ),
@@ -106,20 +107,20 @@ class _PartnerMembershipViewState extends State<PartnerMembershipView> {
                 ],
               ),
             ),
-            const SizedBox(height: 18),
+            SizedBox(height: 18.h),
             ..._plans.map((plan) {
               final isActive = _activePlanId == plan.id;
               return Container(
-                margin: const EdgeInsets.only(bottom: 14),
-                padding: const EdgeInsets.all(18),
+                margin: EdgeInsets.only(bottom: 14.h),
+                padding: EdgeInsets.all(18.r),
                 decoration: BoxDecoration(
                   color: AppColorConstants.cardSurface,
-                  borderRadius: BorderRadius.circular(24),
+                  borderRadius: BorderRadius.circular(24.r),
                   border: Border.all(
                     color: isActive || plan.badge != null
                         ? AppColorConstants.primary
                         : AppColorConstants.border,
-                    width: isActive ? 1.8 : 1,
+                    width: isActive ? 1.8.r : 1.r,
                   ),
                 ),
                 child: Column(
@@ -130,8 +131,8 @@ class _PartnerMembershipViewState extends State<PartnerMembershipView> {
                         Expanded(
                           child: Text(
                             plan.name,
-                            style: const TextStyle(
-                              fontSize: AppFontSizes.heading,
+                            style: TextStyle(
+                              fontSize: AppFontSizes.heading.sp,
                               fontWeight: FontWeight.w700,
                               color: AppColorConstants.textPrimary,
                             ),
@@ -139,18 +140,18 @@ class _PartnerMembershipViewState extends State<PartnerMembershipView> {
                         ),
                         if (isActive)
                           Container(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 10,
-                              vertical: 4,
+                            padding: EdgeInsets.symmetric(
+                              horizontal: 10.w,
+                              vertical: 4.h,
                             ),
                             decoration: BoxDecoration(
                               color: AppColorConstants.verifiedBg,
-                              borderRadius: BorderRadius.circular(14),
+                              borderRadius: BorderRadius.circular(14.r),
                             ),
-                            child: const Text(
+                            child: Text(
                               'Active',
                               style: TextStyle(
-                                fontSize: AppFontSizes.caption,
+                                fontSize: AppFontSizes.caption.sp,
                                 fontWeight: FontWeight.w700,
                                 color: AppColorConstants.verifiedGreen,
                               ),
@@ -158,18 +159,18 @@ class _PartnerMembershipViewState extends State<PartnerMembershipView> {
                           )
                         else if (plan.badge != null)
                           Container(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 10,
-                              vertical: 4,
+                            padding: EdgeInsets.symmetric(
+                              horizontal: 10.w,
+                              vertical: 4.h,
                             ),
                             decoration: BoxDecoration(
                               color: AppColorConstants.secondaryContainer,
-                              borderRadius: BorderRadius.circular(14),
+                              borderRadius: BorderRadius.circular(14.r),
                             ),
                             child: Text(
                               plan.badge!,
-                              style: const TextStyle(
-                                fontSize: AppFontSizes.caption,
+                              style: TextStyle(
+                                fontSize: AppFontSizes.caption.sp,
                                 fontWeight: FontWeight.w700,
                                 color: AppColorConstants.primary,
                               ),
@@ -177,40 +178,40 @@ class _PartnerMembershipViewState extends State<PartnerMembershipView> {
                           ),
                       ],
                     ),
-                    const SizedBox(height: 4),
+                    SizedBox(height: 4.h),
                     Text(
                       plan.tagline,
-                      style: const TextStyle(
-                        fontSize: AppFontSizes.body,
+                      style: TextStyle(
+                        fontSize: AppFontSizes.body.sp,
                         color: AppColorConstants.textSecondary,
                       ),
                     ),
-                    const SizedBox(height: 12),
+                    SizedBox(height: 12.h),
                     Text(
                       plan.priceLabel,
-                      style: const TextStyle(
-                        fontSize: AppFontSizes.heading,
+                      style: TextStyle(
+                        fontSize: AppFontSizes.heading.sp,
                         fontWeight: FontWeight.w800,
                         color: AppColorConstants.textPrimary,
                       ),
                     ),
-                    const SizedBox(height: 12),
+                    SizedBox(height: 12.h),
                     ...plan.perks.map(
                       (perk) => Padding(
-                        padding: const EdgeInsets.only(bottom: 8),
+                        padding: EdgeInsets.only(bottom: 8.h),
                         child: Row(
                           children: [
-                            const Icon(
+                            Icon(
                               Icons.check_circle_rounded,
-                              size: 18,
+                              size: 18.r,
                               color: AppColorConstants.verifiedGreen,
                             ),
-                            const SizedBox(width: 8),
+                            SizedBox(width: 8.w),
                             Expanded(
                               child: Text(
                                 perk,
-                                style: const TextStyle(
-                                  fontSize: AppFontSizes.body,
+                                style: TextStyle(
+                                  fontSize: AppFontSizes.body.sp,
                                   color: AppColorConstants.textPrimary,
                                 ),
                               ),
@@ -219,7 +220,7 @@ class _PartnerMembershipViewState extends State<PartnerMembershipView> {
                         ),
                       ),
                     ),
-                    const SizedBox(height: 10),
+                    SizedBox(height: 10.h),
                     ElevatedButton(
                       onPressed: () {
                         setState(() {
@@ -245,9 +246,9 @@ class _PartnerMembershipViewState extends State<PartnerMembershipView> {
                             ? AppColorConstants.textPrimary
                             : AppColorConstants.white,
                         elevation: 0,
-                        minimumSize: const Size.fromHeight(48),
+                        minimumSize: Size.fromHeight(48.h),
                         shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(24),
+                          borderRadius: BorderRadius.circular(24.r),
                         ),
                       ),
                       child: Text(

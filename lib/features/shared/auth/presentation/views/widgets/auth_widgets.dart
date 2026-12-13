@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:naiyo/core/constants/app_font_sizes.dart';
 
 /// Shared palette tokens used across the Sign In and Sign Up screens.
@@ -12,8 +13,8 @@ abstract final class AuthViewPalette {
 }
 
 /// Consistent input text style matching hint typography across auth fields.
-const TextStyle authInputTextStyle = TextStyle(
-  fontSize: AppFontSizes.body,
+TextStyle get authInputTextStyle => TextStyle(
+  fontSize: AppFontSizes.body.sp,
   color: AuthViewPalette.textDark,
 );
 
@@ -26,37 +27,37 @@ InputDecoration authInputDecoration({
     filled: true,
     fillColor: Colors.white,
     hintText: hintText,
-    hintStyle: const TextStyle(
+    hintStyle: TextStyle(
       color: AuthViewPalette.textGrey,
-      fontSize: AppFontSizes.body,
+      fontSize: AppFontSizes.body.sp,
     ),
-    errorStyle: const TextStyle(
+    errorStyle: TextStyle(
       color: Colors.redAccent,
-      fontSize: AppFontSizes.caption,
+      fontSize: AppFontSizes.caption.sp,
     ),
     suffixIcon: suffixIcon,
-    contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 15),
+    contentPadding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 15.h),
     enabledBorder: OutlineInputBorder(
-      borderRadius: BorderRadius.circular(10),
-      borderSide: const BorderSide(
+      borderRadius: BorderRadius.circular(10.r),
+      borderSide: BorderSide(
         color: AuthViewPalette.borderGrey,
-        width: 1,
+        width: 1.r,
       ),
     ),
     focusedBorder: OutlineInputBorder(
-      borderRadius: BorderRadius.circular(10),
-      borderSide: const BorderSide(
+      borderRadius: BorderRadius.circular(10.r),
+      borderSide: BorderSide(
         color: AuthViewPalette.primaryCoral,
-        width: 1.2,
+        width: 1.2.r,
       ),
     ),
     errorBorder: OutlineInputBorder(
-      borderRadius: BorderRadius.circular(10),
-      borderSide: const BorderSide(color: Colors.redAccent, width: 1),
+      borderRadius: BorderRadius.circular(10.r),
+      borderSide: BorderSide(color: Colors.redAccent, width: 1.r),
     ),
     focusedErrorBorder: OutlineInputBorder(
-      borderRadius: BorderRadius.circular(10),
-      borderSide: const BorderSide(color: Colors.redAccent, width: 1.2),
+      borderRadius: BorderRadius.circular(10.r),
+      borderSide: BorderSide(color: Colors.redAccent, width: 1.2.r),
     ),
   );
 }
@@ -74,18 +75,18 @@ class AuthBackButton extends StatelessWidget {
       button: true,
       child: Material(
         color: Colors.white,
-        shape: const CircleBorder(
-          side: BorderSide(color: AuthViewPalette.borderGrey, width: 1),
+        shape: CircleBorder(
+          side: BorderSide(color: AuthViewPalette.borderGrey, width: 1.r),
         ),
         child: InkWell(
           onTap: onTap,
           customBorder: const CircleBorder(),
-          child: const SizedBox(
-            width: 42,
-            height: 42,
+          child: SizedBox(
+            width: 42.r,
+            height: 42.r,
             child: Icon(
               Icons.arrow_back_rounded,
-              size: 20,
+              size: 20.r,
               color: AuthViewPalette.textDark,
             ),
           ),
@@ -105,8 +106,8 @@ class AuthFieldLabel extends StatelessWidget {
   Widget build(BuildContext context) {
     return Text(
       text,
-      style: const TextStyle(
-        fontSize: AppFontSizes.body,
+      style: TextStyle(
+        fontSize: AppFontSizes.body.sp,
         fontWeight: FontWeight.w500,
         color: AuthViewPalette.textDark,
       ),
@@ -130,7 +131,7 @@ class AuthPrimaryButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return SizedBox(
-      height: 52,
+      height: 52.h,
       child: ElevatedButton(
         onPressed: isLoading ? null : onPressed,
         style: ElevatedButton.styleFrom(
@@ -138,22 +139,22 @@ class AuthPrimaryButton extends StatelessWidget {
           foregroundColor: Colors.white,
           elevation: 0,
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(26),
+            borderRadius: BorderRadius.circular(26.r),
           ),
         ),
         child: isLoading
-            ? const SizedBox(
-                height: 22,
-                width: 22,
+            ? SizedBox(
+                height: 22.r,
+                width: 22.r,
                 child: CircularProgressIndicator(
-                  strokeWidth: 2.5,
+                  strokeWidth: 2.5.r,
                   color: Colors.white,
                 ),
               )
             : Text(
                 label,
-                style: const TextStyle(
-                  fontSize: AppFontSizes.body,
+                style: TextStyle(
+                  fontSize: AppFontSizes.body.sp,
                   fontWeight: FontWeight.w600,
                 ),
               ),
@@ -172,28 +173,28 @@ class AuthSocialDivider extends StatelessWidget {
   Widget build(BuildContext context) {
     return Row(
       children: [
-        const Expanded(
+        Expanded(
           child: Divider(
             color: AuthViewPalette.borderGrey,
             thickness: 1,
-            indent: 24,
+            indent: 24.w,
           ),
         ),
         Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 14),
+          padding: EdgeInsets.symmetric(horizontal: 14.w),
           child: Text(
             label,
             style: TextStyle(
-              fontSize: AppFontSizes.caption,
+              fontSize: AppFontSizes.caption.sp,
               color: AuthViewPalette.textGrey.withValues(alpha: 0.9),
             ),
           ),
         ),
-        const Expanded(
+        Expanded(
           child: Divider(
             color: AuthViewPalette.borderGrey,
             thickness: 1,
-            endIndent: 24,
+            endIndent: 24.w,
           ),
         ),
       ],
@@ -225,39 +226,39 @@ class AuthSocialButtonsRow extends StatelessWidget {
           semanticLabel: 'Continue with Apple',
           isLoading: activeProvider == 'apple',
           onTap: isDisabled ? null : () => onSocialTap('apple'),
-          child: const Icon(
+          child: Icon(
             Icons.apple,
-            size: 28,
+            size: 28.r,
             color: Colors.black,
           ),
         ),
-        const SizedBox(width: 18),
+        SizedBox(width: 18.w),
         _SocialCircleButton(
           semanticLabel: 'Continue with Google',
           isLoading: activeProvider == 'google',
           onTap: isDisabled ? null : () => onSocialTap('google'),
           child: useMulticolorGoogle
-              ? const _GoogleLogoMark(size: 23)
-              : const Text(
+              ? _GoogleLogoMark(size: 23.r)
+              : Text(
                   'G',
                   style: TextStyle(
-                    fontSize: AppFontSizes.heading,
+                    fontSize: AppFontSizes.heading.sp,
                     fontWeight: FontWeight.bold,
-                    color: Color(0xFFDB4437),
+                    color: const Color(0xFFDB4437),
                   ),
                 ),
         ),
-        const SizedBox(width: 18),
+        SizedBox(width: 18.w),
         _SocialCircleButton(
           semanticLabel: 'Continue with Facebook',
           isLoading: activeProvider == 'facebook',
           onTap: isDisabled ? null : () => onSocialTap('facebook'),
-          child: const Text(
+          child: Text(
             'f',
             style: TextStyle(
-              fontSize: AppFontSizes.heading,
+              fontSize: AppFontSizes.heading.sp,
               fontWeight: FontWeight.bold,
-              color: Color(0xFF1877F2),
+              color: const Color(0xFF1877F2),
             ),
           ),
         ),
@@ -288,8 +289,8 @@ class AuthFooterLink extends StatelessWidget {
         children: [
           Text(
             promptText,
-            style: const TextStyle(
-              fontSize: AppFontSizes.body,
+            style: TextStyle(
+              fontSize: AppFontSizes.body.sp,
               color: AuthViewPalette.textDark,
             ),
           ),
@@ -297,8 +298,8 @@ class AuthFooterLink extends StatelessWidget {
             onTap: onTap,
             child: Text(
               linkText,
-              style: const TextStyle(
-                fontSize: AppFontSizes.body,
+              style: TextStyle(
+                fontSize: AppFontSizes.body.sp,
                 color: AuthViewPalette.primaryCoral,
                 fontWeight: FontWeight.w500,
                 decoration: TextDecoration.underline,
@@ -338,19 +339,19 @@ class _SocialCircleButton extends StatelessWidget {
           onTap: onTap,
           customBorder: const CircleBorder(),
           child: Container(
-            width: 56,
-            height: 56,
+            width: 56.r,
+            height: 56.r,
             decoration: BoxDecoration(
               shape: BoxShape.circle,
-              border: Border.all(color: AuthViewPalette.borderGrey, width: 1),
+              border: Border.all(color: AuthViewPalette.borderGrey, width: 1.r),
             ),
             alignment: Alignment.center,
             child: isLoading
-                ? const SizedBox(
-                    width: 20,
-                    height: 20,
+                ? SizedBox(
+                    width: 20.r,
+                    height: 20.r,
                     child: CircularProgressIndicator(
-                      strokeWidth: 2.2,
+                      strokeWidth: 2.2.r,
                       color: AuthViewPalette.primaryCoral,
                     ),
                   )

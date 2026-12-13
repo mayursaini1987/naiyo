@@ -1,4 +1,5 @@
 import 'package:get/get.dart';
+import 'package:naiyo/core/network/api_client.dart';
 import 'package:naiyo/features/customer/home/data/repository/customer_home_repository.dart';
 import 'package:naiyo/features/customer/home/data/repository/customer_home_repository_impl.dart';
 import 'package:naiyo/features/customer/home/presentation/controllers/customer_home_controller.dart';
@@ -8,7 +9,13 @@ class CustomerHomeBinding extends Bindings {
   @override
   void dependencies() {
     if (!Get.isRegistered<CustomerHomeRepository>()) {
-      Get.lazyPut<CustomerHomeRepository>(CustomerHomeRepositoryImpl.new);
+      Get.lazyPut<CustomerHomeRepository>(
+        () => CustomerHomeRepositoryImpl(
+          apiClient: Get.isRegistered<ApiClient>()
+              ? Get.find<ApiClient>()
+              : null,
+        ),
+      );
     }
     if (!Get.isRegistered<CustomerHomeController>()) {
       Get.lazyPut<CustomerHomeController>(

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:naiyo/core/constants/app_color_constants.dart';
 import 'package:naiyo/features/salon_owner/bookings/data/models/owner_booking.dart';
 import 'package:naiyo/core/constants/app_font_sizes.dart';
@@ -21,10 +22,10 @@ class UpcomingBookingCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.all(18),
+      padding: EdgeInsets.all(18.r),
       decoration: BoxDecoration(
         color: AppColorConstants.cardSurface,
-        borderRadius: BorderRadius.circular(24),
+        borderRadius: BorderRadius.circular(24.r),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -38,45 +39,45 @@ class UpcomingBookingCard extends StatelessWidget {
                   children: [
                     Text(
                       booking.timeLabel,
-                      style: const TextStyle(
-                        fontSize: AppFontSizes.caption,
+                      style: TextStyle(
+                        fontSize: AppFontSizes.caption.sp,
                         color: AppColorConstants.textSecondary,
                       ),
                     ),
-                    const SizedBox(height: 4),
+                    SizedBox(height: 4.h),
                     Text(
                       booking.customerName,
-                      style: const TextStyle(
-                        fontSize: AppFontSizes.body,
+                      style: TextStyle(
+                        fontSize: AppFontSizes.body.sp,
                         fontWeight: FontWeight.w700,
                         color: AppColorConstants.textPrimary,
                       ),
                     ),
-                    const SizedBox(height: 2),
+                    SizedBox(height: 2.h),
                     Text(
                       '${booking.serviceName} · ${booking.barberName}',
-                      style: const TextStyle(
-                        fontSize: AppFontSizes.body,
+                      style: TextStyle(
+                        fontSize: AppFontSizes.body.sp,
                         color: AppColorConstants.textSecondary,
                       ),
                     ),
                   ],
                 ),
               ),
-              const SizedBox(width: 12),
+              SizedBox(width: 12.w),
               Text(
                 '\$${booking.price.toStringAsFixed(0)}',
-                style: const TextStyle(
-                  fontSize: AppFontSizes.body,
+                style: TextStyle(
+                  fontSize: AppFontSizes.body.sp,
                   fontWeight: FontWeight.w700,
                   color: AppColorConstants.textPrimary,
                 ),
               ),
             ],
           ),
-          const SizedBox(height: 14),
+          SizedBox(height: 14.h),
           const Divider(height: 1, color: AppColorConstants.border),
-          const SizedBox(height: 14),
+          SizedBox(height: 14.h),
           Row(
             children: [
               Expanded(
@@ -84,8 +85,8 @@ class UpcomingBookingCard extends StatelessWidget {
                   booking.isPrepaid ? 'Prepaid · Confirmed' : 'Pay at Studio',
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
-                    fontSize: AppFontSizes.caption,
+                  style: TextStyle(
+                    fontSize: AppFontSizes.caption.sp,
                     fontWeight: FontWeight.w600,
                     color: AppColorConstants.verifiedGreen,
                   ),
@@ -96,20 +97,20 @@ class UpcomingBookingCard extends StatelessWidget {
                   onPressed: onCancel,
                   style: TextButton.styleFrom(
                     foregroundColor: AppColorConstants.textSecondary,
-                    minimumSize: const Size(0, 34),
+                    minimumSize: Size(0, 34.h),
                     tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 8,
-                      vertical: 4,
+                    padding: EdgeInsets.symmetric(
+                      horizontal: 8.w,
+                      vertical: 4.h,
                     ),
                   ),
                   child: const Text('Cancel'),
                 ),
-                const SizedBox(width: 4),
+                SizedBox(width: 4.w),
               ],
               ElevatedButton.icon(
                 onPressed: onScanChairQr,
-                icon: const Icon(Icons.qr_code_scanner_rounded, size: 16),
+                icon: Icon(Icons.qr_code_scanner_rounded, size: 16.r),
                 label: const Text('Scan Chair QR'),
                 style: ElevatedButton.styleFrom(
                   backgroundColor: isPrimaryCta
@@ -118,17 +119,17 @@ class UpcomingBookingCard extends StatelessWidget {
                   foregroundColor: isPrimaryCta
                       ? AppColorConstants.white
                       : AppColorConstants.primary,
-                  minimumSize: const Size(0, 38),
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 14,
-                    vertical: 8,
+                  minimumSize: Size(0, 38.h),
+                  padding: EdgeInsets.symmetric(
+                    horizontal: 14.w,
+                    vertical: 8.h,
                   ),
                   elevation: 0,
                   shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(20),
+                    borderRadius: BorderRadius.circular(20.r),
                   ),
-                  textStyle: const TextStyle(
-                    fontSize: AppFontSizes.caption,
+                  textStyle: TextStyle(
+                    fontSize: AppFontSizes.caption.sp,
                     fontWeight: FontWeight.w600,
                   ),
                 ),

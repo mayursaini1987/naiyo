@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
 import 'package:naiyo/core/constants/app_font_sizes.dart';
 import 'package:naiyo/features/shared/auth/presentation/views/widgets/auth_widgets.dart';
@@ -41,7 +42,7 @@ class OnboardingView extends GetView<OnboardingController> {
 
   Widget _buildTopBar() {
     return Padding(
-      padding: const EdgeInsets.fromLTRB(24, 12, 16, 4),
+      padding: EdgeInsets.fromLTRB(24.w, 12.h, 16.w, 4.h),
       child: Align(
         alignment: Alignment.centerRight,
         child: Obx(
@@ -54,15 +55,15 @@ class OnboardingView extends GetView<OnboardingController> {
                 onPressed: controller.skipOnboarding,
                 style: TextButton.styleFrom(
                   foregroundColor: AuthViewPalette.primaryCoral,
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 12,
-                    vertical: 8,
+                  padding: EdgeInsets.symmetric(
+                    horizontal: 12.w,
+                    vertical: 8.h,
                   ),
                 ),
-                child: const Text(
+                child: Text(
                   'Skip',
                   style: TextStyle(
-                    fontSize: AppFontSizes.body,
+                    fontSize: AppFontSizes.body.sp,
                     fontWeight: FontWeight.w500,
                     color: AuthViewPalette.primaryCoral,
                   ),
@@ -77,14 +78,14 @@ class OnboardingView extends GetView<OnboardingController> {
 
   Widget _buildBottomControls() {
     return Padding(
-      padding: const EdgeInsets.fromLTRB(24, 12, 24, 28),
+      padding: EdgeInsets.fromLTRB(24.w, 12.h, 24.w, 28.h),
       child: Obx(
         () => Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
             SizedBox(
-              width: 48,
-              height: 48,
+              width: 48.r,
+              height: 48.r,
               child: controller.isFirstPage
                   ? null
                   : _CircleNavButton(
@@ -102,14 +103,14 @@ class OnboardingView extends GetView<OnboardingController> {
                     onTap: () => controller.goToPage(i),
                     behavior: HitTestBehavior.opaque,
                     child: Padding(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 4,
-                        vertical: 8,
+                      padding: EdgeInsets.symmetric(
+                        horizontal: 4.w,
+                        vertical: 8.h,
                       ),
                       child: AnimatedContainer(
                         duration: const Duration(milliseconds: 220),
-                        width: controller.currentPage.value == i ? 10 : 8,
-                        height: controller.currentPage.value == i ? 10 : 8,
+                        width: controller.currentPage.value == i ? 10.r : 8.r,
+                        height: controller.currentPage.value == i ? 10.r : 8.r,
                         decoration: BoxDecoration(
                           shape: BoxShape.circle,
                           color: controller.currentPage.value == i
@@ -143,7 +144,7 @@ class _OnboardingSlideBody extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 28),
+      padding: EdgeInsets.symmetric(horizontal: 28.w),
       child: Column(
         children: [
           const Spacer(flex: 2),
@@ -157,19 +158,19 @@ class _OnboardingSlideBody extends StatelessWidget {
           Text(
             slide.title,
             textAlign: TextAlign.center,
-            style: const TextStyle(
-              fontSize: AppFontSizes.heading,
+            style: TextStyle(
+              fontSize: AppFontSizes.heading.sp,
               fontWeight: FontWeight.w700,
               color: AuthViewPalette.textDark,
               height: 1.25,
             ),
           ),
-          const SizedBox(height: 14),
+          SizedBox(height: 14.h),
           Text(
             slide.subtitle,
             textAlign: TextAlign.center,
-            style: const TextStyle(
-              fontSize: AppFontSizes.body,
+            style: TextStyle(
+              fontSize: AppFontSizes.body.sp,
               color: AuthViewPalette.textGrey,
               height: 1.45,
             ),
@@ -215,21 +216,21 @@ class _CircleNavButton extends StatelessWidget {
         color: filled ? AuthViewPalette.primaryCoral : Colors.white,
         shape: filled
             ? const CircleBorder()
-            : const CircleBorder(
+            : CircleBorder(
                 side: BorderSide(
                   color: AuthViewPalette.primaryCoral,
-                  width: 1.4,
+                  width: 1.4.r,
                 ),
               ),
         child: InkWell(
           onTap: onTap,
           customBorder: const CircleBorder(),
           child: SizedBox(
-            width: 48,
-            height: 48,
+            width: 48.r,
+            height: 48.r,
             child: Icon(
               icon,
-              size: 22,
+              size: 22.r,
               color: filled ? Colors.white : AuthViewPalette.primaryCoral,
             ),
           ),

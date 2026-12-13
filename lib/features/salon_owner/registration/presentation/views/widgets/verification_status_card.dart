@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:naiyo/core/constants/app_color_constants.dart';
 import 'package:naiyo/features/salon_owner/registration/data/models/studio_verification_status.dart';
 import 'package:naiyo/core/constants/app_font_sizes.dart';
@@ -15,10 +16,10 @@ class VerificationStatusCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.all(18),
+      padding: EdgeInsets.all(18.r),
       decoration: BoxDecoration(
         color: AppColorConstants.cardSurface,
-        borderRadius: BorderRadius.circular(24),
+        borderRadius: BorderRadius.circular(24.r),
       ),
       child: Row(
         children: [
@@ -28,43 +29,43 @@ class VerificationStatusCard extends StatelessWidget {
               children: [
                 Text(
                   'In Review · Step ${status.currentStep} of ${status.totalSteps}',
-                  style: const TextStyle(
-                    fontSize: AppFontSizes.caption,
+                  style: TextStyle(
+                    fontSize: AppFontSizes.caption.sp,
                     fontWeight: FontWeight.w600,
                     color: AppColorConstants.verifiedGreen,
                   ),
                 ),
-                const SizedBox(height: 6),
+                SizedBox(height: 6.h),
                 Text(
                   status.studioName,
-                  style: const TextStyle(
-                    fontSize: AppFontSizes.heading,
+                  style: TextStyle(
+                    fontSize: AppFontSizes.heading.sp,
                     fontWeight: FontWeight.w700,
                     color: AppColorConstants.textPrimary,
                   ),
                 ),
-                const SizedBox(height: 4),
+                SizedBox(height: 4.h),
                 Text(
                   'Estimated completion: ${status.estimatedRemaining}',
-                  style: const TextStyle(
-                    fontSize: AppFontSizes.caption,
+                  style: TextStyle(
+                    fontSize: AppFontSizes.caption.sp,
                     color: AppColorConstants.textSecondary,
                   ),
                 ),
               ],
             ),
           ),
-          const SizedBox(width: 12),
+          SizedBox(width: 12.w),
           Container(
-            width: 46,
-            height: 46,
+            width: 46.r,
+            height: 46.r,
             decoration: const BoxDecoration(
               color: AppColorConstants.verifiedBg,
               shape: BoxShape.circle,
             ),
-            child: const Icon(
+            child: Icon(
               Icons.hourglass_bottom_rounded,
-              size: 22,
+              size: 22.r,
               color: AppColorConstants.verifiedGreen,
             ),
           ),

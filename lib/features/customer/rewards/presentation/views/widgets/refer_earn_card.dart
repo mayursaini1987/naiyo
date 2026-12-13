@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:naiyo/core/constants/app_color_constants.dart';
 import 'package:naiyo/core/constants/app_font_sizes.dart';
 
@@ -20,37 +21,37 @@ class ReferEarnCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.all(20),
+      padding: EdgeInsets.all(20.r),
       decoration: BoxDecoration(
         color: AppColorConstants.cardSurface,
-        borderRadius: BorderRadius.circular(24),
+        borderRadius: BorderRadius.circular(24.r),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
             title,
-            style: const TextStyle(
-              fontSize: AppFontSizes.heading,
+            style: TextStyle(
+              fontSize: AppFontSizes.heading.sp,
               fontWeight: FontWeight.w700,
               color: AppColorConstants.textPrimary,
             ),
           ),
-          const SizedBox(height: 6),
+          SizedBox(height: 6.h),
           Text(
             description,
-            style: const TextStyle(
-              fontSize: AppFontSizes.caption,
+            style: TextStyle(
+              fontSize: AppFontSizes.caption.sp,
               height: 1.4,
               color: AppColorConstants.textSecondary,
             ),
           ),
-          const SizedBox(height: 16),
+          SizedBox(height: 16.h),
           Container(
-            padding: const EdgeInsets.fromLTRB(16, 6, 6, 6),
+            padding: EdgeInsets.fromLTRB(16.w, 6.h, 6.w, 6.h),
             decoration: BoxDecoration(
               color: AppColorConstants.surface,
-              borderRadius: BorderRadius.circular(26),
+              borderRadius: BorderRadius.circular(26.r),
               border: Border.all(color: AppColorConstants.border),
             ),
             child: Row(
@@ -59,31 +60,31 @@ class ReferEarnCard extends StatelessWidget {
                   child: Text(
                     referralCode,
                     overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
-                      fontSize: AppFontSizes.body,
+                    style: TextStyle(
+                      fontSize: AppFontSizes.body.sp,
                       fontWeight: FontWeight.w700,
                       letterSpacing: 0.6,
                       color: AppColorConstants.textPrimary,
                     ),
                   ),
                 ),
-                const SizedBox(width: 8),
+                SizedBox(width: 8.w),
                 ElevatedButton(
                   onPressed: onShareTap,
                   style: ElevatedButton.styleFrom(
                     backgroundColor: AppColorConstants.primary,
                     foregroundColor: AppColorConstants.white,
-                    minimumSize: const Size(0, 38),
-                    padding: const EdgeInsets.symmetric(horizontal: 18),
+                    minimumSize: Size(0, 38.h),
+                    padding: EdgeInsets.symmetric(horizontal: 18.w),
                     elevation: 0,
                     shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(22),
+                      borderRadius: BorderRadius.circular(22.r),
                     ),
                   ),
-                  child: const Text(
+                  child: Text(
                     'Share Link',
                     style: TextStyle(
-                      fontSize: AppFontSizes.caption,
+                      fontSize: AppFontSizes.caption.sp,
                       fontWeight: FontWeight.w600,
                     ),
                   ),

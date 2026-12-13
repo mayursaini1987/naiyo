@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:naiyo/core/errors/failures.dart';
+import 'package:naiyo/core/network/api_client.dart';
+import 'package:naiyo/core/network/api_endpoints.dart';
 import 'package:naiyo/core/utils/result.dart';
 import 'package:naiyo/features/customer/home/data/models/home_feed.dart';
 import 'package:naiyo/features/customer/home/data/models/home_feed_model.dart';
@@ -11,6 +13,10 @@ import 'package:naiyo/features/customer/home/data/models/studio_category.dart';
 import 'package:naiyo/features/customer/home/data/repository/customer_home_repository.dart';
 
 final class CustomerHomeRepositoryImpl implements CustomerHomeRepository {
+  CustomerHomeRepositoryImpl({ApiClient? apiClient}) : _api = apiClient;
+
+  final ApiClient? _api;
+
   static const String _imgHotTowel = 'assets/images/home/offer_hot_towel.jpg';
   static const String _imgHaircutFade =
       'assets/images/home/service_haircut_fade.jpg';
@@ -143,6 +149,12 @@ final class CustomerHomeRepositoryImpl implements CustomerHomeRepository {
 
   static const List<LocationSuggestion> _locationCorpus = [
     LocationSuggestion(
+      id: 'loc_jaipur',
+      title: 'Jaipur, Rajasthan',
+      address: 'C-Scheme & Malviya Nagar, Jaipur',
+      displayLabel: 'Jaipur',
+    ),
+    LocationSuggestion(
       id: 'loc_golden_avenue',
       title: 'Golden Avenue',
       address: '8502 Preston Rd. Inglewood, Maine 98380',
@@ -166,16 +178,26 @@ final class CustomerHomeRepositoryImpl implements CustomerHomeRepository {
       address: '78 Franklin St, New York, NY 10013',
       displayLabel: 'Tribeca, New York',
     ),
-    LocationSuggestion(
-      id: 'loc_chelsea',
-      title: 'Chelsea, Manhattan',
-      address: '260 W 23rd St, New York, NY 10011',
-      displayLabel: 'Chelsea, Manhattan',
-    ),
   ];
 
   @override
   Future<Result<HomeFeed>> getHomeFeed({String? location}) async {
+    final api = _api;
+    if (api != null) {
+      final trimmedLocation = location?.trim();
+      final response = await api.get(
+        ApiEndpoints.home,
+        queryParameters: (trimmedLocation != null && trimmedLocation.isNotEmpty)
+            ? {'location': trimmedLocation}
+            : null,
+      );
+      return response.fold(
+        onFailure: ResultError.new,
+        onSuccess: (envelope) =>
+            Success(HomeFeedModel.fromJson(extractApiMap(envelope))),
+      );
+    }
+
     try {
       return Success(
         HomeFeedModel(
@@ -209,12 +231,32 @@ final class CustomerHomeRepositoryImpl implements CustomerHomeRepository {
 
   @override
   Future<Result<List<String>>> getSearchSuggestions(String query) async {
+    final normalized = query.trim();
+    if (normalized.isEmpty) return const Success([]);
+
+    final api = _api;
+    if (api != null) {
+      final response = await api.get(
+        ApiEndpoints.homeSuggestions,
+        queryParameters: {'query': normalized},
+      );
+      return response.fold(
+        onFailure: ResultError.new,
+        onSuccess: (envelope) {
+          final data = envelope['data'];
+          if (data is List) {
+            return Success(data.map((e) => e.toString()).toList());
+          }
+          return const Success(<String>[]);
+        },
+      );
+    }
+
     try {
-      final normalized = query.trim().toLowerCase();
-      if (normalized.isEmpty) return const Success([]);
+      final lower = normalized.toLowerCase();
       return Success(
         _suggestionCorpus
-            .where((item) => item.toLowerCase().contains(normalized))
+            .where((item) => item.toLowerCase().contains(lower))
             .take(5)
             .toList(),
       );
@@ -247,7 +289,7 @@ final class CustomerHomeRepositoryImpl implements CustomerHomeRepository {
   @override
   Future<Result<LocationSuggestion>> getCurrentLocation() async {
     try {
-      return Success(_locationCorpus[1]);
+      return Success(_locationCorpus[0]);
     } catch (e) {
       return ResultError(ServerFailure('Failed to detect location: $e'));
     }

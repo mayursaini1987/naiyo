@@ -25,6 +25,28 @@ class AppNotification {
   final bool isRead;
   final String? targetRoute;
 
+  factory AppNotification.fromJson(Map<String, dynamic> json) {
+    final rawType = (json['type'] as String? ?? 'system').toLowerCase();
+    final parsedType = switch (rawType) {
+      'booking' => AppNotificationType.booking,
+      'chairsync' || 'chair_sync' => AppNotificationType.chairSync,
+      'promo' => AppNotificationType.promo,
+      'payout' => AppNotificationType.payout,
+      _ => AppNotificationType.system,
+    };
+
+    return AppNotification(
+      id: json['id'] as String? ?? '',
+      title: json['title'] as String? ?? '',
+      message: json['message'] as String? ?? '',
+      timeAgo: (json['timeAgo'] ?? json['time_ago']) as String? ?? '',
+      type: parsedType,
+      role: UserRole.fromString(json['role'] as String?),
+      isRead: (json['isRead'] ?? json['is_read']) == true,
+      targetRoute: (json['targetRoute'] ?? json['target_route']) as String?,
+    );
+  }
+
   AppNotification copyWith({bool? isRead}) {
     return AppNotification(
       id: id,

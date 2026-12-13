@@ -400,7 +400,7 @@ class AuthController extends GetxController {
 
     isLoading.value = false;
     result.fold(
-      onFailure: (_) => otpSent.value = true,
+      onFailure: (failure) => errorMessage.value = failure.message,
       onSuccess: (_) => otpSent.value = true,
     );
   }
@@ -423,7 +423,7 @@ class AuthController extends GetxController {
 
     isLoading.value = false;
     result.fold(
-      onFailure: (_) => Get.toNamed(AppRoutes.permissions),
+      onFailure: (failure) => errorMessage.value = failure.message,
       onSuccess: (_) => Get.toNamed(AppRoutes.permissions),
     );
   }

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
 import 'package:naiyo/core/constants/app_color_constants.dart';
 import 'package:naiyo/core/constants/app_font_sizes.dart';
@@ -33,46 +34,47 @@ class OwnerServicesView extends GetView<OwnerStaffServicesController> {
           }
 
           return ListView(
-            padding: const EdgeInsets.fromLTRB(18, 12, 18, 88),
+            padding: EdgeInsets.fromLTRB(18.w, 12.h, 18.w, 88.h),
             children: [
               Container(
-                padding: const EdgeInsets.all(16),
+                padding: EdgeInsets.all(16.r),
                 decoration: BoxDecoration(
                   color: AppColorConstants.cardSurface,
-                  borderRadius: BorderRadius.circular(22),
+                  borderRadius: BorderRadius.circular(22.r),
                 ),
                 child: Row(
                   children: [
                     Container(
-                      width: 44,
-                      height: 44,
+                      width: 44.r,
+                      height: 44.r,
                       decoration: const BoxDecoration(
                         color: AppColorConstants.secondaryContainer,
                         shape: BoxShape.circle,
                       ),
-                      child: const Icon(
+                      child: Icon(
                         Icons.content_cut_rounded,
+                        size: 22.r,
                         color: AppColorConstants.primary,
                       ),
                     ),
-                    const SizedBox(width: 12),
+                    SizedBox(width: 12.w),
                     Expanded(
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
                             '${controller.activeServicesCount} Active Services',
-                            style: const TextStyle(
-                              fontSize: AppFontSizes.body,
+                            style: TextStyle(
+                              fontSize: AppFontSizes.body.sp,
                               fontWeight: FontWeight.w700,
                               color: AppColorConstants.textPrimary,
                             ),
                           ),
-                          const SizedBox(height: 2),
-                          const Text(
+                          SizedBox(height: 2.h),
+                          Text(
                             'Customers see live prices and chair durations',
                             style: TextStyle(
-                              fontSize: AppFontSizes.caption,
+                              fontSize: AppFontSizes.caption.sp,
                               color: AppColorConstants.textSecondary,
                             ),
                           ),
@@ -82,10 +84,10 @@ class OwnerServicesView extends GetView<OwnerStaffServicesController> {
                   ],
                 ),
               ),
-              const SizedBox(height: 16),
+              SizedBox(height: 16.h),
               ...controller.services.map(
                 (item) => Padding(
-                  padding: const EdgeInsets.only(bottom: 12),
+                  padding: EdgeInsets.only(bottom: 12.h),
                   child: _ServiceCatalogCard(
                     service: item,
                     onToggleActive: () =>
@@ -119,16 +121,16 @@ class OwnerServicesView extends GetView<OwnerStaffServicesController> {
       context: context,
       isScrollControlled: true,
       backgroundColor: AppColorConstants.cardSurface,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(24.r)),
       ),
       builder: (sheetCtx) => SafeArea(
         child: Padding(
           padding: EdgeInsets.fromLTRB(
-            22,
-            20,
-            22,
-            24 + MediaQuery.of(sheetCtx).viewInsets.bottom,
+            22.w,
+            20.h,
+            22.w,
+            24.h + MediaQuery.of(sheetCtx).viewInsets.bottom,
           ),
           child: SingleChildScrollView(
             child: Column(
@@ -137,23 +139,23 @@ class OwnerServicesView extends GetView<OwnerStaffServicesController> {
               children: [
                 Text(
                   existing == null ? 'Add Studio Service' : 'Edit Service',
-                  style: const TextStyle(
-                    fontSize: AppFontSizes.heading,
+                  style: TextStyle(
+                    fontSize: AppFontSizes.heading.sp,
                     fontWeight: FontWeight.w700,
                     color: AppColorConstants.textPrimary,
                   ),
                 ),
-                const SizedBox(height: 14),
+                SizedBox(height: 14.h),
                 TextField(
                   controller: nameCtrl,
                   decoration: const InputDecoration(labelText: 'Service Name'),
                 ),
-                const SizedBox(height: 12),
+                SizedBox(height: 12.h),
                 TextField(
                   controller: categoryCtrl,
                   decoration: const InputDecoration(labelText: 'Category'),
                 ),
-                const SizedBox(height: 12),
+                SizedBox(height: 12.h),
                 Row(
                   children: [
                     Expanded(
@@ -165,7 +167,7 @@ class OwnerServicesView extends GetView<OwnerStaffServicesController> {
                         ),
                       ),
                     ),
-                    const SizedBox(width: 12),
+                    SizedBox(width: 12.w),
                     Expanded(
                       child: TextField(
                         controller: priceCtrl,
@@ -177,13 +179,13 @@ class OwnerServicesView extends GetView<OwnerStaffServicesController> {
                     ),
                   ],
                 ),
-                const SizedBox(height: 12),
+                SizedBox(height: 12.h),
                 TextField(
                   controller: descCtrl,
                   maxLines: 2,
                   decoration: const InputDecoration(labelText: 'Description'),
                 ),
-                const SizedBox(height: 18),
+                SizedBox(height: 18.h),
                 ElevatedButton(
                   onPressed: () async {
                     final ok = await controller.upsertService(
@@ -202,9 +204,9 @@ class OwnerServicesView extends GetView<OwnerStaffServicesController> {
                   style: ElevatedButton.styleFrom(
                     backgroundColor: AppColorConstants.primary,
                     foregroundColor: AppColorConstants.white,
-                    minimumSize: const Size.fromHeight(48),
+                    minimumSize: Size.fromHeight(48.h),
                     shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(24),
+                      borderRadius: BorderRadius.circular(24.r),
                     ),
                   ),
                   child: const Text('Save Service'),
@@ -240,10 +242,10 @@ class _ServiceCatalogCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.all(16),
+      padding: EdgeInsets.all(16.r),
       decoration: BoxDecoration(
         color: AppColorConstants.cardSurface,
-        borderRadius: BorderRadius.circular(22),
+        borderRadius: BorderRadius.circular(22.r),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -256,17 +258,17 @@ class _ServiceCatalogCard extends StatelessWidget {
                   children: [
                     Text(
                       service.name,
-                      style: const TextStyle(
-                        fontSize: AppFontSizes.body,
+                      style: TextStyle(
+                        fontSize: AppFontSizes.body.sp,
                         fontWeight: FontWeight.w700,
                         color: AppColorConstants.textPrimary,
                       ),
                     ),
-                    const SizedBox(height: 2),
+                    SizedBox(height: 2.h),
                     Text(
                       '${service.category} · ${service.durationMinutes} min · \$${service.price.toStringAsFixed(0)}',
-                      style: const TextStyle(
-                        fontSize: AppFontSizes.caption,
+                      style: TextStyle(
+                        fontSize: AppFontSizes.caption.sp,
                         fontWeight: FontWeight.w600,
                         color: AppColorConstants.primary,
                       ),
@@ -282,27 +284,27 @@ class _ServiceCatalogCard extends StatelessWidget {
             ],
           ),
           if (service.description.isNotEmpty) ...[
-            const SizedBox(height: 6),
+            SizedBox(height: 6.h),
             Text(
               service.description,
-              style: const TextStyle(
-                fontSize: AppFontSizes.body,
+              style: TextStyle(
+                fontSize: AppFontSizes.body.sp,
                 color: AppColorConstants.textSecondary,
               ),
             ),
           ],
-          const SizedBox(height: 8),
+          SizedBox(height: 8.h),
           Row(
             mainAxisAlignment: MainAxisAlignment.end,
             children: [
               TextButton.icon(
                 onPressed: onEdit,
-                icon: const Icon(Icons.edit_outlined, size: 16),
+                icon: Icon(Icons.edit_outlined, size: 16.r),
                 label: const Text('Edit'),
               ),
               TextButton.icon(
                 onPressed: onDelete,
-                icon: const Icon(Icons.delete_outline_rounded, size: 16),
+                icon: Icon(Icons.delete_outline_rounded, size: 16.r),
                 label: const Text('Delete'),
                 style: TextButton.styleFrom(
                   foregroundColor: AppColorConstants.textSecondary,

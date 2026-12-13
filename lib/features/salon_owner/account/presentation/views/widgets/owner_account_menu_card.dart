@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:naiyo/core/constants/app_color_constants.dart';
 import 'package:naiyo/core/constants/app_font_sizes.dart';
 
@@ -22,7 +23,7 @@ class OwnerAccountMenuCard extends StatelessWidget {
     return Container(
       decoration: BoxDecoration(
         color: AppColorConstants.cardSurface,
-        borderRadius: BorderRadius.circular(24),
+        borderRadius: BorderRadius.circular(24.r),
       ),
       clipBehavior: Clip.antiAlias,
       child: Column(
@@ -78,38 +79,38 @@ class _MenuRow extends StatelessWidget {
     return InkWell(
       onTap: onTap,
       child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 16),
+        padding: EdgeInsets.symmetric(horizontal: 18.w, vertical: 16.h),
         child: Row(
           children: [
-            Icon(icon, size: 20, color: AppColorConstants.primary),
-            const SizedBox(width: 14),
+            Icon(icon, size: 20.r, color: AppColorConstants.primary),
+            SizedBox(width: 14.w),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
                     title,
-                    style: const TextStyle(
-                      fontSize: AppFontSizes.body,
+                    style: TextStyle(
+                      fontSize: AppFontSizes.body.sp,
                       fontWeight: FontWeight.w700,
                       color: AppColorConstants.textPrimary,
                     ),
                   ),
-                  const SizedBox(height: 2),
+                  SizedBox(height: 2.h),
                   Text(
                     subtitle,
-                    style: const TextStyle(
-                      fontSize: AppFontSizes.caption,
+                    style: TextStyle(
+                      fontSize: AppFontSizes.caption.sp,
                       color: AppColorConstants.textSecondary,
                     ),
                   ),
                 ],
               ),
             ),
-            const SizedBox(width: 8),
-            const Icon(
+            SizedBox(width: 8.w),
+            Icon(
               Icons.chevron_right_rounded,
-              size: 20,
+              size: 20.r,
               color: AppColorConstants.textSecondary,
             ),
           ],

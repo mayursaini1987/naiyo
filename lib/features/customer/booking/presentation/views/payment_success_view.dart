@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
 import 'package:naiyo/app/routes/app_routes.dart';
 import 'package:naiyo/core/constants/app_color_constants.dart';
@@ -54,7 +55,7 @@ class _PaymentSuccessViewState extends State<PaymentSuccessView>
         child: Column(
           children: [
             Padding(
-              padding: const EdgeInsets.fromLTRB(20, 12, 20, 0),
+              padding: EdgeInsets.fromLTRB(20.w, 12.h, 20.w, 0),
               child: Align(
                 alignment: Alignment.centerLeft,
                 child: _CircleBackButton(onTap: Get.back<void>),
@@ -63,38 +64,38 @@ class _PaymentSuccessViewState extends State<PaymentSuccessView>
             Expanded(
               child: Center(
                 child: SingleChildScrollView(
-                  padding: const EdgeInsets.symmetric(horizontal: 28),
+                  padding: EdgeInsets.symmetric(horizontal: 28.w),
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       PaymentSuccessBadge(progress: _controller),
-                      const SizedBox(height: 12),
+                      SizedBox(height: 12.h),
                       _StaggeredEntrance(
                         controller: _controller,
                         start: 0.44,
                         end: 0.78,
-                        beginOffsetY: 14,
-                        child: const Text(
+                        beginOffsetY: 14.h,
+                        child: Text(
                           'Payment Successful!',
                           textAlign: TextAlign.center,
                           style: TextStyle(
-                            fontSize: AppFontSizes.heading,
+                            fontSize: AppFontSizes.heading.sp,
                             fontWeight: FontWeight.w700,
                             color: AppColorConstants.textPrimary,
                           ),
                         ),
                       ),
-                      const SizedBox(height: 10),
+                      SizedBox(height: 10.h),
                       _StaggeredEntrance(
                         controller: _controller,
                         start: 0.54,
                         end: 0.88,
-                        beginOffsetY: 14,
-                        child: const Text(
+                        beginOffsetY: 14.h,
+                        child: Text(
                           'Your Booking has been successfully done',
                           textAlign: TextAlign.center,
                           style: TextStyle(
-                            fontSize: AppFontSizes.body,
+                            fontSize: AppFontSizes.body.sp,
                             color: AppColorConstants.textSecondary,
                             height: 1.4,
                           ),
@@ -109,9 +110,9 @@ class _PaymentSuccessViewState extends State<PaymentSuccessView>
               controller: _controller,
               start: 0.64,
               end: 1.0,
-              beginOffsetY: 18,
+              beginOffsetY: 18.h,
               child: Padding(
-                padding: const EdgeInsets.fromLTRB(24, 12, 24, 24),
+                padding: EdgeInsets.fromLTRB(24.w, 12.h, 24.w, 24.h),
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -122,34 +123,34 @@ class _PaymentSuccessViewState extends State<PaymentSuccessView>
                       style: ElevatedButton.styleFrom(
                         backgroundColor: AppColorConstants.primary,
                         foregroundColor: AppColorConstants.white,
-                        minimumSize: const Size.fromHeight(54),
+                        minimumSize: Size.fromHeight(54.h),
                         shape: const StadiumBorder(),
                         elevation: 0,
                       ),
-                      child: const Text(
+                      child: Text(
                         'View E-Receipt',
                         style: TextStyle(
-                          fontSize: AppFontSizes.body,
+                          fontSize: AppFontSizes.body.sp,
                           fontWeight: FontWeight.w600,
                         ),
                       ),
                     ),
-                    const SizedBox(height: 12),
+                    SizedBox(height: 12.h),
                     Center(
                       child: TextButton(
                         onPressed: () =>
                             Get.offAllNamed(AppRoutes.customerShell),
                         style: TextButton.styleFrom(
                           foregroundColor: AppColorConstants.primary,
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 20,
-                            vertical: 10,
+                          padding: EdgeInsets.symmetric(
+                            horizontal: 20.w,
+                            vertical: 10.h,
                           ),
                         ),
-                        child: const Text(
+                        child: Text(
                           'Back to home',
                           style: TextStyle(
-                            fontSize: AppFontSizes.body,
+                            fontSize: AppFontSizes.body.sp,
                             fontWeight: FontWeight.w600,
                           ),
                         ),
@@ -184,12 +185,12 @@ class _CircleBackButton extends StatelessWidget {
         child: InkWell(
           onTap: onTap,
           customBorder: const CircleBorder(),
-          child: const SizedBox(
-            width: 42,
-            height: 42,
+          child: SizedBox(
+            width: 42.r,
+            height: 42.r,
             child: Icon(
               Icons.arrow_back_rounded,
-              size: 20,
+              size: 20.r,
               color: AppColorConstants.textPrimary,
             ),
           ),

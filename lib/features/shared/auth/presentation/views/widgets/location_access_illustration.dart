@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:naiyo/core/constants/app_font_sizes.dart';
 import 'package:naiyo/features/shared/auth/presentation/views/widgets/auth_widgets.dart';
 
@@ -11,8 +12,8 @@ class LocationAccessIllustration extends StatelessWidget {
     return FittedBox(
       fit: BoxFit.contain,
       child: SizedBox(
-        width: 300,
-        height: 240,
+        width: 300.r,
+        height: 240.r,
         child: CustomPaint(
           painter: _LocationAccessIllustrationPainter(),
         ),
@@ -37,10 +38,13 @@ class _LocationAccessIllustrationPainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
+    canvas.save();
+    canvas.scale(size.width / 300.0, size.height / 240.0);
     _drawCitySkyline(canvas);
     _drawSidePins(canvas);
     _drawFoldedMap(canvas);
     _drawMainPin(canvas);
+    canvas.restore();
   }
 
   void _drawCitySkyline(Canvas canvas) {

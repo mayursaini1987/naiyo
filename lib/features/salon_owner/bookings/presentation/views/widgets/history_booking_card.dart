@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:naiyo/core/constants/app_color_constants.dart';
 import 'package:naiyo/features/salon_owner/bookings/data/models/owner_booking.dart';
 import 'package:naiyo/core/constants/app_font_sizes.dart';
@@ -17,10 +18,10 @@ class HistoryBookingCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.all(18),
+      padding: EdgeInsets.all(18.r),
       decoration: BoxDecoration(
         color: AppColorConstants.cardSurface,
-        borderRadius: BorderRadius.circular(24),
+        borderRadius: BorderRadius.circular(24.r),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -34,52 +35,52 @@ class HistoryBookingCard extends StatelessWidget {
                   children: [
                     Text(
                       booking.timeLabel,
-                      style: const TextStyle(
-                        fontSize: AppFontSizes.caption,
+                      style: TextStyle(
+                        fontSize: AppFontSizes.caption.sp,
                         color: AppColorConstants.textSecondary,
                       ),
                     ),
-                    const SizedBox(height: 4),
+                    SizedBox(height: 4.h),
                     Text(
                       booking.customerName,
-                      style: const TextStyle(
-                        fontSize: AppFontSizes.body,
+                      style: TextStyle(
+                        fontSize: AppFontSizes.body.sp,
                         fontWeight: FontWeight.w700,
                         color: AppColorConstants.textPrimary,
                       ),
                     ),
-                    const SizedBox(height: 2),
+                    SizedBox(height: 2.h),
                     Text(
                       '${booking.serviceName} · ${booking.barberName}',
-                      style: const TextStyle(
-                        fontSize: AppFontSizes.body,
+                      style: TextStyle(
+                        fontSize: AppFontSizes.body.sp,
                         color: AppColorConstants.textSecondary,
                       ),
                     ),
                   ],
                 ),
               ),
-              const SizedBox(width: 12),
+              SizedBox(width: 12.w),
               Text(
                 '\$${booking.price.toStringAsFixed(0)}',
-                style: const TextStyle(
-                  fontSize: AppFontSizes.body,
+                style: TextStyle(
+                  fontSize: AppFontSizes.body.sp,
                   fontWeight: FontWeight.w700,
                   color: AppColorConstants.textPrimary,
                 ),
               ),
             ],
           ),
-          const SizedBox(height: 12),
+          SizedBox(height: 12.h),
           const Divider(height: 1, color: AppColorConstants.border),
-          const SizedBox(height: 12),
+          SizedBox(height: 12.h),
           Row(
             children: [
               Expanded(
                 child: Text(
                   booking.cancelReason ?? '${booking.bookingCode} · Completed',
                   style: TextStyle(
-                    fontSize: AppFontSizes.caption,
+                    fontSize: AppFontSizes.caption.sp,
                     fontWeight: FontWeight.w600,
                     color: booking.cancelReason != null
                         ? AppColorConstants.error
@@ -90,7 +91,7 @@ class HistoryBookingCard extends StatelessWidget {
               if (onEdit != null)
                 TextButton.icon(
                   onPressed: onEdit,
-                  icon: const Icon(Icons.edit_outlined, size: 16),
+                  icon: Icon(Icons.edit_outlined, size: 16.r),
                   label: const Text('Edit'),
                   style: TextButton.styleFrom(
                     foregroundColor: AppColorConstants.primary,

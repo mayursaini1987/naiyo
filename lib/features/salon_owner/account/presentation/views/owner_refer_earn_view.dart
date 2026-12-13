@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:naiyo/core/constants/app_color_constants.dart';
 import 'package:naiyo/core/constants/app_font_sizes.dart';
 
@@ -19,46 +20,46 @@ class OwnerReferEarnView extends StatelessWidget {
       ),
       body: SafeArea(
         child: ListView(
-          padding: const EdgeInsets.fromLTRB(18, 12, 18, 28),
+          padding: EdgeInsets.fromLTRB(18.w, 12.h, 18.w, 28.h),
           children: [
             Container(
-              padding: const EdgeInsets.all(20),
+              padding: EdgeInsets.all(20.r),
               decoration: BoxDecoration(
                 color: AppColorConstants.cardSurface,
-                borderRadius: BorderRadius.circular(24),
+                borderRadius: BorderRadius.circular(24.r),
               ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  const Text(
+                  Text(
                     'Earn \$50 per Salon Referral',
                     style: TextStyle(
-                      fontSize: AppFontSizes.heading,
+                      fontSize: AppFontSizes.heading.sp,
                       fontWeight: FontWeight.w700,
                       color: AppColorConstants.textPrimary,
                     ),
                   ),
-                  const SizedBox(height: 6),
-                  const Text(
+                  SizedBox(height: 6.h),
+                  Text(
                     'Invite fellow salon owners to join Naiyo. When their studio completes 24h verification and first 5 bookings, both studios earn \$50 ad & wallet credits.',
                     style: TextStyle(
-                      fontSize: AppFontSizes.body,
+                      fontSize: AppFontSizes.body.sp,
                       color: AppColorConstants.textSecondary,
                       height: 1.45,
                     ),
                   ),
-                  const SizedBox(height: 18),
+                  SizedBox(height: 18.h),
                   Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 16,
-                      vertical: 14,
+                    padding: EdgeInsets.symmetric(
+                      horizontal: 16.w,
+                      vertical: 14.h,
                     ),
                     decoration: BoxDecoration(
                       color: AppColorConstants.surface,
-                      borderRadius: BorderRadius.circular(16),
+                      borderRadius: BorderRadius.circular(16.r),
                       border: Border.all(color: AppColorConstants.border),
                     ),
-                    child: const Row(
+                    child: Row(
                       children: [
                         Expanded(
                           child: Text(
@@ -66,19 +67,19 @@ class OwnerReferEarnView extends StatelessWidget {
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             style: TextStyle(
-                              fontSize: AppFontSizes.body,
+                              fontSize: AppFontSizes.body.sp,
                               color: AppColorConstants.textSecondary,
                             ),
                           ),
                         ),
-                        SizedBox(width: 8),
+                        SizedBox(width: 8.w),
                         Flexible(
                           child: Text(
                             _code,
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             style: TextStyle(
-                              fontSize: AppFontSizes.body,
+                              fontSize: AppFontSizes.body.sp,
                               fontWeight: FontWeight.w800,
                               color: AppColorConstants.primary,
                             ),
@@ -87,7 +88,7 @@ class OwnerReferEarnView extends StatelessWidget {
                       ],
                     ),
                   ),
-                  const SizedBox(height: 16),
+                  SizedBox(height: 16.h),
                   ElevatedButton.icon(
                     onPressed: () async {
                       await Clipboard.setData(
@@ -105,36 +106,36 @@ class OwnerReferEarnView extends StatelessWidget {
                           );
                       }
                     },
-                    icon: const Icon(Icons.share_outlined, size: 18),
+                    icon: Icon(Icons.share_outlined, size: 18.r),
                     label: const Text('Copy Partner Invite Link'),
                     style: ElevatedButton.styleFrom(
                       backgroundColor: AppColorConstants.primary,
                       foregroundColor: AppColorConstants.white,
-                      minimumSize: const Size.fromHeight(48),
+                      minimumSize: Size.fromHeight(48.h),
                       shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(24),
+                        borderRadius: BorderRadius.circular(24.r),
                       ),
                     ),
                   ),
                 ],
               ),
             ),
-            const SizedBox(height: 20),
-            const Text(
+            SizedBox(height: 20.h),
+            Text(
               'Invited Studios',
               style: TextStyle(
-                fontSize: AppFontSizes.heading,
+                fontSize: AppFontSizes.heading.sp,
                 fontWeight: FontWeight.w700,
                 color: AppColorConstants.textPrimary,
               ),
             ),
-            const SizedBox(height: 10),
+            SizedBox(height: 10.h),
             const _InvitedStudioTile(
               name: 'Velvet Blade Co.',
               status: 'Verified · +\$50 Credited',
               isDone: true,
             ),
-            const SizedBox(height: 10),
+            SizedBox(height: 10.h),
             const _InvitedStudioTile(
               name: 'Soho Crown Barber',
               status: 'In 24h Verification',
@@ -161,32 +162,32 @@ class _InvitedStudioTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.all(16),
+      padding: EdgeInsets.all(16.r),
       decoration: BoxDecoration(
         color: AppColorConstants.cardSurface,
-        borderRadius: BorderRadius.circular(20),
+        borderRadius: BorderRadius.circular(20.r),
       ),
       child: Row(
         children: [
           const Icon(Icons.storefront_outlined, color: AppColorConstants.primary),
-          const SizedBox(width: 12),
+          SizedBox(width: 12.w),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
                   name,
-                  style: const TextStyle(
-                    fontSize: AppFontSizes.body,
+                  style: TextStyle(
+                    fontSize: AppFontSizes.body.sp,
                     fontWeight: FontWeight.w700,
                     color: AppColorConstants.textPrimary,
                   ),
                 ),
-                const SizedBox(height: 2),
+                SizedBox(height: 2.h),
                 Text(
                   status,
                   style: TextStyle(
-                    fontSize: AppFontSizes.caption,
+                    fontSize: AppFontSizes.caption.sp,
                     fontWeight: FontWeight.w600,
                     color: isDone
                         ? AppColorConstants.verifiedGreen

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:naiyo/core/constants/app_color_constants.dart';
 import 'package:naiyo/core/constants/app_font_sizes.dart';
 
@@ -20,10 +21,10 @@ class StudioAvailabilityCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.all(18),
+      padding: EdgeInsets.all(18.r),
       decoration: BoxDecoration(
         color: AppColorConstants.cardSurface,
-        borderRadius: BorderRadius.circular(24),
+        borderRadius: BorderRadius.circular(24.r),
       ),
       child: Row(
         children: [
@@ -34,38 +35,38 @@ class StudioAvailabilityCard extends StatelessWidget {
                 Text(
                   isAcceptingBookings ? 'Studio Online' : 'Studio Offline',
                   style: TextStyle(
-                    fontSize: AppFontSizes.caption,
+                    fontSize: AppFontSizes.caption.sp,
                     fontWeight: FontWeight.w600,
                     color: isAcceptingBookings
                         ? AppColorConstants.verifiedGreen
                         : AppColorConstants.textSecondary,
                   ),
                 ),
-                const SizedBox(height: 3),
+                SizedBox(height: 3.h),
                 Text(
                   isAcceptingBookings
                       ? 'Accepting Bookings'
                       : 'Bookings Paused',
-                  style: const TextStyle(
-                    fontSize: AppFontSizes.heading,
+                  style: TextStyle(
+                    fontSize: AppFontSizes.heading.sp,
                     fontWeight: FontWeight.w700,
                     color: AppColorConstants.textPrimary,
                   ),
                 ),
-                const SizedBox(height: 3),
+                SizedBox(height: 3.h),
                 Text(
                   isAcceptingBookings
                       ? '$activeChairsCount chairs active · Next slot $nextSlot'
                       : 'Toggle on to receive new bookings',
-                  style: const TextStyle(
-                    fontSize: AppFontSizes.caption,
+                  style: TextStyle(
+                    fontSize: AppFontSizes.caption.sp,
                     color: AppColorConstants.textSecondary,
                   ),
                 ),
               ],
             ),
           ),
-          const SizedBox(width: 12),
+          SizedBox(width: 12.w),
           Semantics(
             toggled: isAcceptingBookings,
             button: true,
@@ -75,14 +76,14 @@ class StudioAvailabilityCard extends StatelessWidget {
               onTap: onToggle,
               child: AnimatedContainer(
                 duration: const Duration(milliseconds: 200),
-                width: 56,
-                height: 32,
-                padding: const EdgeInsets.all(3),
+                width: 56.w,
+                height: 32.h,
+                padding: EdgeInsets.all(3.r),
                 decoration: BoxDecoration(
                   color: isAcceptingBookings
                       ? AppColorConstants.verifiedGreen
                       : AppColorConstants.border,
-                  borderRadius: BorderRadius.circular(20),
+                  borderRadius: BorderRadius.circular(20.r),
                 ),
                 child: AnimatedAlign(
                   duration: const Duration(milliseconds: 200),
@@ -90,8 +91,8 @@ class StudioAvailabilityCard extends StatelessWidget {
                       ? Alignment.centerRight
                       : Alignment.centerLeft,
                   child: Container(
-                    width: 26,
-                    height: 26,
+                    width: 26.r,
+                    height: 26.r,
                     decoration: const BoxDecoration(
                       color: AppColorConstants.white,
                       shape: BoxShape.circle,

@@ -1,3 +1,5 @@
+import 'package:naiyo/core/network/json_parsers.dart';
+
 /// Domain entity representing the authenticated customer's profile & preferences.
 class CustomerProfile {
   const CustomerProfile({
@@ -16,7 +18,25 @@ class CustomerProfile {
   final String savedPaymentMethod;
   final String memberTierLabel;
 
-  String get initial => name.trim().isNotEmpty ? name.trim()[0].toUpperCase() : 'A';
+  factory CustomerProfile.fromJson(Map<String, dynamic> json) {
+    return CustomerProfile(
+      name: parseJsonString(json['name']),
+      email: parseJsonString(json['email']),
+      phoneNumber: parseJsonString(json['phoneNumber'] ?? json['phone_number']),
+      location: parseJsonString(json['location'] ?? json['city']),
+      savedPaymentMethod: parseJsonString(
+        json['savedPaymentMethod'] ?? json['saved_payment_method'],
+        'No payment method',
+      ),
+      memberTierLabel: parseJsonString(
+        json['memberTierLabel'] ?? json['member_tier_label'],
+        'Member',
+      ),
+    );
+  }
+
+  String get initial =>
+      name.trim().isNotEmpty ? name.trim()[0].toUpperCase() : 'A';
 
   CustomerProfile copyWith({
     String? name,

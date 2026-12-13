@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:get/get.dart';
 import 'package:naiyo/app/bindings/initial_binding.dart';
@@ -11,11 +12,17 @@ void main() {
   tearDown(Get.reset);
 
   Widget buildApp() {
-    return GetMaterialApp(
-      theme: AppTheme.light,
-      initialBinding: InitialBinding(),
-      initialRoute: AppRoutes.landing,
-      getPages: AppPages.routes,
+    return ScreenUtilInit(
+      designSize: const Size(412, 920),
+      minTextAdapt: true,
+      splitScreenMode: true,
+      fontSizeResolver: FontSizeResolvers.radius,
+      builder: (_, _) => GetMaterialApp(
+        theme: AppTheme.light,
+        initialBinding: InitialBinding(),
+        initialRoute: AppRoutes.landing,
+        getPages: AppPages.routes,
+      ),
     );
   }
 
@@ -26,17 +33,24 @@ void main() {
   }
 
   testWidgets(
-    'LandingView renders mockup, headline, and navigates through Onboarding to Sign Up',
+    'LandingView renders NAIYO-inspired mockup, headline, and navigates through Onboarding to Sign Up',
     (WidgetTester tester) async {
       setViewport(tester, const Size(412, 920));
       await tester.pumpWidget(buildApp());
       await tester.pumpAndSettle();
 
-      expect(find.text('#SpecialForYou'), findsOneWidget);
-      expect(find.text('Services'), findsOneWidget);
-      expect(find.text('Top Rated Salons'), findsOneWidget);
-      expect(find.text('Limited time!'), findsOneWidget);
-      expect(find.text('Get Special Discount'), findsOneWidget);
+      expect(find.text('NAIYO'), findsOneWidget);
+      expect(find.text('Smart Salon Care'), findsOneWidget);
+      expect(find.text('Current Location'), findsOneWidget);
+      expect(find.text('SoHo, New York'), findsOneWidget);
+      expect(find.text('Popular'), findsOneWidget);
+      expect(find.text('Acne\nTreatment'), findsOneWidget);
+      expect(find.text('Nearby Studios'), findsOneWidget);
+      expect(find.text('12 open now'), findsOneWidget);
+      expect(find.text('Maison Noir Grooming'), findsOneWidget);
+      expect(find.text('Verified Studio'), findsOneWidget);
+      expect(find.text('Chair Sync Live'), findsOneWidget);
+      expect(find.text('NAIYO15 · 4.9★'), findsOneWidget);
       expect(find.textContaining('Ultimate Salon'), findsOneWidget);
       expect(
         find.widgetWithText(ElevatedButton, "Let's Get Started"),

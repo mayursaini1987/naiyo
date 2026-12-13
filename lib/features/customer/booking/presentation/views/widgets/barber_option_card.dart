@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:naiyo/core/constants/app_color_constants.dart';
 import 'package:naiyo/core/constants/app_font_sizes.dart';
 import 'package:naiyo/features/customer/booking/data/models/barber_profile.dart';
@@ -26,10 +27,10 @@ class BarberOptionCard extends StatelessWidget {
       button: true,
       label: '${barber.name}, ${barber.rating.toStringAsFixed(1)} stars',
       child: InkWell(
-        borderRadius: BorderRadius.circular(18),
+        borderRadius: BorderRadius.circular(18.r),
         onTap: onTap,
         child: Padding(
-          padding: const EdgeInsets.symmetric(vertical: 4, horizontal: 2),
+          padding: EdgeInsets.symmetric(vertical: 4.h, horizontal: 2.w),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
@@ -38,9 +39,9 @@ class BarberOptionCard extends StatelessWidget {
                 children: [
                   AnimatedContainer(
                     duration: const Duration(milliseconds: 180),
-                    width: 78,
-                    height: 78,
-                    padding: const EdgeInsets.all(2.5),
+                    width: 78.r,
+                    height: 78.r,
+                    padding: EdgeInsets.all(2.5.r),
                     decoration: BoxDecoration(
                       shape: BoxShape.circle,
                       color: AppColorConstants.cardSurface,
@@ -48,7 +49,7 @@ class BarberOptionCard extends StatelessWidget {
                         color: isSelected
                             ? AppColorConstants.primary
                             : AppColorConstants.border,
-                        width: isSelected ? 2.2 : 1.0,
+                        width: isSelected ? 2.2.r : 1.0.r,
                       ),
                     ),
                     child: ClipOval(
@@ -67,54 +68,54 @@ class BarberOptionCard extends StatelessWidget {
                       top: 0,
                       right: 0,
                       child: Container(
-                        width: 24,
-                        height: 24,
+                        width: 24.r,
+                        height: 24.r,
                         decoration: BoxDecoration(
                           color: AppColorConstants.primary,
                           shape: BoxShape.circle,
                           border: Border.all(
                             color: AppColorConstants.cardSurface,
-                            width: 2,
+                            width: 2.r,
                           ),
                         ),
-                        child: const Icon(
+                        child: Icon(
                           Icons.check_rounded,
-                          size: 13.5,
+                          size: 13.5.r,
                           color: AppColorConstants.white,
                         ),
                       ),
                     ),
                 ],
               ),
-              const SizedBox(height: 8),
+              SizedBox(height: 8.h),
               Text(
                 barber.name,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 textAlign: TextAlign.center,
-                style: const TextStyle(
-                  fontSize: AppFontSizes.body,
+                style: TextStyle(
+                  fontSize: AppFontSizes.body.sp,
                   fontWeight: FontWeight.w700,
                   color: AppColorConstants.textPrimary,
                 ),
               ),
-              const SizedBox(height: 3),
+              SizedBox(height: 3.h),
               FittedBox(
                 fit: BoxFit.scaleDown,
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.center,
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    const Icon(
+                    Icon(
                       Icons.star_rounded,
-                      size: 14,
+                      size: 14.r,
                       color: AppColorConstants.accent,
                     ),
-                    const SizedBox(width: 3),
+                    SizedBox(width: 3.w),
                     Text(
                       '${barber.rating.toStringAsFixed(1)} (${barber.reviewCount} reviews)',
-                      style: const TextStyle(
-                        fontSize: AppFontSizes.caption,
+                      style: TextStyle(
+                        fontSize: AppFontSizes.caption.sp,
                         color: AppColorConstants.textSecondary,
                         fontWeight: FontWeight.w500,
                       ),
@@ -143,8 +144,8 @@ class _StylistAvatarFallback extends StatelessWidget {
       alignment: Alignment.center,
       child: Text(
         initial,
-        style: const TextStyle(
-          fontSize: AppFontSizes.heading,
+        style: TextStyle(
+          fontSize: AppFontSizes.heading.sp,
           fontWeight: FontWeight.w700,
           color: AppColorConstants.primary,
         ),

@@ -1,3 +1,5 @@
+import 'package:naiyo/core/network/json_parsers.dart';
+
 /// Domain entity representing a service item in the salon's catalog.
 class OwnerServiceItem {
   const OwnerServiceItem({
@@ -17,6 +19,21 @@ class OwnerServiceItem {
   final double price;
   final String description;
   final bool isActive;
+
+  factory OwnerServiceItem.fromJson(Map<String, dynamic> json) {
+    return OwnerServiceItem(
+      id: parseJsonString(json['id']),
+      name: parseJsonString(json['name']),
+      category: parseJsonString(json['category'], 'General'),
+      durationMinutes: parseJsonInt(
+        json['durationMinutes'] ?? json['duration_minutes'],
+        30,
+      ),
+      price: parseJsonDouble(json['price']),
+      description: parseJsonString(json['description']),
+      isActive: parseJsonBool(json['isActive'] ?? json['is_active'], true),
+    );
+  }
 
   OwnerServiceItem copyWith({
     String? name,

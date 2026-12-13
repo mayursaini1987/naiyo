@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
 import 'package:naiyo/app/routes/app_routes.dart';
 import 'package:naiyo/core/constants/app_font_sizes.dart';
@@ -16,48 +17,48 @@ class LoginView extends GetView<AuthController> {
       backgroundColor: Colors.white,
       body: SafeArea(
         child: SingleChildScrollView(
-          padding: const EdgeInsets.symmetric(horizontal: 24.0),
+          padding: EdgeInsets.symmetric(horizontal: 24.w),
           child: Form(
             key: controller.formKey,
             child: Obx(
               () => Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  const SizedBox(height: 44),
+                  SizedBox(height: 44.h),
                   // Header
-                  const Text(
+                  Text(
                     'Sign In',
                     textAlign: TextAlign.center,
                     style: TextStyle(
-                      fontSize: AppFontSizes.heading,
+                      fontSize: AppFontSizes.heading.sp,
                       fontWeight: FontWeight.w700,
                       color: AuthViewPalette.textDark,
                     ),
                   ),
-                  const SizedBox(height: 12),
-                  const Text(
+                  SizedBox(height: 12.h),
+                  Text(
                     "Hi! Welcome back, you've been missed",
                     textAlign: TextAlign.center,
                     style: TextStyle(
-                      fontSize: AppFontSizes.body,
+                      fontSize: AppFontSizes.body.sp,
                       color: AuthViewPalette.textGrey,
                       height: 1.45,
                     ),
                   ),
-                  const SizedBox(height: 28),
+                  SizedBox(height: 28.h),
 
                   // User Role Selector (Customer / Salon Owner)
                   const AuthFieldLabel('Continue as'),
-                  const SizedBox(height: 8),
+                  SizedBox(height: 8.h),
                   RoleSelectorTile(
                     selectedRole: controller.selectedRole.value,
                     onSelect: controller.selectRole,
                   ),
-                  const SizedBox(height: 24),
+                  SizedBox(height: 24.h),
 
                   // Email Label & Field
                   const AuthFieldLabel('Email'),
-                  const SizedBox(height: 8),
+                  SizedBox(height: 8.h),
                   TextFormField(
                     controller: controller.emailController,
                     keyboardType: TextInputType.emailAddress,
@@ -72,11 +73,11 @@ class LoginView extends GetView<AuthController> {
                       return null;
                     },
                   ),
-                  const SizedBox(height: 20),
+                  SizedBox(height: 20.h),
 
                   // Password Label & Field
                   const AuthFieldLabel('Password'),
-                  const SizedBox(height: 8),
+                  SizedBox(height: 8.h),
                   TextFormField(
                     controller: controller.passwordController,
                     obscureText: controller.isPasswordHidden.value,
@@ -90,7 +91,7 @@ class LoginView extends GetView<AuthController> {
                               ? Icons.visibility_off_outlined
                               : Icons.visibility_outlined,
                           color: AuthViewPalette.textDark,
-                          size: 20,
+                          size: 20.r,
                         ),
                         onPressed: controller.togglePasswordVisibility,
                       ),
@@ -102,7 +103,7 @@ class LoginView extends GetView<AuthController> {
                       return null;
                     },
                   ),
-                  const SizedBox(height: 10),
+                  SizedBox(height: 10.h),
 
                   // Forgot Password
                   Align(
@@ -116,10 +117,10 @@ class LoginView extends GetView<AuthController> {
                             ..showSnackBar(SnackBar(content: Text(msg)));
                         }
                       },
-                      child: const Text(
+                      child: Text(
                         'Forgot Password?',
                         style: TextStyle(
-                          fontSize: AppFontSizes.body,
+                          fontSize: AppFontSizes.body.sp,
                           color: AuthViewPalette.primaryCoral,
                           fontWeight: FontWeight.w500,
                           decoration: TextDecoration.underline,
@@ -129,27 +130,27 @@ class LoginView extends GetView<AuthController> {
                     ),
                   ),
                   if (controller.errorMessage.value != null) ...[
-                    const SizedBox(height: 12),
+                    SizedBox(height: 12.h),
                     Text(
                       controller.errorMessage.value!,
                       textAlign: TextAlign.center,
-                      style: const TextStyle(
-                        fontSize: AppFontSizes.body,
+                      style: TextStyle(
+                        fontSize: AppFontSizes.body.sp,
                         color: Colors.redAccent,
                       ),
                     ),
                   ] else if (controller.statusMessage.value != null) ...[
-                    const SizedBox(height: 12),
+                    SizedBox(height: 12.h),
                     Text(
                       controller.statusMessage.value!,
                       textAlign: TextAlign.center,
-                      style: const TextStyle(
-                        fontSize: AppFontSizes.body,
+                      style: TextStyle(
+                        fontSize: AppFontSizes.body.sp,
                         color: AuthViewPalette.primaryCoral,
                       ),
                     ),
                   ],
-                  const SizedBox(height: 28),
+                  SizedBox(height: 28.h),
 
                   // Sign In Button
                   AuthPrimaryButton(
@@ -157,11 +158,11 @@ class LoginView extends GetView<AuthController> {
                     isLoading: controller.isLoading.value,
                     onPressed: controller.signIn,
                   ),
-                  const SizedBox(height: 34),
+                  SizedBox(height: 34.h),
 
                   // Divider "Or sign in with"
                   const AuthSocialDivider(label: 'Or sign in with'),
-                  const SizedBox(height: 26),
+                  SizedBox(height: 26.h),
 
                   // Social Sign In Buttons
                   AuthSocialButtonsRow(
@@ -169,7 +170,7 @@ class LoginView extends GetView<AuthController> {
                     activeProvider: controller.activeSocialProvider.value,
                     isDisabled: controller.isLoading.value,
                   ),
-                  const SizedBox(height: 16),
+                  SizedBox(height: 16.h),
 
                   Center(
                     child: TextButton.icon(
@@ -180,22 +181,22 @@ class LoginView extends GetView<AuthController> {
                               controller.otpSent.value = false;
                               Get.toNamed(AppRoutes.phoneLogin);
                             },
-                      icon: const Icon(
+                      icon: Icon(
                         Icons.phone_iphone_rounded,
-                        size: 16,
+                        size: 16.r,
                         color: AuthViewPalette.primaryCoral,
                       ),
-                      label: const Text(
+                      label: Text(
                         'Sign in with Phone OTP',
                         style: TextStyle(
-                          fontSize: AppFontSizes.body,
+                          fontSize: AppFontSizes.body.sp,
                           color: AuthViewPalette.primaryCoral,
                           fontWeight: FontWeight.w600,
                         ),
                       ),
                     ),
                   ),
-                  const SizedBox(height: 16),
+                  SizedBox(height: 16.h),
 
                   // Footer Sign Up Link
                   AuthFooterLink(
@@ -203,7 +204,7 @@ class LoginView extends GetView<AuthController> {
                     linkText: 'Sign Up',
                     onTap: controller.onSignUp,
                   ),
-                  const SizedBox(height: 24),
+                  SizedBox(height: 24.h),
                 ],
               ),
             ),

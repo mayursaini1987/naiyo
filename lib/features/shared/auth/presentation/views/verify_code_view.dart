@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
 import 'package:naiyo/core/constants/app_color_constants.dart';
 import 'package:naiyo/core/constants/app_font_sizes.dart';
@@ -16,49 +17,49 @@ class VerifyCodeView extends GetView<AuthController> {
       backgroundColor: Colors.white,
       body: SafeArea(
         child: SingleChildScrollView(
-          padding: const EdgeInsets.symmetric(horizontal: 24.0),
+          padding: EdgeInsets.symmetric(horizontal: 24.w),
           child: Obx(
             () => Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                const SizedBox(height: 16),
+                SizedBox(height: 16.h),
                 Align(
                   alignment: Alignment.centerLeft,
                   child: AuthBackButton(
                     onTap: controller.onBackFromVerifyCode,
                   ),
                 ),
-                const SizedBox(height: 28),
-                const Text(
+                SizedBox(height: 28.h),
+                Text(
                   'Verify Code',
                   textAlign: TextAlign.center,
                   style: TextStyle(
-                    fontSize: AppFontSizes.heading,
+                    fontSize: AppFontSizes.heading.sp,
                     fontWeight: FontWeight.w700,
                     color: AuthViewPalette.textDark,
                   ),
                 ),
-                const SizedBox(height: 12),
-                const Text(
+                SizedBox(height: 12.h),
+                Text(
                   'Please enter the code we just sent to\nemail',
                   textAlign: TextAlign.center,
                   style: TextStyle(
-                    fontSize: AppFontSizes.body,
+                    fontSize: AppFontSizes.body.sp,
                     color: AuthViewPalette.textGrey,
                     height: 1.4,
                   ),
                 ),
-                const SizedBox(height: 2),
+                SizedBox(height: 2.h),
                 Text(
                   controller.displayVerificationEmail,
                   textAlign: TextAlign.center,
-                  style: const TextStyle(
-                    fontSize: AppFontSizes.body,
+                  style: TextStyle(
+                    fontSize: AppFontSizes.body.sp,
                     fontWeight: FontWeight.w500,
                     color: AuthViewPalette.primaryCoral,
                   ),
                 ),
-                const SizedBox(height: 36),
+                SizedBox(height: 36.h),
                 _OtpPinRow(
                   controllers: controller.otpBoxControllers,
                   hasError: controller.errorMessage.value != null,
@@ -66,36 +67,36 @@ class VerifyCodeView extends GetView<AuthController> {
                   onCompleted: controller.verifyEmailCode,
                 ),
                 if (controller.errorMessage.value != null) ...[
-                  const SizedBox(height: 14),
+                  SizedBox(height: 14.h),
                   Text(
                     controller.errorMessage.value!,
                     textAlign: TextAlign.center,
-                    style: const TextStyle(
-                      fontSize: AppFontSizes.body,
+                    style: TextStyle(
+                      fontSize: AppFontSizes.body.sp,
                       color: Colors.redAccent,
                     ),
                   ),
                 ] else if (controller.statusMessage.value != null) ...[
-                  const SizedBox(height: 14),
+                  SizedBox(height: 14.h),
                   Text(
                     controller.statusMessage.value!,
                     textAlign: TextAlign.center,
-                    style: const TextStyle(
-                      fontSize: AppFontSizes.body,
+                    style: TextStyle(
+                      fontSize: AppFontSizes.body.sp,
                       color: AppColorConstants.success,
                     ),
                   ),
                 ],
-                const SizedBox(height: 36),
-                const Text(
+                SizedBox(height: 36.h),
+                Text(
                   "Didn't receive OTP?",
                   textAlign: TextAlign.center,
                   style: TextStyle(
-                    fontSize: AppFontSizes.body,
+                    fontSize: AppFontSizes.body.sp,
                     color: AuthViewPalette.textGrey,
                   ),
                 ),
-                const SizedBox(height: 6),
+                SizedBox(height: 6.h),
                 Center(
                   child: GestureDetector(
                     onTap: controller.isLoading.value
@@ -115,12 +116,15 @@ class VerifyCodeView extends GetView<AuthController> {
                                 );
                             }
                           },
-                    child: const Padding(
-                      padding: EdgeInsets.symmetric(vertical: 4, horizontal: 8),
+                    child: Padding(
+                      padding: EdgeInsets.symmetric(
+                        vertical: 4.h,
+                        horizontal: 8.w,
+                      ),
                       child: Text(
                         'Resend code',
                         style: TextStyle(
-                          fontSize: AppFontSizes.body,
+                          fontSize: AppFontSizes.body.sp,
                           color: AuthViewPalette.primaryCoral,
                           fontWeight: FontWeight.w600,
                           decoration: TextDecoration.underline,
@@ -130,7 +134,7 @@ class VerifyCodeView extends GetView<AuthController> {
                     ),
                   ),
                 ),
-                const SizedBox(height: 32),
+                SizedBox(height: 32.h),
                 AuthPrimaryButton(
                   label: 'Verify',
                   isLoading: controller.isLoading.value,
@@ -139,7 +143,7 @@ class VerifyCodeView extends GetView<AuthController> {
                     controller.verifyEmailCode();
                   },
                 ),
-                const SizedBox(height: 24),
+                SizedBox(height: 24.h),
               ],
             ),
           ),
@@ -246,11 +250,11 @@ class _OtpPinRowState extends State<_OtpPinRow> {
       children: List.generate(widget.controllers.length, (index) {
         return Padding(
           padding: EdgeInsets.only(
-            right: index < widget.controllers.length - 1 ? 14 : 0,
+            right: index < widget.controllers.length - 1 ? 14.w : 0,
           ),
           child: SizedBox(
-            width: 58,
-            height: 52,
+            width: 58.w,
+            height: 52.h,
             child: TextField(
               controller: widget.controllers[index],
               focusNode: _focusNodes[index],
@@ -260,8 +264,8 @@ class _OtpPinRowState extends State<_OtpPinRow> {
                   ? TextInputAction.done
                   : TextInputAction.next,
               inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-              style: const TextStyle(
-                fontSize: AppFontSizes.heading,
+              style: TextStyle(
+                fontSize: AppFontSizes.heading.sp,
                 fontWeight: FontWeight.w600,
                 color: AuthViewPalette.textDark,
               ),
@@ -269,21 +273,21 @@ class _OtpPinRowState extends State<_OtpPinRow> {
                 filled: true,
                 fillColor: Colors.white,
                 hintText: '-',
-                hintStyle: const TextStyle(
-                  fontSize: AppFontSizes.heading,
+                hintStyle: TextStyle(
+                  fontSize: AppFontSizes.heading.sp,
                   color: AuthViewPalette.textGrey,
                   fontWeight: FontWeight.w500,
                 ),
                 contentPadding: EdgeInsets.zero,
                 enabledBorder: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(12),
-                  borderSide: BorderSide(color: errorBorderColor, width: 1),
+                  borderRadius: BorderRadius.circular(12.r),
+                  borderSide: BorderSide(color: errorBorderColor, width: 1.r),
                 ),
                 focusedBorder: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(12),
-                  borderSide: const BorderSide(
+                  borderRadius: BorderRadius.circular(12.r),
+                  borderSide: BorderSide(
                     color: AuthViewPalette.primaryCoral,
-                    width: 1.4,
+                    width: 1.4.r,
                   ),
                 ),
               ),

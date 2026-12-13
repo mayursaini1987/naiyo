@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
 import 'package:naiyo/app/routes/app_routes.dart';
 import 'package:naiyo/core/constants/app_color_constants.dart';
@@ -35,22 +36,22 @@ class CustomerProfileView extends GetView<CustomerProfileController> {
           }
 
           return ListView(
-            padding: const EdgeInsets.fromLTRB(18, 16, 18, 28),
+            padding: EdgeInsets.fromLTRB(18.w, 16.h, 18.w, 28.h),
             children: [
-              const Text(
+              Text(
                 'Profile & Settings',
                 style: TextStyle(
-                  fontSize: AppFontSizes.heading,
+                  fontSize: AppFontSizes.heading.sp,
                   fontWeight: FontWeight.w700,
                   color: AppColorConstants.textPrimary,
                 ),
               ),
-              const SizedBox(height: 16),
+              SizedBox(height: 16.h),
               _ProfileHeaderCard(
                 profile: profile,
                 onEditTap: () => _openEditProfileSheet(context, profile),
               ),
-              const SizedBox(height: 16),
+              SizedBox(height: 16.h),
               _ProfileActionCard(
                 icon: Icons.workspace_premium_outlined,
                 iconColor: AppColorConstants.accent,
@@ -59,7 +60,7 @@ class CustomerProfileView extends GetView<CustomerProfileController> {
                 subtitle: 'VIP discounts, priority slots & 2x coins',
                 onTap: () => Get.toNamed<void>(AppRoutes.customerMembership),
               ),
-              const SizedBox(height: 12),
+              SizedBox(height: 12.h),
               _ProfileActionCard(
                 icon: Icons.favorite_outline_rounded,
                 iconColor: AppColorConstants.primary,
@@ -68,7 +69,7 @@ class CustomerProfileView extends GetView<CustomerProfileController> {
                 subtitle: 'Quickly rebook your favorite spots',
                 onTap: () => Get.toNamed<void>(AppRoutes.customerFavorites),
               ),
-              const SizedBox(height: 12),
+              SizedBox(height: 12.h),
               _ProfileActionCard(
                 icon: Icons.notifications_none_rounded,
                 iconColor: AppColorConstants.primary,
@@ -80,7 +81,7 @@ class CustomerProfileView extends GetView<CustomerProfileController> {
                   arguments: UserRole.customer,
                 ),
               ),
-              const SizedBox(height: 12),
+              SizedBox(height: 12.h),
               _ProfileActionCard(
                 icon: Icons.credit_card_outlined,
                 iconColor: AppColorConstants.verifiedGreen,
@@ -89,7 +90,7 @@ class CustomerProfileView extends GetView<CustomerProfileController> {
                 subtitle: profile.savedPaymentMethod,
                 onTap: () => _openPaymentMethodSheet(context, profile),
               ),
-              const SizedBox(height: 12),
+              SizedBox(height: 12.h),
               _ProfileActionCard(
                 icon: Icons.card_giftcard_outlined,
                 iconColor: AppColorConstants.primary,
@@ -102,7 +103,7 @@ class CustomerProfileView extends GetView<CustomerProfileController> {
                   }
                 },
               ),
-              const SizedBox(height: 12),
+              SizedBox(height: 12.h),
               _ProfileActionCard(
                 icon: Icons.help_outline_rounded,
                 iconColor: AppColorConstants.textPrimary,
@@ -111,7 +112,7 @@ class CustomerProfileView extends GetView<CustomerProfileController> {
                 subtitle: 'FAQs, refunds & grooming concierge',
                 onTap: () => Get.toNamed<void>(AppRoutes.customerHelp),
               ),
-              const SizedBox(height: 12),
+              SizedBox(height: 12.h),
               _ProfileActionCard(
                 icon: Icons.storefront_outlined,
                 iconColor: AppColorConstants.verifiedGreen,
@@ -120,7 +121,7 @@ class CustomerProfileView extends GetView<CustomerProfileController> {
                 subtitle: 'Manage studio, bookings & insights',
                 onTap: () => Get.offAllNamed<void>(AppRoutes.ownerShell),
               ),
-              const SizedBox(height: 12),
+              SizedBox(height: 12.h),
               _ProfileActionCard(
                 icon: Icons.logout_rounded,
                 iconColor: AppColorConstants.primary,
@@ -141,8 +142,8 @@ class CustomerProfileView extends GetView<CustomerProfileController> {
       context: context,
       isScrollControlled: true,
       backgroundColor: AppColorConstants.cardSurface,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(24.r)),
       ),
       builder: (_) => _EditCustomerProfileSheet(
         profile: profile,
@@ -160,25 +161,25 @@ class CustomerProfileView extends GetView<CustomerProfileController> {
     showModalBottomSheet<void>(
       context: context,
       backgroundColor: AppColorConstants.cardSurface,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(24.r)),
       ),
       builder: (sheetCtx) => SafeArea(
         child: Padding(
-          padding: const EdgeInsets.fromLTRB(22, 20, 22, 24),
+          padding: EdgeInsets.fromLTRB(22.w, 20.h, 22.w, 24.h),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              const Text(
+              Text(
                 'Default Payment Method',
                 style: TextStyle(
-                  fontSize: AppFontSizes.heading,
+                  fontSize: AppFontSizes.heading.sp,
                   fontWeight: FontWeight.w700,
                   color: AppColorConstants.textPrimary,
                 ),
               ),
-              const SizedBox(height: 12),
+              SizedBox(height: 12.h),
               ...CustomerProfileController.paymentMethodOptions.map((option) {
                 final selected = profile.savedPaymentMethod == option;
                 return ListTile(
@@ -193,8 +194,8 @@ class CustomerProfileView extends GetView<CustomerProfileController> {
                   ),
                   title: Text(
                     option,
-                    style: const TextStyle(
-                      fontSize: AppFontSizes.body,
+                    style: TextStyle(
+                      fontSize: AppFontSizes.body.sp,
                       fontWeight: FontWeight.w600,
                     ),
                   ),
@@ -224,59 +225,59 @@ class _ProfileHeaderCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.all(18),
+      padding: EdgeInsets.all(18.r),
       decoration: BoxDecoration(
         color: AppColorConstants.cardSurface,
-        borderRadius: BorderRadius.circular(24),
+        borderRadius: BorderRadius.circular(24.r),
       ),
       child: Row(
         children: [
           CircleAvatar(
-            radius: 26,
+            radius: 26.r,
             backgroundColor: AppColorConstants.primary,
             child: Text(
               profile.initial,
-              style: const TextStyle(
-                fontSize: AppFontSizes.heading,
+              style: TextStyle(
+                fontSize: AppFontSizes.heading.sp,
                 fontWeight: FontWeight.w700,
                 color: AppColorConstants.white,
               ),
             ),
           ),
-          const SizedBox(width: 14),
+          SizedBox(width: 14.w),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
                   profile.name,
-                  style: const TextStyle(
-                    fontSize: AppFontSizes.heading,
+                  style: TextStyle(
+                    fontSize: AppFontSizes.heading.sp,
                     fontWeight: FontWeight.w700,
                     color: AppColorConstants.textPrimary,
                   ),
                 ),
-                const SizedBox(height: 2),
+                SizedBox(height: 2.h),
                 Text(
                   '${profile.email} · ${profile.location}',
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
-                    fontSize: AppFontSizes.caption,
+                  style: TextStyle(
+                    fontSize: AppFontSizes.caption.sp,
                     color: AppColorConstants.textSecondary,
                   ),
                 ),
               ],
             ),
           ),
-          const SizedBox(width: 8),
+          SizedBox(width: 8.w),
           OutlinedButton(
             onPressed: onEditTap,
             style: OutlinedButton.styleFrom(
               foregroundColor: AppColorConstants.primary,
               side: const BorderSide(color: AppColorConstants.border),
               shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(18),
+                borderRadius: BorderRadius.circular(18.r),
               ),
             ),
             child: const Text('Edit'),
@@ -308,47 +309,47 @@ class _ProfileActionCard extends StatelessWidget {
   Widget build(BuildContext context) {
     return Material(
       color: AppColorConstants.cardSurface,
-      borderRadius: BorderRadius.circular(22),
+      borderRadius: BorderRadius.circular(22.r),
       child: InkWell(
-        borderRadius: BorderRadius.circular(22),
+        borderRadius: BorderRadius.circular(22.r),
         onTap: onTap,
         child: Padding(
-          padding: const EdgeInsets.all(16),
+          padding: EdgeInsets.all(16.r),
           child: Row(
             children: [
               Container(
-                width: 44,
-                height: 44,
+                width: 44.r,
+                height: 44.r,
                 decoration: BoxDecoration(color: iconBg, shape: BoxShape.circle),
-                child: Icon(icon, color: iconColor, size: 22),
+                child: Icon(icon, color: iconColor, size: 22.r),
               ),
-              const SizedBox(width: 14),
+              SizedBox(width: 14.w),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
                       title,
-                      style: const TextStyle(
-                        fontSize: AppFontSizes.body,
+                      style: TextStyle(
+                        fontSize: AppFontSizes.body.sp,
                         fontWeight: FontWeight.w700,
                         color: AppColorConstants.textPrimary,
                       ),
                     ),
-                    const SizedBox(height: 2),
+                    SizedBox(height: 2.h),
                     Text(
                       subtitle,
-                      style: const TextStyle(
-                        fontSize: AppFontSizes.caption,
+                      style: TextStyle(
+                        fontSize: AppFontSizes.caption.sp,
                         color: AppColorConstants.textSecondary,
                       ),
                     ),
                   ],
                 ),
               ),
-              const Icon(
+              Icon(
                 Icons.arrow_forward_rounded,
-                size: 18,
+                size: 18.r,
                 color: AppColorConstants.textSecondary,
               ),
             ],
@@ -407,47 +408,47 @@ class _EditCustomerProfileSheetState extends State<_EditCustomerProfileSheet> {
     return SafeArea(
       child: Padding(
         padding: EdgeInsets.fromLTRB(
-          24,
-          24,
-          24,
-          24 + MediaQuery.of(context).viewInsets.bottom,
+          24.w,
+          24.h,
+          24.w,
+          24.h + MediaQuery.of(context).viewInsets.bottom,
         ),
         child: SingleChildScrollView(
           child: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              const Text(
+              Text(
                 'Edit Profile',
                 style: TextStyle(
-                  fontSize: AppFontSizes.heading,
+                  fontSize: AppFontSizes.heading.sp,
                   fontWeight: FontWeight.w700,
                   color: AppColorConstants.textPrimary,
                 ),
               ),
-              const SizedBox(height: 14),
+              SizedBox(height: 14.h),
               TextField(
                 controller: _nameCtrl,
                 decoration: const InputDecoration(labelText: 'Full Name'),
               ),
-              const SizedBox(height: 12),
+              SizedBox(height: 12.h),
               TextField(
                 controller: _emailCtrl,
                 keyboardType: TextInputType.emailAddress,
                 decoration: const InputDecoration(labelText: 'Email'),
               ),
-              const SizedBox(height: 12),
+              SizedBox(height: 12.h),
               TextField(
                 controller: _phoneCtrl,
                 keyboardType: TextInputType.phone,
                 decoration: const InputDecoration(labelText: 'Mobile Number'),
               ),
-              const SizedBox(height: 12),
+              SizedBox(height: 12.h),
               TextField(
                 controller: _locationCtrl,
                 decoration: const InputDecoration(labelText: 'Neighborhood'),
               ),
-              const SizedBox(height: 18),
+              SizedBox(height: 18.h),
               ElevatedButton(
                 onPressed: () async {
                   await widget.onSave(
@@ -461,9 +462,9 @@ class _EditCustomerProfileSheetState extends State<_EditCustomerProfileSheet> {
                 style: ElevatedButton.styleFrom(
                   backgroundColor: AppColorConstants.primary,
                   foregroundColor: AppColorConstants.white,
-                  minimumSize: const Size.fromHeight(48),
+                  minimumSize: Size.fromHeight(48.h),
                   shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(24),
+                    borderRadius: BorderRadius.circular(24.r),
                   ),
                 ),
                 child: const Text('Save Changes'),

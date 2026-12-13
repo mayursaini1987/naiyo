@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:naiyo/core/constants/app_color_constants.dart';
 import 'package:naiyo/core/constants/app_font_sizes.dart';
 import 'package:naiyo/features/customer/home/data/models/salon_studio.dart';
@@ -58,12 +59,12 @@ class _StudioCardState extends State<StudioCard> {
       child: Container(
         decoration: BoxDecoration(
           color: AppColorConstants.cardSurface,
-          borderRadius: BorderRadius.circular(26),
+          borderRadius: BorderRadius.circular(26.r),
           boxShadow: [
             BoxShadow(
               color: AppColorConstants.shadowLight,
-              blurRadius: 16,
-              offset: const Offset(0, 6),
+              blurRadius: 16.r,
+              offset: Offset(0, 6.h),
             ),
           ],
         ),
@@ -71,9 +72,9 @@ class _StudioCardState extends State<StudioCard> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             _buildHeroGallery(studio, images),
-          const SizedBox(height: 16),
+          SizedBox(height: 16.h),
           Padding(
-            padding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
+            padding: EdgeInsets.fromLTRB(20.w, 0, 20.w, 20.h),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -83,29 +84,29 @@ class _StudioCardState extends State<StudioCard> {
                     if (studio.isVerified)
                       Flexible(
                         child: Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 10,
-                            vertical: 5,
+                          padding: EdgeInsets.symmetric(
+                            horizontal: 10.w,
+                            vertical: 5.h,
                           ),
                           decoration: BoxDecoration(
                             color: AppColorConstants.verifiedBg,
-                            borderRadius: BorderRadius.circular(16),
+                            borderRadius: BorderRadius.circular(16.r),
                           ),
-                          child: const Row(
+                          child: Row(
                             mainAxisSize: MainAxisSize.min,
                             children: [
                               Icon(
                                 Icons.check_circle_outline_rounded,
-                                size: 14,
+                                size: 14.r,
                                 color: AppColorConstants.verifiedGreen,
                               ),
-                              SizedBox(width: 5),
+                              SizedBox(width: 5.w),
                               Flexible(
                                 child: Text(
                                   'Verified Studio',
                                   overflow: TextOverflow.ellipsis,
                                   style: TextStyle(
-                                    fontSize: AppFontSizes.caption,
+                                    fontSize: AppFontSizes.caption.sp,
                                     fontWeight: FontWeight.w600,
                                     color: AppColorConstants.verifiedGreen,
                                   ),
@@ -117,29 +118,29 @@ class _StudioCardState extends State<StudioCard> {
                       )
                     else
                       const SizedBox.shrink(),
-                    const SizedBox(width: 8),
+                    SizedBox(width: 8.w),
                     Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 11,
-                        vertical: 5,
+                      padding: EdgeInsets.symmetric(
+                        horizontal: 11.w,
+                        vertical: 5.h,
                       ),
                       decoration: BoxDecoration(
                         color: AppColorConstants.secondaryContainer,
-                        borderRadius: BorderRadius.circular(16),
+                        borderRadius: BorderRadius.circular(16.r),
                       ),
                       child: Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          const Icon(
+                          Icon(
                             Icons.star_rounded,
-                            size: 15,
+                            size: 15.r,
                             color: AppColorConstants.primary,
                           ),
-                          const SizedBox(width: 4),
+                          SizedBox(width: 4.w),
                           Text(
                             studio.rating.toStringAsFixed(1),
-                            style: const TextStyle(
-                              fontSize: AppFontSizes.caption,
+                            style: TextStyle(
+                              fontSize: AppFontSizes.caption.sp,
                               fontWeight: FontWeight.w700,
                               color: AppColorConstants.textPrimary,
                             ),
@@ -149,44 +150,44 @@ class _StudioCardState extends State<StudioCard> {
                     ),
                   ],
                 ),
-                const SizedBox(height: 10),
+                SizedBox(height: 10.h),
                 Text(
                   studio.name,
-                  style: const TextStyle(
-                    fontSize: AppFontSizes.heading,
+                  style: TextStyle(
+                    fontSize: AppFontSizes.heading.sp,
                     fontWeight: FontWeight.w700,
                     color: AppColorConstants.textPrimary,
                   ),
                 ),
-                const SizedBox(height: 4),
+                SizedBox(height: 4.h),
                 Text(
                   '${studio.distanceMiles.toStringAsFixed(1)} mi · Next slot ${studio.nextSlot}',
-                  style: const TextStyle(
-                    fontSize: AppFontSizes.body,
+                  style: TextStyle(
+                    fontSize: AppFontSizes.body.sp,
                     color: AppColorConstants.textSecondary,
                   ),
                 ),
-                const SizedBox(height: 14),
+                SizedBox(height: 14.h),
                 const Divider(height: 1, color: AppColorConstants.border),
-                const SizedBox(height: 14),
+                SizedBox(height: 14.h),
                 Row(
                   children: [
                     Expanded(
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          const Text(
+                          Text(
                             'Cuts from',
                             style: TextStyle(
-                              fontSize: AppFontSizes.caption,
+                              fontSize: AppFontSizes.caption.sp,
                               color: AppColorConstants.textSecondary,
                             ),
                           ),
-                          const SizedBox(height: 2),
+                          SizedBox(height: 2.h),
                           Text(
                             '\$${studio.startingPrice}',
-                            style: const TextStyle(
-                              fontSize: AppFontSizes.heading,
+                            style: TextStyle(
+                              fontSize: AppFontSizes.heading.sp,
                               fontWeight: FontWeight.w800,
                               color: AppColorConstants.textPrimary,
                             ),
@@ -194,26 +195,26 @@ class _StudioCardState extends State<StudioCard> {
                         ],
                       ),
                     ),
-                    const SizedBox(width: 12),
+                    SizedBox(width: 12.w),
                     ElevatedButton(
                       onPressed: widget.onBookNow,
                       style: ElevatedButton.styleFrom(
                         backgroundColor: AppColorConstants.primary,
                         foregroundColor: AppColorConstants.white,
-                        minimumSize: const Size(0, 44),
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 22,
-                          vertical: 12,
+                        minimumSize: Size(0, 44.h),
+                        padding: EdgeInsets.symmetric(
+                          horizontal: 22.w,
+                          vertical: 12.h,
                         ),
                         shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(24),
+                          borderRadius: BorderRadius.circular(24.r),
                         ),
                         elevation: 0,
                       ),
-                      child: const Text(
+                      child: Text(
                         'Book Now',
                         style: TextStyle(
-                          fontSize: AppFontSizes.body,
+                          fontSize: AppFontSizes.body.sp,
                           fontWeight: FontWeight.w600,
                         ),
                       ),
@@ -230,13 +231,13 @@ class _StudioCardState extends State<StudioCard> {
   }
 
   Widget _buildHeroGallery(SalonStudio studio, List<String> images) {
-    const galleryHeight = 156.0;
+    final galleryHeight = 156.h;
     final activeCategoryLabel = widget.activeCategory == StudioCategory.all
         ? null
         : widget.activeCategory.label;
 
     return ClipRRect(
-      borderRadius: const BorderRadius.vertical(top: Radius.circular(26)),
+      borderRadius: BorderRadius.vertical(top: Radius.circular(26.r)),
       child: SizedBox(
         height: galleryHeight,
         width: double.infinity,
@@ -266,22 +267,22 @@ class _StudioCardState extends State<StudioCard> {
               ),
             if (activeCategoryLabel != null)
               Positioned(
-                top: 12,
-                left: 14,
+                top: 12.h,
+                left: 14.w,
                 child: IgnorePointer(
                   child: Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 10,
-                      vertical: 5,
+                    padding: EdgeInsets.symmetric(
+                      horizontal: 10.w,
+                      vertical: 5.h,
                     ),
                     decoration: BoxDecoration(
                       color: AppColorConstants.textPrimary.withValues(alpha: 0.78),
-                      borderRadius: BorderRadius.circular(14),
+                      borderRadius: BorderRadius.circular(14.r),
                     ),
                     child: Text(
                       activeCategoryLabel,
-                      style: const TextStyle(
-                        fontSize: AppFontSizes.caption,
+                      style: TextStyle(
+                        fontSize: AppFontSizes.caption.sp,
                         fontWeight: FontWeight.w600,
                         color: AppColorConstants.white,
                       ),
@@ -291,22 +292,22 @@ class _StudioCardState extends State<StudioCard> {
               ),
             if (images.length > 1) ...[
               Positioned(
-                top: 12,
-                right: 14,
+                top: 12.h,
+                right: 14.w,
                 child: IgnorePointer(
                   child: Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 8,
-                      vertical: 4,
+                    padding: EdgeInsets.symmetric(
+                      horizontal: 8.w,
+                      vertical: 4.h,
                     ),
                     decoration: BoxDecoration(
                       color: AppColorConstants.textPrimary.withValues(alpha: 0.68),
-                      borderRadius: BorderRadius.circular(12),
+                      borderRadius: BorderRadius.circular(12.r),
                     ),
                     child: Text(
                       '${_currentPage + 1}/${images.length}',
-                      style: const TextStyle(
-                        fontSize: AppFontSizes.caption,
+                      style: TextStyle(
+                        fontSize: AppFontSizes.caption.sp,
                         fontWeight: FontWeight.w600,
                         color: AppColorConstants.white,
                       ),
@@ -315,7 +316,7 @@ class _StudioCardState extends State<StudioCard> {
                 ),
               ),
               Positioned(
-                bottom: 10,
+                bottom: 10.h,
                 left: 0,
                 right: 0,
                 child: IgnorePointer(
@@ -325,14 +326,14 @@ class _StudioCardState extends State<StudioCard> {
                       final isActive = index == _currentPage;
                       return AnimatedContainer(
                         duration: const Duration(milliseconds: 200),
-                        margin: const EdgeInsets.symmetric(horizontal: 3),
-                        height: 6,
-                        width: isActive ? 16 : 6,
+                        margin: EdgeInsets.symmetric(horizontal: 3.w),
+                        height: 6.h,
+                        width: isActive ? 16.w : 6.w,
                         decoration: BoxDecoration(
                           color: isActive
                               ? AppColorConstants.white
                               : AppColorConstants.white.withValues(alpha: 0.55),
-                          borderRadius: BorderRadius.circular(4),
+                          borderRadius: BorderRadius.circular(4.r),
                         ),
                       );
                     }),

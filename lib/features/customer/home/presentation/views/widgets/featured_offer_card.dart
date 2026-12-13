@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:naiyo/core/constants/app_color_constants.dart';
 import 'package:naiyo/core/constants/app_font_sizes.dart';
 import 'package:naiyo/features/customer/home/data/models/promo_offer.dart';
@@ -33,12 +34,12 @@ class FeaturedOfferCard extends StatelessWidget {
     return Container(
       decoration: BoxDecoration(
         color: AppColorConstants.cardSurface,
-        borderRadius: BorderRadius.circular(26),
+        borderRadius: BorderRadius.circular(26.r),
         boxShadow: [
           BoxShadow(
             color: AppColorConstants.shadowLight,
-            blurRadius: 16,
-            offset: const Offset(0, 6),
+            blurRadius: 16.r,
+            offset: Offset(0, 6.h),
           ),
         ],
       ),
@@ -49,35 +50,35 @@ class FeaturedOfferCard extends StatelessWidget {
             children: [
               HomeBannerImage(
                 imagePath: bannerImage,
-                height: 132,
+                height: 132.h,
                 fallbackIcon: Icons.spa_outlined,
                 fallbackLabel: offer.eyebrow,
               ),
               Positioned(
-                top: 12,
-                left: 14,
+                top: 12.h,
+                left: 14.w,
                 child: Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 10,
-                    vertical: 5,
+                  padding: EdgeInsets.symmetric(
+                    horizontal: 10.w,
+                    vertical: 5.h,
                   ),
                   decoration: BoxDecoration(
                     color: AppColorConstants.textPrimary.withValues(alpha: 0.78),
-                    borderRadius: BorderRadius.circular(16),
+                    borderRadius: BorderRadius.circular(16.r),
                   ),
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      const Icon(
+                      Icon(
                         Icons.auto_awesome_rounded,
-                        size: 12,
+                        size: 12.r,
                         color: AppColorConstants.secondaryContainer,
                       ),
-                      const SizedBox(width: 5),
+                      SizedBox(width: 5.w),
                       Text(
                         badgeLabel,
-                        style: const TextStyle(
-                          fontSize: AppFontSizes.caption,
+                        style: TextStyle(
+                          fontSize: AppFontSizes.caption.sp,
                           fontWeight: FontWeight.w600,
                           color: AppColorConstants.white,
                         ),
@@ -88,52 +89,52 @@ class FeaturedOfferCard extends StatelessWidget {
               ),
             ],
           ),
-          const SizedBox(height: 16),
+          SizedBox(height: 16.h),
           Padding(
-            padding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
+            padding: EdgeInsets.fromLTRB(20.w, 0, 20.w, 20.h),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
                   offer.eyebrow,
-                  style: const TextStyle(
-                    fontSize: AppFontSizes.caption,
+                  style: TextStyle(
+                    fontSize: AppFontSizes.caption.sp,
                     fontWeight: FontWeight.w600,
                     color: AppColorConstants.verifiedGreen,
                   ),
                 ),
-                const SizedBox(height: 6),
+                SizedBox(height: 6.h),
                 Row(
                   crossAxisAlignment: CrossAxisAlignment.center,
                   children: [
                     Expanded(
                       child: Text(
                         offer.title,
-                        style: const TextStyle(
-                          fontSize: AppFontSizes.heading,
+                        style: TextStyle(
+                          fontSize: AppFontSizes.heading.sp,
                           height: 1.15,
                           fontWeight: FontWeight.w700,
                           color: AppColorConstants.textPrimary,
                         ),
                       ),
                     ),
-                    const SizedBox(width: 12),
+                    SizedBox(width: 12.w),
                     InkWell(
-                      borderRadius: BorderRadius.circular(20),
+                      borderRadius: BorderRadius.circular(20.r),
                       onTap: onCodeTap,
                       child: Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 14,
-                          vertical: 8,
+                        padding: EdgeInsets.symmetric(
+                          horizontal: 14.w,
+                          vertical: 8.h,
                         ),
                         decoration: BoxDecoration(
                           color: AppColorConstants.secondaryContainer,
-                          borderRadius: BorderRadius.circular(20),
+                          borderRadius: BorderRadius.circular(20.r),
                         ),
                         child: Text(
                           offer.promoCode,
-                          style: const TextStyle(
-                            fontSize: AppFontSizes.caption,
+                          style: TextStyle(
+                            fontSize: AppFontSizes.caption.sp,
                             fontWeight: FontWeight.w700,
                             letterSpacing: 0.5,
                             color: AppColorConstants.primary,
@@ -143,11 +144,11 @@ class FeaturedOfferCard extends StatelessWidget {
                     ),
                   ],
                 ),
-                const SizedBox(height: 8),
+                SizedBox(height: 8.h),
                 Text(
                   offer.subtitle,
-                  style: const TextStyle(
-                    fontSize: AppFontSizes.body,
+                  style: TextStyle(
+                    fontSize: AppFontSizes.body.sp,
                     height: 1.35,
                     color: AppColorConstants.textSecondary,
                   ),

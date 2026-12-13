@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:naiyo/core/constants/app_color_constants.dart';
 import 'package:naiyo/core/constants/app_font_sizes.dart';
 
@@ -18,7 +19,7 @@ class CustomerBottomNavBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final borderRadius = roundedTop
-        ? const BorderRadius.vertical(top: Radius.circular(24))
+        ? BorderRadius.vertical(top: Radius.circular(24.r))
         : BorderRadius.zero;
 
     return Container(
@@ -29,11 +30,11 @@ class CustomerBottomNavBar extends StatelessWidget {
           top: BorderSide(color: AppColorConstants.border, width: 1),
         ),
         boxShadow: roundedTop
-            ? const [
+            ? [
                 BoxShadow(
                   color: AppColorConstants.shadowLight,
-                  blurRadius: 12,
-                  offset: Offset(0, -3),
+                  blurRadius: 12.r,
+                  offset: Offset(0, -3.h),
                 ),
               ]
             : null,
@@ -48,12 +49,12 @@ class CustomerBottomNavBar extends StatelessWidget {
           elevation: 0,
           selectedItemColor: AppColorConstants.primary,
           unselectedItemColor: AppColorConstants.textSecondary,
-          selectedLabelStyle: const TextStyle(
-            fontSize: AppFontSizes.caption,
+          selectedLabelStyle: TextStyle(
+            fontSize: AppFontSizes.caption.sp,
             fontWeight: FontWeight.w700,
           ),
-          unselectedLabelStyle: const TextStyle(
-            fontSize: AppFontSizes.caption,
+          unselectedLabelStyle: TextStyle(
+            fontSize: AppFontSizes.caption.sp,
             fontWeight: FontWeight.w500,
           ),
           items: const [

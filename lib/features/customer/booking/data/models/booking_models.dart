@@ -1,3 +1,4 @@
+import 'package:naiyo/core/network/json_parsers.dart';
 import 'package:naiyo/features/customer/booking/data/models/barber_profile.dart';
 import 'package:naiyo/features/customer/booking/data/models/booking_date_option.dart';
 import 'package:naiyo/features/customer/booking/data/models/booking_options.dart';
@@ -14,6 +15,25 @@ class SalonServiceItemModel extends SalonServiceItem {
     required super.price,
     super.imageAsset,
   });
+
+  factory SalonServiceItemModel.fromJson(Map<String, dynamic> json) {
+    final desc = parseJsonString(json['description']);
+    final category = parseJsonString(json['category']);
+    return SalonServiceItemModel(
+      id: parseJsonString(json['id']),
+      name: parseJsonString(json['name']),
+      durationMinutes: parseJsonInt(
+        json['durationMinutes'] ?? json['duration_minutes'],
+        30,
+      ),
+      shortTagline: category.isNotEmpty ? category : 'Studio Service',
+      fullDescription: desc.isNotEmpty
+          ? desc
+          : 'Precision grooming service by verified stylists.',
+      price: parseJsonDouble(json['price']),
+      imageAsset: 'assets/images/home/service_haircut_fade.jpg',
+    );
+  }
 }
 
 class BarberProfileModel extends BarberProfile {
@@ -26,6 +46,21 @@ class BarberProfileModel extends BarberProfile {
     super.specialty,
     super.avatarUrl,
   });
+
+  factory BarberProfileModel.fromJson(Map<String, dynamic> json) {
+    return BarberProfileModel(
+      id: parseJsonString(json['id']),
+      name: parseJsonString(json['name']),
+      rating: parseJsonDouble(json['rating'], 4.8),
+      availableSlot: parseJsonString(
+        json['availableSlot'] ?? json['shift_label'],
+        '10:00 AM',
+      ),
+      reviewCount: parseJsonInt(json['reviewCount'], 32),
+      specialty: json['specialty'] as String?,
+      avatarUrl: 'assets/images/booking/stylist_julien.jpg',
+    );
+  }
 }
 
 class BookingDateOptionModel extends BookingDateOption {
@@ -60,4 +95,19 @@ class BookingTicketModel extends BookingTicket {
     required super.barberName,
     required super.totalAmount,
   });
+
+  factory BookingTicketModel.fromJson(Map<String, dynamic> json) {
+    return BookingTicketModel(
+      bookingId: parseJsonString(
+        json['bookingCode'] ?? json['bookingId'],
+      ),
+      qrPayload: parseJsonString(json['qrPayload']),
+      studioName: parseJsonString(json['studioName']),
+      serviceName: parseJsonString(json['serviceName']),
+      dateLabel: parseJsonString(json['dateLabel']),
+      timeSlot: parseJsonString(json['timeSlot']),
+      barberName: parseJsonString(json['barberName']),
+      totalAmount: parseJsonDouble(json['totalAmount'] ?? json['price']),
+    );
+  }
 }

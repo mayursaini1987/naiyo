@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:naiyo/core/constants/app_color_constants.dart';
 import 'package:naiyo/core/constants/app_font_sizes.dart';
 
@@ -36,13 +37,13 @@ class _LocalStudioAdsViewState extends State<LocalStudioAdsView> {
       ),
       body: SafeArea(
         child: ListView(
-          padding: const EdgeInsets.fromLTRB(18, 12, 18, 28),
+          padding: EdgeInsets.fromLTRB(18.w, 12.h, 18.w, 28.h),
           children: [
             Container(
-              padding: const EdgeInsets.all(18),
+              padding: EdgeInsets.all(18.r),
               decoration: BoxDecoration(
                 color: AppColorConstants.cardSurface,
-                borderRadius: BorderRadius.circular(24),
+                borderRadius: BorderRadius.circular(24.r),
               ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -50,20 +51,20 @@ class _LocalStudioAdsViewState extends State<LocalStudioAdsView> {
                   Row(
                     children: [
                       Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 10,
-                          vertical: 4,
+                        padding: EdgeInsets.symmetric(
+                          horizontal: 10.w,
+                          vertical: 4.h,
                         ),
                         decoration: BoxDecoration(
                           color: _campaignLive
                               ? AppColorConstants.verifiedBg
                               : AppColorConstants.secondaryContainer,
-                          borderRadius: BorderRadius.circular(14),
+                          borderRadius: BorderRadius.circular(14.r),
                         ),
                         child: Text(
                           _campaignLive ? 'Campaign Live' : 'Draft Campaign',
                           style: TextStyle(
-                            fontSize: AppFontSizes.caption,
+                            fontSize: AppFontSizes.caption.sp,
                             fontWeight: FontWeight.w700,
                             color: _campaignLive
                                 ? AppColorConstants.verifiedGreen
@@ -71,15 +72,15 @@ class _LocalStudioAdsViewState extends State<LocalStudioAdsView> {
                           ),
                         ),
                       ),
-                      const SizedBox(width: 8),
+                      SizedBox(width: 8.w),
                       Expanded(
                         child: Text(
                           '~$_estimatedReach local views/wk',
                           textAlign: TextAlign.end,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(
-                            fontSize: AppFontSizes.caption,
+                          style: TextStyle(
+                            fontSize: AppFontSizes.caption.sp,
                             fontWeight: FontWeight.w700,
                             color: AppColorConstants.verifiedGreen,
                           ),
@@ -87,15 +88,15 @@ class _LocalStudioAdsViewState extends State<LocalStudioAdsView> {
                       ),
                     ],
                   ),
-                  const SizedBox(height: 14),
-                  const Text(
+                  SizedBox(height: 14.h),
+                  Text(
                     'Ad Headline',
                     style: TextStyle(
-                      fontSize: AppFontSizes.body,
+                      fontSize: AppFontSizes.body.sp,
                       fontWeight: FontWeight.w700,
                     ),
                   ),
-                  const SizedBox(height: 8),
+                  SizedBox(height: 8.h),
                   TextField(
                     controller: _headlineCtrl,
                     onChanged: (_) => setState(() {}),
@@ -103,17 +104,17 @@ class _LocalStudioAdsViewState extends State<LocalStudioAdsView> {
                       hintText: 'Enter offer or studio highlight',
                     ),
                   ),
-                  const SizedBox(height: 18),
-                  const Text(
+                  SizedBox(height: 18.h),
+                  Text(
                     'Daily Budget',
                     style: TextStyle(
-                      fontSize: AppFontSizes.body,
+                      fontSize: AppFontSizes.body.sp,
                       fontWeight: FontWeight.w700,
                     ),
                   ),
-                  const SizedBox(height: 8),
+                  SizedBox(height: 8.h),
                   Wrap(
-                    spacing: 10,
+                    spacing: 10.w,
                     children: [10, 25, 50].map((budget) {
                       final selected = _dailyBudget == budget;
                       return ChoiceChip(
@@ -124,17 +125,17 @@ class _LocalStudioAdsViewState extends State<LocalStudioAdsView> {
                       );
                     }).toList(),
                   ),
-                  const SizedBox(height: 18),
-                  const Text(
+                  SizedBox(height: 18.h),
+                  Text(
                     'Target Radius around SoHo',
                     style: TextStyle(
-                      fontSize: AppFontSizes.body,
+                      fontSize: AppFontSizes.body.sp,
                       fontWeight: FontWeight.w700,
                     ),
                   ),
-                  const SizedBox(height: 8),
+                  SizedBox(height: 8.h),
                   Wrap(
-                    spacing: 10,
+                    spacing: 10.w,
                     children: [1, 3, 5].map((miles) {
                       final selected = _radiusMiles == miles;
                       return ChoiceChip(
@@ -148,48 +149,48 @@ class _LocalStudioAdsViewState extends State<LocalStudioAdsView> {
                 ],
               ),
             ),
-            const SizedBox(height: 16),
+            SizedBox(height: 16.h),
             Container(
-              padding: const EdgeInsets.all(18),
+              padding: EdgeInsets.all(18.r),
               decoration: BoxDecoration(
                 color: AppColorConstants.cardSurface,
-                borderRadius: BorderRadius.circular(22),
+                borderRadius: BorderRadius.circular(22.r),
                 border: Border.all(color: AppColorConstants.border),
               ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Text(
+                  Text(
                     'Ad Preview',
                     style: TextStyle(
-                      fontSize: AppFontSizes.caption,
+                      fontSize: AppFontSizes.caption.sp,
                       fontWeight: FontWeight.w700,
                       color: AppColorConstants.textSecondary,
                     ),
                   ),
-                  const SizedBox(height: 8),
-                  const Text(
+                  SizedBox(height: 8.h),
+                  Text(
                     'Maison Noir Grooming · Sponsored',
                     style: TextStyle(
-                      fontSize: AppFontSizes.body,
+                      fontSize: AppFontSizes.body.sp,
                       fontWeight: FontWeight.w700,
                       color: AppColorConstants.textPrimary,
                     ),
                   ),
-                  const SizedBox(height: 4),
+                  SizedBox(height: 4.h),
                   Text(
                     _headlineCtrl.text.trim().isEmpty
                         ? 'Book same-day grooming in SoHo'
                         : _headlineCtrl.text.trim(),
-                    style: const TextStyle(
-                      fontSize: AppFontSizes.body,
+                    style: TextStyle(
+                      fontSize: AppFontSizes.body.sp,
                       color: AppColorConstants.textSecondary,
                     ),
                   ),
                 ],
               ),
             ),
-            const SizedBox(height: 22),
+            SizedBox(height: 22.h),
             ElevatedButton(
               onPressed: () {
                 setState(() => _campaignLive = !_campaignLive);
@@ -210,10 +211,10 @@ class _LocalStudioAdsViewState extends State<LocalStudioAdsView> {
                     ? AppColorConstants.espresso
                     : AppColorConstants.primary,
                 foregroundColor: AppColorConstants.white,
-                minimumSize: const Size.fromHeight(50),
+                minimumSize: Size.fromHeight(50.h),
                 elevation: 0,
                 shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(26),
+                  borderRadius: BorderRadius.circular(26.r),
                 ),
               ),
               child: Text(

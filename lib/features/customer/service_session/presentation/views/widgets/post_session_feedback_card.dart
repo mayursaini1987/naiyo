@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:naiyo/core/constants/app_color_constants.dart';
 import 'package:naiyo/core/constants/app_font_sizes.dart';
 
@@ -22,21 +23,21 @@ class PostSessionFeedbackCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.all(18),
+      padding: EdgeInsets.all(18.r),
       decoration: BoxDecoration(
         color: AppColorConstants.cardSurface,
-        borderRadius: BorderRadius.circular(22),
+        borderRadius: BorderRadius.circular(22.r),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Row(
             children: [
-              const Expanded(
+              Expanded(
                 child: Text(
                   'Post-Session Feedback',
                   style: TextStyle(
-                    fontSize: AppFontSizes.body,
+                    fontSize: AppFontSizes.body.sp,
                     fontWeight: FontWeight.w700,
                     color: AppColorConstants.textPrimary,
                   ),
@@ -45,7 +46,7 @@ class PostSessionFeedbackCard extends StatelessWidget {
               Text(
                 submitted ? 'Thank you!' : 'Opens at finish',
                 style: TextStyle(
-                  fontSize: AppFontSizes.caption,
+                  fontSize: AppFontSizes.caption.sp,
                   color: submitted
                       ? AppColorConstants.verifiedGreen
                       : AppColorConstants.textSecondary,
@@ -54,19 +55,19 @@ class PostSessionFeedbackCard extends StatelessWidget {
               ),
             ],
           ),
-          const SizedBox(height: 12),
+          SizedBox(height: 12.h),
           Row(
             children: List.generate(5, (index) {
               final starValue = index + 1;
               final filled = starValue <= rating;
               return Padding(
-                padding: const EdgeInsets.only(right: 6),
+                padding: EdgeInsets.only(right: 6.w),
                 child: InkWell(
-                  borderRadius: BorderRadius.circular(16),
+                  borderRadius: BorderRadius.circular(16.r),
                   onTap: submitted ? null : () => onSelectRating(starValue),
                   child: Icon(
                     filled ? Icons.star_rounded : Icons.star_outline_rounded,
-                    size: 28,
+                    size: 28.r,
                     color: filled
                         ? AppColorConstants.primary
                         : AppColorConstants.textSecondary,
@@ -75,7 +76,7 @@ class PostSessionFeedbackCard extends StatelessWidget {
               );
             }),
           ),
-          const SizedBox(height: 14),
+          SizedBox(height: 14.h),
           ElevatedButton(
             onPressed: submitted || isSubmitting ? null : onSubmit,
             style: ElevatedButton.styleFrom(
@@ -83,18 +84,18 @@ class PostSessionFeedbackCard extends StatelessWidget {
               disabledBackgroundColor: AppColorConstants.verifiedBg,
               foregroundColor: AppColorConstants.primary,
               disabledForegroundColor: AppColorConstants.verifiedGreen,
-              minimumSize: const Size.fromHeight(44),
+              minimumSize: Size.fromHeight(44.h),
               elevation: 0,
               shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(22),
+                borderRadius: BorderRadius.circular(22.r),
               ),
             ),
             child: Text(
               submitted
                   ? 'Review Submitted · +25 Coins Earned'
                   : 'Submit Review & Earn +25 Coins',
-              style: const TextStyle(
-                fontSize: AppFontSizes.body,
+              style: TextStyle(
+                fontSize: AppFontSizes.body.sp,
                 fontWeight: FontWeight.w700,
               ),
             ),

@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
 import 'package:naiyo/app/routes/app_routes.dart';
+import 'package:naiyo/core/constants/app_color_constants.dart';
 import 'package:naiyo/core/constants/app_font_sizes.dart';
 import 'package:naiyo/features/shared/auth/presentation/views/widgets/auth_widgets.dart';
 import 'package:naiyo/features/shared/landing/presentation/views/widgets/landing_phone_mockup.dart';
@@ -16,29 +18,124 @@ class LandingView extends StatelessWidget {
   final VoidCallback? onGetStarted;
   final VoidCallback? onSignIn;
 
-  static const Color _backdropGrey = Color(0xFFF7F7F9);
+  static const Color _warmIvoryTop = Color(0xFFFBF7F2);
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: _backdropGrey,
-      body: SafeArea(
-        bottom: false,
-        child: Column(
-          children: [
-            const Expanded(
-              child: Padding(
-                padding: EdgeInsets.only(top: 12),
-                child: LandingPhoneMockup(),
+      backgroundColor: AppColorConstants.creamBadge,
+      body: DecoratedBox(
+        decoration: const BoxDecoration(
+          gradient: LinearGradient(
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+            colors: [
+              _warmIvoryTop,
+              AppColorConstants.creamBadge,
+              AppColorConstants.sandBackground,
+            ],
+            stops: [0.0, 0.48, 1.0],
+          ),
+        ),
+        child: SafeArea(
+          bottom: false,
+          child: Column(
+            children: [
+              const _LandingBrandBar(),
+              Expanded(
+                child: Padding(
+                  padding: EdgeInsets.fromLTRB(8.w, 4.h, 8.w, 0),
+                  child: const LandingPhoneMockup(),
+                ),
+              ),
+              _LandingBottomSheet(
+                onGetStarted:
+                    onGetStarted ?? () => Get.toNamed(AppRoutes.onboarding),
+                onSignIn: onSignIn ?? () => Get.toNamed(AppRoutes.login),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _LandingBrandBar extends StatelessWidget {
+  const _LandingBrandBar();
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: EdgeInsets.fromLTRB(22.w, 10.h, 22.w, 4.h),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        children: [
+          Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Container(
+                width: 30.r,
+                height: 30.r,
+                decoration: const BoxDecoration(
+                  color: AppColorConstants.espresso,
+                  shape: BoxShape.circle,
+                ),
+                child: Icon(
+                  Icons.content_cut_rounded,
+                  size: 15.r,
+                  color: AppColorConstants.accent,
+                ),
+              ),
+              SizedBox(width: 9.w),
+              Text(
+                'NAIYO',
+                style: TextStyle(
+                  fontSize: AppFontSizes.heading.sp,
+                  fontWeight: FontWeight.w900,
+                  letterSpacing: 3.0,
+                  color: AppColorConstants.espresso,
+                ),
+              ),
+            ],
+          ),
+          SizedBox(width: 10.w),
+          Flexible(
+            child: Container(
+              padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 6.h),
+              decoration: BoxDecoration(
+                color: AppColorConstants.cardSurface.withValues(alpha: 0.88),
+                borderRadius: BorderRadius.circular(20.r),
+                border: Border.all(color: AppColorConstants.dividerSand),
+              ),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  const DecoratedBox(
+                    decoration: BoxDecoration(
+                      color: AppColorConstants.verifiedGreen,
+                      shape: BoxShape.circle,
+                    ),
+                    child: SizedBox(width: 7, height: 7),
+                  ),
+                  SizedBox(width: 6.w),
+                  Flexible(
+                    child: Text(
+                      'Smart Salon Care',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        fontSize: AppFontSizes.caption.sp,
+                        fontWeight: FontWeight.w600,
+                        color: AppColorConstants.espresso,
+                      ),
+                    ),
+                  ),
+                ],
               ),
             ),
-            _LandingBottomSheet(
-              onGetStarted:
-                  onGetStarted ?? () => Get.toNamed(AppRoutes.onboarding),
-              onSignIn: onSignIn ?? () => Get.toNamed(AppRoutes.login),
-            ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }
@@ -55,75 +152,124 @@ class _LandingBottomSheet extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isCompact = MediaQuery.sizeOf(context).height < 700;
+
     return Container(
       width: double.infinity,
-      decoration: const BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.vertical(top: Radius.circular(32)),
+      decoration: BoxDecoration(
+        color: AppColorConstants.cardSurface,
+        borderRadius: BorderRadius.vertical(top: Radius.circular(32.r)),
+        border: const Border(
+          top: BorderSide(color: AppColorConstants.dividerWarm),
+        ),
         boxShadow: [
           BoxShadow(
-            color: Color(0x12000000),
-            blurRadius: 24,
-            offset: Offset(0, -6),
+            color: const Color(0x16332018),
+            blurRadius: 28.r,
+            offset: Offset(0, -8.h),
           ),
         ],
       ),
       child: SafeArea(
         top: false,
         child: Padding(
-          padding: const EdgeInsets.fromLTRB(28, 30, 28, 22),
+          padding: EdgeInsets.fromLTRB(
+            26.w,
+            isCompact ? 12.h : 14.h,
+            26.w,
+            isCompact ? 16.h : 22.h,
+          ),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              const Text.rich(
+              Center(
+                child: Container(
+                  width: 40.w,
+                  height: 4.h,
+                  decoration: BoxDecoration(
+                    color: AppColorConstants.dividerSand,
+                    borderRadius: BorderRadius.circular(2.r),
+                  ),
+                ),
+              ),
+              SizedBox(height: isCompact ? 14.h : 20.h),
+              Text.rich(
                 TextSpan(
                   text: 'Your ',
                   style: TextStyle(
-                    fontSize: AppFontSizes.heading,
-                    fontWeight: FontWeight.w700,
-                    color: AuthViewPalette.textDark,
+                    fontSize: AppFontSizes.heading.sp,
+                    fontWeight: FontWeight.w800,
+                    color: AppColorConstants.espresso,
                     height: 1.25,
                   ),
                   children: [
                     TextSpan(
                       text: 'Ultimate Salon',
                       style: TextStyle(
-                        fontSize: AppFontSizes.heading,
-                        color: AuthViewPalette.primaryCoral,
+                        fontSize: AppFontSizes.heading.sp,
+                        color: AppColorConstants.primary,
                       ),
                     ),
                     TextSpan(
                       text: '\nBooking App',
-                      style: TextStyle(fontSize: AppFontSizes.heading),
+                      style: TextStyle(fontSize: AppFontSizes.heading.sp),
                     ),
                   ],
                 ),
                 textAlign: TextAlign.center,
               ),
-              const SizedBox(height: 14),
-              const Text(
+              SizedBox(height: isCompact ? 10.h : 12.h),
+              Text(
                 'Discover a world of beauty at your fingertips with NAIYO, the ultimate salon booking app.',
                 textAlign: TextAlign.center,
                 style: TextStyle(
-                  fontSize: AppFontSizes.body,
-                  color: AuthViewPalette.textGrey,
+                  fontSize: AppFontSizes.body.sp,
+                  color: AppColorConstants.mutedBrown,
                   height: 1.45,
                 ),
               ),
-              const SizedBox(height: 26),
-              AuthPrimaryButton(
-                label: "Let's Get Started",
-                isLoading: false,
-                onPressed: onGetStarted,
+              SizedBox(height: isCompact ? 18.h : 24.h),
+              SizedBox(
+                height: 52.h,
+                child: ElevatedButton(
+                  onPressed: onGetStarted,
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: AppColorConstants.primary,
+                    foregroundColor: AppColorConstants.white,
+                    elevation: 0,
+                    padding: EdgeInsets.symmetric(horizontal: 16.w),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(26.r),
+                    ),
+                  ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Flexible(
+                        child: Text(
+                          "Let's Get Started",
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            fontSize: AppFontSizes.body.sp,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                      ),
+                      SizedBox(width: 8.w),
+                      Icon(Icons.arrow_forward_rounded, size: 18.r),
+                    ],
+                  ),
+                ),
               ),
-              const SizedBox(height: 20),
+              SizedBox(height: isCompact ? 14.h : 18.h),
               AuthFooterLink(
                 promptText: 'Already have an account? ',
                 linkText: 'Sign In',
                 onTap: onSignIn,
               ),
-              const SizedBox(height: 4),
+              SizedBox(height: 2.h),
             ],
           ),
         ),

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
 import 'package:naiyo/app/routes/app_routes.dart';
 import 'package:naiyo/core/constants/app_color_constants.dart';
@@ -26,33 +27,33 @@ class UserDetailsView extends GetView<AuthController> {
       appBar: AppBar(title: const Text('Your Details')),
       body: SafeArea(
         child: SingleChildScrollView(
-          padding: const EdgeInsets.all(24),
+          padding: EdgeInsets.all(24.r),
           child: Obx(
             () => Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 TextFormField(
                   controller: controller.nameController,
-                  style: const TextStyle(fontSize: AppFontSizes.body),
+                  style: TextStyle(fontSize: AppFontSizes.body.sp),
                   decoration: const InputDecoration(
                     labelText: 'Full Name (optional for demo)',
                     prefixIcon: Icon(Icons.person_outline_rounded),
                   ),
                 ),
-                const SizedBox(height: 16),
+                SizedBox(height: 16.h),
                 TextFormField(
                   controller: controller.emailController,
                   keyboardType: TextInputType.emailAddress,
-                  style: const TextStyle(fontSize: AppFontSizes.body),
+                  style: TextStyle(fontSize: AppFontSizes.body.sp),
                   decoration: const InputDecoration(
                     labelText: 'Email (Optional)',
                     prefixIcon: Icon(Icons.email_outlined),
                   ),
                 ),
-                const SizedBox(height: 16),
+                SizedBox(height: 16.h),
                 TextFormField(
                   controller: controller.cityController,
-                  style: const TextStyle(fontSize: AppFontSizes.body),
+                  style: TextStyle(fontSize: AppFontSizes.body.sp),
                   decoration: InputDecoration(
                     labelText: 'City / Area',
                     prefixIcon: const Icon(Icons.location_city_outlined),
@@ -63,16 +64,16 @@ class UserDetailsView extends GetView<AuthController> {
                   ),
                 ),
                 if (controller.errorMessage.value != null) ...[
-                  const SizedBox(height: 12),
+                  SizedBox(height: 12.h),
                   Text(
                     controller.errorMessage.value!,
-                    style: const TextStyle(
-                      fontSize: AppFontSizes.body,
+                    style: TextStyle(
+                      fontSize: AppFontSizes.body.sp,
                       color: AppColorConstants.error,
                     ),
                   ),
                 ],
-                const SizedBox(height: 24),
+                SizedBox(height: 24.h),
                 PrimaryButton(
                   label: 'Complete Setup',
                   isLoading: controller.isLoading.value,

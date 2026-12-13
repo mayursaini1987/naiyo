@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:naiyo/core/constants/app_color_constants.dart';
 import 'package:naiyo/core/constants/app_font_sizes.dart';
 
@@ -16,58 +17,58 @@ class SessionQrCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.all(22),
+      padding: EdgeInsets.all(22.r),
       decoration: BoxDecoration(
         color: AppColorConstants.cardSurface,
-        borderRadius: BorderRadius.circular(24),
+        borderRadius: BorderRadius.circular(24.r),
       ),
       child: Column(
         children: [
-          const Text(
+          Text(
             'Session End & Check-In QR',
             textAlign: TextAlign.center,
             style: TextStyle(
-              fontSize: AppFontSizes.heading,
+              fontSize: AppFontSizes.heading.sp,
               fontWeight: FontWeight.w700,
               color: AppColorConstants.textPrimary,
             ),
           ),
-          const SizedBox(height: 6),
-          const Text(
+          SizedBox(height: 6.h),
+          Text(
             'Barber scans to start and close your timed session',
             textAlign: TextAlign.center,
             style: TextStyle(
-              fontSize: AppFontSizes.caption,
+              fontSize: AppFontSizes.caption.sp,
               color: AppColorConstants.textSecondary,
               height: 1.35,
             ),
           ),
-          const SizedBox(height: 18),
+          SizedBox(height: 18.h),
           Container(
-            padding: const EdgeInsets.all(14),
+            padding: EdgeInsets.all(14.r),
             decoration: BoxDecoration(
               color: AppColorConstants.surface,
-              borderRadius: BorderRadius.circular(20),
+              borderRadius: BorderRadius.circular(20.r),
               border: Border.all(color: AppColorConstants.border),
             ),
             child: Container(
-              width: 146,
-              height: 146,
-              padding: const EdgeInsets.all(12),
+              width: 146.r,
+              height: 146.r,
+              padding: EdgeInsets.all(12.r),
               decoration: BoxDecoration(
                 color: AppColorConstants.cardSurface,
-                borderRadius: BorderRadius.circular(14),
+                borderRadius: BorderRadius.circular(14.r),
               ),
               child: CustomPaint(
                 painter: _ChairSyncQrPainter(qrPayload),
               ),
             ),
           ),
-          const SizedBox(height: 14),
+          SizedBox(height: 14.h),
           Text(
             'BOOKING ID: $bookingId',
-            style: const TextStyle(
-              fontSize: AppFontSizes.caption,
+            style: TextStyle(
+              fontSize: AppFontSizes.caption.sp,
               fontWeight: FontWeight.w700,
               letterSpacing: 1.2,
               color: AppColorConstants.textPrimary,

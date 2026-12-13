@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
 import 'package:naiyo/app/routes/app_routes.dart';
 import 'package:naiyo/core/constants/app_color_constants.dart';
@@ -35,13 +36,13 @@ class OwnerAccountView extends GetView<OwnerAccountController> {
           }
 
           return ListView(
-            padding: const EdgeInsets.fromLTRB(18, 14, 18, 28),
+            padding: EdgeInsets.fromLTRB(18.w, 14.h, 18.w, 28.h),
             children: [
               OwnerAccountHeader(
                 account: account,
                 onEditTap: () => _openEditProfileSheet(context, account),
               ),
-              const SizedBox(height: 20),
+              SizedBox(height: 20.h),
               GestureDetector(
                 onTap: () => Get.toNamed<void>(AppRoutes.ownerPayouts),
                 child: OwnerWalletCard(
@@ -49,7 +50,7 @@ class OwnerAccountView extends GetView<OwnerAccountController> {
                   onWithdraw: () => _handleWithdraw(context, account),
                 ),
               ),
-              const SizedBox(height: 18),
+              SizedBox(height: 18.h),
               OwnerAccountMenuCard(
                 onPartnerMembership: () =>
                     Get.toNamed<void>(AppRoutes.ownerPartnerMembership),
@@ -59,26 +60,26 @@ class OwnerAccountView extends GetView<OwnerAccountController> {
                 onHelpAndPolicies: () =>
                     Get.toNamed<void>(AppRoutes.ownerHelpPolicies),
               ),
-              const SizedBox(height: 16),
+              SizedBox(height: 16.h),
               OutlinedButton(
                 onPressed: () => Get.offAllNamed(AppRoutes.customerShell),
                 style: OutlinedButton.styleFrom(
                   foregroundColor: AppColorConstants.textPrimary,
                   side: const BorderSide(color: AppColorConstants.border),
-                  minimumSize: const Size.fromHeight(48),
+                  minimumSize: Size.fromHeight(48.h),
                   shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(24),
+                    borderRadius: BorderRadius.circular(24.r),
                   ),
                 ),
                 child: const Text('Switch to Customer Flow'),
               ),
-              const SizedBox(height: 10),
+              SizedBox(height: 10.h),
               TextButton(
                 onPressed: controller.signOut,
-                child: const Text(
+                child: Text(
                   'Back to Sign In',
                   style: TextStyle(
-                    fontSize: AppFontSizes.body,
+                    fontSize: AppFontSizes.body.sp,
                     color: AppColorConstants.textSecondary,
                   ),
                 ),
@@ -109,8 +110,8 @@ class OwnerAccountView extends GetView<OwnerAccountController> {
       context: context,
       isScrollControlled: true,
       backgroundColor: AppColorConstants.cardSurface,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(24.r)),
       ),
       builder: (_) => _EditProfileSheet(
         initialName: account.ownerName,
@@ -168,35 +169,35 @@ class _EditProfileSheetState extends State<_EditProfileSheet> {
     return SafeArea(
       child: Padding(
         padding: EdgeInsets.fromLTRB(
-          24,
-          24,
-          24,
-          24 + MediaQuery.of(context).viewInsets.bottom,
+          24.w,
+          24.h,
+          24.w,
+          24.h + MediaQuery.of(context).viewInsets.bottom,
         ),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            const Text(
+            Text(
               'Edit Owner Profile',
               style: TextStyle(
-                fontSize: AppFontSizes.heading,
+                fontSize: AppFontSizes.heading.sp,
                 fontWeight: FontWeight.w700,
                 color: AppColorConstants.textPrimary,
               ),
             ),
-            const SizedBox(height: 14),
+            SizedBox(height: 14.h),
             TextField(
               controller: _nameCtrl,
               decoration: const InputDecoration(labelText: 'Owner Name'),
             ),
-            const SizedBox(height: 12),
+            SizedBox(height: 12.h),
             TextField(
               controller: _phoneCtrl,
               keyboardType: TextInputType.phone,
               decoration: const InputDecoration(labelText: 'Mobile Number'),
             ),
-            const SizedBox(height: 18),
+            SizedBox(height: 18.h),
             ElevatedButton(
               onPressed: () async {
                 await widget.onSave(_nameCtrl.text, _phoneCtrl.text);
@@ -205,9 +206,9 @@ class _EditProfileSheetState extends State<_EditProfileSheet> {
               style: ElevatedButton.styleFrom(
                 backgroundColor: AppColorConstants.primary,
                 foregroundColor: AppColorConstants.white,
-                minimumSize: const Size.fromHeight(48),
+                minimumSize: Size.fromHeight(48.h),
                 shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(24),
+                  borderRadius: BorderRadius.circular(24.r),
                 ),
               ),
               child: const Text('Save Profile'),

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
 import 'package:naiyo/core/constants/app_color_constants.dart';
 import 'package:naiyo/features/customer/service_session/presentation/controllers/service_session_controller.dart';
@@ -65,18 +66,18 @@ class _CustomerServiceSessionViewState
               ),
               Expanded(
                 child: ListView(
-                  padding: const EdgeInsets.fromLTRB(18, 18, 18, 28),
+                  padding: EdgeInsets.fromLTRB(18.w, 18.h, 18.w, 28.h),
                   children: [
                     LiveTimerCard(
                       session: activeSession,
                       formattedTime: _controller.formattedRemainingTime,
                     ),
-                    const SizedBox(height: 16),
+                    SizedBox(height: 16.h),
                     SessionQrCard(
                       bookingId: activeSession.bookingId,
                       qrPayload: activeSession.qrPayload,
                     ),
-                    const SizedBox(height: 16),
+                    SizedBox(height: 16.h),
                     PostSessionFeedbackCard(
                       rating: _controller.selectedRating.value,
                       submitted: _controller.feedbackSubmitted.value,

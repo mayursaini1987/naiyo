@@ -1,16 +1,23 @@
 import 'package:naiyo/app/routes/app_routes.dart';
 import 'package:naiyo/core/errors/failures.dart';
+import 'package:naiyo/core/network/api_client.dart';
+import 'package:naiyo/core/network/api_endpoints.dart';
 import 'package:naiyo/core/utils/result.dart';
 import 'package:naiyo/features/shared/auth/data/models/user_role.dart';
 import 'package:naiyo/features/shared/notifications/data/models/app_notification.dart';
 import 'package:naiyo/features/shared/notifications/data/repository/notifications_repository.dart';
 
 final class NotificationsRepositoryImpl implements NotificationsRepository {
+  NotificationsRepositoryImpl({ApiClient? apiClient}) : _api = apiClient;
+
+  final ApiClient? _api;
+
   final List<AppNotification> _items = [
     const AppNotification(
       id: 'notif_cust_1',
       title: 'Chair 02 is Live',
-      message: 'Your Atelier Cut & Beard session (#NYO-4829) with Julien M. is underway.',
+      message:
+          'Your Atelier Cut & Beard session (#NYO-4829) with Julien M. is underway.',
       timeAgo: '4m ago',
       type: AppNotificationType.chairSync,
       role: UserRole.customer,
@@ -39,7 +46,8 @@ final class NotificationsRepositoryImpl implements NotificationsRepository {
     const AppNotification(
       id: 'notif_owner_1',
       title: 'Next Client Arriving at 4:30 PM',
-      message: 'Rohan Kapoor (#NYO-4830) booked Signature Skin Fade with Elena V.',
+      message:
+          'Rohan Kapoor (#NYO-4830) booked Signature Skin Fade with Elena V.',
       timeAgo: '6m ago',
       type: AppNotificationType.booking,
       role: UserRole.salonOwner,
@@ -68,6 +76,20 @@ final class NotificationsRepositoryImpl implements NotificationsRepository {
 
   @override
   Future<Result<List<AppNotification>>> getNotifications(UserRole role) async {
+    final api = _api;
+    if (api != null) {
+      final response = await api.get(ApiEndpoints.notifications);
+      return response.fold(
+        onFailure: ResultError.new,
+        onSuccess: (envelope) {
+          final items = extractApiMapList(envelope)
+              .map(AppNotification.fromJson)
+              .toList();
+          return Success(items);
+        },
+      );
+    }
+
     try {
       final filtered = _items.where((item) => item.role == role).toList();
       return Success(List<AppNotification>.unmodifiable(filtered));
@@ -78,6 +100,18 @@ final class NotificationsRepositoryImpl implements NotificationsRepository {
 
   @override
   Future<Result<void>> markAsRead(String notificationId) async {
+    final api = _api;
+    if (api != null) {
+      final response = await api.post(
+        ApiEndpoints.notificationsMarkRead,
+        body: {'id': notificationId},
+      );
+      return response.fold(
+        onFailure: ResultError.new,
+        onSuccess: (_) => const Success(null),
+      );
+    }
+
     try {
       final index = _items.indexWhere((item) => item.id == notificationId);
       if (index != -1) {
@@ -91,6 +125,15 @@ final class NotificationsRepositoryImpl implements NotificationsRepository {
 
   @override
   Future<Result<void>> markAllAsRead(UserRole role) async {
+    final api = _api;
+    if (api != null) {
+      final response = await api.post(ApiEndpoints.notificationsMarkAllRead);
+      return response.fold(
+        onFailure: ResultError.new,
+        onSuccess: (_) => const Success(null),
+      );
+    }
+
     try {
       for (var i = 0; i < _items.length; i++) {
         if (_items[i].role == role && !_items[i].isRead) {

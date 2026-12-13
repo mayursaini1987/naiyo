@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:get/get.dart';
 import 'package:naiyo/app/bindings/initial_binding.dart';
@@ -10,16 +11,22 @@ void main() {
   tearDown(Get.reset);
 
   Widget buildApp(String initialRoute, {dynamic arguments}) {
-    return GetMaterialApp(
-      theme: AppTheme.light,
-      initialBinding: InitialBinding(),
-      initialRoute: initialRoute,
-      getPages: AppPages.routes,
-      onInit: () {
-        if (arguments != null) {
-          // Ensure route args work cleanly when tested via Get.toNamed.
-        }
-      },
+    return ScreenUtilInit(
+      designSize: const Size(412, 920),
+      minTextAdapt: true,
+      splitScreenMode: true,
+      fontSizeResolver: FontSizeResolvers.radius,
+      builder: (_, _) => GetMaterialApp(
+        theme: AppTheme.light,
+        initialBinding: InitialBinding(),
+        initialRoute: initialRoute,
+        getPages: AppPages.routes,
+        onInit: () {
+          if (arguments != null) {
+            // Ensure route args work cleanly when tested via Get.toNamed.
+          }
+        },
+      ),
     );
   }
 

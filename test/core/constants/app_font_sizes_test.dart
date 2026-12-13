@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:get/get.dart';
 import 'package:naiyo/app/bindings/initial_binding.dart';
@@ -35,6 +36,13 @@ void main() {
     });
 
     test('AppTheme uses only the three AppFontSizes constants', () {
+      ScreenUtil.configure(
+        data: const MediaQueryData(size: Size(412, 920)),
+        designSize: const Size(412, 920),
+        minTextAdapt: true,
+        splitScreenMode: true,
+        fontSizeResolver: FontSizeResolvers.radius,
+      );
       final theme = AppTheme.light;
 
       void expectAllowed(TextStyle? style, String label) {
@@ -272,12 +280,18 @@ void main() {
         await tester.pump();
         Get.reset();
         await tester.pumpWidget(
-          GetMaterialApp(
+          ScreenUtilInit(
             key: UniqueKey(),
-            theme: AppTheme.light,
-            initialBinding: InitialBinding(),
-            initialRoute: route,
-            getPages: AppPages.routes,
+            designSize: const Size(412, 920),
+            minTextAdapt: true,
+            splitScreenMode: true,
+            fontSizeResolver: FontSizeResolvers.radius,
+            builder: (_, _) => GetMaterialApp(
+              theme: AppTheme.light,
+              initialBinding: InitialBinding(),
+              initialRoute: route,
+              getPages: AppPages.routes,
+            ),
           ),
         );
         await tester.pumpAndSettle();

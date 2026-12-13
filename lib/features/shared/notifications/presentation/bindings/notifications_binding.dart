@@ -1,4 +1,5 @@
 import 'package:get/get.dart';
+import 'package:naiyo/core/network/api_client.dart';
 import 'package:naiyo/features/shared/notifications/data/repository/notifications_repository.dart';
 import 'package:naiyo/features/shared/notifications/data/repository/notifications_repository_impl.dart';
 import 'package:naiyo/features/shared/notifications/presentation/controllers/notifications_controller.dart';
@@ -8,7 +9,11 @@ class NotificationsBinding extends Bindings {
   void dependencies() {
     if (!Get.isRegistered<NotificationsRepository>()) {
       Get.lazyPut<NotificationsRepository>(
-        NotificationsRepositoryImpl.new,
+        () => NotificationsRepositoryImpl(
+          apiClient: Get.isRegistered<ApiClient>()
+              ? Get.find<ApiClient>()
+              : null,
+        ),
         fenix: true,
       );
     }

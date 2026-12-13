@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:naiyo/core/constants/app_color_constants.dart';
 import 'package:naiyo/core/constants/app_font_sizes.dart';
 
@@ -24,10 +25,10 @@ class PriceBreakdownCard extends StatelessWidget {
     final formattedTotal = '\$${resolvedTotal.toStringAsFixed(2)}';
 
     return Container(
-      padding: const EdgeInsets.all(18),
+      padding: EdgeInsets.all(18.r),
       decoration: BoxDecoration(
         color: AppColorConstants.cardSurface,
-        borderRadius: BorderRadius.circular(22),
+        borderRadius: BorderRadius.circular(22.r),
       ),
       child: Column(
         children: [
@@ -36,30 +37,30 @@ class PriceBreakdownCard extends StatelessWidget {
               Expanded(
                 child: Text(
                   serviceName,
-                  style: const TextStyle(
-                    fontSize: AppFontSizes.body,
+                  style: TextStyle(
+                    fontSize: AppFontSizes.body.sp,
                     color: AppColorConstants.textSecondary,
                   ),
                 ),
               ),
               Text(
                 formattedPrice,
-                style: const TextStyle(
-                  fontSize: AppFontSizes.body,
+                style: TextStyle(
+                  fontSize: AppFontSizes.body.sp,
                   fontWeight: FontWeight.w500,
                   color: AppColorConstants.textPrimary,
                 ),
               ),
             ],
           ),
-          const SizedBox(height: 10),
-          const Row(
+          SizedBox(height: 10.h),
+          Row(
             children: [
               Expanded(
                 child: Text(
                   'Hygiene & Tool Kit',
                   style: TextStyle(
-                    fontSize: AppFontSizes.body,
+                    fontSize: AppFontSizes.body.sp,
                     color: AppColorConstants.textSecondary,
                   ),
                 ),
@@ -67,7 +68,7 @@ class PriceBreakdownCard extends StatelessWidget {
               Text(
                 'Included',
                 style: TextStyle(
-                  fontSize: AppFontSizes.body,
+                  fontSize: AppFontSizes.body.sp,
                   fontWeight: FontWeight.w600,
                   color: AppColorConstants.verifiedGreen,
                 ),
@@ -75,22 +76,22 @@ class PriceBreakdownCard extends StatelessWidget {
             ],
           ),
           if (discountAmount > 0) ...[
-            const SizedBox(height: 10),
+            SizedBox(height: 10.h),
             Row(
               children: [
-                const Expanded(
+                Expanded(
                   child: Text(
                     'Promo & Coins Savings',
                     style: TextStyle(
-                      fontSize: AppFontSizes.body,
+                      fontSize: AppFontSizes.body.sp,
                       color: AppColorConstants.verifiedGreen,
                     ),
                   ),
                 ),
                 Text(
                   '-\$${discountAmount.toStringAsFixed(2)}',
-                  style: const TextStyle(
-                    fontSize: AppFontSizes.body,
+                  style: TextStyle(
+                    fontSize: AppFontSizes.body.sp,
                     fontWeight: FontWeight.w700,
                     color: AppColorConstants.verifiedGreen,
                   ),
@@ -98,16 +99,16 @@ class PriceBreakdownCard extends StatelessWidget {
               ],
             ),
           ],
-          const SizedBox(height: 14),
+          SizedBox(height: 14.h),
           const Divider(height: 1, color: AppColorConstants.border),
-          const SizedBox(height: 14),
+          SizedBox(height: 14.h),
           Row(
             children: [
-              const Expanded(
+              Expanded(
                 child: Text(
                   'Total Upfront',
                   style: TextStyle(
-                    fontSize: AppFontSizes.body,
+                    fontSize: AppFontSizes.body.sp,
                     fontWeight: FontWeight.w700,
                     color: AppColorConstants.textPrimary,
                   ),
@@ -115,8 +116,8 @@ class PriceBreakdownCard extends StatelessWidget {
               ),
               Text(
                 formattedTotal,
-                style: const TextStyle(
-                  fontSize: AppFontSizes.heading,
+                style: TextStyle(
+                  fontSize: AppFontSizes.heading.sp,
                   fontWeight: FontWeight.w800,
                   color: AppColorConstants.textPrimary,
                 ),

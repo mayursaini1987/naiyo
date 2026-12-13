@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:naiyo/core/constants/app_color_constants.dart';
 import 'package:naiyo/features/customer/service_session/data/models/service_session.dart';
 import 'package:naiyo/core/constants/app_font_sizes.dart';
@@ -17,112 +18,112 @@ class LiveTimerCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.all(20),
+      padding: EdgeInsets.all(20.r),
       decoration: BoxDecoration(
         color: AppColorConstants.cardSurface,
-        borderRadius: BorderRadius.circular(24),
+        borderRadius: BorderRadius.circular(24.r),
       ),
       child: Column(
         children: [
           Row(
             children: [
-              const Expanded(
+              Expanded(
                 child: Text(
                   'Live Timer · Synced with Barber',
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
-                    fontSize: AppFontSizes.caption,
+                    fontSize: AppFontSizes.caption.sp,
                     fontWeight: FontWeight.w600,
                     color: AppColorConstants.verifiedGreen,
                   ),
                 ),
               ),
-              const SizedBox(width: 8),
+              SizedBox(width: 8.w),
               Text(
                 '${session.totalMinutes} min total',
-                style: const TextStyle(
-                  fontSize: AppFontSizes.caption,
+                style: TextStyle(
+                  fontSize: AppFontSizes.caption.sp,
                   color: AppColorConstants.textSecondary,
                 ),
               ),
             ],
           ),
-          const SizedBox(height: 18),
+          SizedBox(height: 18.h),
           Text(
             formattedTime,
-            style: const TextStyle(
-              fontSize: AppFontSizes.heading,
+            style: TextStyle(
+              fontSize: AppFontSizes.heading.sp,
               fontWeight: FontWeight.w800,
               letterSpacing: 1.5,
               color: AppColorConstants.textPrimary,
-              fontFeatures: [FontFeature.tabularFigures()],
+              fontFeatures: const [FontFeature.tabularFigures()],
             ),
           ),
-          const SizedBox(height: 6),
+          SizedBox(height: 6.h),
           Text(
             '${session.serviceName} · ${session.chairLabel}',
             textAlign: TextAlign.center,
-            style: const TextStyle(
-              fontSize: AppFontSizes.body,
+            style: TextStyle(
+              fontSize: AppFontSizes.body.sp,
               color: AppColorConstants.textSecondary,
             ),
           ),
-          const SizedBox(height: 18),
+          SizedBox(height: 18.h),
           ClipRRect(
-            borderRadius: BorderRadius.circular(6),
+            borderRadius: BorderRadius.circular(6.r),
             child: LinearProgressIndicator(
               value: session.progress,
-              minHeight: 5,
+              minHeight: 5.h,
               backgroundColor: AppColorConstants.border,
               valueColor: const AlwaysStoppedAnimation<Color>(
                 AppColorConstants.verifiedGreen,
               ),
             ),
           ),
-          const SizedBox(height: 16),
+          SizedBox(height: 16.h),
           const Divider(height: 1, color: AppColorConstants.border),
-          const SizedBox(height: 14),
+          SizedBox(height: 14.h),
           Row(
             children: [
               Container(
-                width: 42,
-                height: 42,
+                width: 42.r,
+                height: 42.r,
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
                   color: AppColorConstants.surface,
                   border: Border.all(color: AppColorConstants.border),
                 ),
               ),
-              const SizedBox(width: 12),
+              SizedBox(width: 12.w),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
                       session.barberName,
-                      style: const TextStyle(
-                        fontSize: AppFontSizes.body,
+                      style: TextStyle(
+                        fontSize: AppFontSizes.body.sp,
                         fontWeight: FontWeight.w700,
                         color: AppColorConstants.textPrimary,
                       ),
                     ),
-                    const SizedBox(height: 1),
+                    SizedBox(height: 1.h),
                     Text(
                       session.studioName,
-                      style: const TextStyle(
-                        fontSize: AppFontSizes.caption,
+                      style: TextStyle(
+                        fontSize: AppFontSizes.caption.sp,
                         color: AppColorConstants.textSecondary,
                       ),
                     ),
                   ],
                 ),
               ),
-              const SizedBox(width: 8),
+              SizedBox(width: 8.w),
               Text(
                 'Paid \$${session.paidAmount.toStringAsFixed(0)}',
-                style: const TextStyle(
-                  fontSize: AppFontSizes.body,
+                style: TextStyle(
+                  fontSize: AppFontSizes.body.sp,
                   fontWeight: FontWeight.w700,
                   color: AppColorConstants.verifiedGreen,
                 ),

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
 import 'package:naiyo/app/routes/app_routes.dart';
 import 'package:naiyo/core/constants/app_color_constants.dart';
@@ -123,35 +124,35 @@ class _SalonDetailViewState extends State<SalonDetailView> {
           children: [
             _buildHeroSection(context, studio, images),
             Transform.translate(
-              offset: const Offset(0, -_sheetOverlap),
+              offset: Offset(0, -_sheetOverlap.h),
               child: Container(
-                decoration: const BoxDecoration(
+                decoration: BoxDecoration(
                   color: AppColorConstants.cardSurface,
-                  borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
+                  borderRadius: BorderRadius.vertical(top: Radius.circular(28.r)),
                 ),
-                padding: const EdgeInsets.fromLTRB(22, 12, 22, 8),
+                padding: EdgeInsets.fromLTRB(22.w, 12.h, 22.w, 8.h),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Center(
                       child: Container(
-                        width: 40,
-                        height: 4,
+                        width: 40.w,
+                        height: 4.h,
                         decoration: BoxDecoration(
                           color: AppColorConstants.border,
-                          borderRadius: BorderRadius.circular(2),
+                          borderRadius: BorderRadius.circular(2.r),
                         ),
                       ),
                     ),
-                    const SizedBox(height: 18),
+                    SizedBox(height: 18.h),
                     Row(
                       crossAxisAlignment: CrossAxisAlignment.center,
                       children: [
                         Expanded(
                           child: Text(
                             studio.name,
-                            style: const TextStyle(
-                              fontSize: AppFontSizes.heading,
+                            style: TextStyle(
+                              fontSize: AppFontSizes.heading.sp,
                               fontWeight: FontWeight.w700,
                               color: AppColorConstants.textPrimary,
                               height: 1.18,
@@ -159,73 +160,73 @@ class _SalonDetailViewState extends State<SalonDetailView> {
                           ),
                         ),
                         if (studio.isVerified) ...[
-                          const SizedBox(width: 8),
-                          const Icon(
+                          SizedBox(width: 8.w),
+                          Icon(
                             Icons.verified_rounded,
-                            size: 20,
+                            size: 20.r,
                             color: AppColorConstants.verifiedGreen,
                           ),
                         ],
                       ],
                     ),
                     if (subtitle.isNotEmpty) ...[
-                      const SizedBox(height: 6),
+                      SizedBox(height: 6.h),
                       Text(
                         subtitle,
-                        style: const TextStyle(
-                          fontSize: AppFontSizes.body,
+                        style: TextStyle(
+                          fontSize: AppFontSizes.body.sp,
                           color: AppColorConstants.textSecondary,
                         ),
                       ),
                     ],
-                    const SizedBox(height: 14),
+                    SizedBox(height: 14.h),
                     Row(
                       children: [
-                        const Icon(
+                        Icon(
                           Icons.star_rounded,
-                          size: 18,
+                          size: 18.r,
                           color: AppColorConstants.accent,
                         ),
-                        const SizedBox(width: 6),
+                        SizedBox(width: 6.w),
                         Text(
                           studio.rating.toStringAsFixed(1),
-                          style: const TextStyle(
-                            fontSize: AppFontSizes.body,
+                          style: TextStyle(
+                            fontSize: AppFontSizes.body.sp,
                             fontWeight: FontWeight.w700,
                             color: AppColorConstants.textPrimary,
                           ),
                         ),
-                        const SizedBox(width: 4),
+                        SizedBox(width: 4.w),
                         Text(
                           reviewLabel,
-                          style: const TextStyle(
-                            fontSize: AppFontSizes.body,
+                          style: TextStyle(
+                            fontSize: AppFontSizes.body.sp,
                             color: AppColorConstants.textSecondary,
                           ),
                         ),
                       ],
                     ),
-                    const SizedBox(height: 8),
+                    SizedBox(height: 8.h),
                     Row(
                       children: [
-                        const Icon(
+                        Icon(
                           Icons.location_on_outlined,
-                          size: 17,
+                          size: 17.r,
                           color: AppColorConstants.textSecondary,
                         ),
-                        const SizedBox(width: 6),
+                        SizedBox(width: 6.w),
                         Expanded(
                           child: Text(
                             locationLabel,
-                            style: const TextStyle(
-                              fontSize: AppFontSizes.body,
+                            style: TextStyle(
+                              fontSize: AppFontSizes.body.sp,
                               color: AppColorConstants.textSecondary,
                             ),
                           ),
                         ),
                       ],
                     ),
-                    const SizedBox(height: 14),
+                    SizedBox(height: 14.h),
                     Row(
                       children: [
                         Expanded(
@@ -234,7 +235,7 @@ class _SalonDetailViewState extends State<SalonDetailView> {
                               context,
                               locationLabel,
                             ),
-                            icon: const Icon(Icons.directions_outlined, size: 17),
+                            icon: Icon(Icons.directions_outlined, size: 17.r),
                             label: const Text('Directions'),
                             style: OutlinedButton.styleFrom(
                               foregroundColor: AppColorConstants.textPrimary,
@@ -242,12 +243,12 @@ class _SalonDetailViewState extends State<SalonDetailView> {
                                 color: AppColorConstants.border,
                               ),
                               shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(18),
+                                borderRadius: BorderRadius.circular(18.r),
                               ),
                             ),
                           ),
                         ),
-                        const SizedBox(width: 10),
+                        SizedBox(width: 10.w),
                         Expanded(
                           child: OutlinedButton.icon(
                             onPressed: () async {
@@ -266,7 +267,7 @@ class _SalonDetailViewState extends State<SalonDetailView> {
                                   );
                               }
                             },
-                            icon: const Icon(Icons.share_outlined, size: 17),
+                            icon: Icon(Icons.share_outlined, size: 17.r),
                             label: const Text('Share'),
                             style: OutlinedButton.styleFrom(
                               foregroundColor: AppColorConstants.textPrimary,
@@ -274,23 +275,23 @@ class _SalonDetailViewState extends State<SalonDetailView> {
                                 color: AppColorConstants.border,
                               ),
                               shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(18),
+                                borderRadius: BorderRadius.circular(18.r),
                               ),
                             ),
                           ),
                         ),
                       ],
                     ),
-                    const SizedBox(height: 22),
-                    const Text(
+                    SizedBox(height: 22.h),
+                    Text(
                       'What We Offer',
                       style: TextStyle(
-                        fontSize: AppFontSizes.heading,
+                        fontSize: AppFontSizes.heading.sp,
                         fontWeight: FontWeight.w700,
                         color: AppColorConstants.textPrimary,
                       ),
                     ),
-                    const SizedBox(height: 14),
+                    SizedBox(height: 14.h),
                     Row(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: offerings
@@ -301,34 +302,34 @@ class _SalonDetailViewState extends State<SalonDetailView> {
                           )
                           .toList(),
                     ),
-                    const SizedBox(height: 22),
-                    const Text(
+                    SizedBox(height: 22.h),
+                    Text(
                       'About Salon',
                       style: TextStyle(
-                        fontSize: AppFontSizes.heading,
+                        fontSize: AppFontSizes.heading.sp,
                         fontWeight: FontWeight.w700,
                         color: AppColorConstants.textPrimary,
                       ),
                     ),
-                    const SizedBox(height: 8),
+                    SizedBox(height: 8.h),
                     Text(
                       aboutText,
-                      style: const TextStyle(
-                        fontSize: AppFontSizes.body,
+                      style: TextStyle(
+                        fontSize: AppFontSizes.body.sp,
                         color: AppColorConstants.textSecondary,
                         height: 1.5,
                       ),
                     ),
-                    const SizedBox(height: 22),
-                    const Text(
+                    SizedBox(height: 22.h),
+                    Text(
                       'Service Menu',
                       style: TextStyle(
-                        fontSize: AppFontSizes.heading,
+                        fontSize: AppFontSizes.heading.sp,
                         fontWeight: FontWeight.w700,
                         color: AppColorConstants.textPrimary,
                       ),
                     ),
-                    const SizedBox(height: 10),
+                    SizedBox(height: 10.h),
                     _MenuServiceTile(
                       title: 'Atelier Cut & Beard',
                       subtitle: '45 min · Shear cut & hot towel razor',
@@ -341,7 +342,7 @@ class _SalonDetailViewState extends State<SalonDetailView> {
                         },
                       ),
                     ),
-                    const SizedBox(height: 10),
+                    SizedBox(height: 10.h),
                     _MenuServiceTile(
                       title: 'Signature Skin Fade',
                       subtitle: '35 min · Zero-gap fade & scalp wash',
@@ -354,27 +355,27 @@ class _SalonDetailViewState extends State<SalonDetailView> {
                         },
                       ),
                     ),
-                    const SizedBox(height: 22),
-                    const Text(
+                    SizedBox(height: 22.h),
+                    Text(
                       'Meet Our Barbers',
                       style: TextStyle(
-                        fontSize: AppFontSizes.heading,
+                        fontSize: AppFontSizes.heading.sp,
                         fontWeight: FontWeight.w700,
                         color: AppColorConstants.textPrimary,
                       ),
                     ),
-                    const SizedBox(height: 10),
-                    const Row(
+                    SizedBox(height: 10.h),
+                    Row(
                       children: [
-                        Expanded(
+                        const Expanded(
                           child: _BarberMiniCard(
                             name: 'Julien M.',
                             specialty: 'Master Fade',
                             rating: '4.9',
                           ),
                         ),
-                        SizedBox(width: 10),
-                        Expanded(
+                        SizedBox(width: 10.w),
+                        const Expanded(
                           child: _BarberMiniCard(
                             name: 'Elena V.',
                             specialty: 'Editorial Cut',
@@ -383,14 +384,14 @@ class _SalonDetailViewState extends State<SalonDetailView> {
                         ),
                       ],
                     ),
-                    const SizedBox(height: 22),
+                    SizedBox(height: 22.h),
                     Row(
                       children: [
-                        const Expanded(
+                        Expanded(
                           child: Text(
                             'Client Reviews',
                             style: TextStyle(
-                              fontSize: AppFontSizes.heading,
+                              fontSize: AppFontSizes.heading.sp,
                               fontWeight: FontWeight.w700,
                               color: AppColorConstants.textPrimary,
                             ),
@@ -398,10 +399,10 @@ class _SalonDetailViewState extends State<SalonDetailView> {
                         ),
                         TextButton(
                           onPressed: () => _openWriteReviewSheet(context),
-                          child: const Text(
+                          child: Text(
                             'Write Review',
                             style: TextStyle(
-                              fontSize: AppFontSizes.body,
+                              fontSize: AppFontSizes.body.sp,
                               fontWeight: FontWeight.w600,
                               color: AppColorConstants.primary,
                             ),
@@ -409,14 +410,14 @@ class _SalonDetailViewState extends State<SalonDetailView> {
                         ),
                       ],
                     ),
-                    const SizedBox(height: 6),
+                    SizedBox(height: 6.h),
                     ..._reviews.map(
                       (review) => Container(
-                        margin: const EdgeInsets.only(bottom: 10),
-                        padding: const EdgeInsets.all(14),
+                        margin: EdgeInsets.only(bottom: 10.h),
+                        padding: EdgeInsets.all(14.r),
                         decoration: BoxDecoration(
                           color: AppColorConstants.surface,
-                          borderRadius: BorderRadius.circular(18),
+                          borderRadius: BorderRadius.circular(18.r),
                         ),
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
@@ -425,17 +426,17 @@ class _SalonDetailViewState extends State<SalonDetailView> {
                               children: [
                                 Text(
                                   review.author,
-                                  style: const TextStyle(
-                                    fontSize: AppFontSizes.body,
+                                  style: TextStyle(
+                                    fontSize: AppFontSizes.body.sp,
                                     fontWeight: FontWeight.w700,
                                     color: AppColorConstants.textPrimary,
                                   ),
                                 ),
-                                const SizedBox(width: 6),
+                                SizedBox(width: 6.w),
                                 Text(
                                   '${review.rating}★',
-                                  style: const TextStyle(
-                                    fontSize: AppFontSizes.caption,
+                                  style: TextStyle(
+                                    fontSize: AppFontSizes.caption.sp,
                                     fontWeight: FontWeight.w700,
                                     color: AppColorConstants.accent,
                                   ),
@@ -443,18 +444,18 @@ class _SalonDetailViewState extends State<SalonDetailView> {
                                 const Spacer(),
                                 Text(
                                   review.dateLabel,
-                                  style: const TextStyle(
-                                    fontSize: AppFontSizes.caption,
+                                  style: TextStyle(
+                                    fontSize: AppFontSizes.caption.sp,
                                     color: AppColorConstants.textSecondary,
                                   ),
                                 ),
                               ],
                             ),
-                            const SizedBox(height: 4),
+                            SizedBox(height: 4.h),
                             Text(
                               review.comment,
-                              style: const TextStyle(
-                                fontSize: AppFontSizes.body,
+                              style: TextStyle(
+                                fontSize: AppFontSizes.body.sp,
                                 color: AppColorConstants.textSecondary,
                               ),
                             ),
@@ -462,7 +463,7 @@ class _SalonDetailViewState extends State<SalonDetailView> {
                         ),
                       ),
                     ),
-                    const SizedBox(height: 12),
+                    SizedBox(height: 12.h),
                   ],
                 ),
               ),
@@ -480,7 +481,7 @@ class _SalonDetailViewState extends State<SalonDetailView> {
     List<String> images,
   ) {
     return SizedBox(
-      height: _heroHeight,
+      height: _heroHeight.h,
       width: double.infinity,
       child: Stack(
         fit: StackFit.expand,
@@ -488,7 +489,7 @@ class _SalonDetailViewState extends State<SalonDetailView> {
           if (images.length <= 1)
             HomeBannerImage(
               imagePath: images.isEmpty ? null : images.first,
-              height: _heroHeight,
+              height: _heroHeight.h,
               borderRadius: BorderRadius.zero,
               fallbackIcon: Icons.storefront_rounded,
               fallbackLabel: studio.name,
@@ -501,7 +502,7 @@ class _SalonDetailViewState extends State<SalonDetailView> {
               onPageChanged: (index) => setState(() => _currentPage = index),
               itemBuilder: (_, index) => HomeBannerImage(
                 imagePath: images[index],
-                height: _heroHeight,
+                height: _heroHeight.h,
                 borderRadius: BorderRadius.zero,
                 fallbackIcon: Icons.storefront_rounded,
                 fallbackLabel: studio.name,
@@ -510,7 +511,7 @@ class _SalonDetailViewState extends State<SalonDetailView> {
             ),
           if (images.length > 1)
             Positioned(
-              bottom: _sheetOverlap + 12,
+              bottom: _sheetOverlap.h + 12.h,
               left: 0,
               right: 0,
               child: IgnorePointer(
@@ -520,14 +521,14 @@ class _SalonDetailViewState extends State<SalonDetailView> {
                     final isActive = index == _currentPage;
                     return AnimatedContainer(
                       duration: const Duration(milliseconds: 200),
-                      margin: const EdgeInsets.symmetric(horizontal: 3),
-                      height: 6,
-                      width: isActive ? 16 : 6,
+                      margin: EdgeInsets.symmetric(horizontal: 3.w),
+                      height: 6.h,
+                      width: isActive ? 16.w : 6.w,
                       decoration: BoxDecoration(
                         color: isActive
                             ? AppColorConstants.white
                             : AppColorConstants.white.withValues(alpha: 0.55),
-                        borderRadius: BorderRadius.circular(4),
+                        borderRadius: BorderRadius.circular(4.r),
                       ),
                     );
                   }),
@@ -541,7 +542,7 @@ class _SalonDetailViewState extends State<SalonDetailView> {
             child: SafeArea(
               bottom: false,
               child: Padding(
-                padding: const EdgeInsets.fromLTRB(18, 10, 18, 0),
+                padding: EdgeInsets.fromLTRB(18.w, 10.h, 18.w, 0),
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
@@ -551,18 +552,18 @@ class _SalonDetailViewState extends State<SalonDetailView> {
                       onTap: () => Get.back<void>(),
                     ),
                     Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 14,
-                        vertical: 6,
+                      padding: EdgeInsets.symmetric(
+                        horizontal: 14.w,
+                        vertical: 6.h,
                       ),
                       decoration: BoxDecoration(
                         color: AppColorConstants.white.withValues(alpha: 0.86),
-                        borderRadius: BorderRadius.circular(20),
+                        borderRadius: BorderRadius.circular(20.r),
                       ),
-                      child: const Text(
+                      child: Text(
                         'Details',
                         style: TextStyle(
-                          fontSize: AppFontSizes.heading,
+                          fontSize: AppFontSizes.heading.sp,
                           fontWeight: FontWeight.w700,
                           color: AppColorConstants.textPrimary,
                         ),
@@ -613,26 +614,26 @@ class _SalonDetailViewState extends State<SalonDetailView> {
         boxShadow: [
           BoxShadow(
             color: AppColorConstants.shadowLight,
-            blurRadius: 12,
-            offset: const Offset(0, -4),
+            blurRadius: 12.r,
+            offset: Offset(0, -4.h),
           ),
         ],
       ),
       child: SafeArea(
         top: false,
         child: Padding(
-          padding: const EdgeInsets.fromLTRB(22, 14, 22, 14),
+          padding: EdgeInsets.fromLTRB(22.w, 14.h, 22.w, 14.h),
           child: Row(
             children: [
               Text(
                 '\$${studio.startingPrice}',
-                style: const TextStyle(
-                  fontSize: AppFontSizes.heading,
+                style: TextStyle(
+                  fontSize: AppFontSizes.heading.sp,
                   fontWeight: FontWeight.w700,
                   color: AppColorConstants.textPrimary,
                 ),
               ),
-              const SizedBox(width: 24),
+              SizedBox(width: 24.w),
               Expanded(
                 child: ElevatedButton(
                   onPressed: () => Get.toNamed(
@@ -642,16 +643,16 @@ class _SalonDetailViewState extends State<SalonDetailView> {
                   style: ElevatedButton.styleFrom(
                     backgroundColor: AppColorConstants.primary,
                     foregroundColor: AppColorConstants.white,
-                    minimumSize: const Size(0, 52),
+                    minimumSize: Size(0, 52.h),
                     shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(28),
+                      borderRadius: BorderRadius.circular(28.r),
                     ),
                     elevation: 0,
                   ),
-                  child: const Text(
+                  child: Text(
                     'Book Now',
                     style: TextStyle(
-                      fontSize: AppFontSizes.body,
+                      fontSize: AppFontSizes.body.sp,
                       fontWeight: FontWeight.w600,
                     ),
                   ),
@@ -680,33 +681,33 @@ class _SalonDetailViewState extends State<SalonDetailView> {
     showModalBottomSheet<void>(
       context: context,
       backgroundColor: AppColorConstants.cardSurface,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(24.r)),
       ),
       builder: (sheetCtx) => SafeArea(
         child: Padding(
-          padding: const EdgeInsets.fromLTRB(22, 20, 22, 24),
+          padding: EdgeInsets.fromLTRB(22.w, 20.h, 22.w, 24.h),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              const Text(
+              Text(
                 'Studio Location',
                 style: TextStyle(
-                  fontSize: AppFontSizes.heading,
+                  fontSize: AppFontSizes.heading.sp,
                   fontWeight: FontWeight.w700,
                   color: AppColorConstants.textPrimary,
                 ),
               ),
-              const SizedBox(height: 8),
+              SizedBox(height: 8.h),
               Text(
                 address,
-                style: const TextStyle(
-                  fontSize: AppFontSizes.body,
+                style: TextStyle(
+                  fontSize: AppFontSizes.body.sp,
                   color: AppColorConstants.textSecondary,
                 ),
               ),
-              const SizedBox(height: 16),
+              SizedBox(height: 16.h),
               ElevatedButton.icon(
                 onPressed: () async {
                   await Clipboard.setData(ClipboardData(text: address));
@@ -719,14 +720,14 @@ class _SalonDetailViewState extends State<SalonDetailView> {
                       );
                   }
                 },
-                icon: const Icon(Icons.copy_rounded, size: 18),
+                icon: Icon(Icons.copy_rounded, size: 18.r),
                 label: const Text('Copy Address'),
                 style: ElevatedButton.styleFrom(
                   backgroundColor: AppColorConstants.primary,
                   foregroundColor: AppColorConstants.white,
-                  minimumSize: const Size.fromHeight(48),
+                  minimumSize: Size.fromHeight(48.h),
                   shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(24),
+                    borderRadius: BorderRadius.circular(24.r),
                   ),
                 ),
               ),
@@ -745,31 +746,31 @@ class _SalonDetailViewState extends State<SalonDetailView> {
       context: context,
       isScrollControlled: true,
       backgroundColor: AppColorConstants.cardSurface,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(24.r)),
       ),
       builder: (sheetCtx) => StatefulBuilder(
         builder: (ctx, setModalState) => SafeArea(
           child: Padding(
             padding: EdgeInsets.fromLTRB(
-              22,
-              20,
-              22,
-              24 + MediaQuery.of(sheetCtx).viewInsets.bottom,
+              22.w,
+              20.h,
+              22.w,
+              24.h + MediaQuery.of(sheetCtx).viewInsets.bottom,
             ),
             child: Column(
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                const Text(
+                Text(
                   'Share Your Review',
                   style: TextStyle(
-                    fontSize: AppFontSizes.heading,
+                    fontSize: AppFontSizes.heading.sp,
                     fontWeight: FontWeight.w700,
                     color: AppColorConstants.textPrimary,
                   ),
                 ),
-                const SizedBox(height: 10),
+                SizedBox(height: 10.h),
                 Row(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: List.generate(5, (i) {
@@ -781,7 +782,7 @@ class _SalonDetailViewState extends State<SalonDetailView> {
                             ? Icons.star_rounded
                             : Icons.star_border_rounded,
                         color: AppColorConstants.accent,
-                        size: 30,
+                        size: 30.r,
                       ),
                     );
                   }),
@@ -793,7 +794,7 @@ class _SalonDetailViewState extends State<SalonDetailView> {
                     hintText: 'How was your haircut or beard experience?',
                   ),
                 ),
-                const SizedBox(height: 16),
+                SizedBox(height: 16.h),
                 ElevatedButton(
                   onPressed: () {
                     final text = commentCtrl.text.trim();
@@ -815,9 +816,9 @@ class _SalonDetailViewState extends State<SalonDetailView> {
                   style: ElevatedButton.styleFrom(
                     backgroundColor: AppColorConstants.primary,
                     foregroundColor: AppColorConstants.white,
-                    minimumSize: const Size.fromHeight(48),
+                    minimumSize: Size.fromHeight(48.h),
                     shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(24),
+                      borderRadius: BorderRadius.circular(24.r),
                     ),
                   ),
                   child: const Text('Submit Review'),
@@ -861,10 +862,10 @@ class _MenuServiceTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.all(14),
+      padding: EdgeInsets.all(14.r),
       decoration: BoxDecoration(
         color: AppColorConstants.surface,
-        borderRadius: BorderRadius.circular(18),
+        borderRadius: BorderRadius.circular(18.r),
       ),
       child: Row(
         children: [
@@ -874,33 +875,33 @@ class _MenuServiceTile extends StatelessWidget {
               children: [
                 Text(
                   title,
-                  style: const TextStyle(
-                    fontSize: AppFontSizes.body,
+                  style: TextStyle(
+                    fontSize: AppFontSizes.body.sp,
                     fontWeight: FontWeight.w700,
                     color: AppColorConstants.textPrimary,
                   ),
                 ),
-                const SizedBox(height: 2),
+                SizedBox(height: 2.h),
                 Text(
                   subtitle,
-                  style: const TextStyle(
-                    fontSize: AppFontSizes.caption,
+                  style: TextStyle(
+                    fontSize: AppFontSizes.caption.sp,
                     color: AppColorConstants.textSecondary,
                   ),
                 ),
               ],
             ),
           ),
-          const SizedBox(width: 10),
+          SizedBox(width: 10.w),
           Text(
             priceLabel,
-            style: const TextStyle(
-              fontSize: AppFontSizes.body,
+            style: TextStyle(
+              fontSize: AppFontSizes.body.sp,
               fontWeight: FontWeight.w700,
               color: AppColorConstants.textPrimary,
             ),
           ),
-          const SizedBox(width: 10),
+          SizedBox(width: 10.w),
           TextButton(
             onPressed: onBook,
             child: const Text('Select'),
@@ -925,26 +926,26 @@ class _BarberMiniCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.all(12),
+      padding: EdgeInsets.all(12.r),
       decoration: BoxDecoration(
         color: AppColorConstants.surface,
-        borderRadius: BorderRadius.circular(18),
+        borderRadius: BorderRadius.circular(18.r),
       ),
       child: Row(
         children: [
           CircleAvatar(
-            radius: 18,
+            radius: 18.r,
             backgroundColor: AppColorConstants.secondaryContainer,
             child: Text(
               name[0],
-              style: const TextStyle(
-                fontSize: AppFontSizes.body,
+              style: TextStyle(
+                fontSize: AppFontSizes.body.sp,
                 fontWeight: FontWeight.w700,
                 color: AppColorConstants.primary,
               ),
             ),
           ),
-          const SizedBox(width: 10),
+          SizedBox(width: 10.w),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -953,8 +954,8 @@ class _BarberMiniCard extends StatelessWidget {
                   name,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
-                    fontSize: AppFontSizes.body,
+                  style: TextStyle(
+                    fontSize: AppFontSizes.body.sp,
                     fontWeight: FontWeight.w700,
                     color: AppColorConstants.textPrimary,
                   ),
@@ -963,8 +964,8 @@ class _BarberMiniCard extends StatelessWidget {
                   '$specialty · $rating★',
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
-                    fontSize: AppFontSizes.caption,
+                  style: TextStyle(
+                    fontSize: AppFontSizes.caption.sp,
                     color: AppColorConstants.textSecondary,
                   ),
                 ),
@@ -1003,11 +1004,11 @@ class _OverlayCircleButton extends StatelessWidget {
         child: Tooltip(
           message: tooltip,
           child: SizedBox(
-            width: 42,
-            height: 42,
+            width: 42.r,
+            height: 42.r,
             child: Icon(
               icon,
-              size: 22,
+              size: 22.r,
               color: iconColor,
             ),
           ),
@@ -1025,31 +1026,31 @@ class _OfferingBadge extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 4),
+      padding: EdgeInsets.symmetric(horizontal: 4.w),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
           Container(
-            width: 54,
-            height: 54,
+            width: 54.r,
+            height: 54.r,
             decoration: const BoxDecoration(
               color: AppColorConstants.secondaryContainer,
               shape: BoxShape.circle,
             ),
             child: Icon(
               offering.icon,
-              size: 24,
+              size: 24.r,
               color: AppColorConstants.textPrimary,
             ),
           ),
-          const SizedBox(height: 8),
+          SizedBox(height: 8.h),
           Text(
             offering.label,
             textAlign: TextAlign.center,
             maxLines: 2,
             overflow: TextOverflow.ellipsis,
-            style: const TextStyle(
-              fontSize: AppFontSizes.caption,
+            style: TextStyle(
+              fontSize: AppFontSizes.caption.sp,
               color: AppColorConstants.textSecondary,
               height: 1.25,
             ),

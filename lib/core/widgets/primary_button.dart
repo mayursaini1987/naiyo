@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:naiyo/core/constants/app_color_constants.dart';
 
 /// Reusable primary CTA button with loading indicator support.
@@ -21,11 +22,11 @@ class PrimaryButton extends StatelessWidget {
     return ElevatedButton(
       onPressed: isLoading ? null : onPressed,
       child: isLoading
-          ? const SizedBox(
-              height: 22,
-              width: 22,
+          ? SizedBox(
+              height: 22.r,
+              width: 22.r,
               child: CircularProgressIndicator(
-                strokeWidth: 2.2,
+                strokeWidth: 2.2.r,
                 color: AppColorConstants.white,
               ),
             )
@@ -34,8 +35,8 @@ class PrimaryButton extends StatelessWidget {
               mainAxisSize: MainAxisSize.min,
               children: [
                 if (icon != null) ...[
-                  Icon(icon, size: 20),
-                  const SizedBox(width: 8),
+                  Icon(icon, size: 20.r),
+                  SizedBox(width: 8.w),
                 ],
                 Text(label),
               ],

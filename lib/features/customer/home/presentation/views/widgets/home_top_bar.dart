@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:naiyo/core/constants/app_color_constants.dart';
 import 'package:naiyo/core/constants/app_font_sizes.dart';
 
@@ -23,26 +24,26 @@ class HomeTopBar extends StatelessWidget {
       children: [
         Expanded(
           child: InkWell(
-            borderRadius: BorderRadius.circular(12),
+            borderRadius: BorderRadius.circular(12.r),
             onTap: onLocationTap,
             child: Padding(
-              padding: const EdgeInsets.symmetric(vertical: 4),
+              padding: EdgeInsets.symmetric(vertical: 4.h),
               child: Row(
                 children: [
-                  const Icon(
+                  Icon(
                     Icons.location_on_outlined,
                     color: AppColorConstants.primary,
-                    size: 22,
+                    size: 22.r,
                   ),
-                  const SizedBox(width: 8),
+                  SizedBox(width: 8.w),
                   Flexible(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        const Text(
+                        Text(
                           'Current Location',
                           style: TextStyle(
-                            fontSize: AppFontSizes.caption,
+                            fontSize: AppFontSizes.caption.sp,
                             color: AppColorConstants.textSecondary,
                             fontWeight: FontWeight.w500,
                           ),
@@ -54,17 +55,17 @@ class HomeTopBar extends StatelessWidget {
                               child: Text(
                                 location,
                                 overflow: TextOverflow.ellipsis,
-                                style: const TextStyle(
-                                  fontSize: AppFontSizes.body,
+                                style: TextStyle(
+                                  fontSize: AppFontSizes.body.sp,
                                   fontWeight: FontWeight.w700,
                                   color: AppColorConstants.textPrimary,
                                 ),
                               ),
                             ),
-                            const SizedBox(width: 2),
-                            const Icon(
+                            SizedBox(width: 2.w),
+                            Icon(
                               Icons.keyboard_arrow_down_rounded,
-                              size: 18,
+                              size: 18.r,
                               color: AppColorConstants.textPrimary,
                             ),
                           ],
@@ -77,13 +78,13 @@ class HomeTopBar extends StatelessWidget {
             ),
           ),
         ),
-        const SizedBox(width: 12),
+        SizedBox(width: 12.w),
         _CircleActionButton(
           icon: Icons.card_giftcard_outlined,
           tooltip: 'Refer & Earn',
           onTap: onReferTap,
         ),
-        const SizedBox(width: 10),
+        SizedBox(width: 10.w),
         _CircleActionButton(
           icon: Icons.workspace_premium_outlined,
           tooltip: 'Membership',
@@ -119,9 +120,9 @@ class _CircleActionButton extends StatelessWidget {
         child: Tooltip(
           message: tooltip,
           child: SizedBox(
-            width: 42,
-            height: 42,
-            child: Icon(icon, size: 20, color: AppColorConstants.textPrimary),
+            width: 42.r,
+            height: 42.r,
+            child: Icon(icon, size: 20.r, color: AppColorConstants.textPrimary),
           ),
         ),
       ),

@@ -1,5 +1,7 @@
 import 'package:naiyo/core/constants/app_constants.dart';
 import 'package:naiyo/core/errors/failures.dart';
+import 'package:naiyo/core/network/api_client.dart';
+import 'package:naiyo/core/network/api_endpoints.dart';
 import 'package:naiyo/core/services/permission_service.dart';
 import 'package:naiyo/core/services/storage_service.dart';
 import 'package:naiyo/core/utils/result.dart';
@@ -14,13 +16,16 @@ final class AuthRepositoryImpl implements AuthRepository {
   const AuthRepositoryImpl({
     required StorageService storageService,
     required PermissionService permissionService,
+    ApiClient? apiClient,
     SocialAuthService? socialAuthService,
-  })  : _storage = storageService,
-        _permissions = permissionService,
-        _socialAuth = socialAuthService;
+  }) : _storage = storageService,
+       _permissions = permissionService,
+       _api = apiClient,
+       _socialAuth = socialAuthService;
 
   final StorageService _storage;
   final PermissionService _permissions;
+  final ApiClient? _api;
   final SocialAuthService? _socialAuth;
 
   @override
@@ -31,20 +36,48 @@ final class AuthRepositoryImpl implements AuthRepository {
     bool isSignUp = false,
     String? name,
   }) async {
+    final trimmedEmail = email.trim();
+    if (trimmedEmail.isEmpty || !trimmedEmail.contains('@')) {
+      return const ResultError(
+        ValidationFailure('Please enter a valid email.'),
+      );
+    }
+    if (password.length < 6) {
+      return const ResultError(
+        ValidationFailure('Password must be at least 6 characters.'),
+      );
+    }
+
+    final api = _api;
+    if (api != null) {
+      final endpoint =
+          isSignUp ? ApiEndpoints.authRegister : ApiEndpoints.authLogin;
+      final trimmedName = name?.trim();
+      final body = <String, dynamic>{
+        'email': trimmedEmail,
+        'password': password,
+        'role': role.apiValue,
+        if (isSignUp && trimmedName != null && trimmedName.isNotEmpty)
+          'name': trimmedName,
+      };
+      final response = await api.post(endpoint, body: body);
+      return response.fold(
+        onFailure: ResultError.new,
+        onSuccess: (envelope) async {
+          final data = extractApiMap(envelope);
+          final token = data['token'] as String? ?? '';
+          final userMap = data['user'] is Map
+              ? Map<String, dynamic>.from(data['user'] as Map)
+              : const <String, dynamic>{};
+          final user = AuthUserModel.fromJson(userMap);
+          await _saveSession(token: token, user: user);
+          return Success(user);
+        },
+      );
+    }
+
     try {
       await Future<void>.delayed(const Duration(milliseconds: 250));
-      final trimmedEmail = email.trim();
-      if (trimmedEmail.isEmpty || !trimmedEmail.contains('@')) {
-        return const ResultError(
-          ValidationFailure('Please enter a valid email.'),
-        );
-      }
-      if (password.length < 6) {
-        return const ResultError(
-          ValidationFailure('Password must be at least 6 characters.'),
-        );
-      }
-
       final trimmedName = name?.trim();
       final sanitizedId = trimmedEmail.replaceAll(RegExp(r'[^a-zA-Z0-9]'), '_');
       final user = AuthUserModel(
@@ -79,8 +112,41 @@ final class AuthRepositoryImpl implements AuthRepository {
 
     try {
       final socialAuth = _socialAuth;
+      SocialAuthAccount? account;
       if (socialAuth != null) {
-        final account = await socialAuth.signIn(socialProvider);
+        account = await socialAuth.signIn(socialProvider);
+      }
+
+      final api = _api;
+      if (api != null) {
+        final response = await api.post(
+          ApiEndpoints.authSocial,
+          body: {
+            'provider': socialProvider.id,
+            'role': role.apiValue,
+            if (account != null) 'uid': account.uid,
+            if (account?.email != null) 'email': account!.email,
+            if (account?.displayName != null) 'name': account!.displayName,
+            if (account?.phoneNumber != null)
+              'phoneNumber': account!.phoneNumber,
+          },
+        );
+        return await response.fold(
+          onFailure: ResultError.new,
+          onSuccess: (envelope) async {
+            final data = extractApiMap(envelope);
+            final token = data['token'] as String? ?? '';
+            final userMap = data['user'] is Map
+                ? Map<String, dynamic>.from(data['user'] as Map)
+                : const <String, dynamic>{};
+            final user = AuthUserModel.fromJson(userMap);
+            await _saveSession(token: token, user: user);
+            return Success(user);
+          },
+        );
+      }
+
+      if (account != null) {
         final user = AuthUserModel(
           id: account.uid,
           phoneNumber: account.phoneNumber ?? '',
@@ -115,13 +181,30 @@ final class AuthRepositoryImpl implements AuthRepository {
 
   @override
   Future<Result<void>> sendEmailVerificationCode({required String email}) async {
-    await Future<void>.delayed(const Duration(milliseconds: 250));
     final trimmed = email.trim();
     if (trimmed.isEmpty || !trimmed.contains('@')) {
       return const ResultError(
         ValidationFailure('Please enter a valid email.'),
       );
     }
+
+    final api = _api;
+    if (api != null) {
+      final response = await api.post(
+        ApiEndpoints.authSendOtp,
+        body: {
+          'email': trimmed,
+          'purpose': 'email',
+          'digits': 4,
+        },
+      );
+      return response.fold(
+        onFailure: ResultError.new,
+        onSuccess: (_) => const Success(null),
+      );
+    }
+
+    await Future<void>.delayed(const Duration(milliseconds: 250));
     return const Success(null);
   }
 
@@ -130,7 +213,6 @@ final class AuthRepositoryImpl implements AuthRepository {
     required String email,
     required String code,
   }) async {
-    await Future<void>.delayed(const Duration(milliseconds: 250));
     final trimmedEmail = email.trim();
     if (trimmedEmail.isEmpty || !trimmedEmail.contains('@')) {
       return const ResultError(
@@ -143,6 +225,24 @@ final class AuthRepositoryImpl implements AuthRepository {
         ValidationFailure('Please enter the 4-digit verification code.'),
       );
     }
+
+    final api = _api;
+    if (api != null) {
+      final response = await api.post(
+        ApiEndpoints.authVerifyOtp,
+        body: {
+          'email': trimmedEmail,
+          'otp': trimmedCode,
+          'verifyOnly': true,
+        },
+      );
+      return response.fold(
+        onFailure: ResultError.new,
+        onSuccess: (_) => const Success(null),
+      );
+    }
+
+    await Future<void>.delayed(const Duration(milliseconds: 250));
     return const Success(null);
   }
 
@@ -151,7 +251,6 @@ final class AuthRepositoryImpl implements AuthRepository {
     required String email,
     required String newPassword,
   }) async {
-    await Future<void>.delayed(const Duration(milliseconds: 250));
     final trimmedEmail = email.trim();
     if (trimmedEmail.isEmpty || !trimmedEmail.contains('@')) {
       return const ResultError(
@@ -163,6 +262,23 @@ final class AuthRepositoryImpl implements AuthRepository {
         ValidationFailure('Password must be at least 6 characters.'),
       );
     }
+
+    final api = _api;
+    if (api != null) {
+      final response = await api.post(
+        ApiEndpoints.authResetPassword,
+        body: {
+          'email': trimmedEmail,
+          'newPassword': newPassword,
+        },
+      );
+      return response.fold(
+        onFailure: ResultError.new,
+        onSuccess: (_) => const Success(null),
+      );
+    }
+
+    await Future<void>.delayed(const Duration(milliseconds: 250));
     final previousPassword = _storage.readString(_passwordKey(trimmedEmail));
     if (previousPassword != null && previousPassword == newPassword) {
       return const ResultError(
@@ -179,10 +295,28 @@ final class AuthRepositoryImpl implements AuthRepository {
 
   @override
   Future<Result<void>> sendOtp({required String phoneNumber}) async {
-    await Future<void>.delayed(const Duration(milliseconds: 250));
-    if (phoneNumber.trim().length < 10) {
+    final trimmed = phoneNumber.trim();
+    if (trimmed.length < 10) {
       return const ResultError(ValidationFailure('Invalid mobile number.'));
     }
+
+    final api = _api;
+    if (api != null) {
+      final response = await api.post(
+        ApiEndpoints.authSendOtp,
+        body: {
+          'phoneNumber': trimmed,
+          'purpose': 'phone',
+          'digits': 4,
+        },
+      );
+      return response.fold(
+        onFailure: ResultError.new,
+        onSuccess: (_) => const Success(null),
+      );
+    }
+
+    await Future<void>.delayed(const Duration(milliseconds: 250));
     return const Success(null);
   }
 
@@ -192,15 +326,42 @@ final class AuthRepositoryImpl implements AuthRepository {
     required String otp,
     required UserRole role,
   }) async {
+    final trimmedPhone = phoneNumber.trim();
+    final trimmedOtp = otp.trim();
+    if (trimmedOtp.length < 4) {
+      return const ResultError(ValidationFailure('Invalid OTP code.'));
+    }
+
+    final api = _api;
+    if (api != null) {
+      final response = await api.post(
+        ApiEndpoints.authVerifyOtp,
+        body: {
+          'phoneNumber': trimmedPhone,
+          'otp': trimmedOtp,
+          'role': role.apiValue,
+        },
+      );
+      return response.fold(
+        onFailure: ResultError.new,
+        onSuccess: (envelope) async {
+          final data = extractApiMap(envelope);
+          final token = data['token'] as String? ?? '';
+          final userMap = data['user'] is Map
+              ? Map<String, dynamic>.from(data['user'] as Map)
+              : const <String, dynamic>{};
+          final user = AuthUserModel.fromJson(userMap);
+          await _saveSession(token: token, user: user);
+          return Success(user);
+        },
+      );
+    }
+
     try {
       await Future<void>.delayed(const Duration(milliseconds: 250));
-      if (otp.trim().length < 4) {
-        return const ResultError(ValidationFailure('Invalid OTP code.'));
-      }
-
       final user = AuthUserModel(
-        id: 'usr_${phoneNumber.trim()}',
-        phoneNumber: phoneNumber.trim(),
+        id: 'usr_$trimmedPhone',
+        phoneNumber: trimmedPhone,
         role: role,
       );
       await _saveSession(token: 'mock_token_${user.id}', user: user);
@@ -238,6 +399,32 @@ final class AuthRepositoryImpl implements AuthRepository {
     String? email,
     String? city,
   }) async {
+    final api = _api;
+    if (api != null) {
+      final trimmedEmail = email?.trim();
+      final trimmedCity = city?.trim();
+      final response = await api.post(
+        ApiEndpoints.authCompleteProfile,
+        body: {
+          'name': name.trim(),
+          if (trimmedEmail != null && trimmedEmail.isNotEmpty)
+            'email': trimmedEmail,
+          if (trimmedCity != null && trimmedCity.isNotEmpty)
+            'city': trimmedCity,
+        },
+      );
+      return response.fold(
+        onFailure: ResultError.new,
+        onSuccess: (envelope) async {
+          final user = AuthUserModel.fromJson(extractApiMap(envelope));
+          final existingToken =
+              _storage.readString(AppConstants.keyAuthToken) ?? '';
+          await _saveSession(token: existingToken, user: user);
+          return Success(user);
+        },
+      );
+    }
+
     try {
       final sessionUser = _readSessionUser();
       if (sessionUser == null) {
@@ -276,6 +463,11 @@ final class AuthRepositoryImpl implements AuthRepository {
   @override
   Future<Result<void>> signOut() async {
     try {
+      final api = _api;
+      final token = _storage.readString(AppConstants.keyAuthToken);
+      if (api != null && token != null && token.isNotEmpty) {
+        await api.post(ApiEndpoints.authLogout);
+      }
       await _socialAuth?.signOut();
       await _storage.remove(AppConstants.keyAuthToken);
       await _storage.remove(AppConstants.keyUserId);

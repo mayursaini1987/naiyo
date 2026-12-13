@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
 import 'package:naiyo/app/routes/app_routes.dart';
 import 'package:naiyo/core/constants/app_color_constants.dart';
@@ -35,38 +36,38 @@ class FavoriteStudiosView extends StatelessWidget {
                 if (favoriteStudios.isEmpty && favoriteTreatments.isEmpty) {
                   return Center(
                     child: Padding(
-                      padding: const EdgeInsets.all(24),
+                      padding: EdgeInsets.all(24.r),
                       child: Column(
                         mainAxisSize: MainAxisSize.min,
                         children: [
                           Container(
-                            width: 64,
-                            height: 64,
+                            width: 64.r,
+                            height: 64.r,
                             decoration: const BoxDecoration(
                               color: AppColorConstants.secondaryContainer,
                               shape: BoxShape.circle,
                             ),
-                            child: const Icon(
+                            child: Icon(
                               Icons.favorite_border_rounded,
-                              size: 30,
+                              size: 30.r,
                               color: AppColorConstants.primary,
                             ),
                           ),
-                          const SizedBox(height: 14),
-                          const Text(
+                          SizedBox(height: 14.h),
+                          Text(
                             'No saved studios yet',
                             style: TextStyle(
-                              fontSize: AppFontSizes.heading,
+                              fontSize: AppFontSizes.heading.sp,
                               fontWeight: FontWeight.w700,
                               color: AppColorConstants.textPrimary,
                             ),
                           ),
-                          const SizedBox(height: 6),
-                          const Text(
+                          SizedBox(height: 6.h),
+                          Text(
                             'Tap the heart icon on any salon or treatment to save it here for quick booking.',
                             textAlign: TextAlign.center,
                             style: TextStyle(
-                              fontSize: AppFontSizes.body,
+                              fontSize: AppFontSizes.body.sp,
                               color: AppColorConstants.textSecondary,
                             ),
                           ),
@@ -77,21 +78,21 @@ class FavoriteStudiosView extends StatelessWidget {
                 }
 
                 return ListView(
-                  padding: const EdgeInsets.fromLTRB(18, 12, 18, 24),
+                  padding: EdgeInsets.fromLTRB(18.w, 12.h, 18.w, 24.h),
                   children: [
                     if (favoriteStudios.isNotEmpty) ...[
                       Text(
                         'Saved Salons (${favoriteStudios.length})',
-                        style: const TextStyle(
-                          fontSize: AppFontSizes.heading,
+                        style: TextStyle(
+                          fontSize: AppFontSizes.heading.sp,
                           fontWeight: FontWeight.w700,
                           color: AppColorConstants.textPrimary,
                         ),
                       ),
-                      const SizedBox(height: 12),
+                      SizedBox(height: 12.h),
                       ...favoriteStudios.map(
                         (studio) => Padding(
-                          padding: const EdgeInsets.only(bottom: 14),
+                          padding: EdgeInsets.only(bottom: 14.h),
                           child: StudioCard(
                             studio: studio,
                             activeCategory: homeController.filter.value.category,
@@ -108,38 +109,38 @@ class FavoriteStudiosView extends StatelessWidget {
                       ),
                     ],
                     if (favoriteTreatments.isNotEmpty) ...[
-                      const SizedBox(height: 8),
+                      SizedBox(height: 8.h),
                       Text(
                         'Saved Treatments (${favoriteTreatments.length})',
-                        style: const TextStyle(
-                          fontSize: AppFontSizes.heading,
+                        style: TextStyle(
+                          fontSize: AppFontSizes.heading.sp,
                           fontWeight: FontWeight.w700,
                           color: AppColorConstants.textPrimary,
                         ),
                       ),
-                      const SizedBox(height: 10),
+                      SizedBox(height: 10.h),
                       ...favoriteTreatments.map(
                         (id) => Container(
-                          margin: const EdgeInsets.only(bottom: 10),
-                          padding: const EdgeInsets.all(14),
+                          margin: EdgeInsets.only(bottom: 10.h),
+                          padding: EdgeInsets.all(14.r),
                           decoration: BoxDecoration(
                             color: AppColorConstants.cardSurface,
-                            borderRadius: BorderRadius.circular(18),
+                            borderRadius: BorderRadius.circular(18.r),
                             border: Border.all(color: AppColorConstants.border),
                           ),
                           child: Row(
                             children: [
-                              const Icon(
+                              Icon(
                                 Icons.favorite_rounded,
                                 color: AppColorConstants.primary,
-                                size: 20,
+                                size: 20.r,
                               ),
-                              const SizedBox(width: 12),
+                              SizedBox(width: 12.w),
                               Expanded(
                                 child: Text(
                                   id.replaceFirst('treatment_', '').replaceAll('_', ' ').toUpperCase(),
-                                  style: const TextStyle(
-                                    fontSize: AppFontSizes.body,
+                                  style: TextStyle(
+                                    fontSize: AppFontSizes.body.sp,
                                     fontWeight: FontWeight.w600,
                                     color: AppColorConstants.textPrimary,
                                   ),

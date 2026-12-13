@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
 import 'package:naiyo/core/constants/app_color_constants.dart';
 import 'package:naiyo/core/constants/app_font_sizes.dart';
@@ -90,7 +91,7 @@ class _OwnerShopSetupViewState extends State<OwnerShopSetupView> {
         child: Form(
           key: _formKey,
           child: ListView(
-            padding: const EdgeInsets.fromLTRB(18, 12, 18, 28),
+            padding: EdgeInsets.fromLTRB(18.w, 12.h, 18.w, 28.h),
             children: [
               _FormSectionCard(
                 title: '1. Studio Profile',
@@ -101,7 +102,7 @@ class _OwnerShopSetupViewState extends State<OwnerShopSetupView> {
                     validator: (v) =>
                         v == null || v.trim().isEmpty ? 'Required' : null,
                   ),
-                  const SizedBox(height: 12),
+                  SizedBox(height: 12.h),
                   TextFormField(
                     controller: _addressCtrl,
                     decoration: const InputDecoration(
@@ -110,7 +111,7 @@ class _OwnerShopSetupViewState extends State<OwnerShopSetupView> {
                     validator: (v) =>
                         v == null || v.trim().isEmpty ? 'Required' : null,
                   ),
-                  const SizedBox(height: 12),
+                  SizedBox(height: 12.h),
                   TextFormField(
                     controller: _phoneCtrl,
                     keyboardType: TextInputType.phone,
@@ -120,7 +121,7 @@ class _OwnerShopSetupViewState extends State<OwnerShopSetupView> {
                   ),
                 ],
               ),
-              const SizedBox(height: 16),
+              SizedBox(height: 16.h),
               _FormSectionCard(
                 title: '2. Bank & Tax KYC',
                 children: [
@@ -130,19 +131,19 @@ class _OwnerShopSetupViewState extends State<OwnerShopSetupView> {
                       labelText: 'Payout Bank Account / Mask',
                     ),
                   ),
-                  const SizedBox(height: 12),
+                  SizedBox(height: 12.h),
                   TextFormField(
                     controller: _gstCtrl,
                     decoration: const InputDecoration(labelText: 'GST Number'),
                   ),
-                  const SizedBox(height: 12),
+                  SizedBox(height: 12.h),
                   TextFormField(
                     controller: _panCtrl,
                     decoration: const InputDecoration(labelText: 'PAN Number'),
                   ),
                 ],
               ),
-              const SizedBox(height: 16),
+              SizedBox(height: 16.h),
               _FormSectionCard(
                 title: '3. Photos & Compliance',
                 children: [
@@ -166,16 +167,16 @@ class _OwnerShopSetupViewState extends State<OwnerShopSetupView> {
                   ),
                 ],
               ),
-              const SizedBox(height: 22),
+              SizedBox(height: 22.h),
               ElevatedButton(
                 onPressed: _submit,
                 style: ElevatedButton.styleFrom(
                   backgroundColor: AppColorConstants.primary,
                   foregroundColor: AppColorConstants.white,
-                  minimumSize: const Size.fromHeight(50),
+                  minimumSize: Size.fromHeight(50.h),
                   elevation: 0,
                   shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(26),
+                    borderRadius: BorderRadius.circular(26.r),
                   ),
                 ),
                 child: const Text('Save & Submit for Verification'),
@@ -201,22 +202,22 @@ class _FormSectionCard extends StatelessWidget {
   Widget build(BuildContext context) {
     return Material(
       color: AppColorConstants.cardSurface,
-      borderRadius: BorderRadius.circular(22),
+      borderRadius: BorderRadius.circular(22.r),
       clipBehavior: Clip.antiAlias,
       child: Padding(
-        padding: const EdgeInsets.all(18),
+        padding: EdgeInsets.all(18.r),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Text(
               title,
-              style: const TextStyle(
-                fontSize: AppFontSizes.heading,
+              style: TextStyle(
+                fontSize: AppFontSizes.heading.sp,
                 fontWeight: FontWeight.w700,
                 color: AppColorConstants.textPrimary,
               ),
             ),
-            const SizedBox(height: 14),
+            SizedBox(height: 14.h),
             ...children,
           ],
         ),

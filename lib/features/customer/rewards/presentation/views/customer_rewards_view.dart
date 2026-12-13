@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
 import 'package:naiyo/app/routes/app_routes.dart';
 import 'package:naiyo/core/constants/app_color_constants.dart';
@@ -36,10 +37,10 @@ class CustomerRewardsView extends GetView<CustomerRewardsController> {
           }
 
           return ListView(
-            padding: const EdgeInsets.fromLTRB(18, 14, 18, 28),
+            padding: EdgeInsets.fromLTRB(18.w, 14.h, 18.w, 28.h),
             children: [
               RewardsHeaderRow(coinsBalance: summary.coinsBalance),
-              const SizedBox(height: 16),
+              SizedBox(height: 16.h),
               SpinWheelCard(
                 freeSpinsAvailable: summary.freeSpinsAvailable,
                 wheelTurns: controller.wheelTurns.value,
@@ -47,7 +48,7 @@ class CustomerRewardsView extends GetView<CustomerRewardsController> {
                 lastPrizeLabel: controller.lastSpinOutcome.value?.prizeLabel,
                 onSpinTap: () => _handleSpin(context),
               ),
-              const SizedBox(height: 16),
+              SizedBox(height: 16.h),
               ReferEarnCard(
                 title: summary.referralTitle,
                 description: summary.referralDescription,
@@ -57,68 +58,68 @@ class CustomerRewardsView extends GetView<CustomerRewardsController> {
                   summary.referralCode,
                 ),
               ),
-              const SizedBox(height: 14),
+              SizedBox(height: 14.h),
               FriendsFamilyCard(
                 onTap: () => Get.toNamed<void>(
                   AppRoutes.customerBooking,
                   arguments: const {'promoCode': 'FRIENDS15'},
                 ),
               ),
-              const SizedBox(height: 14),
+              SizedBox(height: 14.h),
               Material(
                 color: AppColorConstants.cardSurface,
-                borderRadius: BorderRadius.circular(22),
+                borderRadius: BorderRadius.circular(22.r),
                 child: InkWell(
-                  borderRadius: BorderRadius.circular(22),
+                  borderRadius: BorderRadius.circular(22.r),
                   onTap: () => Get.toNamed(AppRoutes.customerServiceSession),
                   child: Padding(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 16,
-                      vertical: 14,
+                    padding: EdgeInsets.symmetric(
+                      horizontal: 16.w,
+                      vertical: 14.h,
                     ),
                     child: Row(
                       children: [
                         Container(
-                          width: 42,
-                          height: 42,
+                          width: 42.r,
+                          height: 42.r,
                           decoration: const BoxDecoration(
                             color: AppColorConstants.verifiedBg,
                             shape: BoxShape.circle,
                           ),
-                          child: const Icon(
+                          child: Icon(
                             Icons.qr_code_2_rounded,
-                            size: 20,
+                            size: 20.r,
                             color: AppColorConstants.verifiedGreen,
                           ),
                         ),
-                        const SizedBox(width: 12),
-                        const Expanded(
+                        SizedBox(width: 12.w),
+                        Expanded(
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Text(
                                 'Chair Sync Pass',
                                 style: TextStyle(
-                                  fontSize: AppFontSizes.body,
+                                  fontSize: AppFontSizes.body.sp,
                                   fontWeight: FontWeight.w700,
                                   color: AppColorConstants.textPrimary,
                                 ),
                               ),
-                              SizedBox(height: 2),
+                              SizedBox(height: 2.h),
                               Text(
                                 'View live timer, QR check-in & review bonus',
                                 style: TextStyle(
-                                  fontSize: AppFontSizes.caption,
+                                  fontSize: AppFontSizes.caption.sp,
                                   color: AppColorConstants.textSecondary,
                                 ),
                               ),
                             ],
                           ),
                         ),
-                        const SizedBox(width: 8),
-                        const Icon(
+                        SizedBox(width: 8.w),
+                        Icon(
                           Icons.arrow_forward_rounded,
-                          size: 18,
+                          size: 18.r,
                           color: AppColorConstants.textSecondary,
                         ),
                       ],

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:naiyo/core/constants/app_color_constants.dart';
 import 'package:naiyo/features/salon_owner/registration/data/models/verification_step.dart';
 import 'package:naiyo/core/constants/app_font_sizes.dart';
@@ -15,10 +16,10 @@ class VerificationTrackerCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 6),
+      padding: EdgeInsets.symmetric(horizontal: 18.w, vertical: 6.h),
       decoration: BoxDecoration(
         color: AppColorConstants.cardSurface,
-        borderRadius: BorderRadius.circular(24),
+        borderRadius: BorderRadius.circular(24.r),
       ),
       child: Column(
         children: List.generate(steps.length, (index) {
@@ -50,32 +51,32 @@ class _TrackerRow extends StatelessWidget {
     };
 
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 15),
+      padding: EdgeInsets.symmetric(vertical: 15.h),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Padding(
-            padding: const EdgeInsets.only(top: 1),
+            padding: EdgeInsets.only(top: 1.h),
             child: _StepIndicatorIcon(state: step.state),
           ),
-          const SizedBox(width: 14),
+          SizedBox(width: 14.w),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
                   '${step.stepNumber}. ${step.title}',
-                  style: const TextStyle(
-                    fontSize: AppFontSizes.body,
+                  style: TextStyle(
+                    fontSize: AppFontSizes.body.sp,
                     fontWeight: FontWeight.w700,
                     color: AppColorConstants.textPrimary,
                   ),
                 ),
-                const SizedBox(height: 3),
+                SizedBox(height: 3.h),
                 Text(
                   step.subtitle,
-                  style: const TextStyle(
-                    fontSize: AppFontSizes.caption,
+                  style: TextStyle(
+                    fontSize: AppFontSizes.caption.sp,
                     height: 1.35,
                     color: AppColorConstants.textSecondary,
                   ),
@@ -83,11 +84,11 @@ class _TrackerRow extends StatelessWidget {
               ],
             ),
           ),
-          const SizedBox(width: 10),
+          SizedBox(width: 10.w),
           Text(
             step.state.label,
             style: TextStyle(
-              fontSize: AppFontSizes.caption,
+              fontSize: AppFontSizes.caption.sp,
               fontWeight: step.state == VerificationStepState.pending
                   ? FontWeight.w500
                   : FontWeight.w700,
@@ -109,37 +110,43 @@ class _StepIndicatorIcon extends StatelessWidget {
   Widget build(BuildContext context) {
     return switch (state) {
       VerificationStepState.done => Container(
-          width: 22,
-          height: 22,
+          width: 22.r,
+          height: 22.r,
           decoration: const BoxDecoration(
             color: AppColorConstants.verifiedGreen,
             shape: BoxShape.circle,
           ),
-          child: const Icon(
+          child: Icon(
             Icons.check_rounded,
-            size: 14,
+            size: 14.r,
             color: AppColorConstants.white,
           ),
         ),
       VerificationStepState.active => Container(
-          width: 22,
-          height: 22,
+          width: 22.r,
+          height: 22.r,
           decoration: BoxDecoration(
             shape: BoxShape.circle,
-            border: Border.all(color: AppColorConstants.primary, width: 1.6),
+            border: Border.all(
+              color: AppColorConstants.primary,
+              width: 1.6.r,
+            ),
           ),
-          child: const Icon(
+          child: Icon(
             Icons.more_horiz_rounded,
-            size: 14,
+            size: 14.r,
             color: AppColorConstants.primary,
           ),
         ),
       VerificationStepState.pending => Container(
-          width: 22,
-          height: 22,
+          width: 22.r,
+          height: 22.r,
           decoration: BoxDecoration(
             shape: BoxShape.circle,
-            border: Border.all(color: AppColorConstants.textSecondary, width: 1.4),
+            border: Border.all(
+              color: AppColorConstants.textSecondary,
+              width: 1.4.r,
+            ),
           ),
         ),
     };

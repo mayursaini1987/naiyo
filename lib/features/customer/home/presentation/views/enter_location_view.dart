@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
 import 'package:naiyo/core/constants/app_color_constants.dart';
 import 'package:naiyo/core/constants/app_font_sizes.dart';
@@ -15,12 +16,12 @@ class EnterLocationView extends GetView<CustomerHomeController> {
       backgroundColor: AppColorConstants.white,
       body: SafeArea(
         child: Padding(
-          padding: const EdgeInsets.fromLTRB(18, 12, 18, 16),
+          padding: EdgeInsets.fromLTRB(18.w, 12.h, 18.w, 16.h),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               _LocationHeaderBar(onBack: () => Get.back<void>()),
-              const SizedBox(height: 22),
+              SizedBox(height: 22.h),
               Obx(
                 () => _LocationSearchField(
                   controller: controller.locationSearchController,
@@ -29,7 +30,7 @@ class EnterLocationView extends GetView<CustomerHomeController> {
                   onClear: controller.clearLocationSearch,
                 ),
               ),
-              const SizedBox(height: 10),
+              SizedBox(height: 10.h),
               Obx(
                 () => _CurrentLocationButton(
                   isLoading: controller.isDetectingLocation.value,
@@ -41,36 +42,36 @@ class EnterLocationView extends GetView<CustomerHomeController> {
                 final error = controller.locationErrorMessage.value;
                 if (error == null) return const SizedBox.shrink();
                 return Padding(
-                  padding: const EdgeInsets.only(top: 12),
+                  padding: EdgeInsets.only(top: 12.h),
                   child: Text(
                     error,
-                    style: const TextStyle(
-                      fontSize: AppFontSizes.body,
+                    style: TextStyle(
+                      fontSize: AppFontSizes.body.sp,
                       color: AppColorConstants.error,
                     ),
                   ),
                 );
               }),
-              const SizedBox(height: 18),
-              const Text(
+              SizedBox(height: 18.h),
+              Text(
                 'SEARCH RESULT',
                 style: TextStyle(
-                  fontSize: AppFontSizes.caption,
+                  fontSize: AppFontSizes.caption.sp,
                   fontWeight: FontWeight.w500,
                   letterSpacing: 0.9,
                   color: AppColorConstants.textSecondary,
                 ),
               ),
-              const SizedBox(height: 8),
+              SizedBox(height: 8.h),
               Expanded(
                 child: Obx(() {
                   final results = controller.locationResults;
                   if (results.isEmpty) {
-                    return const Center(
+                    return Center(
                       child: Text(
                         'No matching locations found.',
                         style: TextStyle(
-                          fontSize: AppFontSizes.body,
+                          fontSize: AppFontSizes.body.sp,
                           color: AppColorConstants.textSecondary,
                         ),
                       ),
@@ -78,7 +79,7 @@ class EnterLocationView extends GetView<CustomerHomeController> {
                   }
                   return ListView.separated(
                     itemCount: results.length,
-                    separatorBuilder: (_, _) => const SizedBox(height: 4),
+                    separatorBuilder: (_, _) => SizedBox(height: 4.h),
                     itemBuilder: (context, index) {
                       final item = results[index];
                       return _LocationResultTile(
@@ -117,30 +118,30 @@ class _LocationHeaderBar extends StatelessWidget {
             child: InkWell(
               customBorder: const CircleBorder(),
               onTap: onBack,
-              child: const SizedBox(
-                width: 42,
-                height: 42,
+              child: SizedBox(
+                width: 42.r,
+                height: 42.r,
                 child: Icon(
                   Icons.arrow_back_rounded,
-                  size: 20,
+                  size: 20.r,
                   color: AppColorConstants.textPrimary,
                 ),
               ),
             ),
           ),
         ),
-        const Expanded(
+        Expanded(
           child: Text(
             'Enter Your Location',
             textAlign: TextAlign.center,
             style: TextStyle(
-              fontSize: AppFontSizes.heading,
+              fontSize: AppFontSizes.heading.sp,
               fontWeight: FontWeight.w600,
               color: AppColorConstants.textPrimary,
             ),
           ),
         ),
-        const SizedBox(width: 42),
+        SizedBox(width: 42.w),
       ],
     );
   }
@@ -162,29 +163,29 @@ class _LocationSearchField extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      height: 50,
+      height: 50.h,
       decoration: BoxDecoration(
         color: AppColorConstants.white,
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(12.r),
         border: Border.all(color: AppColorConstants.border),
       ),
       child: TextField(
         controller: controller,
         onChanged: onChanged,
         textInputAction: TextInputAction.search,
-        style: const TextStyle(
-          fontSize: AppFontSizes.body,
+        style: TextStyle(
+          fontSize: AppFontSizes.body.sp,
           color: AppColorConstants.textPrimary,
         ),
         decoration: InputDecoration(
           hintText: 'Search area, street name...',
-          hintStyle: const TextStyle(
-            fontSize: AppFontSizes.body,
+          hintStyle: TextStyle(
+            fontSize: AppFontSizes.body.sp,
             color: AppColorConstants.textSecondary,
           ),
-          prefixIcon: const Icon(
+          prefixIcon: Icon(
             Icons.search_rounded,
-            size: 22,
+            size: 22.r,
             color: AppColorConstants.textPrimary,
           ),
           suffixIcon: hasText
@@ -192,18 +193,18 @@ class _LocationSearchField extends StatelessWidget {
                   tooltip: 'Clear location search',
                   onPressed: onClear,
                   icon: Container(
-                    width: 22,
-                    height: 22,
+                    width: 22.r,
+                    height: 22.r,
                     decoration: BoxDecoration(
                       shape: BoxShape.circle,
                       border: Border.all(
                         color: AppColorConstants.primary,
-                        width: 1.4,
+                        width: 1.4.r,
                       ),
                     ),
-                    child: const Icon(
+                    child: Icon(
                       Icons.close_rounded,
-                      size: 13,
+                      size: 13.r,
                       color: AppColorConstants.primary,
                     ),
                   ),
@@ -213,7 +214,7 @@ class _LocationSearchField extends StatelessWidget {
           border: InputBorder.none,
           enabledBorder: InputBorder.none,
           focusedBorder: InputBorder.none,
-          contentPadding: const EdgeInsets.symmetric(vertical: 14),
+          contentPadding: EdgeInsets.symmetric(vertical: 14.h),
         ),
       ),
     );
@@ -232,32 +233,32 @@ class _CurrentLocationButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return InkWell(
-      borderRadius: BorderRadius.circular(10),
+      borderRadius: BorderRadius.circular(10.r),
       onTap: isLoading ? null : onTap,
       child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 4),
+        padding: EdgeInsets.symmetric(vertical: 14.h, horizontal: 4.w),
         child: Row(
           children: [
             if (isLoading)
-              const SizedBox(
-                width: 20,
-                height: 20,
-                child: CircularProgressIndicator(
+              SizedBox(
+                width: 20.r,
+                height: 20.r,
+                child: const CircularProgressIndicator(
                   strokeWidth: 2,
                   color: AppColorConstants.primary,
                 ),
               )
             else
-              const Icon(
+              Icon(
                 Icons.near_me_rounded,
-                size: 20,
+                size: 20.r,
                 color: AppColorConstants.primary,
               ),
-            const SizedBox(width: 12),
-            const Text(
+            SizedBox(width: 12.w),
+            Text(
               'Use my current location',
               style: TextStyle(
-                fontSize: AppFontSizes.body,
+                fontSize: AppFontSizes.body.sp,
                 fontWeight: FontWeight.w600,
                 color: AppColorConstants.textPrimary,
               ),
@@ -281,28 +282,28 @@ class _LocationResultTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return InkWell(
-      borderRadius: BorderRadius.circular(12),
+      borderRadius: BorderRadius.circular(12.r),
       onTap: onTap,
       child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 2),
+        padding: EdgeInsets.symmetric(vertical: 10.h, horizontal: 2.w),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Row(
               children: [
-                const Icon(
+                Icon(
                   Icons.near_me_rounded,
-                  size: 18,
+                  size: 18.r,
                   color: AppColorConstants.primary,
                 ),
-                const SizedBox(width: 8),
+                SizedBox(width: 8.w),
                 Expanded(
                   child: Text(
                     suggestion.title,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
-                      fontSize: AppFontSizes.body,
+                    style: TextStyle(
+                      fontSize: AppFontSizes.body.sp,
                       fontWeight: FontWeight.w600,
                       color: AppColorConstants.textPrimary,
                     ),
@@ -310,13 +311,13 @@ class _LocationResultTile extends StatelessWidget {
                 ),
               ],
             ),
-            const SizedBox(height: 4),
+            SizedBox(height: 4.h),
             Text(
               suggestion.address,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: const TextStyle(
-                fontSize: AppFontSizes.body,
+              style: TextStyle(
+                fontSize: AppFontSizes.body.sp,
                 color: AppColorConstants.textSecondary,
               ),
             ),

@@ -1,6 +1,7 @@
 import 'package:firebase_analytics/firebase_analytics.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
 import 'package:naiyo/app/bindings/initial_binding.dart';
 import 'package:naiyo/app/routes/app_pages.dart';
@@ -37,17 +38,25 @@ class NaiyoApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final activeAnalytics = analytics;
-    return GetMaterialApp(
-      title: AppConstants.appName,
-      debugShowCheckedModeBanner: false,
-      theme: AppTheme.light,
-      initialBinding: InitialBinding(),
-      initialRoute: AppRoutes.splash,
-      getPages: AppPages.routes,
-      navigatorObservers: [
-        if (activeAnalytics != null)
-          FirebaseAnalyticsObserver(analytics: activeAnalytics),
-      ],
+    return ScreenUtilInit(
+      designSize: const Size(412, 920),
+      minTextAdapt: true,
+      splitScreenMode: true,
+      fontSizeResolver: FontSizeResolvers.radius,
+      builder: (context, child) {
+        return GetMaterialApp(
+          title: AppConstants.appName,
+          debugShowCheckedModeBanner: false,
+          theme: AppTheme.light,
+          initialBinding: InitialBinding(),
+          initialRoute: AppRoutes.splash,
+          getPages: AppPages.routes,
+          navigatorObservers: [
+            if (activeAnalytics != null)
+              FirebaseAnalyticsObserver(analytics: activeAnalytics),
+          ],
+        );
+      },
     );
   }
 }

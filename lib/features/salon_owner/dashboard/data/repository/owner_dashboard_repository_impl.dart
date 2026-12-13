@@ -1,4 +1,7 @@
 import 'package:naiyo/core/errors/failures.dart';
+import 'package:naiyo/core/network/api_client.dart';
+import 'package:naiyo/core/network/api_endpoints.dart';
+import 'package:naiyo/core/network/json_parsers.dart';
 import 'package:naiyo/core/utils/result.dart';
 import 'package:naiyo/features/salon_owner/dashboard/data/models/owner_dashboard.dart';
 import 'package:naiyo/features/salon_owner/dashboard/data/models/owner_dashboard_model.dart';
@@ -6,6 +9,9 @@ import 'package:naiyo/features/salon_owner/dashboard/data/models/staff_member_st
 import 'package:naiyo/features/salon_owner/dashboard/data/repository/owner_dashboard_repository.dart';
 
 final class OwnerDashboardRepositoryImpl implements OwnerDashboardRepository {
+  OwnerDashboardRepositoryImpl({ApiClient? apiClient}) : _api = apiClient;
+
+  final ApiClient? _api;
   bool _isAcceptingBookings = true;
   final List<StaffMemberStatusModel> _staff = [
     const StaffMemberStatusModel(
@@ -27,6 +33,16 @@ final class OwnerDashboardRepositoryImpl implements OwnerDashboardRepository {
 
   @override
   Future<Result<OwnerDashboard>> getDashboard() async {
+    final api = _api;
+    if (api != null) {
+      final response = await api.get(ApiEndpoints.dashboard);
+      return response.fold(
+        onFailure: ResultError.new,
+        onSuccess: (envelope) =>
+            Success(OwnerDashboardModel.fromJson(extractApiMap(envelope))),
+      );
+    }
+
     try {
       final activeCount = _staff.where((s) => s.isOnFloor).length;
       return Success(
@@ -54,6 +70,23 @@ final class OwnerDashboardRepositoryImpl implements OwnerDashboardRepository {
 
   @override
   Future<Result<bool>> toggleStudioAvailability(bool isAcceptingBookings) async {
+    final api = _api;
+    if (api != null) {
+      final response = await api.post(
+        ApiEndpoints.dashboardToggle,
+        body: {'isAcceptingBookings': isAcceptingBookings},
+      );
+      return response.fold(
+        onFailure: ResultError.new,
+        onSuccess: (envelope) {
+          final data = extractApiMap(envelope);
+          return Success(
+            parseJsonBool(data['isAcceptingBookings'], isAcceptingBookings),
+          );
+        },
+      );
+    }
+
     try {
       _isAcceptingBookings = isAcceptingBookings;
       return Success(_isAcceptingBookings);
@@ -66,6 +99,19 @@ final class OwnerDashboardRepositoryImpl implements OwnerDashboardRepository {
   Future<Result<StaffMemberStatus>> toggleStaffFloorStatus(
     String staffId,
   ) async {
+    final api = _api;
+    if (api != null) {
+      final response = await api.post(
+        ApiEndpoints.staffToggle,
+        body: {'staffId': staffId},
+      );
+      return response.fold(
+        onFailure: ResultError.new,
+        onSuccess: (envelope) =>
+            Success(StaffMemberStatusModel.fromJson(extractApiMap(envelope))),
+      );
+    }
+
     try {
       final index = _staff.indexWhere((s) => s.id == staffId);
       if (index == -1) {

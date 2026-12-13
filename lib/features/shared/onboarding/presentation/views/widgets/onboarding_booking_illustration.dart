@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:naiyo/features/shared/auth/presentation/views/widgets/auth_widgets.dart';
 
 /// Vector illustration for Slide 2 ("Effortless Appointments Bookings").
@@ -12,8 +13,8 @@ class OnboardingBookingIllustration extends StatelessWidget {
     return FittedBox(
       fit: BoxFit.contain,
       child: SizedBox(
-        width: 320,
-        height: 250,
+        width: 320.r,
+        height: 250.r,
         child: CustomPaint(
           painter: _BookingIllustrationPainter(),
         ),
@@ -34,11 +35,15 @@ class _BookingIllustrationPainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
+    canvas.save();
+    canvas.scale(size.width / 320.0, size.height / 250.0);
+    const logicalSize = Size(320, 250);
     _drawBackdropShapes(canvas);
     _drawPhoneMockup(canvas);
     _drawPottedPlant(canvas);
     _drawPerson(canvas);
-    _drawGroundLine(canvas, size);
+    _drawGroundLine(canvas, logicalSize);
+    canvas.restore();
   }
 
   void _drawBackdropShapes(Canvas canvas) {

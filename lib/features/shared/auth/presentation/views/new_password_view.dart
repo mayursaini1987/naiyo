@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
 import 'package:naiyo/core/constants/app_font_sizes.dart';
 import 'package:naiyo/features/shared/auth/presentation/controllers/auth_controller.dart';
@@ -14,41 +15,41 @@ class NewPasswordView extends GetView<AuthController> {
       backgroundColor: Colors.white,
       body: SafeArea(
         child: SingleChildScrollView(
-          padding: const EdgeInsets.symmetric(horizontal: 24.0),
+          padding: EdgeInsets.symmetric(horizontal: 24.w),
           child: Form(
             key: controller.newPasswordFormKey,
             child: Obx(
               () => Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  const SizedBox(height: 16),
+                  SizedBox(height: 16.h),
                   Align(
                     alignment: Alignment.centerLeft,
                     child: AuthBackButton(
                       onTap: controller.onBackFromNewPassword,
                     ),
                   ),
-                  const SizedBox(height: 28),
-                  const Text(
+                  SizedBox(height: 28.h),
+                  Text(
                     'New Password',
                     textAlign: TextAlign.center,
                     style: TextStyle(
-                      fontSize: AppFontSizes.heading,
+                      fontSize: AppFontSizes.heading.sp,
                       fontWeight: FontWeight.w700,
                       color: AuthViewPalette.textDark,
                     ),
                   ),
-                  const SizedBox(height: 12),
-                  const Text(
+                  SizedBox(height: 12.h),
+                  Text(
                     'Your new password must be different\nfrom previously used passwords.',
                     textAlign: TextAlign.center,
                     style: TextStyle(
-                      fontSize: AppFontSizes.body,
+                      fontSize: AppFontSizes.body.sp,
                       color: AuthViewPalette.textGrey,
                       height: 1.45,
                     ),
                   ),
-                  const SizedBox(height: 32),
+                  SizedBox(height: 32.h),
                   _NewPasswordField(
                     label: 'Password',
                     controller: controller.newPasswordController,
@@ -62,7 +63,7 @@ class NewPasswordView extends GetView<AuthController> {
                       return null;
                     },
                   ),
-                  const SizedBox(height: 20),
+                  SizedBox(height: 20.h),
                   _NewPasswordField(
                     label: 'Confirm Password',
                     controller: controller.confirmPasswordController,
@@ -82,23 +83,23 @@ class NewPasswordView extends GetView<AuthController> {
                     },
                   ),
                   if (controller.errorMessage.value != null) ...[
-                    const SizedBox(height: 14),
+                    SizedBox(height: 14.h),
                     Text(
                       controller.errorMessage.value!,
                       textAlign: TextAlign.center,
-                      style: const TextStyle(
-                        fontSize: AppFontSizes.body,
+                      style: TextStyle(
+                        fontSize: AppFontSizes.body.sp,
                         color: Colors.redAccent,
                       ),
                     ),
                   ],
-                  const SizedBox(height: 32),
+                  SizedBox(height: 32.h),
                   AuthPrimaryButton(
                     label: 'Create New Password',
                     isLoading: controller.isLoading.value,
                     onPressed: controller.createNewPassword,
                   ),
-                  const SizedBox(height: 24),
+                  SizedBox(height: 24.h),
                 ],
               ),
             ),
@@ -134,7 +135,7 @@ class _NewPasswordField extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         AuthFieldLabel(label),
-        const SizedBox(height: 8),
+        SizedBox(height: 8.h),
         TextFormField(
           controller: controller,
           obscureText: obscureText,
@@ -150,7 +151,7 @@ class _NewPasswordField extends StatelessWidget {
                     ? Icons.visibility_off_outlined
                     : Icons.visibility_outlined,
                 color: AuthViewPalette.textDark,
-                size: 20,
+                size: 20.r,
               ),
               onPressed: onToggleVisibility,
             ),

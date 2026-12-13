@@ -8,7 +8,12 @@ enum UserRole {
   final String storageValue;
   final String label;
 
+  /// Role identifier expected by the PHP/MySQL backend (`customer` or `owner`).
+  String get apiValue => this == salonOwner ? 'owner' : 'customer';
+
   static UserRole fromString(String? raw) {
-    return raw == salonOwner.storageValue ? salonOwner : customer;
+    return (raw == salonOwner.storageValue || raw == 'owner')
+        ? salonOwner
+        : customer;
   }
 }

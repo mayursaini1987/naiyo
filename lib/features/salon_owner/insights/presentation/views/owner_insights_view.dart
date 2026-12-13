@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
 import 'package:naiyo/app/routes/app_routes.dart';
 import 'package:naiyo/core/constants/app_color_constants.dart';
@@ -35,57 +36,57 @@ class OwnerInsightsView extends GetView<OwnerInsightsController> {
           }
 
           return ListView(
-            padding: const EdgeInsets.fromLTRB(18, 12, 18, 28),
+            padding: EdgeInsets.fromLTRB(18.w, 12.h, 18.w, 28.h),
             children: [
               Row(
                 crossAxisAlignment: CrossAxisAlignment.center,
                 children: [
-                  const Expanded(
+                  Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
                           'Studio Insights',
                           style: TextStyle(
-                            fontSize: AppFontSizes.heading,
+                            fontSize: AppFontSizes.heading.sp,
                             fontWeight: FontWeight.w700,
                             color: AppColorConstants.textPrimary,
                           ),
                         ),
-                        SizedBox(height: 2),
+                        SizedBox(height: 2.h),
                         Text(
                           'Performance & local ranking',
                           style: TextStyle(
-                            fontSize: AppFontSizes.caption,
+                            fontSize: AppFontSizes.caption.sp,
                             color: AppColorConstants.textSecondary,
                           ),
                         ),
                       ],
                     ),
                   ),
-                  const SizedBox(width: 8),
+                  SizedBox(width: 8.w),
                   Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 11,
-                      vertical: 6,
+                    padding: EdgeInsets.symmetric(
+                      horizontal: 11.w,
+                      vertical: 6.h,
                     ),
                     decoration: BoxDecoration(
                       color: AppColorConstants.verifiedBg,
-                      borderRadius: BorderRadius.circular(18),
+                      borderRadius: BorderRadius.circular(18.r),
                     ),
                     child: Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        const Icon(
+                        Icon(
                           Icons.trending_up_rounded,
-                          size: 14,
+                          size: 14.r,
                           color: AppColorConstants.verifiedGreen,
                         ),
-                        const SizedBox(width: 5),
+                        SizedBox(width: 5.w),
                         Text(
                           insights.rankingBadge,
-                          style: const TextStyle(
-                            fontSize: AppFontSizes.caption,
+                          style: TextStyle(
+                            fontSize: AppFontSizes.caption.sp,
                             fontWeight: FontWeight.w700,
                             color: AppColorConstants.verifiedGreen,
                           ),
@@ -95,20 +96,20 @@ class OwnerInsightsView extends GetView<OwnerInsightsController> {
                   ),
                 ],
               ),
-              const SizedBox(height: 18),
+              SizedBox(height: 18.h),
               InsightsPeriodTabs(
                 selectedPeriod: controller.selectedPeriod.value,
                 onSelect: controller.selectPeriod,
               ),
-              const SizedBox(height: 18),
+              SizedBox(height: 18.h),
               InsightsKpiRow(insights: insights),
-              const SizedBox(height: 16),
+              SizedBox(height: 16.h),
               BookingsBarChartCard(
                 title: insights.chartTitle,
                 dateRangeLabel: insights.dateRangeLabel,
                 bars: insights.bars,
               ),
-              const SizedBox(height: 22),
+              SizedBox(height: 22.h),
               InsightsSuggestionsSection(
                 insights: insights,
                 onExploreMembership: () =>

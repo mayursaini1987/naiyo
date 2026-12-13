@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:naiyo/core/constants/app_color_constants.dart';
 import 'package:naiyo/core/constants/app_font_sizes.dart';
 
@@ -31,36 +32,36 @@ class HomeSearchBar extends StatelessWidget {
           children: [
             Expanded(
               child: Container(
-                height: 48,
+                height: 48.h,
                 decoration: BoxDecoration(
                   color: AppColorConstants.cardSurface,
-                  borderRadius: BorderRadius.circular(28),
+                  borderRadius: BorderRadius.circular(28.r),
                   border: Border.all(color: AppColorConstants.border),
                 ),
                 child: TextField(
                   controller: controller,
                   onChanged: onChanged,
-                  style: const TextStyle(
-                    fontSize: AppFontSizes.body,
+                  style: TextStyle(
+                    fontSize: AppFontSizes.body.sp,
                     color: AppColorConstants.textPrimary,
                   ),
                   decoration: InputDecoration(
                     hintText: 'Search salons, fades, beard...',
-                    hintStyle: const TextStyle(
-                      fontSize: AppFontSizes.body,
+                    hintStyle: TextStyle(
+                      fontSize: AppFontSizes.body.sp,
                       color: AppColorConstants.textSecondary,
                     ),
-                    prefixIcon: const Icon(
+                    prefixIcon: Icon(
                       Icons.search_rounded,
                       color: AppColorConstants.primary,
-                      size: 21,
+                      size: 21.r,
                     ),
                     suffixIcon: controller.text.isNotEmpty
                         ? IconButton(
                             onPressed: onClear,
-                            icon: const Icon(
+                            icon: Icon(
                               Icons.close_rounded,
-                              size: 18,
+                              size: 18.r,
                               color: AppColorConstants.textSecondary,
                             ),
                           )
@@ -69,12 +70,12 @@ class HomeSearchBar extends StatelessWidget {
                     border: InputBorder.none,
                     enabledBorder: InputBorder.none,
                     focusedBorder: InputBorder.none,
-                    contentPadding: const EdgeInsets.symmetric(vertical: 13),
+                    contentPadding: EdgeInsets.symmetric(vertical: 13.h),
                   ),
                 ),
               ),
             ),
-            const SizedBox(width: 10),
+            SizedBox(width: 10.w),
             Material(
               color: AppColorConstants.cardSurface,
               shape: const CircleBorder(
@@ -84,23 +85,23 @@ class HomeSearchBar extends StatelessWidget {
                 customBorder: const CircleBorder(),
                 onTap: onFilterTap,
                 child: SizedBox(
-                  width: 48,
-                  height: 48,
+                  width: 48.r,
+                  height: 48.r,
                   child: Stack(
                     alignment: Alignment.center,
                     children: [
-                      const Icon(
+                      Icon(
                         Icons.tune_rounded,
-                        size: 20,
+                        size: 20.r,
                         color: AppColorConstants.textPrimary,
                       ),
                       if (hasActiveFilters)
                         Positioned(
-                          top: 11,
-                          right: 11,
+                          top: 11.r,
+                          right: 11.r,
                           child: Container(
-                            width: 8,
-                            height: 8,
+                            width: 8.r,
+                            height: 8.r,
                             decoration: const BoxDecoration(
                               color: AppColorConstants.primary,
                               shape: BoxShape.circle,
@@ -115,10 +116,10 @@ class HomeSearchBar extends StatelessWidget {
           ],
         ),
         if (suggestions.isNotEmpty) ...[
-          const SizedBox(height: 8),
+          SizedBox(height: 8.h),
           Material(
             color: AppColorConstants.cardSurface,
-            borderRadius: BorderRadius.circular(18),
+            borderRadius: BorderRadius.circular(18.r),
             elevation: 3,
             shadowColor: AppColorConstants.shadowMedium,
             clipBehavior: Clip.antiAlias,
@@ -134,15 +135,15 @@ class HomeSearchBar extends StatelessWidget {
                 final item = suggestions[index];
                 return ListTile(
                   dense: true,
-                  leading: const Icon(
+                  leading: Icon(
                     Icons.search_rounded,
-                    size: 18,
+                    size: 18.r,
                     color: AppColorConstants.textSecondary,
                   ),
                   title: Text(
                     item,
-                    style: const TextStyle(
-                      fontSize: AppFontSizes.body,
+                    style: TextStyle(
+                      fontSize: AppFontSizes.body.sp,
                       color: AppColorConstants.textPrimary,
                       fontWeight: FontWeight.w500,
                     ),

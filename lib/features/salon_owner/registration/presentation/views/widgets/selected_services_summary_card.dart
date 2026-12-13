@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:naiyo/core/constants/app_color_constants.dart';
 import 'package:naiyo/core/constants/app_font_sizes.dart';
 
@@ -18,10 +19,10 @@ class SelectedServicesSummaryCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.all(18),
+      padding: EdgeInsets.all(18.r),
       decoration: BoxDecoration(
         color: AppColorConstants.cardSurface,
-        borderRadius: BorderRadius.circular(22),
+        borderRadius: BorderRadius.circular(22.r),
       ),
       child: Row(
         children: [
@@ -31,17 +32,17 @@ class SelectedServicesSummaryCard extends StatelessWidget {
               children: [
                 Text(
                   'Selected Services ($count)',
-                  style: const TextStyle(
-                    fontSize: AppFontSizes.body,
+                  style: TextStyle(
+                    fontSize: AppFontSizes.body.sp,
                     fontWeight: FontWeight.w700,
                     color: AppColorConstants.textPrimary,
                   ),
                 ),
-                const SizedBox(height: 4),
+                SizedBox(height: 4.h),
                 Text(
                   previewText,
-                  style: const TextStyle(
-                    fontSize: AppFontSizes.caption,
+                  style: TextStyle(
+                    fontSize: AppFontSizes.caption.sp,
                     height: 1.35,
                     color: AppColorConstants.textSecondary,
                   ),
@@ -49,20 +50,20 @@ class SelectedServicesSummaryCard extends StatelessWidget {
               ],
             ),
           ),
-          const SizedBox(width: 12),
+          SizedBox(width: 12.w),
           ElevatedButton(
             onPressed: onEdit,
             style: ElevatedButton.styleFrom(
               backgroundColor: AppColorConstants.secondaryContainer,
               foregroundColor: AppColorConstants.primary,
-              minimumSize: const Size(0, 38),
-              padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 8),
+              minimumSize: Size(0, 38.h),
+              padding: EdgeInsets.symmetric(horizontal: 18.w, vertical: 8.h),
               elevation: 0,
               shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(20),
+                borderRadius: BorderRadius.circular(20.r),
               ),
-              textStyle: const TextStyle(
-                fontSize: AppFontSizes.body,
+              textStyle: TextStyle(
+                fontSize: AppFontSizes.body.sp,
                 fontWeight: FontWeight.w600,
               ),
             ),

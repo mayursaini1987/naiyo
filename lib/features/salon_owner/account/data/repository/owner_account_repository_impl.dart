@@ -1,4 +1,6 @@
 import 'package:naiyo/core/errors/failures.dart';
+import 'package:naiyo/core/network/api_client.dart';
+import 'package:naiyo/core/network/api_endpoints.dart';
 import 'package:naiyo/core/utils/result.dart';
 import 'package:naiyo/features/salon_owner/account/data/models/owner_account.dart';
 import 'package:naiyo/features/salon_owner/account/data/models/owner_account_model.dart';
@@ -6,6 +8,10 @@ import 'package:naiyo/features/salon_owner/account/data/models/owner_payout_reco
 import 'package:naiyo/features/salon_owner/account/data/repository/owner_account_repository.dart';
 
 final class OwnerAccountRepositoryImpl implements OwnerAccountRepository {
+  OwnerAccountRepositoryImpl({ApiClient? apiClient}) : _api = apiClient;
+
+  final ApiClient? _api;
+
   OwnerAccountModel _account = const OwnerAccountModel(
     id: 'owner_pranav',
     ownerName: 'Pranav Sharma',
@@ -34,6 +40,16 @@ final class OwnerAccountRepositoryImpl implements OwnerAccountRepository {
 
   @override
   Future<Result<OwnerAccount>> getAccount() async {
+    final api = _api;
+    if (api != null) {
+      final response = await api.get(ApiEndpoints.ownerAccount);
+      return response.fold(
+        onFailure: ResultError.new,
+        onSuccess: (envelope) =>
+            Success(OwnerAccountModel.fromJson(extractApiMap(envelope))),
+      );
+    }
+
     try {
       return Success(_account);
     } catch (e) {
@@ -46,10 +62,28 @@ final class OwnerAccountRepositoryImpl implements OwnerAccountRepository {
     required String ownerName,
     required String phoneNumber,
   }) async {
+    if (ownerName.trim().isEmpty) {
+      return const ResultError(ValidationFailure('Name cannot be empty.'));
+    }
+
+    final api = _api;
+    if (api != null) {
+      final response = await api.post(
+        ApiEndpoints.ownerAccount,
+        body: {
+          'name': ownerName.trim(),
+          'ownerName': ownerName.trim(),
+          'phoneNumber': phoneNumber.trim(),
+        },
+      );
+      return response.fold(
+        onFailure: ResultError.new,
+        onSuccess: (envelope) =>
+            Success(OwnerAccountModel.fromJson(extractApiMap(envelope))),
+      );
+    }
+
     try {
-      if (ownerName.trim().isEmpty) {
-        return const ResultError(ValidationFailure('Name cannot be empty.'));
-      }
       _account = OwnerAccountModel(
         id: _account.id,
         ownerName: ownerName.trim(),
@@ -66,12 +100,26 @@ final class OwnerAccountRepositoryImpl implements OwnerAccountRepository {
 
   @override
   Future<Result<OwnerAccount>> updateBankAccount(String bankAccountMask) async {
+    if (bankAccountMask.trim().isEmpty) {
+      return const ResultError(
+        ValidationFailure('Bank account details cannot be empty.'),
+      );
+    }
+
+    final api = _api;
+    if (api != null) {
+      final response = await api.post(
+        ApiEndpoints.ownerAccountBank,
+        body: {'bankAccountMask': bankAccountMask.trim()},
+      );
+      return response.fold(
+        onFailure: ResultError.new,
+        onSuccess: (envelope) =>
+            Success(OwnerAccountModel.fromJson(extractApiMap(envelope))),
+      );
+    }
+
     try {
-      if (bankAccountMask.trim().isEmpty) {
-        return const ResultError(
-          ValidationFailure('Bank account details cannot be empty.'),
-        );
-      }
       _account = OwnerAccountModel(
         id: _account.id,
         ownerName: _account.ownerName,
@@ -88,8 +136,27 @@ final class OwnerAccountRepositoryImpl implements OwnerAccountRepository {
 
   @override
   Future<Result<OwnerAccount>> withdrawBalance(double amount) async {
+    if (amount <= 0) {
+      return const ResultError(
+        ValidationFailure('Valid withdrawal amount is required.'),
+      );
+    }
+
+    final api = _api;
+    if (api != null) {
+      final response = await api.post(
+        ApiEndpoints.ownerAccountWithdraw,
+        body: {'amount': amount},
+      );
+      return response.fold(
+        onFailure: ResultError.new,
+        onSuccess: (envelope) =>
+            Success(OwnerAccountModel.fromJson(extractApiMap(envelope))),
+      );
+    }
+
     try {
-      if (amount <= 0 || amount > _account.walletBalance) {
+      if (amount > _account.walletBalance) {
         return const ResultError(
           ValidationFailure('Insufficient wallet balance.'),
         );
@@ -120,6 +187,27 @@ final class OwnerAccountRepositoryImpl implements OwnerAccountRepository {
 
   @override
   Future<Result<List<OwnerPayoutRecord>>> getPayoutHistory() async {
+    final api = _api;
+    if (api != null) {
+      final response = await api.get(ApiEndpoints.ownerAccount);
+      return response.fold(
+        onFailure: ResultError.new,
+        onSuccess: (envelope) {
+          final data = extractApiMap(envelope);
+          final rawHistory = data['payoutHistory'] as List<dynamic>? ?? const [];
+          final records = rawHistory
+              .whereType<Map<dynamic, dynamic>>()
+              .map(
+                (item) => OwnerPayoutRecord.fromJson(
+                  Map<String, dynamic>.from(item),
+                ),
+              )
+              .toList();
+          return Success(records);
+        },
+      );
+    }
+
     try {
       return Success(List<OwnerPayoutRecord>.unmodifiable(_payoutHistory));
     } catch (e) {

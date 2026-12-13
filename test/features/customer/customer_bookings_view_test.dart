@@ -1,6 +1,7 @@
 import 'dart:ui' show Tristate;
 
 import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:get/get.dart';
 import 'package:naiyo/app/routes/app_routes.dart';
@@ -15,26 +16,32 @@ void main() {
   tearDown(Get.reset);
 
   Widget buildApp() {
-    return GetMaterialApp(
-      theme: AppTheme.light,
-      initialBinding: CustomerBookingBinding(),
-      initialRoute: '/bookings-test',
-      getPages: [
-        GetPage(
-          name: '/bookings-test',
-          page: () => const CustomerBookingsView(),
-          binding: CustomerBookingBinding(),
-        ),
-        GetPage(
-          name: AppRoutes.customerBookingTicket,
-          page: BookingQrTicketView.new,
-          binding: CustomerBookingBinding(),
-        ),
-        GetPage(
-          name: AppRoutes.customerBooking,
-          page: () => const Scaffold(body: Center(child: Text('New Booking'))),
-        ),
-      ],
+    return ScreenUtilInit(
+      designSize: const Size(412, 920),
+      minTextAdapt: true,
+      splitScreenMode: true,
+      fontSizeResolver: FontSizeResolvers.radius,
+      builder: (_, _) => GetMaterialApp(
+        theme: AppTheme.light,
+        initialBinding: CustomerBookingBinding(),
+        initialRoute: '/bookings-test',
+        getPages: [
+          GetPage(
+            name: '/bookings-test',
+            page: () => const CustomerBookingsView(),
+            binding: CustomerBookingBinding(),
+          ),
+          GetPage(
+            name: AppRoutes.customerBookingTicket,
+            page: BookingQrTicketView.new,
+            binding: CustomerBookingBinding(),
+          ),
+          GetPage(
+            name: AppRoutes.customerBooking,
+            page: () => const Scaffold(body: Center(child: Text('New Booking'))),
+          ),
+        ],
+      ),
     );
   }
 

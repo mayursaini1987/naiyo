@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:naiyo/core/constants/app_color_constants.dart';
 import 'package:naiyo/core/constants/app_font_sizes.dart';
 import 'package:naiyo/features/customer/home/data/models/treatment_showcase.dart';
@@ -62,11 +63,11 @@ class _TreatmentShowcaseSectionState extends State<TreatmentShowcaseSection> {
           onSelect: widget.onSelectCategory,
         ),
         if (items.isNotEmpty) ...[
-          const SizedBox(height: 14),
+          SizedBox(height: 14.h),
           ClipRRect(
-            borderRadius: BorderRadius.circular(22),
+            borderRadius: BorderRadius.circular(22.r),
             child: SizedBox(
-              height: 204,
+              height: 204.h,
               width: double.infinity,
               child: PageView.builder(
                 controller: _pageController,
@@ -84,21 +85,21 @@ class _TreatmentShowcaseSectionState extends State<TreatmentShowcaseSection> {
               ),
             ),
           ),
-          const SizedBox(height: 12),
+          SizedBox(height: 12.h),
           Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children: List.generate(items.length, (index) {
               final isActive = index == _currentPage;
               return AnimatedContainer(
                 duration: const Duration(milliseconds: 220),
-                margin: const EdgeInsets.symmetric(horizontal: 3.5),
-                height: 5,
-                width: isActive ? 18 : 5,
+                margin: EdgeInsets.symmetric(horizontal: 3.5.w),
+                height: 5.h,
+                width: isActive ? 18.w : 5.w,
                 decoration: BoxDecoration(
                   color: isActive
                       ? AppColorConstants.espresso
                       : AppColorConstants.barRegular,
-                  borderRadius: BorderRadius.circular(4),
+                  borderRadius: BorderRadius.circular(4.r),
                 ),
               );
             }),
@@ -121,7 +122,7 @@ class _CategoryTabsRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return SizedBox(
-      height: 38,
+      height: 38.h,
       child: SingleChildScrollView(
         scrollDirection: Axis.horizontal,
         clipBehavior: Clip.none,
@@ -132,24 +133,24 @@ class _CategoryTabsRow extends StatelessWidget {
 
             return Padding(
               padding: EdgeInsets.only(
-                right: index == TreatmentCategory.values.length - 1 ? 0 : 8,
+                right: index == TreatmentCategory.values.length - 1 ? 0 : 8.w,
               ),
               child: Material(
                 color: isSelected
                     ? AppColorConstants.espresso
                     : AppColorConstants.cardSurface,
-                borderRadius: BorderRadius.circular(22),
+                borderRadius: BorderRadius.circular(22.r),
                 child: InkWell(
-                  borderRadius: BorderRadius.circular(22),
+                  borderRadius: BorderRadius.circular(22.r),
                   onTap: () => onSelect(category),
                   child: AnimatedContainer(
                     duration: const Duration(milliseconds: 180),
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 14,
-                      vertical: 8,
+                    padding: EdgeInsets.symmetric(
+                      horizontal: 14.w,
+                      vertical: 8.h,
                     ),
                     decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(22),
+                      borderRadius: BorderRadius.circular(22.r),
                       border: Border.all(
                         color: isSelected
                             ? AppColorConstants.espresso
@@ -160,7 +161,7 @@ class _CategoryTabsRow extends StatelessWidget {
                       child: Text(
                         category.label,
                         style: TextStyle(
-                          fontSize: AppFontSizes.caption,
+                          fontSize: AppFontSizes.caption.sp,
                           fontWeight:
                               isSelected ? FontWeight.w600 : FontWeight.w500,
                           color: isSelected
@@ -234,12 +235,12 @@ class _TreatmentBannerCard extends StatelessWidget {
           ),
         ),
         Padding(
-          padding: const EdgeInsets.fromLTRB(20, 20, 20, 18),
+          padding: EdgeInsets.fromLTRB(20.w, 20.h, 20.w, 18.h),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: 185),
+                constraints: BoxConstraints(maxWidth: 185.w),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
@@ -247,20 +248,20 @@ class _TreatmentBannerCard extends StatelessWidget {
                       item.title,
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
-                        fontSize: AppFontSizes.heading,
+                      style: TextStyle(
+                        fontSize: AppFontSizes.heading.sp,
                         fontWeight: FontWeight.w700,
                         height: 1.15,
                         color: AppColorConstants.white,
                       ),
                     ),
-                    const SizedBox(height: 8),
+                    SizedBox(height: 8.h),
                     Text(
                       item.subtitle,
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
                       style: TextStyle(
-                        fontSize: AppFontSizes.body,
+                        fontSize: AppFontSizes.body.sp,
                         fontWeight: FontWeight.w400,
                         height: 1.32,
                         color: AppColorConstants.white.withValues(alpha: 0.92),
@@ -275,19 +276,19 @@ class _TreatmentBannerCard extends StatelessWidget {
                 children: [
                   Material(
                     color: AppColorConstants.creamBadge,
-                    borderRadius: BorderRadius.circular(22),
+                    borderRadius: BorderRadius.circular(22.r),
                     child: InkWell(
-                      borderRadius: BorderRadius.circular(22),
+                      borderRadius: BorderRadius.circular(22.r),
                       onTap: onBookNow,
-                      child: const Padding(
+                      child: Padding(
                         padding: EdgeInsets.symmetric(
-                          horizontal: 20,
-                          vertical: 10,
+                          horizontal: 20.w,
+                          vertical: 10.h,
                         ),
                         child: Text(
                           'Book Now',
                           style: TextStyle(
-                            fontSize: AppFontSizes.body,
+                            fontSize: AppFontSizes.body.sp,
                             fontWeight: FontWeight.w700,
                             color: AppColorConstants.espresso,
                           ),
@@ -295,30 +296,30 @@ class _TreatmentBannerCard extends StatelessWidget {
                       ),
                     ),
                   ),
-                  const SizedBox(width: 10),
+                  SizedBox(width: 10.w),
                   Tooltip(
                     message:
                         isFavorite ? 'Remove favorite' : 'Favorite treatment',
                     child: Material(
                       color: AppColorConstants.white.withValues(alpha: 0.22),
                       shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(14),
+                        borderRadius: BorderRadius.circular(14.r),
                         side: BorderSide(
                           color:
                               AppColorConstants.white.withValues(alpha: 0.28),
                         ),
                       ),
                       child: InkWell(
-                        borderRadius: BorderRadius.circular(14),
+                        borderRadius: BorderRadius.circular(14.r),
                         onTap: onToggleFavorite,
                         child: SizedBox(
-                          width: 40,
-                          height: 40,
+                          width: 40.r,
+                          height: 40.r,
                           child: Icon(
                             isFavorite
                                 ? Icons.favorite_rounded
                                 : Icons.favorite_border_rounded,
-                            size: 20,
+                            size: 20.r,
                             color: isFavorite
                                 ? AppColorConstants.primary
                                 : AppColorConstants.white,

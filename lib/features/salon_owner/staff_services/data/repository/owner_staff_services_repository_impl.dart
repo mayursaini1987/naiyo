@@ -1,4 +1,6 @@
 import 'package:naiyo/core/errors/failures.dart';
+import 'package:naiyo/core/network/api_client.dart';
+import 'package:naiyo/core/network/api_endpoints.dart';
 import 'package:naiyo/core/utils/result.dart';
 import 'package:naiyo/features/salon_owner/staff_services/data/models/owner_service_item.dart';
 import 'package:naiyo/features/salon_owner/staff_services/data/models/owner_staff_member.dart';
@@ -6,6 +8,10 @@ import 'package:naiyo/features/salon_owner/staff_services/data/repository/owner_
 
 final class OwnerStaffServicesRepositoryImpl
     implements OwnerStaffServicesRepository {
+  OwnerStaffServicesRepositoryImpl({ApiClient? apiClient}) : _api = apiClient;
+
+  final ApiClient? _api;
+
   final List<OwnerStaffMember> _staff = [
     const OwnerStaffMember(
       id: 'staff_julien',
@@ -95,6 +101,17 @@ final class OwnerStaffServicesRepositoryImpl
 
   @override
   Future<Result<List<OwnerStaffMember>>> getStaff() async {
+    final api = _api;
+    if (api != null) {
+      final response = await api.get(ApiEndpoints.staff);
+      return response.fold(
+        onFailure: ResultError.new,
+        onSuccess: (envelope) => Success(
+          extractApiMapList(envelope).map(OwnerStaffMember.fromJson).toList(),
+        ),
+      );
+    }
+
     try {
       return Success(List<OwnerStaffMember>.unmodifiable(_staff));
     } catch (e) {
@@ -111,10 +128,36 @@ final class OwnerStaffServicesRepositoryImpl
     required bool isIdVerified,
     required bool isSelfieVerified,
   }) async {
+    if (name.trim().isEmpty) {
+      return const ResultError(ValidationFailure('Staff name is required.'));
+    }
+
+    final api = _api;
+    if (api != null) {
+      final response = await api.post(
+        ApiEndpoints.staff,
+        body: {
+          'name': name.trim(),
+          'specialty': specialty.trim().isEmpty
+              ? 'Senior Stylist'
+              : specialty.trim(),
+          'experienceYears': experienceYears,
+          'shiftLabel': shiftLabel.trim().isEmpty
+              ? '10:00 AM – 7:00 PM'
+              : shiftLabel.trim(),
+          'isOnFloor': true,
+          'isIdVerified': isIdVerified,
+          'isSelfieVerified': isSelfieVerified,
+        },
+      );
+      return response.fold(
+        onFailure: ResultError.new,
+        onSuccess: (envelope) =>
+            Success(OwnerStaffMember.fromJson(extractApiMap(envelope))),
+      );
+    }
+
     try {
-      if (name.trim().isEmpty) {
-        return const ResultError(ValidationFailure('Staff name is required.'));
-      }
       final member = OwnerStaffMember(
         id: 'staff_${DateTime.now().millisecondsSinceEpoch}',
         name: name.trim(),
@@ -139,6 +182,19 @@ final class OwnerStaffServicesRepositoryImpl
 
   @override
   Future<Result<OwnerStaffMember>> toggleStaffFloor(String staffId) async {
+    final api = _api;
+    if (api != null) {
+      final response = await api.post(
+        ApiEndpoints.staffToggle,
+        body: {'staffId': staffId},
+      );
+      return response.fold(
+        onFailure: ResultError.new,
+        onSuccess: (envelope) =>
+            Success(OwnerStaffMember.fromJson(extractApiMap(envelope))),
+      );
+    }
+
     try {
       final idx = _staff.indexWhere((s) => s.id == staffId);
       if (idx == -1) {
@@ -154,6 +210,18 @@ final class OwnerStaffServicesRepositoryImpl
 
   @override
   Future<Result<void>> removeStaff(String staffId) async {
+    final api = _api;
+    if (api != null) {
+      final response = await api.post(
+        ApiEndpoints.staffDelete,
+        body: {'staffId': staffId},
+      );
+      return response.fold(
+        onFailure: ResultError.new,
+        onSuccess: (_) => const Success(null),
+      );
+    }
+
     try {
       _staff.removeWhere((s) => s.id == staffId);
       return const Success(null);
@@ -164,6 +232,17 @@ final class OwnerStaffServicesRepositoryImpl
 
   @override
   Future<Result<List<OwnerServiceItem>>> getServices() async {
+    final api = _api;
+    if (api != null) {
+      final response = await api.get(ApiEndpoints.services);
+      return response.fold(
+        onFailure: ResultError.new,
+        onSuccess: (envelope) => Success(
+          extractApiMapList(envelope).map(OwnerServiceItem.fromJson).toList(),
+        ),
+      );
+    }
+
     try {
       return Success(List<OwnerServiceItem>.unmodifiable(_services));
     } catch (e) {
@@ -180,12 +259,33 @@ final class OwnerStaffServicesRepositoryImpl
     required double price,
     required String description,
   }) async {
+    if (name.trim().isEmpty) {
+      return const ResultError(
+        ValidationFailure('Service name cannot be empty.'),
+      );
+    }
+
+    final api = _api;
+    if (api != null) {
+      final response = await api.post(
+        ApiEndpoints.services,
+        body: {
+          if (id != null && id.isNotEmpty) 'id': id,
+          'name': name.trim(),
+          'category': category.trim().isEmpty ? 'Haircut' : category.trim(),
+          'durationMinutes': durationMinutes,
+          'price': price,
+          'description': description.trim(),
+        },
+      );
+      return response.fold(
+        onFailure: ResultError.new,
+        onSuccess: (envelope) =>
+            Success(OwnerServiceItem.fromJson(extractApiMap(envelope))),
+      );
+    }
+
     try {
-      if (name.trim().isEmpty) {
-        return const ResultError(
-          ValidationFailure('Service name cannot be empty.'),
-        );
-      }
       if (id != null) {
         final idx = _services.indexWhere((s) => s.id == id);
         if (idx != -1) {
@@ -218,6 +318,19 @@ final class OwnerStaffServicesRepositoryImpl
 
   @override
   Future<Result<OwnerServiceItem>> toggleServiceActive(String serviceId) async {
+    final api = _api;
+    if (api != null) {
+      final response = await api.post(
+        ApiEndpoints.servicesToggle,
+        body: {'serviceId': serviceId},
+      );
+      return response.fold(
+        onFailure: ResultError.new,
+        onSuccess: (envelope) =>
+            Success(OwnerServiceItem.fromJson(extractApiMap(envelope))),
+      );
+    }
+
     try {
       final idx = _services.indexWhere((s) => s.id == serviceId);
       if (idx == -1) {
@@ -235,6 +348,18 @@ final class OwnerStaffServicesRepositoryImpl
 
   @override
   Future<Result<void>> removeService(String serviceId) async {
+    final api = _api;
+    if (api != null) {
+      final response = await api.post(
+        ApiEndpoints.servicesDelete,
+        body: {'serviceId': serviceId},
+      );
+      return response.fold(
+        onFailure: ResultError.new,
+        onSuccess: (_) => const Success(null),
+      );
+    }
+
     try {
       _services.removeWhere((s) => s.id == serviceId);
       return const Success(null);

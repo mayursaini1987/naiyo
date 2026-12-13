@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:naiyo/features/shared/auth/presentation/views/widgets/auth_widgets.dart';
 
 /// Vector illustration for Slide 3 ("Connect and Converse with Salons").
@@ -12,8 +13,8 @@ class OnboardingChatIllustration extends StatelessWidget {
     return FittedBox(
       fit: BoxFit.contain,
       child: SizedBox(
-        width: 320,
-        height: 250,
+        width: 320.r,
+        height: 250.r,
         child: CustomPaint(
           painter: _ChatIllustrationPainter(),
         ),
@@ -32,10 +33,13 @@ class _ChatIllustrationPainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
+    canvas.save();
+    canvas.scale(size.width / 320.0, size.height / 250.0);
     _drawBackgroundDecorations(canvas);
     _drawPhoneFrame(canvas);
     _drawTopCoralChatBubble(canvas);
     _drawBottomDarkChatBubble(canvas);
+    canvas.restore();
   }
 
   void _drawBackgroundDecorations(Canvas canvas) {

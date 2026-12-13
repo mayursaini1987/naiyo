@@ -1,4 +1,6 @@
 import 'package:naiyo/core/errors/failures.dart';
+import 'package:naiyo/core/network/api_client.dart';
+import 'package:naiyo/core/network/api_endpoints.dart';
 import 'package:naiyo/core/utils/result.dart';
 import 'package:naiyo/features/salon_owner/registration/data/models/studio_verification_model.dart';
 import 'package:naiyo/features/salon_owner/registration/data/models/studio_verification_status.dart';
@@ -7,6 +9,10 @@ import 'package:naiyo/features/salon_owner/registration/data/repository/owner_re
 
 final class OwnerRegistrationRepositoryImpl
     implements OwnerRegistrationRepository {
+  OwnerRegistrationRepositoryImpl({ApiClient? apiClient}) : _api = apiClient;
+
+  final ApiClient? _api;
+
   static const List<String> availableCatalog = [
     'Haircut',
     'Skin Fade',
@@ -31,6 +37,16 @@ final class OwnerRegistrationRepositoryImpl
 
   @override
   Future<Result<StudioVerificationStatus>> getVerificationStatus() async {
+    final api = _api;
+    if (api != null) {
+      final response = await api.get(ApiEndpoints.registration);
+      return response.fold(
+        onFailure: ResultError.new,
+        onSuccess: (envelope) =>
+            Success(StudioVerificationModel.fromJson(extractApiMap(envelope))),
+      );
+    }
+
     try {
       return Success(
         StudioVerificationModel(
@@ -82,6 +98,22 @@ final class OwnerRegistrationRepositoryImpl
   Future<Result<List<String>>> updateSelectedServices(
     List<String> services,
   ) async {
+    final api = _api;
+    if (api != null) {
+      final response = await api.post(
+        ApiEndpoints.registrationServices,
+        body: {'services': services},
+      );
+      return response.fold(
+        onFailure: ResultError.new,
+        onSuccess: (envelope) {
+          final data = extractApiMap(envelope);
+          final raw = data['selectedServices'] as List<dynamic>? ?? services;
+          return Success(raw.map((e) => e.toString()).toList());
+        },
+      );
+    }
+
     try {
       _selectedServices = List<String>.from(services);
       return Success(List<String>.unmodifiable(_selectedServices));
@@ -101,12 +133,37 @@ final class OwnerRegistrationRepositoryImpl
     required bool photosUploaded,
     required bool hygieneSigned,
   }) async {
+    if (studioName.trim().isEmpty || address.trim().isEmpty) {
+      return const ResultError(
+        ValidationFailure('Studio name and address are required.'),
+      );
+    }
+
+    final api = _api;
+    if (api != null) {
+      final response = await api.post(
+        ApiEndpoints.registration,
+        body: {
+          'studioName': studioName.trim(),
+          'name': studioName.trim(),
+          'address': address.trim(),
+          'city': address.trim(),
+          'phoneNumber': phoneNumber.trim(),
+          'gstNumber': gstNumber.trim(),
+          'panNumber': panNumber.trim(),
+          'bankAccountMask': bankAccountMask.trim(),
+          'photosUploaded': photosUploaded,
+          'hygieneSigned': hygieneSigned,
+        },
+      );
+      return response.fold(
+        onFailure: ResultError.new,
+        onSuccess: (envelope) =>
+            Success(StudioVerificationModel.fromJson(extractApiMap(envelope))),
+      );
+    }
+
     try {
-      if (studioName.trim().isEmpty || address.trim().isEmpty) {
-        return const ResultError(
-          ValidationFailure('Studio name and address are required.'),
-        );
-      }
       _studioName = studioName.trim();
       _registrationSubtitle =
           '${address.trim()} · ${photosUploaded ? '3 studio photos uploaded' : 'Photos pending'}';

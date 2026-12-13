@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:naiyo/core/constants/app_color_constants.dart';
 import 'package:naiyo/core/constants/app_font_sizes.dart';
 
@@ -26,10 +27,10 @@ class SpinWheelCard extends StatelessWidget {
     final canSpin = freeSpinsAvailable > 0 && !isSpinning;
 
     return Container(
-      padding: const EdgeInsets.all(22),
+      padding: EdgeInsets.all(22.r),
       decoration: BoxDecoration(
         color: AppColorConstants.cardSurface,
-        borderRadius: BorderRadius.circular(26),
+        borderRadius: BorderRadius.circular(26.r),
       ),
       child: Column(
         children: [
@@ -38,39 +39,39 @@ class SpinWheelCard extends StatelessWidget {
                 ? '$freeSpinsAvailable Free Spin Available'
                 : 'Spin Used · Come Back After Next Cut',
             style: TextStyle(
-              fontSize: AppFontSizes.caption,
+              fontSize: AppFontSizes.caption.sp,
               fontWeight: FontWeight.w600,
               color: freeSpinsAvailable > 0
                   ? AppColorConstants.verifiedGreen
                   : AppColorConstants.textSecondary,
             ),
           ),
-          const SizedBox(height: 6),
-          const Text(
+          SizedBox(height: 6.h),
+          Text(
             'Spin & Win Grooming Perks',
             textAlign: TextAlign.center,
             style: TextStyle(
-              fontSize: AppFontSizes.heading,
+              fontSize: AppFontSizes.heading.sp,
               fontWeight: FontWeight.w700,
               color: AppColorConstants.textPrimary,
             ),
           ),
-          const SizedBox(height: 18),
+          SizedBox(height: 18.h),
           SizedBox(
-            width: 178,
-            height: 184,
+            width: 178.r,
+            height: 184.r,
             child: Stack(
               alignment: Alignment.center,
               children: [
                 Positioned(
-                  top: 6,
+                  top: 6.r,
                   child: AnimatedRotation(
                     turns: wheelTurns,
                     duration: const Duration(milliseconds: 900),
                     curve: Curves.easeOutCubic,
                     child: SizedBox(
-                      width: 170,
-                      height: 170,
+                      width: 170.r,
+                      height: 170.r,
                       child: CustomPaint(
                         painter: _WheelSegmentsPainter(),
                       ),
@@ -80,49 +81,52 @@ class SpinWheelCard extends StatelessWidget {
                 Positioned(
                   top: 0,
                   child: CustomPaint(
-                    size: const Size(14, 14),
+                    size: Size(14.r, 14.r),
                     painter: _TopPointerPainter(),
                   ),
                 ),
                 Container(
-                  width: 44,
-                  height: 44,
+                  width: 44.r,
+                  height: 44.r,
                   decoration: BoxDecoration(
                     color: AppColorConstants.primary,
                     shape: BoxShape.circle,
-                    border: Border.all(color: AppColorConstants.white, width: 3),
+                    border: Border.all(
+                      color: AppColorConstants.white,
+                      width: 3.r,
+                    ),
                   ),
                 ),
               ],
             ),
           ),
           if (lastPrizeLabel != null) ...[
-            const SizedBox(height: 10),
+            SizedBox(height: 10.h),
             Text(
               'Won: $lastPrizeLabel',
-              style: const TextStyle(
-                fontSize: AppFontSizes.body,
+              style: TextStyle(
+                fontSize: AppFontSizes.body.sp,
                 fontWeight: FontWeight.w700,
                 color: AppColorConstants.verifiedGreen,
               ),
             ),
           ],
-          const SizedBox(height: 18),
+          SizedBox(height: 18.h),
           ElevatedButton(
             onPressed: canSpin ? onSpinTap : null,
             style: ElevatedButton.styleFrom(
               backgroundColor: AppColorConstants.primary,
               foregroundColor: AppColorConstants.white,
-              minimumSize: const Size.fromHeight(48),
+              minimumSize: Size.fromHeight(48.h),
               shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(26),
+                borderRadius: BorderRadius.circular(26.r),
               ),
               elevation: 0,
             ),
             child: Text(
               canSpin ? 'Spin the Wheel' : 'Spin Claimed',
-              style: const TextStyle(
-                fontSize: AppFontSizes.body,
+              style: TextStyle(
+                fontSize: AppFontSizes.body.sp,
                 fontWeight: FontWeight.w600,
               ),
             ),

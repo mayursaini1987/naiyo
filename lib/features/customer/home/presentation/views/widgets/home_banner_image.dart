@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:naiyo/core/constants/app_color_constants.dart';
 import 'package:naiyo/core/constants/app_font_sizes.dart';
 
@@ -8,16 +9,16 @@ class HomeBannerImage extends StatelessWidget {
   const HomeBannerImage({
     super.key,
     required this.imagePath,
-    this.height = 140,
-    this.borderRadius = const BorderRadius.vertical(top: Radius.circular(26)),
+    this.height,
+    this.borderRadius,
     this.fallbackIcon = Icons.content_cut_rounded,
     this.fallbackLabel,
     this.showBottomScrim = true,
   });
 
   final String? imagePath;
-  final double height;
-  final BorderRadius borderRadius;
+  final double? height;
+  final BorderRadius? borderRadius;
   final IconData fallbackIcon;
   final String? fallbackLabel;
   final bool showBottomScrim;
@@ -25,11 +26,14 @@ class HomeBannerImage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final normalized = imagePath?.trim() ?? '';
+    final resolvedHeight = height ?? 140.h;
+    final resolvedBorderRadius =
+        borderRadius ?? BorderRadius.vertical(top: Radius.circular(26.r));
 
     return ClipRRect(
-      borderRadius: borderRadius,
+      borderRadius: resolvedBorderRadius,
       child: SizedBox(
-        height: height,
+        height: resolvedHeight,
         width: double.infinity,
         child: Stack(
           fit: StackFit.expand,
@@ -38,7 +42,7 @@ class HomeBannerImage extends StatelessWidget {
               duration: const Duration(milliseconds: 350),
               switchInCurve: Curves.easeOut,
               switchOutCurve: Curves.easeIn,
-              child: _buildImageContent(normalized),
+              child: _buildImageContent(normalized, resolvedHeight),
             ),
             if (showBottomScrim)
               IgnorePointer(
@@ -63,7 +67,7 @@ class HomeBannerImage extends StatelessWidget {
     );
   }
 
-  Widget _buildImageContent(String path) {
+  Widget _buildImageContent(String path, double resolvedHeight) {
     if (path.isEmpty) {
       return _EditorialFallbackBanner(
         key: const ValueKey<String>('fallback_empty'),
@@ -79,7 +83,7 @@ class HomeBannerImage extends StatelessWidget {
         key: ValueKey<String>(path),
         fit: BoxFit.cover,
         width: double.infinity,
-        height: height,
+        height: resolvedHeight,
         loadingBuilder: (context, child, progress) {
           if (progress == null) return child;
           return _EditorialLoadingPlaceholder(icon: fallbackIcon);
@@ -97,7 +101,7 @@ class HomeBannerImage extends StatelessWidget {
       key: ValueKey<String>(path),
       fit: BoxFit.cover,
       width: double.infinity,
-      height: height,
+      height: resolvedHeight,
       errorBuilder: (_, _, _) => _EditorialFallbackBanner(
         key: ValueKey<String>('fallback_asset_$path'),
         icon: fallbackIcon,
@@ -128,7 +132,7 @@ class _EditorialLoadingPlaceholder extends StatelessWidget {
       child: Center(
         child: Icon(
           icon,
-          size: 28,
+          size: 28.r,
           color: AppColorConstants.textSecondary.withValues(alpha: 0.55),
         ),
       ),
@@ -165,17 +169,17 @@ class _EditorialFallbackBanner extends StatelessWidget {
           children: [
             Icon(
               icon,
-              size: 30,
+              size: 30.r,
               color: AppColorConstants.white.withValues(alpha: 0.9),
             ),
             if (label != null && label!.isNotEmpty) ...[
-              const SizedBox(height: 6),
+              SizedBox(height: 6.h),
               Text(
                 label!,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: const TextStyle(
-                  fontSize: AppFontSizes.caption,
+                style: TextStyle(
+                  fontSize: AppFontSizes.caption.sp,
                   fontWeight: FontWeight.w600,
                   color: AppColorConstants.white,
                 ),

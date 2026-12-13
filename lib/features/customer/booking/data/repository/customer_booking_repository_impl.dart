@@ -1,4 +1,7 @@
 import 'package:naiyo/core/errors/failures.dart';
+import 'package:naiyo/core/network/api_client.dart';
+import 'package:naiyo/core/network/api_endpoints.dart';
+import 'package:naiyo/core/network/json_parsers.dart';
 import 'package:naiyo/core/utils/result.dart';
 import 'package:naiyo/features/customer/booking/data/models/booking_models.dart';
 import 'package:naiyo/features/customer/booking/data/models/booking_options.dart';
@@ -7,6 +10,10 @@ import 'package:naiyo/features/customer/booking/data/models/customer_booking_ite
 import 'package:naiyo/features/customer/booking/data/repository/customer_booking_repository.dart';
 
 final class CustomerBookingRepositoryImpl implements CustomerBookingRepository {
+  CustomerBookingRepositoryImpl({ApiClient? apiClient}) : _api = apiClient;
+
+  final ApiClient? _api;
+
   final List<CustomerBookingItem> _bookings = [
     const CustomerBookingItem(
       id: 'bk_1',
@@ -89,12 +96,113 @@ final class CustomerBookingRepositoryImpl implements CustomerBookingRepository {
       status: CustomerBookingStatus.cancelled,
     ),
   ];
+
+  static const List<String> _defaultTimeSlots = [
+    '10:00 AM',
+    '11:30 AM',
+    '1:00 PM',
+    '2:30 PM',
+    '4:00 PM',
+    '5:30 PM',
+  ];
+
+  static List<BookingDateOptionModel> _upcomingDates() {
+    const weekdays = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+    const months = [
+      'Jan',
+      'Feb',
+      'Mar',
+      'Apr',
+      'May',
+      'Jun',
+      'Jul',
+      'Aug',
+      'Sep',
+      'Oct',
+      'Nov',
+      'Dec',
+    ];
+    final today = DateTime.now();
+    return List.generate(5, (offset) {
+      final dt = today.add(Duration(days: offset));
+      final dayLabel = weekdays[dt.weekday - 1];
+      final monthLabel = months[dt.month - 1];
+      return BookingDateOptionModel(
+        id: 'date_${dt.year}_${dt.month}_${dt.day}',
+        topLabel: dayLabel,
+        dateLabel: '${dt.day}',
+        fullDateLabel: '$dayLabel, $monthLabel ${dt.day}',
+      );
+    });
+  }
+
   @override
   Future<Result<BookingOptions>> getBookingOptions({
     required String studioId,
     String? studioName,
     bool? isVerified,
   }) async {
+    final api = _api;
+    if (api != null) {
+      final response = await api.get(
+        ApiEndpoints.studios,
+        queryParameters: {'id': studioId},
+      );
+      return response.fold(
+        onFailure: ResultError.new,
+        onSuccess: (envelope) {
+          final data = extractApiMap(envelope);
+          final rawServices = data['services'] as List<dynamic>? ?? const [];
+          final services = rawServices
+              .whereType<Map<dynamic, dynamic>>()
+              .map(
+                (item) => SalonServiceItemModel.fromJson(
+                  Map<String, dynamic>.from(item),
+                ),
+              )
+              .toList();
+
+          final rawStaff = data['staff'] as List<dynamic>? ?? const [];
+          final barbers = rawStaff
+              .whereType<Map<dynamic, dynamic>>()
+              .map(
+                (item) => BarberProfileModel.fromJson(
+                  Map<String, dynamic>.from(item),
+                ),
+              )
+              .toList();
+
+          return Success(
+            BookingOptionsModel(
+              studioId: parseJsonString(data['id'], studioId),
+              studioName: parseJsonString(
+                data['name'],
+                studioName ?? 'Naiyo Studio',
+              ),
+              isVerified: parseJsonBool(
+                data['is_verified'] ?? data['isVerified'],
+                isVerified ?? true,
+              ),
+              services: services,
+              dates: _upcomingDates(),
+              timeSlots: _defaultTimeSlots,
+              barbers: barbers.isNotEmpty
+                  ? barbers
+                  : const [
+                      BarberProfileModel(
+                        id: '',
+                        name: 'Any Available Stylist',
+                        rating: 4.8,
+                        availableSlot: '10:00 AM',
+                        specialty: 'Studio Specialist',
+                      ),
+                    ],
+            ),
+          );
+        },
+      );
+    }
+
     try {
       return Success(
         BookingOptionsModel(
@@ -165,14 +273,7 @@ final class CustomerBookingRepositoryImpl implements CustomerBookingRepository {
               fullDateLabel: 'Fri, Dec 16',
             ),
           ],
-          timeSlots: const [
-            '10:00 AM',
-            '11:30 AM',
-            '1:00 PM',
-            '2:30 PM',
-            '4:00 PM',
-            '5:30 PM',
-          ],
+          timeSlots: _defaultTimeSlots,
           barbers: const [
             BarberProfileModel(
               id: 'barber_julien',
@@ -221,6 +322,27 @@ final class CustomerBookingRepositoryImpl implements CustomerBookingRepository {
     required String barberName,
     required double totalAmount,
   }) async {
+    final api = _api;
+    if (api != null) {
+      final response = await api.post(
+        ApiEndpoints.bookingsConfirm,
+        body: {
+          'studioId': studioId,
+          'serviceId': serviceId,
+          'barberId': barberId,
+          'barberName': barberName,
+          'dateLabel': dateLabel,
+          'timeSlot': timeSlot,
+          'totalAmount': totalAmount,
+        },
+      );
+      return response.fold(
+        onFailure: ResultError.new,
+        onSuccess: (envelope) =>
+            Success(BookingTicketModel.fromJson(extractApiMap(envelope))),
+      );
+    }
+
     try {
       final suffix = DateTime.now().millisecondsSinceEpoch % 10000;
       final bookingId = 'NY-${suffix.toString().padLeft(4, '0')}';
@@ -264,6 +386,20 @@ final class CustomerBookingRepositoryImpl implements CustomerBookingRepository {
 
   @override
   Future<Result<List<CustomerBookingItem>>> getCustomerBookings() async {
+    final api = _api;
+    if (api != null) {
+      final response = await api.get(ApiEndpoints.bookings);
+      return response.fold(
+        onFailure: ResultError.new,
+        onSuccess: (envelope) {
+          final items = extractApiMapList(envelope)
+              .map(CustomerBookingItem.fromJson)
+              .toList();
+          return Success(items);
+        },
+      );
+    }
+
     try {
       return Success(List<CustomerBookingItem>.unmodifiable(_bookings));
     } catch (e) {
@@ -276,6 +412,22 @@ final class CustomerBookingRepositoryImpl implements CustomerBookingRepository {
     required String bookingId,
     required bool remindMe,
   }) async {
+    final api = _api;
+    if (api != null) {
+      final response = await api.post(
+        ApiEndpoints.bookingsRemind,
+        body: {
+          'bookingId': bookingId,
+          'remindMe': remindMe,
+        },
+      );
+      return response.fold(
+        onFailure: ResultError.new,
+        onSuccess: (envelope) =>
+            Success(CustomerBookingItem.fromJson(extractApiMap(envelope))),
+      );
+    }
+
     try {
       final idx = _bookings.indexWhere((b) => b.id == bookingId);
       if (idx == -1) {
@@ -295,6 +447,23 @@ final class CustomerBookingRepositoryImpl implements CustomerBookingRepository {
     required String dateLabel,
     required String timeSlot,
   }) async {
+    final api = _api;
+    if (api != null) {
+      final response = await api.post(
+        ApiEndpoints.bookingsReschedule,
+        body: {
+          'bookingId': bookingId,
+          'dateLabel': dateLabel,
+          'timeSlot': timeSlot,
+        },
+      );
+      return response.fold(
+        onFailure: ResultError.new,
+        onSuccess: (envelope) =>
+            Success(CustomerBookingItem.fromJson(extractApiMap(envelope))),
+      );
+    }
+
     try {
       final idx = _bookings.indexWhere((b) => b.id == bookingId);
       if (idx == -1) {
@@ -314,6 +483,19 @@ final class CustomerBookingRepositoryImpl implements CustomerBookingRepository {
 
   @override
   Future<Result<CustomerBookingItem>> cancelBooking(String bookingId) async {
+    final api = _api;
+    if (api != null) {
+      final response = await api.post(
+        ApiEndpoints.bookingsCancel,
+        body: {'bookingId': bookingId},
+      );
+      return response.fold(
+        onFailure: ResultError.new,
+        onSuccess: (envelope) =>
+            Success(CustomerBookingItem.fromJson(extractApiMap(envelope))),
+      );
+    }
+
     try {
       final idx = _bookings.indexWhere((b) => b.id == bookingId);
       if (idx == -1) {

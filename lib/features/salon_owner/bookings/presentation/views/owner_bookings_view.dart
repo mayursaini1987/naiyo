@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
 import 'package:naiyo/core/constants/app_color_constants.dart';
 import 'package:naiyo/features/salon_owner/bookings/data/models/owner_booking.dart';
@@ -48,42 +49,42 @@ class _OwnerBookingsViewState extends State<OwnerBookingsView> {
           }
 
           return ListView(
-            padding: const EdgeInsets.fromLTRB(18, 12, 18, 28),
+            padding: EdgeInsets.fromLTRB(18.w, 12.h, 18.w, 28.h),
             children: [
               Row(
                 crossAxisAlignment: CrossAxisAlignment.center,
                 children: [
-                  const Expanded(
+                  Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
                           'Bookings',
                           style: TextStyle(
-                            fontSize: AppFontSizes.heading,
+                            fontSize: AppFontSizes.heading.sp,
                             fontWeight: FontWeight.w700,
                             color: AppColorConstants.textPrimary,
                           ),
                         ),
-                        SizedBox(height: 2),
+                        SizedBox(height: 2.h),
                         Text(
                           'Scan client QR to sync chair timer',
                           style: TextStyle(
-                            fontSize: AppFontSizes.caption,
+                            fontSize: AppFontSizes.caption.sp,
                             color: AppColorConstants.textSecondary,
                           ),
                         ),
                       ],
                     ),
                   ),
-                  const SizedBox(width: 10),
+                  SizedBox(width: 10.w),
                   IconButton(
                     tooltip: 'Add Walk-In',
                     onPressed: () => _openWalkInSheet(context),
                     padding: EdgeInsets.zero,
-                    constraints: const BoxConstraints.tightFor(
-                      width: 38,
-                      height: 38,
+                    constraints: BoxConstraints.tightFor(
+                      width: 38.r,
+                      height: 38.r,
                     ),
                     style: IconButton.styleFrom(
                       backgroundColor: AppColorConstants.cardSurface,
@@ -91,44 +92,44 @@ class _OwnerBookingsViewState extends State<OwnerBookingsView> {
                       minimumSize: Size.zero,
                       tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                     ),
-                    icon: const Icon(
+                    icon: Icon(
                       Icons.person_add_alt_1_rounded,
-                      size: 18,
+                      size: 18.r,
                       color: AppColorConstants.textPrimary,
                     ),
                   ),
-                  const SizedBox(width: 8),
+                  SizedBox(width: 8.w),
                   ElevatedButton.icon(
                     onPressed: () => _handleQuickScan(context),
-                    icon: const Icon(Icons.qr_code_scanner_rounded, size: 16),
+                    icon: Icon(Icons.qr_code_scanner_rounded, size: 16.r),
                     label: const Text('Quick Scan'),
                     style: ElevatedButton.styleFrom(
                       backgroundColor: AppColorConstants.primary,
                       foregroundColor: AppColorConstants.white,
-                      minimumSize: const Size(0, 40),
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 14,
-                        vertical: 10,
+                      minimumSize: Size(0, 40.h),
+                      padding: EdgeInsets.symmetric(
+                        horizontal: 14.w,
+                        vertical: 10.h,
                       ),
                       elevation: 0,
                       shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(24),
+                        borderRadius: BorderRadius.circular(24.r),
                       ),
-                      textStyle: const TextStyle(
-                        fontSize: AppFontSizes.caption,
+                      textStyle: TextStyle(
+                        fontSize: AppFontSizes.caption.sp,
                         fontWeight: FontWeight.w600,
                       ),
                     ),
                   ),
                 ],
               ),
-              const SizedBox(height: 18),
+              SizedBox(height: 18.h),
               BookingsSegmentedTabs(
                 selectedTab: _controller.selectedTab.value,
                 upcomingCount: _controller.upcomingTotalCount,
                 onSelect: _controller.selectTab,
               ),
-              const SizedBox(height: 18),
+              SizedBox(height: 18.h),
               ..._buildTabBody(context),
             ],
           );
@@ -143,12 +144,12 @@ class _OwnerBookingsViewState extends State<OwnerBookingsView> {
         final live = _controller.liveBookings;
         final arriving = _controller.upcomingArrivals;
         if (live.isEmpty && arriving.isEmpty) {
-          return [_EmptyBookingsCard('No upcoming bookings right now.')];
+          return [const _EmptyBookingsCard('No upcoming bookings right now.')];
         }
         return [
           ...live.map(
             (booking) => Padding(
-              padding: const EdgeInsets.only(bottom: 18),
+              padding: EdgeInsets.only(bottom: 18.h),
               child: LiveChairBookingCard(
                 booking: booking,
                 onScanToEnd: () => _openScanSheet(
@@ -160,18 +161,18 @@ class _OwnerBookingsViewState extends State<OwnerBookingsView> {
             ),
           ),
           if (arriving.isNotEmpty) ...[
-            const Text(
+            Text(
               'Arriving Next',
               style: TextStyle(
-                fontSize: AppFontSizes.heading,
+                fontSize: AppFontSizes.heading.sp,
                 fontWeight: FontWeight.w700,
                 color: AppColorConstants.textPrimary,
               ),
             ),
-            const SizedBox(height: 12),
+            SizedBox(height: 12.h),
             ...arriving.asMap().entries.map(
               (entry) => Padding(
-                padding: const EdgeInsets.only(bottom: 14),
+                padding: EdgeInsets.only(bottom: 14.h),
                 child: UpcomingBookingCard(
                   booking: entry.value,
                   isPrimaryCta: entry.key == 0,
@@ -190,12 +191,12 @@ class _OwnerBookingsViewState extends State<OwnerBookingsView> {
       case OwnerBookingsTab.history:
         final history = _controller.historyBookings;
         if (history.isEmpty) {
-          return [_EmptyBookingsCard('No completed bookings yet.')];
+          return [const _EmptyBookingsCard('No completed bookings yet.')];
         }
         return history
             .map(
               (booking) => Padding(
-                padding: const EdgeInsets.only(bottom: 14),
+                padding: EdgeInsets.only(bottom: 14.h),
                 child: HistoryBookingCard(
                   booking: booking,
                   onEdit: () => _openEditHistorySheet(context, booking),
@@ -207,12 +208,12 @@ class _OwnerBookingsViewState extends State<OwnerBookingsView> {
       case OwnerBookingsTab.cancelled:
         final cancelled = _controller.cancelledBookings;
         if (cancelled.isEmpty) {
-          return [_EmptyBookingsCard('No cancelled bookings.')];
+          return [const _EmptyBookingsCard('No cancelled bookings.')];
         }
         return cancelled
             .map(
               (booking) => Padding(
-                padding: const EdgeInsets.only(bottom: 14),
+                padding: EdgeInsets.only(bottom: 14.h),
                 child: HistoryBookingCard(booking: booking),
               ),
             )
@@ -240,8 +241,8 @@ class _OwnerBookingsViewState extends State<OwnerBookingsView> {
     showModalBottomSheet<void>(
       context: context,
       backgroundColor: AppColorConstants.cardSurface,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(24.r)),
       ),
       builder: (_) => QrScanSheet(
         booking: booking,
@@ -279,16 +280,16 @@ class _OwnerBookingsViewState extends State<OwnerBookingsView> {
       context: context,
       isScrollControlled: true,
       backgroundColor: AppColorConstants.cardSurface,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(24.r)),
       ),
       builder: (sheetCtx) => SafeArea(
         child: Padding(
           padding: EdgeInsets.fromLTRB(
-            24,
-            24,
-            24,
-            24 + MediaQuery.of(sheetCtx).viewInsets.bottom,
+            24.w,
+            24.h,
+            24.w,
+            24.h + MediaQuery.of(sheetCtx).viewInsets.bottom,
           ),
           child: Column(
             mainAxisSize: MainAxisSize.min,
@@ -296,29 +297,29 @@ class _OwnerBookingsViewState extends State<OwnerBookingsView> {
             children: [
               Text(
                 'Edit ${booking.bookingCode}',
-                style: const TextStyle(
-                  fontSize: AppFontSizes.heading,
+                style: TextStyle(
+                  fontSize: AppFontSizes.heading.sp,
                   fontWeight: FontWeight.w700,
                   color: AppColorConstants.textPrimary,
                 ),
               ),
-              const SizedBox(height: 14),
+              SizedBox(height: 14.h),
               TextField(
                 controller: serviceCtrl,
                 decoration: const InputDecoration(labelText: 'Service'),
               ),
-              const SizedBox(height: 12),
+              SizedBox(height: 12.h),
               TextField(
                 controller: barberCtrl,
                 decoration: const InputDecoration(labelText: 'Barber'),
               ),
-              const SizedBox(height: 12),
+              SizedBox(height: 12.h),
               TextField(
                 controller: priceCtrl,
                 keyboardType: TextInputType.number,
                 decoration: const InputDecoration(labelText: 'Price (\$)'),
               ),
-              const SizedBox(height: 18),
+              SizedBox(height: 18.h),
               ElevatedButton(
                 onPressed: () async {
                   final parsed =
@@ -358,51 +359,51 @@ class _OwnerBookingsViewState extends State<OwnerBookingsView> {
       context: context,
       isScrollControlled: true,
       backgroundColor: AppColorConstants.cardSurface,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(24.r)),
       ),
       builder: (sheetCtx) => SafeArea(
         child: Padding(
           padding: EdgeInsets.fromLTRB(
-            24,
-            24,
-            24,
-            24 + MediaQuery.of(sheetCtx).viewInsets.bottom,
+            24.w,
+            24.h,
+            24.w,
+            24.h + MediaQuery.of(sheetCtx).viewInsets.bottom,
           ),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              const Text(
+              Text(
                 'Add Walk-In Client',
                 style: TextStyle(
-                  fontSize: AppFontSizes.heading,
+                  fontSize: AppFontSizes.heading.sp,
                   fontWeight: FontWeight.w700,
                   color: AppColorConstants.textPrimary,
                 ),
               ),
-              const SizedBox(height: 14),
+              SizedBox(height: 14.h),
               TextField(
                 controller: nameCtrl,
                 decoration: const InputDecoration(labelText: 'Client Name'),
               ),
-              const SizedBox(height: 12),
+              SizedBox(height: 12.h),
               TextField(
                 controller: serviceCtrl,
                 decoration: const InputDecoration(labelText: 'Service'),
               ),
-              const SizedBox(height: 12),
+              SizedBox(height: 12.h),
               TextField(
                 controller: barberCtrl,
                 decoration: const InputDecoration(labelText: 'Assigned Barber'),
               ),
-              const SizedBox(height: 12),
+              SizedBox(height: 12.h),
               TextField(
                 controller: priceCtrl,
                 keyboardType: TextInputType.number,
                 decoration: const InputDecoration(labelText: 'Price (\$)'),
               ),
-              const SizedBox(height: 18),
+              SizedBox(height: 18.h),
               ElevatedButton(
                 onPressed: () async {
                   final ok = await _controller.createWalkInBooking(
@@ -418,9 +419,9 @@ class _OwnerBookingsViewState extends State<OwnerBookingsView> {
                 style: ElevatedButton.styleFrom(
                   backgroundColor: AppColorConstants.primary,
                   foregroundColor: AppColorConstants.white,
-                  minimumSize: const Size.fromHeight(48),
+                  minimumSize: Size.fromHeight(48.h),
                   shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(24),
+                    borderRadius: BorderRadius.circular(24.r),
                   ),
                 ),
                 child: const Text('Add to Upcoming'),
@@ -474,16 +475,16 @@ class _EmptyBookingsCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.all(24),
+      padding: EdgeInsets.all(24.r),
       decoration: BoxDecoration(
         color: AppColorConstants.cardSurface,
-        borderRadius: BorderRadius.circular(24),
+        borderRadius: BorderRadius.circular(24.r),
       ),
       child: Text(
         message,
         textAlign: TextAlign.center,
-        style: const TextStyle(
-          fontSize: AppFontSizes.body,
+        style: TextStyle(
+          fontSize: AppFontSizes.body.sp,
           color: AppColorConstants.textSecondary,
         ),
       ),

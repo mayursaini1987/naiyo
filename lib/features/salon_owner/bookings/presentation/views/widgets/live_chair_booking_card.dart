@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:naiyo/core/constants/app_color_constants.dart';
 import 'package:naiyo/features/salon_owner/bookings/data/models/owner_booking.dart';
 import 'package:naiyo/core/constants/app_font_sizes.dart';
@@ -17,11 +18,11 @@ class LiveChairBookingCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.all(18),
+      padding: EdgeInsets.all(18.r),
       decoration: BoxDecoration(
         color: AppColorConstants.cardSurface,
-        borderRadius: BorderRadius.circular(24),
-        border: Border.all(color: AppColorConstants.verifiedGreen, width: 1.5),
+        borderRadius: BorderRadius.circular(24.r),
+        border: Border.all(color: AppColorConstants.verifiedGreen, width: 1.5.r),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -31,32 +32,32 @@ class LiveChairBookingCard extends StatelessWidget {
             children: [
               Flexible(
                 child: Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 10,
-                    vertical: 5,
+                  padding: EdgeInsets.symmetric(
+                    horizontal: 10.w,
+                    vertical: 5.h,
                   ),
                   decoration: BoxDecoration(
                     color: AppColorConstants.verifiedBg,
-                    borderRadius: BorderRadius.circular(16),
+                    borderRadius: BorderRadius.circular(16.r),
                   ),
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       Container(
-                        width: 7,
-                        height: 7,
+                        width: 7.r,
+                        height: 7.r,
                         decoration: const BoxDecoration(
                           color: AppColorConstants.verifiedGreen,
                           shape: BoxShape.circle,
                         ),
                       ),
-                      const SizedBox(width: 6),
+                      SizedBox(width: 6.w),
                       Flexible(
                         child: Text(
                           '${booking.chairLabel ?? 'Chair 01'} · Live',
                           overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(
-                            fontSize: AppFontSizes.caption,
+                          style: TextStyle(
+                            fontSize: AppFontSizes.caption.sp,
                             fontWeight: FontWeight.w600,
                             color: AppColorConstants.verifiedGreen,
                           ),
@@ -66,19 +67,19 @@ class LiveChairBookingCard extends StatelessWidget {
                   ),
                 ),
               ),
-              const SizedBox(width: 8),
+              SizedBox(width: 8.w),
               Text(
                 '${booking.formattedRemaining}  /  ${booking.totalMinutes}m',
-                style: const TextStyle(
-                  fontSize: AppFontSizes.body,
+                style: TextStyle(
+                  fontSize: AppFontSizes.body.sp,
                   fontWeight: FontWeight.w700,
                   color: AppColorConstants.verifiedGreen,
-                  fontFeatures: [FontFeature.tabularFigures()],
+                  fontFeatures: const [FontFeature.tabularFigures()],
                 ),
               ),
             ],
           ),
-          const SizedBox(height: 14),
+          SizedBox(height: 14.h),
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -88,44 +89,44 @@ class LiveChairBookingCard extends StatelessWidget {
                   children: [
                     Text(
                       booking.customerName,
-                      style: const TextStyle(
-                        fontSize: AppFontSizes.heading,
+                      style: TextStyle(
+                        fontSize: AppFontSizes.heading.sp,
                         fontWeight: FontWeight.w700,
                         color: AppColorConstants.textPrimary,
                       ),
                     ),
-                    const SizedBox(height: 3),
+                    SizedBox(height: 3.h),
                     Text(
                       '${booking.serviceName} · ${booking.barberName}',
-                      style: const TextStyle(
-                        fontSize: AppFontSizes.body,
+                      style: TextStyle(
+                        fontSize: AppFontSizes.body.sp,
                         color: AppColorConstants.textSecondary,
                       ),
                     ),
                   ],
                 ),
               ),
-              const SizedBox(width: 12),
+              SizedBox(width: 12.w),
               Text(
                 '\$${booking.price.toStringAsFixed(0)}',
-                style: const TextStyle(
-                  fontSize: AppFontSizes.heading,
+                style: TextStyle(
+                  fontSize: AppFontSizes.heading.sp,
                   fontWeight: FontWeight.w700,
                   color: AppColorConstants.textPrimary,
                 ),
               ),
             ],
           ),
-          const SizedBox(height: 14),
+          SizedBox(height: 14.h),
           const Divider(height: 1, color: AppColorConstants.border),
-          const SizedBox(height: 14),
+          SizedBox(height: 14.h),
           Row(
             children: [
               Expanded(
                 child: Text(
                   booking.bookingCode,
-                  style: const TextStyle(
-                    fontSize: AppFontSizes.body,
+                  style: TextStyle(
+                    fontSize: AppFontSizes.body.sp,
                     fontWeight: FontWeight.w500,
                     color: AppColorConstants.textSecondary,
                   ),
@@ -133,22 +134,22 @@ class LiveChairBookingCard extends StatelessWidget {
               ),
               ElevatedButton.icon(
                 onPressed: onScanToEnd,
-                icon: const Icon(Icons.qr_code_scanner_rounded, size: 16),
+                icon: Icon(Icons.qr_code_scanner_rounded, size: 16.r),
                 label: const Text('Scan to End'),
                 style: ElevatedButton.styleFrom(
                   backgroundColor: AppColorConstants.secondaryContainer,
                   foregroundColor: AppColorConstants.primary,
-                  minimumSize: const Size(0, 38),
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 16,
-                    vertical: 8,
+                  minimumSize: Size(0, 38.h),
+                  padding: EdgeInsets.symmetric(
+                    horizontal: 16.w,
+                    vertical: 8.h,
                   ),
                   elevation: 0,
                   shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(20),
+                    borderRadius: BorderRadius.circular(20.r),
                   ),
-                  textStyle: const TextStyle(
-                    fontSize: AppFontSizes.caption,
+                  textStyle: TextStyle(
+                    fontSize: AppFontSizes.caption.sp,
                     fontWeight: FontWeight.w700,
                   ),
                 ),

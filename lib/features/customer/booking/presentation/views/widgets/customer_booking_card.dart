@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:naiyo/core/constants/app_color_constants.dart';
 import 'package:naiyo/core/constants/app_font_sizes.dart';
 import 'package:naiyo/features/customer/booking/data/models/customer_booking_item.dart';
@@ -26,18 +27,18 @@ class CustomerBookingCard extends StatelessWidget {
     final isUpcoming = booking.status == CustomerBookingStatus.upcoming;
 
     return Container(
-      padding: const EdgeInsets.all(16),
+      padding: EdgeInsets.all(16.r),
       decoration: BoxDecoration(
         color: AppColorConstants.cardSurface,
-        borderRadius: BorderRadius.circular(18),
+        borderRadius: BorderRadius.circular(18.r),
         border: Border.all(
           color: AppColorConstants.border.withValues(alpha: 0.7),
         ),
-        boxShadow: const [
+        boxShadow: [
           BoxShadow(
             color: AppColorConstants.shadowLight,
-            blurRadius: 14,
-            offset: Offset(0, 4),
+            blurRadius: 14.r,
+            offset: Offset(0, 4.h),
           ),
         ],
       ),
@@ -51,60 +52,60 @@ class CustomerBookingCard extends StatelessWidget {
                   booking.dateTimeLabel,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
-                    fontSize: AppFontSizes.body,
+                  style: TextStyle(
+                    fontSize: AppFontSizes.body.sp,
                     fontWeight: FontWeight.w600,
                     color: AppColorConstants.textPrimary,
                   ),
                 ),
               ),
               if (isUpcoming) ...[
-                const SizedBox(width: 8),
-                const Text(
+                SizedBox(width: 8.w),
+                Text(
                   'Remind me',
                   style: TextStyle(
-                    fontSize: AppFontSizes.caption,
+                    fontSize: AppFontSizes.caption.sp,
                     fontWeight: FontWeight.w500,
                     color: AppColorConstants.textSecondary,
                   ),
                 ),
-                const SizedBox(width: 8),
+                SizedBox(width: 8.w),
                 _RemindMeSwitch(
                   value: booking.remindMe,
                   onChanged: onToggleRemindMe,
                 ),
               ] else ...[
-                const SizedBox(width: 8),
+                SizedBox(width: 8.w),
                 _StatusBadge(status: booking.status),
               ],
             ],
           ),
-          const SizedBox(height: 12),
+          SizedBox(height: 12.h),
           const Divider(height: 1, color: AppColorConstants.border),
-          const SizedBox(height: 14),
+          SizedBox(height: 14.h),
           Row(
             crossAxisAlignment: CrossAxisAlignment.center,
             children: [
               ClipRRect(
-                borderRadius: BorderRadius.circular(12),
+                borderRadius: BorderRadius.circular(12.r),
                 child: Image.asset(
                   booking.imageAsset,
-                  width: 82,
-                  height: 82,
+                  width: 82.r,
+                  height: 82.r,
                   fit: BoxFit.cover,
                   errorBuilder: (_, _, _) => Container(
-                    width: 82,
-                    height: 82,
+                    width: 82.r,
+                    height: 82.r,
                     color: AppColorConstants.secondaryContainer,
-                    child: const Icon(
+                    child: Icon(
                       Icons.storefront_rounded,
                       color: AppColorConstants.primary,
-                      size: 28,
+                      size: 28.r,
                     ),
                   ),
                 ),
               ),
-              const SizedBox(width: 14),
+              SizedBox(width: 14.w),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -113,58 +114,58 @@ class CustomerBookingCard extends StatelessWidget {
                       booking.studioName,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
-                        fontSize: AppFontSizes.body,
+                      style: TextStyle(
+                        fontSize: AppFontSizes.body.sp,
                         fontWeight: FontWeight.w700,
                         color: AppColorConstants.textPrimary,
                       ),
                     ),
-                    const SizedBox(height: 6),
+                    SizedBox(height: 6.h),
                     Row(
                       children: [
-                        const Icon(
+                        Icon(
                           Icons.location_on_outlined,
-                          size: 15,
+                          size: 15.r,
                           color: AppColorConstants.primary,
                         ),
-                        const SizedBox(width: 5),
+                        SizedBox(width: 5.w),
                         Expanded(
                           child: Text(
                             booking.address,
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(
-                              fontSize: AppFontSizes.caption,
+                            style: TextStyle(
+                              fontSize: AppFontSizes.caption.sp,
                               color: AppColorConstants.textSecondary,
                             ),
                           ),
                         ),
                       ],
                     ),
-                    const SizedBox(height: 6),
+                    SizedBox(height: 6.h),
                     Row(
                       children: [
-                        const Icon(
+                        Icon(
                           Icons.document_scanner_outlined,
-                          size: 15,
+                          size: 15.r,
                           color: AppColorConstants.primary,
                         ),
-                        const SizedBox(width: 5),
+                        SizedBox(width: 5.w),
                         Expanded(
                           child: Text.rich(
                             TextSpan(
                               children: [
-                                const TextSpan(
+                                TextSpan(
                                   text: 'Service ID : ',
                                   style: TextStyle(
-                                    fontSize: AppFontSizes.caption,
+                                    fontSize: AppFontSizes.caption.sp,
                                     color: AppColorConstants.textSecondary,
                                   ),
                                 ),
                                 TextSpan(
                                   text: booking.serviceId,
-                                  style: const TextStyle(
-                                    fontSize: AppFontSizes.caption,
+                                  style: TextStyle(
+                                    fontSize: AppFontSizes.caption.sp,
                                     fontWeight: FontWeight.w600,
                                     color: AppColorConstants.primary,
                                   ),
@@ -182,7 +183,7 @@ class CustomerBookingCard extends StatelessWidget {
               ),
             ],
           ),
-          const SizedBox(height: 16),
+          SizedBox(height: 16.h),
           Row(
             children: [
               Expanded(
@@ -191,22 +192,22 @@ class CustomerBookingCard extends StatelessWidget {
                   style: OutlinedButton.styleFrom(
                     foregroundColor: AppColorConstants.primary,
                     backgroundColor: AppColorConstants.white,
-                    side: const BorderSide(
+                    side: BorderSide(
                       color: AppColorConstants.primary,
-                      width: 1.2,
+                      width: 1.2.r,
                     ),
                     shape: const StadiumBorder(),
-                    minimumSize: const Size.fromHeight(42),
-                    padding: const EdgeInsets.symmetric(horizontal: 12),
-                    textStyle: const TextStyle(
-                      fontSize: AppFontSizes.body,
+                    minimumSize: Size.fromHeight(42.h),
+                    padding: EdgeInsets.symmetric(horizontal: 12.w),
+                    textStyle: TextStyle(
+                      fontSize: AppFontSizes.body.sp,
                       fontWeight: FontWeight.w600,
                     ),
                   ),
                   child: Text(isUpcoming ? 'Cancel' : 'View E-Receipt'),
                 ),
               ),
-              const SizedBox(width: 12),
+              SizedBox(width: 12.w),
               Expanded(
                 child: ElevatedButton(
                   onPressed: isUpcoming ? onViewReceipt : onRebook,
@@ -215,10 +216,10 @@ class CustomerBookingCard extends StatelessWidget {
                     foregroundColor: AppColorConstants.white,
                     elevation: 0,
                     shape: const StadiumBorder(),
-                    minimumSize: const Size.fromHeight(42),
-                    padding: const EdgeInsets.symmetric(horizontal: 12),
-                    textStyle: const TextStyle(
-                      fontSize: AppFontSizes.body,
+                    minimumSize: Size.fromHeight(42.h),
+                    padding: EdgeInsets.symmetric(horizontal: 12.w),
+                    textStyle: TextStyle(
+                      fontSize: AppFontSizes.body.sp,
                       fontWeight: FontWeight.w600,
                     ),
                   ),
@@ -254,22 +255,22 @@ class _RemindMeSwitch extends StatelessWidget {
         child: AnimatedContainer(
           duration: const Duration(milliseconds: 180),
           curve: Curves.easeOutCubic,
-          width: 42,
-          height: 24,
-          padding: const EdgeInsets.all(2.5),
+          width: 42.w,
+          height: 24.h,
+          padding: EdgeInsets.all(2.5.r),
           decoration: BoxDecoration(
             color: value
                 ? AppColorConstants.primary
                 : const Color(0xFFD5D7DC),
-            borderRadius: BorderRadius.circular(14),
+            borderRadius: BorderRadius.circular(14.r),
           ),
           child: AnimatedAlign(
             duration: const Duration(milliseconds: 180),
             curve: Curves.easeOutCubic,
             alignment: value ? Alignment.centerRight : Alignment.centerLeft,
             child: Container(
-              width: 19,
-              height: 19,
+              width: 19.r,
+              height: 19.r,
               decoration: const BoxDecoration(
                 color: AppColorConstants.white,
                 shape: BoxShape.circle,
@@ -291,17 +292,17 @@ class _StatusBadge extends StatelessWidget {
   Widget build(BuildContext context) {
     final isCompleted = status == CustomerBookingStatus.completed;
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+      padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 4.h),
       decoration: BoxDecoration(
         color: isCompleted
             ? AppColorConstants.verifiedBg
             : AppColorConstants.secondaryContainer,
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(12.r),
       ),
       child: Text(
         isCompleted ? 'Completed' : 'Cancelled',
         style: TextStyle(
-          fontSize: AppFontSizes.caption,
+          fontSize: AppFontSizes.caption.sp,
           fontWeight: FontWeight.w600,
           color: isCompleted
               ? AppColorConstants.verifiedGreen

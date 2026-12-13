@@ -1,5 +1,6 @@
 import 'package:firebase_core/firebase_core.dart';
 import 'package:get/get.dart';
+import 'package:naiyo/core/network/api_client.dart';
 import 'package:naiyo/core/services/permission_service.dart';
 import 'package:naiyo/core/services/storage_service.dart';
 import 'package:naiyo/features/shared/auth/data/repository/auth_repository.dart';
@@ -19,6 +20,9 @@ class AuthBinding extends Bindings {
         () => AuthRepositoryImpl(
           storageService: Get.find<StorageService>(),
           permissionService: Get.find<PermissionService>(),
+          apiClient: Get.isRegistered<ApiClient>()
+              ? Get.find<ApiClient>()
+              : null,
           socialAuthService: Get.isRegistered<SocialAuthService>()
               ? Get.find<SocialAuthService>()
               : null,

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:naiyo/core/constants/app_color_constants.dart';
 import 'package:naiyo/features/salon_owner/registration/data/repository/owner_registration_repository_impl.dart';
 import 'package:naiyo/core/constants/app_font_sizes.dart';
@@ -31,25 +32,25 @@ class _EditServicesSheetState extends State<EditServicesSheet> {
   Widget build(BuildContext context) {
     return SafeArea(
       child: Padding(
-        padding: const EdgeInsets.all(24),
+        padding: EdgeInsets.all(24.r),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            const Text(
+            Text(
               'Select Studio Services',
               style: TextStyle(
-                fontSize: AppFontSizes.heading,
+                fontSize: AppFontSizes.heading.sp,
                 fontWeight: FontWeight.w700,
                 color: AppColorConstants.textPrimary,
               ),
             ),
-            const SizedBox(height: 12),
+            SizedBox(height: 12.h),
             Flexible(
               child: SingleChildScrollView(
                 child: Wrap(
-                  spacing: 8,
-                  runSpacing: 8,
+                  spacing: 8.w,
+                  runSpacing: 8.h,
                   children: OwnerRegistrationRepositoryImpl
                       .availableCatalog
                       .map((service) {
@@ -71,7 +72,7 @@ class _EditServicesSheetState extends State<EditServicesSheet> {
                 ),
               ),
             ),
-            const SizedBox(height: 18),
+            SizedBox(height: 18.h),
             ElevatedButton(
               onPressed: () {
                 widget.onSave(_selected.toList());
@@ -80,9 +81,9 @@ class _EditServicesSheetState extends State<EditServicesSheet> {
               style: ElevatedButton.styleFrom(
                 backgroundColor: AppColorConstants.primary,
                 foregroundColor: AppColorConstants.white,
-                minimumSize: const Size.fromHeight(48),
+                minimumSize: Size.fromHeight(48.h),
                 shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(24),
+                  borderRadius: BorderRadius.circular(24.r),
                 ),
               ),
               child: Text('Save (${_selected.length})'),

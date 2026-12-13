@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
 import 'package:naiyo/app/routes/app_routes.dart';
 import 'package:naiyo/core/constants/app_color_constants.dart';
@@ -41,7 +42,7 @@ class OwnerDashboardView extends GetView<OwnerDashboardController> {
             color: AppColorConstants.primary,
             onRefresh: controller.loadDashboard,
             child: ListView(
-              padding: const EdgeInsets.fromLTRB(18, 12, 18, 24),
+              padding: EdgeInsets.fromLTRB(18.w, 12.h, 18.w, 24.h),
               children: [
                 OwnerHeaderBar(
                   studioName: dashboard.studioName,
@@ -58,56 +59,56 @@ class OwnerDashboardView extends GetView<OwnerDashboardController> {
                     }
                   },
                 ),
-                const SizedBox(height: 18),
+                SizedBox(height: 18.h),
                 StudioAvailabilityCard(
                   isAcceptingBookings: dashboard.isAcceptingBookings,
                   activeChairsCount: dashboard.activeChairsCount,
                   nextSlot: dashboard.nextSlot,
                   onToggle: controller.toggleStudioAvailability,
                 ),
-                const SizedBox(height: 22),
+                SizedBox(height: 22.h),
                 Row(
                   crossAxisAlignment: CrossAxisAlignment.baseline,
                   textBaseline: TextBaseline.alphabetic,
                   children: [
-                    const Expanded(
+                    Expanded(
                       child: Text(
                         'Staff Availability',
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: TextStyle(
-                          fontSize: AppFontSizes.heading,
+                          fontSize: AppFontSizes.heading.sp,
                           fontWeight: FontWeight.w700,
                           color: AppColorConstants.textPrimary,
                         ),
                       ),
                     ),
-                    const SizedBox(width: 12),
+                    SizedBox(width: 12.w),
                     Text(
                       '${dashboard.onFloorCount} of ${dashboard.staff.length} on floor',
-                      style: const TextStyle(
-                        fontSize: AppFontSizes.caption,
+                      style: TextStyle(
+                        fontSize: AppFontSizes.caption.sp,
                         color: AppColorConstants.textSecondary,
                       ),
                     ),
                   ],
                 ),
-                const SizedBox(height: 12),
+                SizedBox(height: 12.h),
                 StaffAvailabilityCard(
                   staff: dashboard.staff,
                   onToggleStaff: controller.toggleStaffFloorStatus,
                   onAddStaff: () => Get.toNamed<void>(AppRoutes.ownerStaff),
                 ),
-                const SizedBox(height: 22),
-                const Text(
+                SizedBox(height: 22.h),
+                Text(
                   'Studio Controls',
                   style: TextStyle(
-                    fontSize: AppFontSizes.heading,
+                    fontSize: AppFontSizes.heading.sp,
                     fontWeight: FontWeight.w700,
                     color: AppColorConstants.textPrimary,
                   ),
                 ),
-                const SizedBox(height: 12),
+                SizedBox(height: 12.h),
                 StudioControlsGrid(
                   dashboard: dashboard,
                   onEditServices: () =>

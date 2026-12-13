@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:naiyo/core/constants/app_color_constants.dart';
 import 'package:naiyo/core/constants/app_font_sizes.dart';
 
@@ -54,42 +55,42 @@ class _ScissorLogoAnimationState extends State<ScissorLogoAnimation>
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     Transform.translate(
-                      offset: Offset(0, -6 * t),
+                      offset: Offset(0, -6.h * t),
                       child: Transform.rotate(
                         angle: -0.08 * t,
-                        child: const Text(
+                        child: Text(
                           'N',
                           style: TextStyle(
-                            fontSize: AppFontSizes.heading,
+                            fontSize: AppFontSizes.heading.sp,
                             fontWeight: FontWeight.w900,
-                            letterSpacing: 6,
+                            letterSpacing: 6.w,
                             color: AppColorConstants.accent,
                           ),
                         ),
                       ),
                     ),
-                    const Text(
+                    Text(
                       'AIYO',
                       style: TextStyle(
-                        fontSize: AppFontSizes.heading,
+                        fontSize: AppFontSizes.heading.sp,
                         fontWeight: FontWeight.w900,
-                        letterSpacing: 6,
+                        letterSpacing: 6.w,
                         color: AppColorConstants.white,
                       ),
                     ),
                   ],
                 ),
                 Positioned(
-                  left: -16 + (36 * t),
-                  top: 32 - (44 * t),
+                  left: (-16 + (36 * t)).w,
+                  top: (32 - (44 * t)).h,
                   child: Opacity(
                     opacity: t < 0.95 ? 1.0 : 0.0,
                     child: Transform.rotate(
                       angle: -0.65,
-                      child: const Icon(
+                      child: Icon(
                         Icons.content_cut_rounded,
                         color: AppColorConstants.accent,
-                        size: 32,
+                        size: 32.r,
                       ),
                     ),
                   ),
@@ -98,31 +99,37 @@ class _ScissorLogoAnimationState extends State<ScissorLogoAnimation>
             );
           },
         ),
-        const SizedBox(height: 20),
+        SizedBox(height: 20.h),
         AnimatedOpacity(
           duration: const Duration(milliseconds: 450),
           opacity: widget.showLogoReveal ? 1.0 : 0.0,
           child: Container(
-            padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 10),
-            margin: const EdgeInsets.symmetric(horizontal: 24),
+            padding: EdgeInsets.symmetric(horizontal: 18.w, vertical: 10.h),
+            margin: EdgeInsets.symmetric(horizontal: 24.w),
             decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(24),
-              border: Border.all(color: AppColorConstants.accent.withValues(alpha: 0.6)),
+              borderRadius: BorderRadius.circular(24.r),
+              border: Border.all(
+                color: AppColorConstants.accent.withValues(alpha: 0.6),
+              ),
               color: AppColorConstants.whiteGlass,
             ),
-            child: const Row(
+            child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Icon(Icons.content_cut, color: AppColorConstants.accent, size: 18),
-                SizedBox(width: 8),
+                Icon(
+                  Icons.content_cut,
+                  color: AppColorConstants.accent,
+                  size: 18.r,
+                ),
+                SizedBox(width: 8.w),
                 Flexible(
                   child: Text(
                     'Precision Grooming & Booking',
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(
                       color: AppColorConstants.white70,
-                      fontSize: AppFontSizes.body,
-                      letterSpacing: 0.6,
+                      fontSize: AppFontSizes.body.sp,
+                      letterSpacing: 0.6.w,
                     ),
                   ),
                 ),

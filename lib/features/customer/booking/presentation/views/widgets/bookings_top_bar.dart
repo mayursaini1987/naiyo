@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:naiyo/core/constants/app_color_constants.dart';
 import 'package:naiyo/core/constants/app_font_sizes.dart';
 
@@ -27,7 +28,7 @@ class BookingsTopBar extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       children: [
         Padding(
-          padding: const EdgeInsets.fromLTRB(18, 12, 18, 10),
+          padding: EdgeInsets.fromLTRB(18.w, 12.h, 18.w, 10.h),
           child: Row(
             children: [
               _CircleIconButton(
@@ -35,12 +36,12 @@ class BookingsTopBar extends StatelessWidget {
                 semanticLabel: 'Back',
                 onTap: onBack,
               ),
-              const Expanded(
+              Expanded(
                 child: Text(
                   'Bookings',
                   textAlign: TextAlign.center,
                   style: TextStyle(
-                    fontSize: AppFontSizes.heading,
+                    fontSize: AppFontSizes.heading.sp,
                     fontWeight: FontWeight.w700,
                     color: AppColorConstants.textPrimary,
                   ),
@@ -56,7 +57,7 @@ class BookingsTopBar extends StatelessWidget {
         ),
         if (isSearching)
           Padding(
-            padding: const EdgeInsets.fromLTRB(18, 2, 18, 12),
+            padding: EdgeInsets.fromLTRB(18.w, 2.h, 18.w, 12.h),
             child: TextField(
               controller: searchController,
               onChanged: onSearchChanged,
@@ -64,24 +65,24 @@ class BookingsTopBar extends StatelessWidget {
               textInputAction: TextInputAction.search,
               decoration: InputDecoration(
                 hintText: 'Search salon, address or Service ID',
-                prefixIcon: const Icon(
+                prefixIcon: Icon(
                   Icons.search_rounded,
-                  size: 20,
+                  size: 20.r,
                   color: AppColorConstants.textSecondary,
                 ),
                 suffixIcon: searchController.text.isEmpty
                     ? null
                     : IconButton(
                         onPressed: onClearSearch,
-                        icon: const Icon(
+                        icon: Icon(
                           Icons.close_rounded,
-                          size: 18,
+                          size: 18.r,
                           color: AppColorConstants.textSecondary,
                         ),
                       ),
-                contentPadding: const EdgeInsets.symmetric(
-                  horizontal: 14,
-                  vertical: 10,
+                contentPadding: EdgeInsets.symmetric(
+                  horizontal: 14.w,
+                  vertical: 10.h,
                 ),
               ),
             ),
@@ -116,11 +117,11 @@ class _CircleIconButton extends StatelessWidget {
           onTap: onTap,
           customBorder: const CircleBorder(),
           child: SizedBox(
-            width: 40,
-            height: 40,
+            width: 40.r,
+            height: 40.r,
             child: Icon(
               icon,
-              size: 20,
+              size: 20.r,
               color: AppColorConstants.textPrimary,
             ),
           ),

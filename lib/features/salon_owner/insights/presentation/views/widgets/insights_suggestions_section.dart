@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:naiyo/core/constants/app_color_constants.dart';
 import 'package:naiyo/features/salon_owner/insights/data/models/studio_insights.dart';
 import 'package:naiyo/core/constants/app_font_sizes.dart';
@@ -21,20 +22,20 @@ class InsightsSuggestionsSection extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const Text(
+        Text(
           'Suggestions for You',
           style: TextStyle(
-            fontSize: AppFontSizes.heading,
+            fontSize: AppFontSizes.heading.sp,
             fontWeight: FontWeight.w700,
             color: AppColorConstants.textPrimary,
           ),
         ),
-        const SizedBox(height: 12),
+        SizedBox(height: 12.h),
         Container(
-          padding: const EdgeInsets.all(18),
+          padding: EdgeInsets.all(18.r),
           decoration: BoxDecoration(
             color: AppColorConstants.cardSurface,
-            borderRadius: BorderRadius.circular(24),
+            borderRadius: BorderRadius.circular(24.r),
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -43,36 +44,36 @@ class InsightsSuggestionsSection extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Container(
-                    width: 42,
-                    height: 42,
+                    width: 42.r,
+                    height: 42.r,
                     decoration: const BoxDecoration(
                       color: AppColorConstants.secondaryContainer,
                       shape: BoxShape.circle,
                     ),
-                    child: const Icon(
+                    child: Icon(
                       Icons.workspace_premium_outlined,
-                      size: 20,
+                      size: 20.r,
                       color: AppColorConstants.primary,
                     ),
                   ),
-                  const SizedBox(width: 12),
+                  SizedBox(width: 12.w),
                   Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
                           insights.membershipTitle,
-                          style: const TextStyle(
-                            fontSize: AppFontSizes.body,
+                          style: TextStyle(
+                            fontSize: AppFontSizes.body.sp,
                             fontWeight: FontWeight.w700,
                             color: AppColorConstants.textPrimary,
                           ),
                         ),
-                        const SizedBox(height: 4),
+                        SizedBox(height: 4.h),
                         Text(
                           insights.membershipDescription,
-                          style: const TextStyle(
-                            fontSize: AppFontSizes.caption,
+                          style: TextStyle(
+                            fontSize: AppFontSizes.caption.sp,
                             height: 1.4,
                             color: AppColorConstants.textSecondary,
                           ),
@@ -82,19 +83,19 @@ class InsightsSuggestionsSection extends StatelessWidget {
                   ),
                 ],
               ),
-              const SizedBox(height: 16),
+              SizedBox(height: 16.h),
               ElevatedButton(
                 onPressed: onExploreMembership,
                 style: ElevatedButton.styleFrom(
                   backgroundColor: AppColorConstants.primary,
                   foregroundColor: AppColorConstants.white,
-                  minimumSize: const Size.fromHeight(46),
+                  minimumSize: Size.fromHeight(46.h),
                   elevation: 0,
                   shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(24),
+                    borderRadius: BorderRadius.circular(24.r),
                   ),
-                  textStyle: const TextStyle(
-                    fontSize: AppFontSizes.body,
+                  textStyle: TextStyle(
+                    fontSize: AppFontSizes.body.sp,
                     fontWeight: FontWeight.w600,
                   ),
                 ),
@@ -103,58 +104,58 @@ class InsightsSuggestionsSection extends StatelessWidget {
             ],
           ),
         ),
-        const SizedBox(height: 12),
+        SizedBox(height: 12.h),
         Material(
           color: AppColorConstants.cardSurface,
-          borderRadius: BorderRadius.circular(22),
+          borderRadius: BorderRadius.circular(22.r),
           child: InkWell(
-            borderRadius: BorderRadius.circular(22),
+            borderRadius: BorderRadius.circular(22.r),
             onTap: onRunLocalAds,
             child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+              padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 14.h),
               child: Row(
                 children: [
                   Container(
-                    width: 42,
-                    height: 42,
+                    width: 42.r,
+                    height: 42.r,
                     decoration: const BoxDecoration(
                       color: AppColorConstants.secondaryContainer,
                       shape: BoxShape.circle,
                     ),
-                    child: const Icon(
+                    child: Icon(
                       Icons.campaign_outlined,
-                      size: 20,
+                      size: 20.r,
                       color: AppColorConstants.primary,
                     ),
                   ),
-                  const SizedBox(width: 12),
+                  SizedBox(width: 12.w),
                   Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
                           insights.adsTitle,
-                          style: const TextStyle(
-                            fontSize: AppFontSizes.body,
+                          style: TextStyle(
+                            fontSize: AppFontSizes.body.sp,
                             fontWeight: FontWeight.w700,
                             color: AppColorConstants.textPrimary,
                           ),
                         ),
-                        const SizedBox(height: 2),
+                        SizedBox(height: 2.h),
                         Text(
                           insights.adsSubtitle,
-                          style: const TextStyle(
-                            fontSize: AppFontSizes.caption,
+                          style: TextStyle(
+                            fontSize: AppFontSizes.caption.sp,
                             color: AppColorConstants.textSecondary,
                           ),
                         ),
                       ],
                     ),
                   ),
-                  const SizedBox(width: 8),
-                  const Icon(
+                  SizedBox(width: 8.w),
+                  Icon(
                     Icons.arrow_forward_rounded,
-                    size: 18,
+                    size: 18.r,
                     color: AppColorConstants.textSecondary,
                   ),
                 ],

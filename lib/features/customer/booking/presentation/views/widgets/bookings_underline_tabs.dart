@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:naiyo/core/constants/app_color_constants.dart';
 import 'package:naiyo/core/constants/app_font_sizes.dart';
 import 'package:naiyo/features/customer/booking/data/models/customer_booking_item.dart';
@@ -20,7 +21,7 @@ class BookingsUnderlineTabs extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       children: [
         Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 12),
+          padding: EdgeInsets.symmetric(horizontal: 12.w),
           child: Row(
             children: [
               _TabItem(
@@ -67,14 +68,14 @@ class _TabItem extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           children: [
             Padding(
-              padding: const EdgeInsets.symmetric(vertical: 12),
+              padding: EdgeInsets.symmetric(vertical: 12.h),
               child: Text(
                 label,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 textAlign: TextAlign.center,
                 style: TextStyle(
-                  fontSize: AppFontSizes.body,
+                  fontSize: AppFontSizes.body.sp,
                   fontWeight: isSelected ? FontWeight.w600 : FontWeight.w500,
                   color: isSelected
                       ? AppColorConstants.primary
@@ -85,14 +86,14 @@ class _TabItem extends StatelessWidget {
             AnimatedContainer(
               duration: const Duration(milliseconds: 200),
               curve: Curves.easeOutCubic,
-              height: 3,
-              margin: const EdgeInsets.symmetric(horizontal: 12),
+              height: 3.h,
+              margin: EdgeInsets.symmetric(horizontal: 12.w),
               decoration: BoxDecoration(
                 color: isSelected
                     ? AppColorConstants.primary
                     : AppColorConstants.transparent,
-                borderRadius: const BorderRadius.vertical(
-                  top: Radius.circular(3),
+                borderRadius: BorderRadius.vertical(
+                  top: Radius.circular(3.r),
                 ),
               ),
             ),

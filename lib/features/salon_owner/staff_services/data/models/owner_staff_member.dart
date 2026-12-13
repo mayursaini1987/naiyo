@@ -1,3 +1,5 @@
+import 'package:naiyo/core/network/json_parsers.dart';
+
 /// Domain entity representing a barber or stylist on a salon owner's roster.
 class OwnerStaffMember {
   const OwnerStaffMember({
@@ -23,6 +25,29 @@ class OwnerStaffMember {
   final bool isSelfieVerified;
 
   bool get isFullyVerified => isIdVerified && isSelfieVerified;
+
+  factory OwnerStaffMember.fromJson(Map<String, dynamic> json) {
+    return OwnerStaffMember(
+      id: parseJsonString(json['id']),
+      name: parseJsonString(json['name']),
+      specialty: parseJsonString(json['specialty'], 'Senior Stylist'),
+      experienceYears: parseJsonInt(
+        json['experienceYears'] ?? json['experience_years'],
+      ),
+      rating: parseJsonDouble(json['rating'], 4.8),
+      shiftLabel: parseJsonString(
+        json['shiftLabel'] ?? json['shift_label'],
+        '10:00 AM – 7:00 PM',
+      ),
+      isOnFloor: parseJsonBool(json['isOnFloor'] ?? json['is_on_floor']),
+      isIdVerified: parseJsonBool(
+        json['isIdVerified'] ?? json['is_id_verified'],
+      ),
+      isSelfieVerified: parseJsonBool(
+        json['isSelfieVerified'] ?? json['is_selfie_verified'],
+      ),
+    );
+  }
 
   OwnerStaffMember copyWith({
     String? name,
