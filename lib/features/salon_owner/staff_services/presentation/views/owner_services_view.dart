@@ -33,6 +33,29 @@ class OwnerServicesView extends GetView<OwnerStaffServicesController> {
             );
           }
 
+          if (controller.services.isEmpty &&
+              controller.errorMessage.value != null) {
+            return Center(
+              child: Padding(
+                padding: EdgeInsets.all(24.r),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(
+                      controller.errorMessage.value!,
+                      textAlign: TextAlign.center,
+                    ),
+                    SizedBox(height: 12.h),
+                    ElevatedButton(
+                      onPressed: controller.loadAll,
+                      child: const Text('Retry'),
+                    ),
+                  ],
+                ),
+              ),
+            );
+          }
+
           return ListView(
             padding: EdgeInsets.fromLTRB(18.w, 12.h, 18.w, 88.h),
             children: [
@@ -90,10 +113,37 @@ class OwnerServicesView extends GetView<OwnerStaffServicesController> {
                   padding: EdgeInsets.only(bottom: 12.h),
                   child: _ServiceCatalogCard(
                     service: item,
-                    onToggleActive: () =>
-                        controller.toggleServiceActive(item.id),
+                    onToggleActive: () async {
+                      final ok = await controller.toggleServiceActive(item.id);
+                      if (!ok && context.mounted) {
+                        ScaffoldMessenger.of(context)
+                          ..hideCurrentSnackBar()
+                          ..showSnackBar(
+                            SnackBar(
+                              content: Text(
+                                controller.errorMessage.value ??
+                                    'Unable to update service status.',
+                              ),
+                            ),
+                          );
+                      }
+                    },
                     onEdit: () => _openServiceSheet(context, existing: item),
-                    onDelete: () => controller.removeService(item.id),
+                    onDelete: () async {
+                      final ok = await controller.removeService(item.id);
+                      if (!ok && context.mounted) {
+                        ScaffoldMessenger.of(context)
+                          ..hideCurrentSnackBar()
+                          ..showSnackBar(
+                            SnackBar(
+                              content: Text(
+                                controller.errorMessage.value ??
+                                    'Unable to delete service.',
+                              ),
+                            ),
+                          );
+                      }
+                    },
                   ),
                 ),
               ),
@@ -116,6 +166,7 @@ class OwnerServicesView extends GetView<OwnerStaffServicesController> {
       text: (existing?.price ?? 40).toStringAsFixed(0),
     );
     final descCtrl = TextEditingController(text: existing?.description ?? '');
+    String? errorText;
 
     showModalBottomSheet<void>(
       context: context,
@@ -124,8 +175,9 @@ class OwnerServicesView extends GetView<OwnerStaffServicesController> {
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(24.r)),
       ),
-      builder: (sheetCtx) => SafeArea(
-        child: Padding(
+      builder: (sheetCtx) => StatefulBuilder(
+        builder: (ctx, setModalState) => SafeArea(
+          child: Padding(
           padding: EdgeInsets.fromLTRB(
             22.w,
             20.h,
@@ -185,9 +237,21 @@ class OwnerServicesView extends GetView<OwnerStaffServicesController> {
                   maxLines: 2,
                   decoration: const InputDecoration(labelText: 'Description'),
                 ),
+                if (errorText != null) ...[
+                  SizedBox(height: 12.h),
+                  Text(
+                    errorText!,
+                    style: TextStyle(
+                      fontSize: AppFontSizes.caption.sp,
+                      color: Theme.of(context).colorScheme.error,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                ],
                 SizedBox(height: 18.h),
                 ElevatedButton(
                   onPressed: () async {
+                    setModalState(() => errorText = null);
                     final ok = await controller.upsertService(
                       id: existing?.id,
                       name: nameCtrl.text,
@@ -197,8 +261,15 @@ class OwnerServicesView extends GetView<OwnerStaffServicesController> {
                       price: double.tryParse(priceCtrl.text.trim()) ?? 35,
                       description: descCtrl.text,
                     );
-                    if (ok && sheetCtx.mounted) {
+                    if (!sheetCtx.mounted) return;
+                    if (ok) {
                       Navigator.of(sheetCtx).pop();
+                    } else {
+                      setModalState(() {
+                        errorText =
+                            controller.errorMessage.value ??
+                            'Unable to save service.';
+                      });
                     }
                   },
                   style: ElevatedButton.styleFrom(
@@ -216,6 +287,7 @@ class OwnerServicesView extends GetView<OwnerStaffServicesController> {
           ),
         ),
       ),
+    ),
     ).whenComplete(() {
       nameCtrl.dispose();
       categoryCtrl.dispose();

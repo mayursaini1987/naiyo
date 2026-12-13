@@ -48,6 +48,29 @@ class _OwnerBookingsViewState extends State<OwnerBookingsView> {
             );
           }
 
+          if (_controller.bookings.isEmpty &&
+              _controller.errorMessage.value != null) {
+            return Center(
+              child: Padding(
+                padding: EdgeInsets.all(24.r),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(
+                      _controller.errorMessage.value!,
+                      textAlign: TextAlign.center,
+                    ),
+                    SizedBox(height: 12.h),
+                    ElevatedButton(
+                      onPressed: _controller.loadBookings,
+                      child: const Text('Retry'),
+                    ),
+                  ],
+                ),
+              ),
+            );
+          }
+
           return ListView(
             padding: EdgeInsets.fromLTRB(18.w, 12.h, 18.w, 28.h),
             children: [
@@ -247,11 +270,16 @@ class _OwnerBookingsViewState extends State<OwnerBookingsView> {
       builder: (_) => QrScanSheet(
         booking: booking,
         isEndingSession: isEndingSession,
-        onConfirmScan: () async {
+        onConfirmScan: (scannedCode) async {
+          final targetId =
+              scannedCode.isEmpty || scannedCode == booking.bookingCode
+              ? booking.id
+              : scannedCode;
           final ok = isEndingSession
-              ? await _controller.endSessionByQr(booking.id)
-              : await _controller.startSessionByQr(booking.id);
-          if (ok && context.mounted) {
+              ? await _controller.endSessionByQr(targetId)
+              : await _controller.startSessionByQr(targetId);
+          if (!context.mounted) return;
+          if (ok) {
             ScaffoldMessenger.of(context)
               ..hideCurrentSnackBar()
               ..showSnackBar(
@@ -263,6 +291,12 @@ class _OwnerBookingsViewState extends State<OwnerBookingsView> {
                   ),
                 ),
               );
+          } else {
+            final message =
+                _controller.errorMessage.value ?? 'Unable to update session.';
+            ScaffoldMessenger.of(context)
+              ..hideCurrentSnackBar()
+              ..showSnackBar(SnackBar(content: Text(message)));
           }
         },
       ),
@@ -324,13 +358,21 @@ class _OwnerBookingsViewState extends State<OwnerBookingsView> {
                 onPressed: () async {
                   final parsed =
                       double.tryParse(priceCtrl.text.trim()) ?? booking.price;
-                  await _controller.updateHistoryBooking(
+                  final ok = await _controller.updateHistoryBooking(
                     bookingId: booking.id,
                     serviceName: serviceCtrl.text,
                     barberName: barberCtrl.text,
                     price: parsed,
                   );
                   if (sheetCtx.mounted) Navigator.of(sheetCtx).pop();
+                  if (!ok && context.mounted) {
+                    final message =
+                        _controller.errorMessage.value ??
+                        'Unable to update booking.';
+                    ScaffoldMessenger.of(context)
+                      ..hideCurrentSnackBar()
+                      ..showSnackBar(SnackBar(content: Text(message)));
+                  }
                 },
                 style: ElevatedButton.styleFrom(
                   backgroundColor: AppColorConstants.primary,
@@ -412,8 +454,15 @@ class _OwnerBookingsViewState extends State<OwnerBookingsView> {
                     barberName: barberCtrl.text,
                     price: double.tryParse(priceCtrl.text.trim()) ?? 48,
                   );
-                  if (ok && sheetCtx.mounted) {
-                    Navigator.of(sheetCtx).pop();
+                  if (!sheetCtx.mounted) return;
+                  Navigator.of(sheetCtx).pop();
+                  if (!ok && context.mounted) {
+                    final message =
+                        _controller.errorMessage.value ??
+                        'Unable to add walk-in booking.';
+                    ScaffoldMessenger.of(context)
+                      ..hideCurrentSnackBar()
+                      ..showSnackBar(SnackBar(content: Text(message)));
                   }
                 },
                 style: ElevatedButton.styleFrom(
@@ -462,7 +511,14 @@ class _OwnerBookingsViewState extends State<OwnerBookingsView> {
       ),
     );
     if (confirmed == true) {
-      await _controller.cancelBooking(bookingId: booking.id);
+      final ok = await _controller.cancelBooking(bookingId: booking.id);
+      if (!ok && context.mounted) {
+        final message =
+            _controller.errorMessage.value ?? 'Unable to cancel booking.';
+        ScaffoldMessenger.of(context)
+          ..hideCurrentSnackBar()
+          ..showSnackBar(SnackBar(content: Text(message)));
+      }
     }
   }
 }

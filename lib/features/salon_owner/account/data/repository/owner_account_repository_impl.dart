@@ -1,6 +1,8 @@
+import 'package:naiyo/core/constants/app_constants.dart';
 import 'package:naiyo/core/errors/failures.dart';
 import 'package:naiyo/core/network/api_client.dart';
 import 'package:naiyo/core/network/api_endpoints.dart';
+import 'package:naiyo/core/services/storage_service.dart';
 import 'package:naiyo/core/utils/result.dart';
 import 'package:naiyo/features/salon_owner/account/data/models/owner_account.dart';
 import 'package:naiyo/features/salon_owner/account/data/models/owner_account_model.dart';
@@ -8,9 +10,14 @@ import 'package:naiyo/features/salon_owner/account/data/models/owner_payout_reco
 import 'package:naiyo/features/salon_owner/account/data/repository/owner_account_repository.dart';
 
 final class OwnerAccountRepositoryImpl implements OwnerAccountRepository {
-  OwnerAccountRepositoryImpl({ApiClient? apiClient}) : _api = apiClient;
+  OwnerAccountRepositoryImpl({
+    ApiClient? apiClient,
+    StorageService? storageService,
+  }) : _api = apiClient,
+       _storage = storageService;
 
   final ApiClient? _api;
+  final StorageService? _storage;
 
   OwnerAccountModel _account = const OwnerAccountModel(
     id: 'owner_pranav',
@@ -212,6 +219,32 @@ final class OwnerAccountRepositoryImpl implements OwnerAccountRepository {
       return Success(List<OwnerPayoutRecord>.unmodifiable(_payoutHistory));
     } catch (e) {
       return ResultError(ServerFailure('Unable to load payouts: $e'));
+    }
+  }
+
+  @override
+  Future<Result<void>> signOut() async {
+    try {
+      final api = _api;
+      final token = _storage?.readString(AppConstants.keyAuthToken);
+      if (api != null &&
+          (_storage == null || (token != null && token.isNotEmpty))) {
+        await api.post(ApiEndpoints.authLogout);
+      }
+      final storage = _storage;
+      if (storage != null) {
+        await storage.remove(AppConstants.keyAuthToken);
+        await storage.remove(AppConstants.keyUserId);
+        await storage.remove(AppConstants.keyUserPhone);
+        await storage.remove(AppConstants.keyUserRole);
+        await storage.remove(AppConstants.keyUserName);
+        await storage.remove(AppConstants.keyUserEmail);
+        await storage.remove(AppConstants.keyUserLocation);
+        await storage.remove(AppConstants.keyOnboardingComplete);
+      }
+      return const Success(null);
+    } catch (e) {
+      return ResultError(ServerFailure('Sign out failed: $e'));
     }
   }
 }

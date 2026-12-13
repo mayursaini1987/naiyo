@@ -45,6 +45,7 @@ class CustomerProfileController extends GetxController {
     required String phoneNumber,
     required String location,
   }) async {
+    errorMessage.value = null;
     final result = await _repository.updateProfile(
       name: name,
       email: email,
@@ -63,12 +64,18 @@ class CustomerProfileController extends GetxController {
     return ok;
   }
 
-  Future<void> selectPaymentMethod(String method) async {
+  Future<bool> selectPaymentMethod(String method) async {
+    errorMessage.value = null;
     final result = await _repository.updatePaymentMethod(method);
+    var ok = false;
     result.fold(
       onFailure: (failure) => errorMessage.value = failure.message,
-      onSuccess: (updated) => profile.value = updated,
+      onSuccess: (updated) {
+        profile.value = updated;
+        ok = true;
+      },
     );
+    return ok;
   }
 
   Future<void> signOut() async {

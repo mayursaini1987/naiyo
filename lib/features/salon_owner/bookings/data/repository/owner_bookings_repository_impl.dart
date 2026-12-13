@@ -111,7 +111,9 @@ final class OwnerBookingsRepositoryImpl implements OwnerBookingsRepository {
     }
 
     try {
-      final index = _items.indexWhere((b) => b.id == bookingId);
+      final index = _items.indexWhere(
+        (b) => _matchesBookingLookup(b, bookingId),
+      );
       if (index == -1) {
         return const ResultError(
           ServerFailure('Booking not found for QR scan.'),
@@ -155,7 +157,9 @@ final class OwnerBookingsRepositoryImpl implements OwnerBookingsRepository {
     }
 
     try {
-      final index = _items.indexWhere((b) => b.id == bookingId);
+      final index = _items.indexWhere(
+        (b) => _matchesBookingLookup(b, bookingId),
+      );
       if (index == -1) {
         return const ResultError(ServerFailure('Live booking not found.'));
       }
@@ -207,7 +211,9 @@ final class OwnerBookingsRepositoryImpl implements OwnerBookingsRepository {
     }
 
     try {
-      final index = _items.indexWhere((b) => b.id == bookingId);
+      final index = _items.indexWhere(
+        (b) => _matchesBookingLookup(b, bookingId),
+      );
       if (index == -1) {
         return const ResultError(ServerFailure('History booking not found.'));
       }
@@ -315,7 +321,9 @@ final class OwnerBookingsRepositoryImpl implements OwnerBookingsRepository {
     }
 
     try {
-      final index = _items.indexWhere((b) => b.id == bookingId);
+      final index = _items.indexWhere(
+        (b) => _matchesBookingLookup(b, bookingId),
+      );
       if (index == -1) {
         return const ResultError(ServerFailure('Booking not found.'));
       }
@@ -342,5 +350,19 @@ final class OwnerBookingsRepositoryImpl implements OwnerBookingsRepository {
     } catch (e) {
       return ResultError(ServerFailure('Unable to cancel booking: $e'));
     }
+  }
+
+  bool _matchesBookingLookup(OwnerBooking booking, String lookup) {
+    final normalized = lookup.trim();
+    if (normalized.isEmpty) return false;
+    final clean = normalized.startsWith('#')
+        ? normalized.substring(1)
+        : normalized;
+    final codeWithoutHash = booking.bookingCode.startsWith('#')
+        ? booking.bookingCode.substring(1)
+        : booking.bookingCode;
+    return booking.id == normalized ||
+        booking.bookingCode == normalized ||
+        codeWithoutHash.toLowerCase() == clean.toLowerCase();
   }
 }

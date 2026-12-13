@@ -180,7 +180,9 @@ final class AuthRepositoryImpl implements AuthRepository {
   }
 
   @override
-  Future<Result<void>> sendEmailVerificationCode({required String email}) async {
+  Future<Result<String?>> sendEmailVerificationCode({
+    required String email,
+  }) async {
     final trimmed = email.trim();
     if (trimmed.isEmpty || !trimmed.contains('@')) {
       return const ResultError(
@@ -200,7 +202,13 @@ final class AuthRepositoryImpl implements AuthRepository {
       );
       return response.fold(
         onFailure: ResultError.new,
-        onSuccess: (_) => const Success(null),
+        onSuccess: (envelope) {
+          final data = extractApiMap(envelope);
+          final demoCode = data['demoCode']?.toString().trim();
+          return Success(
+            demoCode != null && demoCode.isNotEmpty ? demoCode : null,
+          );
+        },
       );
     }
 
@@ -294,7 +302,7 @@ final class AuthRepositoryImpl implements AuthRepository {
   String _passwordKey(String email) => 'auth_password_${email.toLowerCase()}';
 
   @override
-  Future<Result<void>> sendOtp({required String phoneNumber}) async {
+  Future<Result<String?>> sendOtp({required String phoneNumber}) async {
     final trimmed = phoneNumber.trim();
     if (trimmed.length < 10) {
       return const ResultError(ValidationFailure('Invalid mobile number.'));
@@ -312,7 +320,13 @@ final class AuthRepositoryImpl implements AuthRepository {
       );
       return response.fold(
         onFailure: ResultError.new,
-        onSuccess: (_) => const Success(null),
+        onSuccess: (envelope) {
+          final data = extractApiMap(envelope);
+          final demoCode = data['demoCode']?.toString().trim();
+          return Success(
+            demoCode != null && demoCode.isNotEmpty ? demoCode : null,
+          );
+        },
       );
     }
 

@@ -31,7 +31,9 @@ class _OwnerShopSetupViewState extends State<OwnerShopSetupView> {
         ? Get.find<OwnerRegistrationController>().status.value?.studioName
         : null;
     _studioNameCtrl = TextEditingController(
-      text: currentName ?? 'Maison Noir Grooming',
+      text: (currentName != null && currentName.trim().isNotEmpty)
+          ? currentName.trim()
+          : 'Maison Noir Grooming',
     );
     _addressCtrl = TextEditingController(
       text: '142 Mercer St, SoHo, New York',
@@ -66,13 +68,21 @@ class _OwnerShopSetupViewState extends State<OwnerShopSetupView> {
         photosUploaded: _photosUploaded,
         hygieneSigned: _hygieneSigned,
       );
-      if (ok && mounted) {
+      if (!mounted) return;
+      if (ok) {
         ScaffoldMessenger.of(context)
           ..hideCurrentSnackBar()
           ..showSnackBar(
             const SnackBar(content: Text('Studio details & KYC saved')),
           );
         Get.back<void>();
+      } else {
+        final message =
+            Get.find<OwnerRegistrationController>().errorMessage.value ??
+            'Unable to save studio details.';
+        ScaffoldMessenger.of(context)
+          ..hideCurrentSnackBar()
+          ..showSnackBar(SnackBar(content: Text(message)));
       }
     } else {
       Get.back<void>();

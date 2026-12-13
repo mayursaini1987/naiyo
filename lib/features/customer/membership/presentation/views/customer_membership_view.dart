@@ -29,8 +29,23 @@ class CustomerMembershipView extends GetView<CustomerMembershipController> {
           final overview = controller.overview.value;
           if (overview == null) {
             return Center(
-              child: Text(
-                controller.errorMessage.value ?? 'Unable to load membership.',
+              child: Padding(
+                padding: EdgeInsets.all(24.r),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(
+                      controller.errorMessage.value ??
+                          'Unable to load membership.',
+                      textAlign: TextAlign.center,
+                    ),
+                    SizedBox(height: 12.h),
+                    ElevatedButton(
+                      onPressed: controller.loadOverview,
+                      child: const Text('Retry'),
+                    ),
+                  ],
+                ),
               ),
             );
           }
@@ -72,22 +87,36 @@ class CustomerMembershipView extends GetView<CustomerMembershipController> {
     MembershipPlan plan,
   ) async {
     final ok = await controller.activatePlan(plan.id);
-    if (ok && context.mounted) {
+    if (!context.mounted) return;
+    if (ok) {
       ScaffoldMessenger.of(context)
         ..hideCurrentSnackBar()
         ..showSnackBar(
           SnackBar(content: Text('${plan.name} activated!')),
+        );
+    } else if (controller.errorMessage.value != null) {
+      ScaffoldMessenger.of(context)
+        ..hideCurrentSnackBar()
+        ..showSnackBar(
+          SnackBar(content: Text(controller.errorMessage.value!)),
         );
     }
   }
 
   Future<void> _handleCancel(BuildContext context) async {
     final ok = await controller.cancelPlan();
-    if (ok && context.mounted) {
+    if (!context.mounted) return;
+    if (ok) {
       ScaffoldMessenger.of(context)
         ..hideCurrentSnackBar()
         ..showSnackBar(
           const SnackBar(content: Text('Membership cancelled.')),
+        );
+    } else if (controller.errorMessage.value != null) {
+      ScaffoldMessenger.of(context)
+        ..hideCurrentSnackBar()
+        ..showSnackBar(
+          SnackBar(content: Text(controller.errorMessage.value!)),
         );
     }
   }

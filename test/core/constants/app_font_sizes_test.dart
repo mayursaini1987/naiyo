@@ -163,7 +163,7 @@ void main() {
         final lines = content.split('\n');
         for (var i = 0; i < lines.length; i++) {
           final line = lines[i];
-          if (line.contains('fontSize')) {
+          if (RegExp(r'\bfontSize\s*:').hasMatch(line)) {
             expect(
               line.contains('AppFontSizes.caption') ||
                   line.contains('AppFontSizes.body') ||

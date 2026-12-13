@@ -18,7 +18,7 @@ abstract interface class AuthRepository {
     required UserRole role,
   });
 
-  Future<Result<void>> sendEmailVerificationCode({required String email});
+  Future<Result<String?>> sendEmailVerificationCode({required String email});
 
   Future<Result<void>> verifyEmailCode({
     required String email,
@@ -30,7 +30,7 @@ abstract interface class AuthRepository {
     required String newPassword,
   });
 
-  Future<Result<void>> sendOtp({required String phoneNumber});
+  Future<Result<String?>> sendOtp({required String phoneNumber});
 
   Future<Result<AuthUser>> verifyOtp({
     required String phoneNumber,

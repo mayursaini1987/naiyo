@@ -33,6 +33,29 @@ class OwnerStaffView extends GetView<OwnerStaffServicesController> {
             );
           }
 
+          if (controller.staff.isEmpty &&
+              controller.errorMessage.value != null) {
+            return Center(
+              child: Padding(
+                padding: EdgeInsets.all(24.r),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(
+                      controller.errorMessage.value!,
+                      textAlign: TextAlign.center,
+                    ),
+                    SizedBox(height: 12.h),
+                    ElevatedButton(
+                      onPressed: controller.loadAll,
+                      child: const Text('Retry'),
+                    ),
+                  ],
+                ),
+              ),
+            );
+          }
+
           return ListView(
             padding: EdgeInsets.fromLTRB(18.w, 12.h, 18.w, 88.h),
             children: [
@@ -90,8 +113,36 @@ class OwnerStaffView extends GetView<OwnerStaffServicesController> {
                   padding: EdgeInsets.only(bottom: 12.h),
                   child: _StaffRosterCard(
                     member: member,
-                    onToggleFloor: () => controller.toggleStaffFloor(member.id),
-                    onRemove: () => controller.removeStaff(member.id),
+                    onToggleFloor: () async {
+                      final ok = await controller.toggleStaffFloor(member.id);
+                      if (!ok && context.mounted) {
+                        ScaffoldMessenger.of(context)
+                          ..hideCurrentSnackBar()
+                          ..showSnackBar(
+                            SnackBar(
+                              content: Text(
+                                controller.errorMessage.value ??
+                                    'Unable to update staff status.',
+                              ),
+                            ),
+                          );
+                      }
+                    },
+                    onRemove: () async {
+                      final ok = await controller.removeStaff(member.id);
+                      if (!ok && context.mounted) {
+                        ScaffoldMessenger.of(context)
+                          ..hideCurrentSnackBar()
+                          ..showSnackBar(
+                            SnackBar(
+                              content: Text(
+                                controller.errorMessage.value ??
+                                    'Unable to remove staff member.',
+                              ),
+                            ),
+                          );
+                      }
+                    },
                   ),
                 ),
               ),
@@ -109,6 +160,7 @@ class OwnerStaffView extends GetView<OwnerStaffServicesController> {
     var expYears = 3;
     var idChecked = true;
     var selfieChecked = true;
+    String? errorText;
 
     showModalBottomSheet<void>(
       context: context,
@@ -201,9 +253,21 @@ class OwnerStaffView extends GetView<OwnerStaffServicesController> {
                         setModalState(() => selfieChecked = v ?? false),
                     title: const Text('Live Selfie Verified'),
                   ),
+                  if (errorText != null) ...[
+                    SizedBox(height: 8.h),
+                    Text(
+                      errorText!,
+                      style: TextStyle(
+                        fontSize: AppFontSizes.caption.sp,
+                        color: Theme.of(context).colorScheme.error,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ],
                   SizedBox(height: 12.h),
                   ElevatedButton(
                     onPressed: () async {
+                      setModalState(() => errorText = null);
                       final ok = await controller.addStaff(
                         name: nameCtrl.text,
                         specialty: specialtyCtrl.text,
@@ -212,8 +276,15 @@ class OwnerStaffView extends GetView<OwnerStaffServicesController> {
                         isIdVerified: idChecked,
                         isSelfieVerified: selfieChecked,
                       );
-                      if (ok && sheetCtx.mounted) {
+                      if (!sheetCtx.mounted) return;
+                      if (ok) {
                         Navigator.of(sheetCtx).pop();
+                      } else {
+                        setModalState(() {
+                          errorText =
+                              controller.errorMessage.value ??
+                              'Unable to add staff member.';
+                        });
                       }
                     },
                     style: ElevatedButton.styleFrom(

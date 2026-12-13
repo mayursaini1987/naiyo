@@ -5,8 +5,11 @@ import 'package:get/get.dart';
 import 'package:naiyo/app/routes/app_routes.dart';
 import 'package:naiyo/core/constants/app_color_constants.dart';
 import 'package:naiyo/core/constants/app_font_sizes.dart';
+import 'package:naiyo/features/customer/booking/data/models/barber_profile.dart';
+import 'package:naiyo/features/customer/booking/data/models/salon_service_item.dart';
 import 'package:naiyo/features/customer/home/data/models/salon_studio.dart';
 import 'package:naiyo/features/customer/home/data/models/studio_category.dart';
+import 'package:naiyo/features/customer/home/data/models/studio_details.dart';
 import 'package:naiyo/features/customer/home/presentation/controllers/customer_home_controller.dart';
 import 'package:naiyo/features/customer/home/presentation/views/widgets/home_banner_image.dart';
 
@@ -28,6 +31,7 @@ class _SalonDetailViewState extends State<SalonDetailView> {
   final PageController _pageController = PageController();
   int _currentPage = 0;
   bool _localFavorite = false;
+  String? _requestedStudioId;
   final List<_SalonReview> _reviews = [
     const _SalonReview(
       author: 'Rohan K.',
@@ -43,6 +47,23 @@ class _SalonDetailViewState extends State<SalonDetailView> {
     ),
   ];
 
+  @override
+  void initState() {
+    super.initState();
+    _scheduleStudioDetailsLoad();
+  }
+
+  void _scheduleStudioDetailsLoad() {
+    if (!Get.isRegistered<CustomerHomeController>()) return;
+    final studio = _resolveStudio();
+    if (studio == null || _requestedStudioId == studio.id) return;
+    _requestedStudioId = studio.id;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted || !Get.isRegistered<CustomerHomeController>()) return;
+      Get.find<CustomerHomeController>().loadStudioDetails(studio.id);
+    });
+  }
+
   SalonStudio? _resolveStudio() {
     if (widget.studio != null) return widget.studio;
     final args = Get.arguments;
@@ -54,6 +75,11 @@ class _SalonDetailViewState extends State<SalonDetailView> {
       }
     }
     return null;
+  }
+
+  StudioDetails? _resolveStudioDetails(SalonStudio studio) {
+    if (!Get.isRegistered<CustomerHomeController>()) return null;
+    return Get.find<CustomerHomeController>().studioDetailsCache[studio.id];
   }
 
   StudioCategory _activeCategory() {
@@ -86,17 +112,72 @@ class _SalonDetailViewState extends State<SalonDetailView> {
 
   @override
   Widget build(BuildContext context) {
-    final studio = _resolveStudio();
-    if (studio == null) {
+    if (Get.isRegistered<CustomerHomeController>()) {
+      return Obx(() => _buildBody(context));
+    }
+    return _buildBody(context);
+  }
+
+  Widget _buildBody(BuildContext context) {
+    final baseStudio = _resolveStudio();
+    if (baseStudio != null) {
+      _scheduleStudioDetailsLoad();
+    }
+    if (baseStudio == null) {
+      final isLoadingFeed = Get.isRegistered<CustomerHomeController>() &&
+          Get.find<CustomerHomeController>().isLoading.value;
       return Scaffold(
         backgroundColor: AppColorConstants.cardSurface,
         appBar: AppBar(title: const Text('Details')),
-        body: const Center(
-          child: Text('Salon details are unavailable.'),
+        body: Center(
+          child: isLoadingFeed
+              ? const CircularProgressIndicator(color: AppColorConstants.primary)
+              : const Text('Salon details are unavailable.'),
         ),
       );
     }
 
+    final details = _resolveStudioDetails(baseStudio);
+    final studio = baseStudio;
+    final services = details?.services ??
+        const [
+          SalonServiceItem(
+            id: 'srv_atelier_cut_beard',
+            name: 'Atelier Cut & Beard',
+            durationMinutes: 45,
+            shortTagline: 'Shear cut & hot towel razor',
+            fullDescription: 'Shear cut & hot towel razor',
+            price: 48,
+          ),
+          SalonServiceItem(
+            id: 'srv_signature_skin_fade',
+            name: 'Signature Skin Fade',
+            durationMinutes: 35,
+            shortTagline: 'Zero-gap fade & scalp wash',
+            fullDescription: 'Zero-gap fade & scalp wash',
+            price: 38,
+          ),
+        ];
+    final barbers = details?.barbers ??
+        const [
+          BarberProfile(
+            id: 'barber_julien',
+            name: 'Julien M.',
+            rating: 4.9,
+            availableSlot: '10:00 AM',
+            specialty: 'Master Fade',
+          ),
+          BarberProfile(
+            id: 'barber_elena',
+            name: 'Elena V.',
+            rating: 4.8,
+            availableSlot: '11:30 AM',
+            specialty: 'Editorial Cut',
+          ),
+        ];
+    final isLoadingDetails = Get.isRegistered<CustomerHomeController>() &&
+        Get.find<CustomerHomeController>().isLoadingStudioDetails.value &&
+        details == null;
     final images = studio.imagesForCategory(_activeCategory());
     final offerings = _resolveOfferings(studio);
     final subtitle = studio.subtitle.isNotEmpty
@@ -330,32 +411,43 @@ class _SalonDetailViewState extends State<SalonDetailView> {
                       ),
                     ),
                     SizedBox(height: 10.h),
-                    _MenuServiceTile(
-                      title: 'Atelier Cut & Beard',
-                      subtitle: '45 min · Shear cut & hot towel razor',
-                      priceLabel: '\$48.00',
-                      onBook: () => Get.toNamed<void>(
-                        AppRoutes.customerBooking,
-                        arguments: {
-                          'studio': studio,
-                          'serviceName': 'Atelier Cut & Beard',
-                        },
+                    if (isLoadingDetails)
+                      Padding(
+                        padding: EdgeInsets.symmetric(vertical: 12.h),
+                        child: const Center(
+                          child: CircularProgressIndicator(
+                            color: AppColorConstants.primary,
+                          ),
+                        ),
+                      )
+                    else if (services.isEmpty)
+                      Text(
+                        'No active services listed for this studio yet.',
+                        style: TextStyle(
+                          fontSize: AppFontSizes.body.sp,
+                          color: AppColorConstants.textSecondary,
+                        ),
+                      )
+                    else
+                      ...services.map(
+                        (service) => Padding(
+                          padding: EdgeInsets.only(bottom: 10.h),
+                          child: _MenuServiceTile(
+                            title: service.name,
+                            subtitle:
+                                '${service.durationMinutes} min · ${service.shortTagline}',
+                            priceLabel: '\$${service.price.toStringAsFixed(2)}',
+                            onBook: () => Get.toNamed<void>(
+                              AppRoutes.customerBooking,
+                              arguments: {
+                                'studio': studio,
+                                'serviceName': service.name,
+                              },
+                            ),
+                          ),
+                        ),
                       ),
-                    ),
-                    SizedBox(height: 10.h),
-                    _MenuServiceTile(
-                      title: 'Signature Skin Fade',
-                      subtitle: '35 min · Zero-gap fade & scalp wash',
-                      priceLabel: '\$38.00',
-                      onBook: () => Get.toNamed<void>(
-                        AppRoutes.customerBooking,
-                        arguments: {
-                          'studio': studio,
-                          'serviceName': 'Signature Skin Fade',
-                        },
-                      ),
-                    ),
-                    SizedBox(height: 22.h),
+                    SizedBox(height: 12.h),
                     Text(
                       'Meet Our Barbers',
                       style: TextStyle(
@@ -365,25 +457,36 @@ class _SalonDetailViewState extends State<SalonDetailView> {
                       ),
                     ),
                     SizedBox(height: 10.h),
-                    Row(
-                      children: [
-                        const Expanded(
-                          child: _BarberMiniCard(
-                            name: 'Julien M.',
-                            specialty: 'Master Fade',
-                            rating: '4.9',
-                          ),
+                    if (barbers.isEmpty)
+                      Text(
+                        'Stylists will be assigned at check-in.',
+                        style: TextStyle(
+                          fontSize: AppFontSizes.body.sp,
+                          color: AppColorConstants.textSecondary,
                         ),
-                        SizedBox(width: 10.w),
-                        const Expanded(
-                          child: _BarberMiniCard(
-                            name: 'Elena V.',
-                            specialty: 'Editorial Cut',
-                            rating: '4.8',
-                          ),
-                        ),
-                      ],
-                    ),
+                      )
+                    else
+                      Row(
+                        children: barbers.take(2).toList().asMap().entries.map((
+                          entry,
+                        ) {
+                          final index = entry.key;
+                          final barber = entry.value;
+                          final visibleBarbers = barbers.take(2).length;
+                          return Expanded(
+                            child: Padding(
+                              padding: EdgeInsets.only(
+                                right: index < visibleBarbers - 1 ? 10.w : 0,
+                              ),
+                              child: _BarberMiniCard(
+                                name: barber.name,
+                                specialty: barber.specialty ?? 'Studio Stylist',
+                                rating: barber.rating.toStringAsFixed(1),
+                              ),
+                            ),
+                          );
+                        }).toList(),
+                      ),
                     SizedBox(height: 22.h),
                     Row(
                       children: [
@@ -937,7 +1040,7 @@ class _BarberMiniCard extends StatelessWidget {
             radius: 18.r,
             backgroundColor: AppColorConstants.secondaryContainer,
             child: Text(
-              name[0],
+              name.trim().isNotEmpty ? name.trim()[0].toUpperCase() : 'B',
               style: TextStyle(
                 fontSize: AppFontSizes.body.sp,
                 fontWeight: FontWeight.w700,

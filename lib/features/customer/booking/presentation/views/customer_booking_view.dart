@@ -56,9 +56,25 @@ class CustomerBookingView extends GetView<CustomerBookingController> {
           final service = controller.selectedService.value;
           if (options == null || service == null) {
             return Center(
-              child: Text(
-                controller.errorMessage.value ??
-                    'Unable to load booking options.',
+              child: Padding(
+                padding: EdgeInsets.all(24.r),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(
+                      controller.errorMessage.value ??
+                          (options != null
+                              ? 'No active services available for this studio right now.'
+                              : 'Unable to load booking options.'),
+                      textAlign: TextAlign.center,
+                    ),
+                    SizedBox(height: 12.h),
+                    ElevatedButton(
+                      onPressed: controller.retryLoad,
+                      child: const Text('Retry'),
+                    ),
+                  ],
+                ),
               ),
             );
           }

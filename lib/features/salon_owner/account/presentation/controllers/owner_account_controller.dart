@@ -1,7 +1,5 @@
 import 'package:get/get.dart';
 import 'package:naiyo/app/routes/app_routes.dart';
-import 'package:naiyo/core/constants/app_constants.dart';
-import 'package:naiyo/core/services/storage_service.dart';
 import 'package:naiyo/features/salon_owner/account/data/models/owner_account.dart';
 import 'package:naiyo/features/salon_owner/account/data/models/owner_payout_record.dart';
 import 'package:naiyo/features/salon_owner/account/data/repository/owner_account_repository.dart';
@@ -45,6 +43,7 @@ class OwnerAccountController extends GetxController {
     required String ownerName,
     required String phoneNumber,
   }) async {
+    errorMessage.value = null;
     final result = await _repository.updateProfile(
       ownerName: ownerName,
       phoneNumber: phoneNumber,
@@ -61,6 +60,7 @@ class OwnerAccountController extends GetxController {
   }
 
   Future<bool> updateBankAccount(String bankAccountMask) async {
+    errorMessage.value = null;
     final result = await _repository.updateBankAccount(bankAccountMask);
     var ok = false;
     result.fold(
@@ -77,6 +77,7 @@ class OwnerAccountController extends GetxController {
     final balance = account.value?.walletBalance ?? 0;
     if (balance <= 0) return false;
 
+    errorMessage.value = null;
     final result = await _repository.withdrawBalance(balance);
     var ok = false;
     result.fold(
@@ -97,17 +98,7 @@ class OwnerAccountController extends GetxController {
   }
 
   Future<void> signOut() async {
-    if (Get.isRegistered<StorageService>()) {
-      final storage = Get.find<StorageService>();
-      await storage.remove(AppConstants.keyAuthToken);
-      await storage.remove(AppConstants.keyUserId);
-      await storage.remove(AppConstants.keyUserPhone);
-      await storage.remove(AppConstants.keyUserRole);
-      await storage.remove(AppConstants.keyUserName);
-      await storage.remove(AppConstants.keyUserEmail);
-      await storage.remove(AppConstants.keyUserLocation);
-      await storage.remove(AppConstants.keyOnboardingComplete);
-    }
+    await _repository.signOut();
     Get.offAllNamed<void>(AppRoutes.login);
   }
 }

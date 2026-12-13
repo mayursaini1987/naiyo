@@ -15,7 +15,7 @@ class QrScanSheet extends StatefulWidget {
 
   final OwnerBooking booking;
   final bool isEndingSession;
-  final VoidCallback onConfirmScan;
+  final ValueChanged<String> onConfirmScan;
 
   @override
   State<QrScanSheet> createState() => _QrScanSheetState();
@@ -102,8 +102,9 @@ class _QrScanSheetState extends State<QrScanSheet> {
             SizedBox(height: 18.h),
             ElevatedButton(
               onPressed: () {
+                final code = _codeController.text.trim();
                 Navigator.of(context).pop();
-                widget.onConfirmScan();
+                widget.onConfirmScan(code);
               },
               style: ElevatedButton.styleFrom(
                 backgroundColor: AppColorConstants.primary,

@@ -29,8 +29,23 @@ class OwnerAccountView extends GetView<OwnerAccountController> {
           final account = controller.account.value;
           if (account == null) {
             return Center(
-              child: Text(
-                controller.errorMessage.value ?? 'Unable to load account.',
+              child: Padding(
+                padding: EdgeInsets.all(24.r),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(
+                      controller.errorMessage.value ??
+                          'Unable to load account.',
+                      textAlign: TextAlign.center,
+                    ),
+                    SizedBox(height: 12.h),
+                    ElevatedButton(
+                      onPressed: controller.loadAccount,
+                      child: const Text('Retry'),
+                    ),
+                  ],
+                ),
               ),
             );
           }
@@ -97,10 +112,16 @@ class OwnerAccountView extends GetView<OwnerAccountController> {
   ) async {
     final amountLabel = account.formattedBalance;
     final ok = await controller.withdrawAll();
-    if (ok && context.mounted) {
+    if (!context.mounted) return;
+    if (ok) {
       _showMessage(
         context,
         'Payout of $amountLabel initiated to ${account.bankAccountMask}',
+      );
+    } else {
+      _showMessage(
+        context,
+        controller.errorMessage.value ?? 'Unable to initiate payout.',
       );
     }
   }
@@ -120,6 +141,7 @@ class OwnerAccountView extends GetView<OwnerAccountController> {
           ownerName: name,
           phoneNumber: phone,
         ),
+        getErrorMessage: () => controller.errorMessage.value,
       ),
     );
   }
@@ -136,11 +158,13 @@ class _EditProfileSheet extends StatefulWidget {
     required this.initialName,
     required this.initialPhone,
     required this.onSave,
+    this.getErrorMessage,
   });
 
   final String initialName;
   final String initialPhone;
   final Future<bool> Function(String name, String phone) onSave;
+  final String? Function()? getErrorMessage;
 
   @override
   State<_EditProfileSheet> createState() => _EditProfileSheetState();
@@ -149,6 +173,7 @@ class _EditProfileSheet extends StatefulWidget {
 class _EditProfileSheetState extends State<_EditProfileSheet> {
   late final TextEditingController _nameCtrl;
   late final TextEditingController _phoneCtrl;
+  String? _errorText;
 
   @override
   void initState() {
@@ -197,11 +222,35 @@ class _EditProfileSheetState extends State<_EditProfileSheet> {
               keyboardType: TextInputType.phone,
               decoration: const InputDecoration(labelText: 'Mobile Number'),
             ),
+            if (_errorText != null) ...[
+              SizedBox(height: 12.h),
+              Text(
+                _errorText!,
+                style: TextStyle(
+                  fontSize: AppFontSizes.caption.sp,
+                  color: Theme.of(context).colorScheme.error,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+            ],
             SizedBox(height: 18.h),
             ElevatedButton(
               onPressed: () async {
-                await widget.onSave(_nameCtrl.text, _phoneCtrl.text);
-                if (context.mounted) Navigator.of(context).pop();
+                setState(() => _errorText = null);
+                final ok = await widget.onSave(
+                  _nameCtrl.text,
+                  _phoneCtrl.text,
+                );
+                if (!context.mounted) return;
+                if (ok) {
+                  Navigator.of(context).pop();
+                } else {
+                  setState(() {
+                    _errorText =
+                        widget.getErrorMessage?.call() ??
+                        'Unable to save profile.';
+                  });
+                }
               },
               style: ElevatedButton.styleFrom(
                 backgroundColor: AppColorConstants.primary,

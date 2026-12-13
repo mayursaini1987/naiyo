@@ -46,15 +46,29 @@ class NotificationsView extends GetView<NotificationsController> {
 
           final items = controller.notifications;
           if (items.isEmpty) {
+            final err = controller.errorMessage.value;
             return Center(
               child: Padding(
                 padding: EdgeInsets.all(24.r),
-                child: Text(
-                  'You have no notifications yet.',
-                  style: TextStyle(
-                    fontSize: AppFontSizes.body.sp,
-                    color: AppColorConstants.textSecondary,
-                  ),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(
+                      err ?? 'You have no notifications yet.',
+                      textAlign: TextAlign.center,
+                      style: TextStyle(
+                        fontSize: AppFontSizes.body.sp,
+                        color: AppColorConstants.textSecondary,
+                      ),
+                    ),
+                    if (err != null) ...[
+                      SizedBox(height: 12.h),
+                      ElevatedButton(
+                        onPressed: controller.loadNotifications,
+                        child: const Text('Retry'),
+                      ),
+                    ],
+                  ],
                 ),
               ),
             );

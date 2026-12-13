@@ -1,4 +1,5 @@
 import 'package:get/get.dart';
+import 'package:naiyo/features/salon_owner/dashboard/presentation/controllers/owner_dashboard_controller.dart';
 import 'package:naiyo/features/salon_owner/registration/data/models/studio_verification_status.dart';
 import 'package:naiyo/features/salon_owner/registration/data/repository/owner_registration_repository.dart';
 
@@ -42,6 +43,9 @@ class OwnerRegistrationController extends GetxController {
       onSuccess: (updated) {
         status.value = current.copyWith(selectedServices: updated);
         ok = true;
+        if (Get.isRegistered<OwnerDashboardController>()) {
+          Get.find<OwnerDashboardController>().loadDashboard();
+        }
       },
     );
     return ok;
@@ -78,6 +82,9 @@ class OwnerRegistrationController extends GetxController {
       onSuccess: (updated) {
         status.value = updated;
         ok = true;
+        if (Get.isRegistered<OwnerDashboardController>()) {
+          Get.find<OwnerDashboardController>().loadDashboard();
+        }
       },
     );
     return ok;

@@ -84,6 +84,41 @@ class CustomerHomeView extends GetView<CustomerHomeController> {
                   onSuggestionTap: controller.applySuggestion,
                   onFilterTap: () => _openFilterSheet(context),
                 ),
+                if (controller.errorMessage.value != null) ...[
+                  SizedBox(height: 12.h),
+                  Container(
+                    padding: EdgeInsets.symmetric(
+                      horizontal: 14.w,
+                      vertical: 10.h,
+                    ),
+                    decoration: BoxDecoration(
+                      color: AppColorConstants.cardSurface,
+                      borderRadius: BorderRadius.circular(14.r),
+                      border: Border.all(
+                        color: Theme.of(context).colorScheme.error,
+                      ),
+                    ),
+                    child: Row(
+                      children: [
+                        Expanded(
+                          child: Text(
+                            controller.errorMessage.value!,
+                            style: TextStyle(
+                              fontSize: AppFontSizes.caption.sp,
+                              color: Theme.of(context).colorScheme.error,
+                            ),
+                          ),
+                        ),
+                        TextButton(
+                          onPressed: () => controller.loadHomeFeed(
+                            location: feed.currentLocation,
+                          ),
+                          child: const Text('Retry'),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
                 SizedBox(height: 18.h),
                 TreatmentShowcaseSection(
                   selectedCategory: controller.selectedTreatmentCategory.value,

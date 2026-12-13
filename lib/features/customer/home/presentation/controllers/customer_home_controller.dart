@@ -7,6 +7,7 @@ import 'package:naiyo/features/customer/home/data/models/home_feed.dart';
 import 'package:naiyo/features/customer/home/data/models/location_suggestion.dart';
 import 'package:naiyo/features/customer/home/data/models/salon_studio.dart';
 import 'package:naiyo/features/customer/home/data/models/studio_category.dart';
+import 'package:naiyo/features/customer/home/data/models/studio_details.dart';
 import 'package:naiyo/features/customer/home/data/models/studio_filter.dart';
 import 'package:naiyo/features/customer/home/data/models/treatment_showcase.dart';
 import 'package:naiyo/features/customer/home/data/repository/customer_home_repository.dart';
@@ -33,6 +34,10 @@ class CustomerHomeController extends GetxController {
 
   final RxBool isLoading = false.obs;
   final RxnString errorMessage = RxnString();
+  final RxMap<String, StudioDetails> studioDetailsCache =
+      <String, StudioDetails>{}.obs;
+  final RxBool isLoadingStudioDetails = false.obs;
+  final RxnString studioDetailsError = RxnString();
   final RxInt heroVariationIndex = 0.obs;
   final RxSet<String> favoriteStudioIds = <String>{}.obs;
   final Rx<TreatmentCategory> selectedTreatmentCategory =
@@ -172,8 +177,28 @@ class CustomerHomeController extends GetxController {
 
   Future<void> selectLocation(LocationSuggestion suggestion) async {
     selectedLocation.value = suggestion.displayLabel;
+    if (Get.isRegistered<StorageService>()) {
+      await Get.find<StorageService>().writeString(
+        AppConstants.keyUserLocation,
+        suggestion.displayLabel,
+      );
+    }
     await loadHomeFeed(location: suggestion.displayLabel);
     Get.back<void>();
+  }
+
+  Future<void> loadStudioDetails(String studioId) async {
+    if (studioId.trim().isEmpty) return;
+    isLoadingStudioDetails.value = true;
+    studioDetailsError.value = null;
+
+    final result = await _repository.getStudioDetails(studioId);
+    isLoadingStudioDetails.value = false;
+
+    result.fold(
+      onFailure: (failure) => studioDetailsError.value = failure.message,
+      onSuccess: (details) => studioDetailsCache[studioId] = details,
+    );
   }
 
   Future<void> useCurrentLocation() async {

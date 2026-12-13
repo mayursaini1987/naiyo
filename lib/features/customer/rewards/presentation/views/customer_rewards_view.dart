@@ -30,8 +30,22 @@ class CustomerRewardsView extends GetView<CustomerRewardsController> {
           final summary = controller.summary.value;
           if (summary == null) {
             return Center(
-              child: Text(
-                controller.errorMessage.value ?? 'Unable to load rewards.',
+              child: Padding(
+                padding: EdgeInsets.all(24.r),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(
+                      controller.errorMessage.value ?? 'Unable to load rewards.',
+                      textAlign: TextAlign.center,
+                    ),
+                    SizedBox(height: 12.h),
+                    ElevatedButton(
+                      onPressed: controller.loadRewards,
+                      child: const Text('Retry'),
+                    ),
+                  ],
+                ),
               ),
             );
           }
@@ -136,12 +150,20 @@ class CustomerRewardsView extends GetView<CustomerRewardsController> {
 
   Future<void> _handleSpin(BuildContext context) async {
     final outcome = await controller.spinTheWheel();
-    if (outcome != null && context.mounted) {
+    if (!context.mounted) return;
+    if (outcome != null) {
       ScaffoldMessenger.of(context)
         ..hideCurrentSnackBar()
         ..showSnackBar(
           SnackBar(content: Text('Congrats! You won ${outcome.prizeLabel}')),
         );
+      return;
+    }
+    final error = controller.errorMessage.value;
+    if (error != null && error.isNotEmpty) {
+      ScaffoldMessenger.of(context)
+        ..hideCurrentSnackBar()
+        ..showSnackBar(SnackBar(content: Text(error)));
     }
   }
 

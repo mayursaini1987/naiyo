@@ -83,6 +83,7 @@ class OwnerBookingsController extends GetxController {
   }
 
   Future<bool> startSessionByQr(String bookingId) async {
+    errorMessage.value = null;
     final result = await _repository.startSessionByQr(bookingId);
     var ok = false;
     result.fold(
@@ -96,6 +97,7 @@ class OwnerBookingsController extends GetxController {
   }
 
   Future<bool> endSessionByQr(String bookingId) async {
+    errorMessage.value = null;
     final result = await _repository.endSessionByQr(bookingId);
     var ok = false;
     result.fold(
@@ -114,6 +116,7 @@ class OwnerBookingsController extends GetxController {
     required String barberName,
     required double price,
   }) async {
+    errorMessage.value = null;
     final result = await _repository.updateHistoryBooking(
       bookingId: bookingId,
       serviceName: serviceName,
@@ -138,6 +141,7 @@ class OwnerBookingsController extends GetxController {
     required double price,
     int totalMinutes = 35,
   }) async {
+    errorMessage.value = null;
     final result = await _repository.createWalkInBooking(
       customerName: customerName,
       serviceName: serviceName,
@@ -160,6 +164,7 @@ class OwnerBookingsController extends GetxController {
     required String bookingId,
     String reason = 'Cancelled by studio',
   }) async {
+    errorMessage.value = null;
     final result = await _repository.cancelBooking(
       bookingId: bookingId,
       reason: reason,

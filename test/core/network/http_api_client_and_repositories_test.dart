@@ -5,6 +5,7 @@ import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:naiyo/core/constants/app_constants.dart';
 import 'package:naiyo/core/errors/failures.dart';
+import 'package:naiyo/core/network/api_config.dart';
 import 'package:naiyo/core/network/api_endpoints.dart';
 import 'package:naiyo/core/network/http_api_client.dart';
 import 'package:naiyo/core/services/permission_service.dart';
@@ -37,6 +38,19 @@ http.Response _jsonEnvelope(Object? data, {int status = 200, bool success = true
 }
 
 void main() {
+  group('ApiConfig', () {
+    test('defaults baseUrl to production Naiyo API endpoint', () {
+      expect(
+        ApiConfig.defaultBaseUrl,
+        'https://naiyyo.sainigirlshosteljbp.site/api',
+      );
+      expect(
+        ApiConfig.baseUrl,
+        'https://naiyyo.sainigirlshosteljbp.site/api',
+      );
+    });
+  });
+
   group('HttpApiClient', () {
     test('attaches Bearer token, Content-Type, and query params', () async {
       final storage = InMemoryStorageService();
@@ -162,16 +176,39 @@ void main() {
                 'isOnboardingComplete': true,
               });
             case ApiEndpoints.home:
+              final requestedLoc = request.url.queryParameters['location'] ?? '';
+              final hasCommaCityMiss = requestedLoc == 'Jaipur, Rajasthan';
               return _jsonEnvelope({
-                'currentLocation': 'Jaipur',
-                'openStudiosCount': 2,
+                'currentLocation': hasCommaCityMiss ? requestedLoc : 'Jaipur',
+                'openStudiosCount': hasCommaCityMiss ? 0 : 2,
                 'featuredOffer': {
                   'id': 'offer-1',
                   'title': 'Flat 20% off',
                   'subtitle': 'On first booking',
                   'promoCode': 'NAIYO15',
                 },
-                'studios': [
+                'studios': hasCommaCityMiss
+                    ? const <Map<String, dynamic>>[]
+                    : [
+                        {
+                          'id': 'studio-1',
+                          'name': 'The Grooming House',
+                          'address': 'C-Scheme, Jaipur',
+                          'city': 'Jaipur',
+                          'rating': '4.80',
+                          'review_count': 248,
+                          'distance_km': '1.20',
+                          'is_verified': 1,
+                          'is_accepting_bookings': 1,
+                          'starting_price': '40.00',
+                        },
+                      ],
+              });
+            case ApiEndpoints.homeSuggestions:
+              return _jsonEnvelope(['The Grooming House']);
+            case ApiEndpoints.studios:
+              if (!request.url.queryParameters.containsKey('id')) {
+                return _jsonEnvelope([
                   {
                     'id': 'studio-1',
                     'name': 'The Grooming House',
@@ -184,11 +221,8 @@ void main() {
                     'is_accepting_bookings': 1,
                     'starting_price': '40.00',
                   },
-                ],
-              });
-            case ApiEndpoints.homeSuggestions:
-              return _jsonEnvelope(['The Grooming House']);
-            case ApiEndpoints.studios:
+                ]);
+              }
               return _jsonEnvelope({
                 'id': 'studio-1',
                 'name': 'The Grooming House',
@@ -529,10 +563,20 @@ void main() {
       expect(storage.readString(AppConstants.keyAuthToken), 'tok-abc');
       expect(storage.readString(AppConstants.keyUserRole), 'salonOwner');
 
-      expect((await repo.sendEmailVerificationCode(email: 'a@b.com')).isSuccess, isTrue);
+      final emailOtp = await repo.sendEmailVerificationCode(email: 'a@b.com');
+      expect(emailOtp.isSuccess, isTrue);
+      emailOtp.fold(
+        onFailure: (f) => fail(f.message),
+        onSuccess: (code) => expect(code, '1234'),
+      );
       expect((await repo.verifyEmailCode(email: 'a@b.com', code: '1234')).isSuccess, isTrue);
       expect((await repo.resetPassword(email: 'a@b.com', newPassword: 'secret1')).isSuccess, isTrue);
-      expect((await repo.sendOtp(phoneNumber: '9876543210')).isSuccess, isTrue);
+      final phoneOtp = await repo.sendOtp(phoneNumber: '9876543210');
+      expect(phoneOtp.isSuccess, isTrue);
+      phoneOtp.fold(
+        onFailure: (f) => fail(f.message),
+        onSuccess: (code) => expect(code, '1234'),
+      );
       expect((await repo.verifyOtp(phoneNumber: '9876543210', otp: '1234', role: UserRole.customer)).isSuccess, isTrue);
       expect((await repo.completeProfile(name: 'Aarav', email: 'a@b.com', city: 'Jaipur')).isSuccess, isTrue);
       expect((await repo.signInWithSocial(provider: 'google', role: UserRole.customer)).isSuccess, isTrue);
@@ -552,9 +596,32 @@ void main() {
           expect(data.studios.first.startingPrice, 40);
         },
       );
+      final retryFeed = await homeRepo.getHomeFeed(location: 'Jaipur, Rajasthan');
+      retryFeed.fold(
+        onFailure: (f) => fail(f.message),
+        onSuccess: (data) => expect(data.studios.length, 1),
+      );
+      final studiosList = await homeRepo.getStudios();
+      studiosList.fold(
+        onFailure: (f) => fail(f.message),
+        onSuccess: (studios) => expect(studios.single.id, 'studio-1'),
+      );
+      final studioDetails = await homeRepo.getStudioDetails('studio-1');
+      studioDetails.fold(
+        onFailure: (f) => fail(f.message),
+        onSuccess: (details) {
+          expect(details.services.single.name, 'Haircut');
+          expect(details.barbers.single.name, 'Julien M.');
+        },
+      );
       expect((await homeRepo.getSearchSuggestions('Grooming')).isSuccess, isTrue);
 
       final bookingRepo = CustomerBookingRepositoryImpl(apiClient: apiClient);
+      final resolvedOptions = await bookingRepo.getBookingOptions(studioId: '');
+      resolvedOptions.fold(
+        onFailure: (f) => fail(f.message),
+        onSuccess: (opts) => expect(opts.services.single.price, 45.0),
+      );
       final options = await bookingRepo.getBookingOptions(studioId: 'studio-1');
       options.fold(
         onFailure: (f) => fail(f.message),
@@ -646,12 +713,16 @@ void main() {
       expect((await regRepo.updateSelectedServices(['Haircut'])).isSuccess, isTrue);
       expect((await regRepo.submitShopSetup(studioName: 'The Grooming House', address: 'Jaipur', phoneNumber: '987', gstNumber: 'GST', panNumber: 'PAN', bankAccountMask: '4821', photosUploaded: true, hygieneSigned: true)).isSuccess, isTrue);
 
-      final accRepo = OwnerAccountRepositoryImpl(apiClient: apiClient);
+      final accRepo = OwnerAccountRepositoryImpl(apiClient: apiClient, storageService: storage);
       expect((await accRepo.getAccount()).isSuccess, isTrue);
       expect((await accRepo.updateProfile(ownerName: 'Rohan', phoneNumber: '987')).isSuccess, isTrue);
       expect((await accRepo.updateBankAccount('HDFC 4821')).isSuccess, isTrue);
       expect((await accRepo.withdrawBalance(200)).isSuccess, isTrue);
       expect((await accRepo.getPayoutHistory()).isSuccess, isTrue);
+      await storage.writeString(AppConstants.keyAuthToken, 'owner-tok');
+      expect((await accRepo.signOut()).isSuccess, isTrue);
+      expect(calledEndpoints.contains('POST ${ApiEndpoints.authLogout}'), isTrue);
+      expect(storage.readString(AppConstants.keyAuthToken), isNull);
     });
   });
 }

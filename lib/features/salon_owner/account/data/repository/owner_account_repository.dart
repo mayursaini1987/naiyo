@@ -16,4 +16,6 @@ abstract interface class OwnerAccountRepository {
   Future<Result<OwnerAccount>> withdrawBalance(double amount);
 
   Future<Result<List<OwnerPayoutRecord>>> getPayoutHistory();
+
+  Future<Result<void>> signOut();
 }

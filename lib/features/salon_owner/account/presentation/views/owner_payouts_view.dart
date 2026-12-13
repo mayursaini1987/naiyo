@@ -21,7 +21,26 @@ class OwnerPayoutsView extends GetView<OwnerAccountController> {
         child: Obx(() {
           final account = controller.account.value;
           if (account == null) {
-            return const Center(child: Text('Unable to load wallet details.'));
+            return Center(
+              child: Padding(
+                padding: EdgeInsets.all(24.r),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(
+                      controller.errorMessage.value ??
+                          'Unable to load wallet details.',
+                      textAlign: TextAlign.center,
+                    ),
+                    SizedBox(height: 12.h),
+                    ElevatedButton(
+                      onPressed: controller.loadAccount,
+                      child: const Text('Retry'),
+                    ),
+                  ],
+                ),
+              ),
+            );
           }
 
           return ListView(
@@ -91,7 +110,22 @@ class OwnerPayoutsView extends GetView<OwnerAccountController> {
                     if (account.walletBalance > 0) ...[
                       SizedBox(height: 14.h),
                       ElevatedButton(
-                        onPressed: controller.withdrawAll,
+                        onPressed: () async {
+                          final ok = await controller.withdrawAll();
+                          if (!context.mounted) return;
+                          ScaffoldMessenger.of(context)
+                            ..hideCurrentSnackBar()
+                            ..showSnackBar(
+                              SnackBar(
+                                content: Text(
+                                  ok
+                                      ? 'Payout initiated to ${account.bankAccountMask}'
+                                      : (controller.errorMessage.value ??
+                                          'Unable to withdraw balance.'),
+                                ),
+                              ),
+                            );
+                        },
                         style: ElevatedButton.styleFrom(
                           backgroundColor: AppColorConstants.primary,
                           foregroundColor: AppColorConstants.white,
@@ -233,7 +267,22 @@ class OwnerPayoutsView extends GetView<OwnerAccountController> {
               ElevatedButton(
                 onPressed: () async {
                   final ok = await controller.updateBankAccount(bankCtrl.text);
-                  if (ok && sheetCtx.mounted) Navigator.of(sheetCtx).pop();
+                  if (!sheetCtx.mounted) return;
+                  if (ok) {
+                    Navigator.of(sheetCtx).pop();
+                  } else if (context.mounted) {
+                    Navigator.of(sheetCtx).pop();
+                    ScaffoldMessenger.of(context)
+                      ..hideCurrentSnackBar()
+                      ..showSnackBar(
+                        SnackBar(
+                          content: Text(
+                            controller.errorMessage.value ??
+                                'Unable to update bank account.',
+                          ),
+                        ),
+                      );
+                  }
                 },
                 style: ElevatedButton.styleFrom(
                   backgroundColor: AppColorConstants.primary,

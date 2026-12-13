@@ -46,6 +46,31 @@ class CustomerBookingsView extends GetView<CustomerBookingsController> {
                           color: AppColorConstants.primary,
                         ),
                       )
+                    : controller.errorMessage.value != null &&
+                          controller.bookings.isEmpty
+                    ? Center(
+                        child: Padding(
+                          padding: EdgeInsets.all(24.r),
+                          child: Column(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Text(
+                                controller.errorMessage.value!,
+                                textAlign: TextAlign.center,
+                                style: TextStyle(
+                                  fontSize: AppFontSizes.body.sp,
+                                  color: AppColorConstants.textSecondary,
+                                ),
+                              ),
+                              SizedBox(height: 12.h),
+                              ElevatedButton(
+                                onPressed: controller.loadBookings,
+                                child: const Text('Retry'),
+                              ),
+                            ],
+                          ),
+                        ),
+                      )
                     : items.isEmpty
                     ? _EmptyBookingsState(
                         tab: currentTab,
@@ -63,8 +88,17 @@ class CustomerBookingsView extends GetView<CustomerBookingsController> {
                             onTap: () => _openBookingDetailSheet(context, booking),
                             child: CustomerBookingCard(
                               booking: booking,
-                              onToggleRemindMe: (val) =>
-                                  controller.toggleRemindMe(booking, val),
+                              onToggleRemindMe: (val) async {
+                                await controller.toggleRemindMe(booking, val);
+                                final err = controller.errorMessage.value;
+                                if (err != null && context.mounted) {
+                                  ScaffoldMessenger.of(context)
+                                    ..hideCurrentSnackBar()
+                                    ..showSnackBar(
+                                      SnackBar(content: Text(err)),
+                                    );
+                                }
+                              },
                               onCancel: () =>
                                   _confirmCancelBooking(context, booking),
                               onViewReceipt: () => Get.toNamed(
@@ -165,7 +199,8 @@ class CustomerBookingsView extends GetView<CustomerBookingsController> {
 
     if (shouldCancel == true) {
       final ok = await controller.cancelBooking(booking);
-      if (ok && context.mounted) {
+      if (!context.mounted) return;
+      if (ok) {
         ScaffoldMessenger.of(context)
           ..hideCurrentSnackBar()
           ..showSnackBar(
@@ -174,6 +209,12 @@ class CustomerBookingsView extends GetView<CustomerBookingsController> {
                 'Booking ${booking.serviceId} moved to Cancelled',
               ),
             ),
+          );
+      } else if (controller.errorMessage.value != null) {
+        ScaffoldMessenger.of(context)
+          ..hideCurrentSnackBar()
+          ..showSnackBar(
+            SnackBar(content: Text(controller.errorMessage.value!)),
           );
       }
     }
@@ -359,7 +400,8 @@ class CustomerBookingsView extends GetView<CustomerBookingsController> {
                       timeSlot: selectedSlot,
                     );
                     if (sheetCtx.mounted) Navigator.of(sheetCtx).pop();
-                    if (ok && context.mounted) {
+                    if (!context.mounted) return;
+                    if (ok) {
                       ScaffoldMessenger.of(context)
                         ..hideCurrentSnackBar()
                         ..showSnackBar(
@@ -367,6 +409,14 @@ class CustomerBookingsView extends GetView<CustomerBookingsController> {
                             content: Text(
                               'Rescheduled to $selectedDate - $selectedSlot',
                             ),
+                          ),
+                        );
+                    } else if (controller.errorMessage.value != null) {
+                      ScaffoldMessenger.of(context)
+                        ..hideCurrentSnackBar()
+                        ..showSnackBar(
+                          SnackBar(
+                            content: Text(controller.errorMessage.value!),
                           ),
                         );
                     }

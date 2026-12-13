@@ -1,4 +1,5 @@
 import 'package:get/get.dart';
+import 'package:naiyo/features/salon_owner/dashboard/presentation/controllers/owner_dashboard_controller.dart';
 import 'package:naiyo/features/salon_owner/staff_services/data/models/owner_service_item.dart';
 import 'package:naiyo/features/salon_owner/staff_services/data/models/owner_staff_member.dart';
 import 'package:naiyo/features/salon_owner/staff_services/data/repository/owner_staff_services_repository.dart';
@@ -63,29 +64,42 @@ class OwnerStaffServicesController extends GetxController {
       onSuccess: (created) {
         staff.add(created);
         ok = true;
+        _refreshDashboard();
       },
     );
     return ok;
   }
 
-  Future<void> toggleStaffFloor(String staffId) async {
+  Future<bool> toggleStaffFloor(String staffId) async {
+    errorMessage.value = null;
     final result = await _repository.toggleStaffFloor(staffId);
+    var ok = false;
     result.fold(
       onFailure: (failure) => errorMessage.value = failure.message,
       onSuccess: (updated) {
         staff.assignAll(
           staff.map((s) => s.id == updated.id ? updated : s).toList(),
         );
+        ok = true;
+        _refreshDashboard();
       },
     );
+    return ok;
   }
 
-  Future<void> removeStaff(String staffId) async {
+  Future<bool> removeStaff(String staffId) async {
+    errorMessage.value = null;
     final result = await _repository.removeStaff(staffId);
+    var ok = false;
     result.fold(
       onFailure: (failure) => errorMessage.value = failure.message,
-      onSuccess: (_) => staff.removeWhere((s) => s.id == staffId),
+      onSuccess: (_) {
+        staff.removeWhere((s) => s.id == staffId);
+        ok = true;
+        _refreshDashboard();
+      },
     );
+    return ok;
   }
 
   Future<bool> upsertService({
@@ -117,28 +131,47 @@ class OwnerStaffServicesController extends GetxController {
           services.insert(0, saved);
         }
         ok = true;
+        _refreshDashboard();
       },
     );
     return ok;
   }
 
-  Future<void> toggleServiceActive(String serviceId) async {
+  Future<bool> toggleServiceActive(String serviceId) async {
+    errorMessage.value = null;
     final result = await _repository.toggleServiceActive(serviceId);
+    var ok = false;
     result.fold(
       onFailure: (failure) => errorMessage.value = failure.message,
       onSuccess: (updated) {
         services.assignAll(
           services.map((s) => s.id == updated.id ? updated : s).toList(),
         );
+        ok = true;
+        _refreshDashboard();
       },
     );
+    return ok;
   }
 
-  Future<void> removeService(String serviceId) async {
+  Future<bool> removeService(String serviceId) async {
+    errorMessage.value = null;
     final result = await _repository.removeService(serviceId);
+    var ok = false;
     result.fold(
       onFailure: (failure) => errorMessage.value = failure.message,
-      onSuccess: (_) => services.removeWhere((s) => s.id == serviceId),
+      onSuccess: (_) {
+        services.removeWhere((s) => s.id == serviceId);
+        ok = true;
+        _refreshDashboard();
+      },
     );
+    return ok;
+  }
+
+  void _refreshDashboard() {
+    if (Get.isRegistered<OwnerDashboardController>()) {
+      Get.find<OwnerDashboardController>().loadDashboard();
+    }
   }
 }

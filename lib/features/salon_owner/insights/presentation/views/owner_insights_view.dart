@@ -29,8 +29,25 @@ class OwnerInsightsView extends GetView<OwnerInsightsController> {
           final insights = controller.insights.value;
           if (insights == null) {
             return Center(
-              child: Text(
-                controller.errorMessage.value ?? 'Unable to load insights.',
+              child: Padding(
+                padding: EdgeInsets.all(24.r),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(
+                      controller.errorMessage.value ??
+                          'Unable to load insights.',
+                      textAlign: TextAlign.center,
+                    ),
+                    SizedBox(height: 12.h),
+                    ElevatedButton(
+                      onPressed: () => controller.loadInsights(
+                        controller.selectedPeriod.value,
+                      ),
+                      child: const Text('Retry'),
+                    ),
+                  ],
+                ),
               ),
             );
           }

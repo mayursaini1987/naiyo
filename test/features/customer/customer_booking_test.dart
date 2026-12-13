@@ -167,6 +167,8 @@ void main() {
       150,
       scrollable: verticalScroll,
     );
+    await tester.ensureVisible(find.text('Confirm Booking'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Confirm Booking'));
     await tester.pumpAndSettle();
 

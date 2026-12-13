@@ -160,10 +160,13 @@ class AuthController extends GetxController {
         errorMessage.value = failure.message;
         feedback = failure.message;
       },
-      onSuccess: (_) {
+      onSuccess: (demoCode) {
         verificationEmail.value = email;
         verifyPurpose.value = VerifyCodePurpose.forgotPassword;
         clearOtpFields();
+        if (demoCode != null) {
+          statusMessage.value = 'Verification code sent (demo: $demoCode)';
+        }
         Get.toNamed(AppRoutes.verifyCode);
       },
     );
@@ -189,7 +192,19 @@ class AuthController extends GetxController {
 
     result.fold(
       onFailure: (failure) => errorMessage.value = failure.message,
-      onSuccess: (_) => Get.toNamed(AppRoutes.permissions),
+      onSuccess: (user) {
+        if (user.name != null &&
+            user.name!.trim().isNotEmpty &&
+            nameController.text.trim().isEmpty) {
+          nameController.text = user.name!.trim();
+        }
+        if (user.email != null && user.email!.trim().isNotEmpty) {
+          emailController.text = user.email!.trim();
+        } else if (emailController.text.trim() == dummyLoginEmail) {
+          emailController.clear();
+        }
+        Get.toNamed(AppRoutes.permissions);
+      },
     );
   }
 
@@ -212,10 +227,13 @@ class AuthController extends GetxController {
 
     result.fold(
       onFailure: (failure) => errorMessage.value = failure.message,
-      onSuccess: (_) {
+      onSuccess: (demoCode) {
         verificationEmail.value = email;
         verifyPurpose.value = VerifyCodePurpose.signUp;
         clearOtpFields();
+        if (demoCode != null) {
+          statusMessage.value = 'Verification code sent (demo: $demoCode)';
+        }
         Get.toNamed(AppRoutes.verifyCode);
       },
     );
@@ -234,8 +252,10 @@ class AuthController extends GetxController {
 
     result.fold(
       onFailure: (failure) => errorMessage.value = failure.message,
-      onSuccess: (_) {
-        statusMessage.value = 'Verification code resent to $targetEmail';
+      onSuccess: (demoCode) {
+        statusMessage.value = demoCode == null
+            ? 'Verification code resent to $targetEmail'
+            : 'Verification code resent to $targetEmail (demo: $demoCode)';
       },
     );
   }
@@ -401,7 +421,12 @@ class AuthController extends GetxController {
     isLoading.value = false;
     result.fold(
       onFailure: (failure) => errorMessage.value = failure.message,
-      onSuccess: (_) => otpSent.value = true,
+      onSuccess: (demoCode) {
+        otpSent.value = true;
+        if (demoCode != null) {
+          statusMessage.value = 'OTP sent (demo: $demoCode)';
+        }
+      },
     );
   }
 
@@ -424,7 +449,19 @@ class AuthController extends GetxController {
     isLoading.value = false;
     result.fold(
       onFailure: (failure) => errorMessage.value = failure.message,
-      onSuccess: (_) => Get.toNamed(AppRoutes.permissions),
+      onSuccess: (user) {
+        if (user.name != null &&
+            user.name!.trim().isNotEmpty &&
+            nameController.text.trim().isEmpty) {
+          nameController.text = user.name!.trim();
+        }
+        if (user.email != null && user.email!.trim().isNotEmpty) {
+          emailController.text = user.email!.trim();
+        } else if (emailController.text.trim() == dummyLoginEmail) {
+          emailController.clear();
+        }
+        Get.toNamed(AppRoutes.permissions);
+      },
     );
   }
 
@@ -524,7 +561,7 @@ class AuthController extends GetxController {
         : nameController.text.trim();
     await _repository.completeProfile(
       name: name,
-      email: emailController.text,
+      email: _profileEmailArg(),
       city: location,
     );
     isLoading.value = false;
@@ -551,7 +588,7 @@ class AuthController extends GetxController {
         : nameController.text.trim();
     final result = await _repository.completeProfile(
       name: name,
-      email: emailController.text,
+      email: _profileEmailArg(),
       city: cityController.text,
     );
 
@@ -572,6 +609,20 @@ class AuthController extends GetxController {
         }
       },
     );
+  }
+
+  String? _profileEmailArg() {
+    final trimmed = emailController.text.trim();
+    if (trimmed.isEmpty) return null;
+    if (trimmed == dummyLoginEmail && Get.isRegistered<StorageService>()) {
+      final storedEmail = Get.find<StorageService>().readString(
+        AppConstants.keyUserEmail,
+      );
+      if (storedEmail == null || storedEmail.isEmpty) {
+        return null;
+      }
+    }
+    return trimmed;
   }
 
   @override

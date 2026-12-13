@@ -30,10 +30,32 @@ class OwnerDashboardView extends GetView<OwnerDashboardController> {
 
           final dashboard = controller.dashboard.value;
           if (dashboard == null) {
-            return Center(
-              child: Text(
+            final err =
                 controller.errorMessage.value ??
-                    'Unable to load studio dashboard.',
+                'Unable to load studio dashboard.';
+            final missingStudio = err.toLowerCase().contains('studio not found');
+            return Center(
+              child: Padding(
+                padding: EdgeInsets.all(24.r),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(err, textAlign: TextAlign.center),
+                    SizedBox(height: 12.h),
+                    ElevatedButton(
+                      onPressed: controller.loadDashboard,
+                      child: const Text('Retry'),
+                    ),
+                    if (missingStudio) ...[
+                      SizedBox(height: 8.h),
+                      OutlinedButton(
+                        onPressed: () =>
+                            Get.toNamed<void>(AppRoutes.ownerRegistration),
+                        child: const Text('Complete Studio Setup'),
+                      ),
+                    ],
+                  ],
+                ),
               ),
             );
           }
@@ -64,7 +86,12 @@ class OwnerDashboardView extends GetView<OwnerDashboardController> {
                   isAcceptingBookings: dashboard.isAcceptingBookings,
                   activeChairsCount: dashboard.activeChairsCount,
                   nextSlot: dashboard.nextSlot,
-                  onToggle: controller.toggleStudioAvailability,
+                  onToggle: () async {
+                    final ok = await controller.toggleStudioAvailability();
+                    if (!ok && context.mounted) {
+                      _showError(context, 'Unable to update studio availability.');
+                    }
+                  },
                 ),
                 SizedBox(height: 22.h),
                 Row(
@@ -96,7 +123,12 @@ class OwnerDashboardView extends GetView<OwnerDashboardController> {
                 SizedBox(height: 12.h),
                 StaffAvailabilityCard(
                   staff: dashboard.staff,
-                  onToggleStaff: controller.toggleStaffFloorStatus,
+                  onToggleStaff: (staffId) async {
+                    final ok = await controller.toggleStaffFloorStatus(staffId);
+                    if (!ok && context.mounted) {
+                      _showError(context, 'Unable to update staff status.');
+                    }
+                  },
                   onAddStaff: () => Get.toNamed<void>(AppRoutes.ownerStaff),
                 ),
                 SizedBox(height: 22.h),
@@ -128,5 +160,14 @@ class OwnerDashboardView extends GetView<OwnerDashboardController> {
         }),
       ),
     );
+  }
+
+  void _showError(BuildContext context, String fallback) {
+    final msg = controller.errorMessage.value;
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(
+        SnackBar(content: Text((msg != null && msg.isNotEmpty) ? msg : fallback)),
+      );
   }
 }

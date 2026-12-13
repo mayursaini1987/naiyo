@@ -29,8 +29,22 @@ class CustomerProfileView extends GetView<CustomerProfileController> {
           final profile = controller.profile.value;
           if (profile == null) {
             return Center(
-              child: Text(
-                controller.errorMessage.value ?? 'Unable to load profile.',
+              child: Padding(
+                padding: EdgeInsets.all(24.r),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(
+                      controller.errorMessage.value ?? 'Unable to load profile.',
+                      textAlign: TextAlign.center,
+                    ),
+                    SizedBox(height: 12.h),
+                    ElevatedButton(
+                      onPressed: controller.loadProfile,
+                      child: const Text('Retry'),
+                    ),
+                  ],
+                ),
               ),
             );
           }
@@ -153,6 +167,7 @@ class CustomerProfileView extends GetView<CustomerProfileController> {
           phoneNumber: phone,
           location: location,
         ),
+        getErrorMessage: () => controller.errorMessage.value,
       ),
     );
   }
@@ -200,8 +215,16 @@ class CustomerProfileView extends GetView<CustomerProfileController> {
                     ),
                   ),
                   onTap: () async {
-                    await controller.selectPaymentMethod(option);
+                    final ok = await controller.selectPaymentMethod(option);
                     if (sheetCtx.mounted) Navigator.of(sheetCtx).pop();
+                    if (!ok && context.mounted) {
+                      final message =
+                          controller.errorMessage.value ??
+                          'Unable to update payment method.';
+                      ScaffoldMessenger.of(context)
+                        ..hideCurrentSnackBar()
+                        ..showSnackBar(SnackBar(content: Text(message)));
+                    }
                   },
                 );
               }),
@@ -364,6 +387,7 @@ class _EditCustomerProfileSheet extends StatefulWidget {
   const _EditCustomerProfileSheet({
     required this.profile,
     required this.onSave,
+    this.getErrorMessage,
   });
 
   final CustomerProfile profile;
@@ -373,6 +397,7 @@ class _EditCustomerProfileSheet extends StatefulWidget {
     String phone,
     String location,
   ) onSave;
+  final String? Function()? getErrorMessage;
 
   @override
   State<_EditCustomerProfileSheet> createState() =>
@@ -384,6 +409,7 @@ class _EditCustomerProfileSheetState extends State<_EditCustomerProfileSheet> {
   late final TextEditingController _emailCtrl;
   late final TextEditingController _phoneCtrl;
   late final TextEditingController _locationCtrl;
+  String? _errorText;
 
   @override
   void initState() {
@@ -448,16 +474,37 @@ class _EditCustomerProfileSheetState extends State<_EditCustomerProfileSheet> {
                 controller: _locationCtrl,
                 decoration: const InputDecoration(labelText: 'Neighborhood'),
               ),
+              if (_errorText != null) ...[
+                SizedBox(height: 12.h),
+                Text(
+                  _errorText!,
+                  style: TextStyle(
+                    fontSize: AppFontSizes.caption.sp,
+                    color: Theme.of(context).colorScheme.error,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ],
               SizedBox(height: 18.h),
               ElevatedButton(
                 onPressed: () async {
-                  await widget.onSave(
+                  setState(() => _errorText = null);
+                  final ok = await widget.onSave(
                     _nameCtrl.text,
                     _emailCtrl.text,
                     _phoneCtrl.text,
                     _locationCtrl.text,
                   );
-                  if (context.mounted) Navigator.of(context).pop();
+                  if (!context.mounted) return;
+                  if (ok) {
+                    Navigator.of(context).pop();
+                  } else {
+                    setState(() {
+                      _errorText =
+                          widget.getErrorMessage?.call() ??
+                          'Unable to update profile.';
+                    });
+                  }
                 },
                 style: ElevatedButton.styleFrom(
                   backgroundColor: AppColorConstants.primary,

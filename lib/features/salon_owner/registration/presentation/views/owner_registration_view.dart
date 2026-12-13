@@ -29,9 +29,23 @@ class OwnerRegistrationView extends GetView<OwnerRegistrationController> {
           final status = controller.status.value;
           if (status == null) {
             return Center(
-              child: Text(
-                controller.errorMessage.value ??
-                    'Unable to load studio verification.',
+              child: Padding(
+                padding: EdgeInsets.all(24.r),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(
+                      controller.errorMessage.value ??
+                          'Unable to load studio verification.',
+                      textAlign: TextAlign.center,
+                    ),
+                    SizedBox(height: 12.h),
+                    ElevatedButton(
+                      onPressed: controller.loadVerificationStatus,
+                      child: const Text('Retry'),
+                    ),
+                  ],
+                ),
               ),
             );
           }

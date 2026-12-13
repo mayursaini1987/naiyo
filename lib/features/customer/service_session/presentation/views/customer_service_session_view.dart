@@ -50,9 +50,23 @@ class _CustomerServiceSessionViewState
           final activeSession = _controller.session.value;
           if (activeSession == null) {
             return Center(
-              child: Text(
-                _controller.errorMessage.value ??
-                    'No active chair session found.',
+              child: Padding(
+                padding: EdgeInsets.all(24.r),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(
+                      _controller.errorMessage.value ??
+                          'No active chair session found.',
+                      textAlign: TextAlign.center,
+                    ),
+                    SizedBox(height: 12.h),
+                    ElevatedButton(
+                      onPressed: _controller.retryLoad,
+                      child: const Text('Retry'),
+                    ),
+                  ],
+                ),
               ),
             );
           }
@@ -97,12 +111,20 @@ class _CustomerServiceSessionViewState
 
   Future<void> _handleFeedbackSubmit(BuildContext context) async {
     final earned = await _controller.submitFeedback();
-    if (earned != null && context.mounted) {
+    if (!context.mounted) return;
+    if (earned != null) {
       ScaffoldMessenger.of(context)
         ..hideCurrentSnackBar()
         ..showSnackBar(
           SnackBar(content: Text('Thank you! You earned +$earned Coins')),
         );
+      return;
+    }
+    final error = _controller.errorMessage.value;
+    if (error != null && error.isNotEmpty) {
+      ScaffoldMessenger.of(context)
+        ..hideCurrentSnackBar()
+        ..showSnackBar(SnackBar(content: Text(error)));
     }
   }
 }

@@ -31,25 +31,31 @@ class OwnerDashboardController extends GetxController {
     );
   }
 
-  Future<void> toggleStudioAvailability() async {
+  Future<bool> toggleStudioAvailability() async {
     final current = dashboard.value;
-    if (current == null) return;
+    if (current == null) return false;
 
+    errorMessage.value = null;
     final nextState = !current.isAcceptingBookings;
     final result = await _repository.toggleStudioAvailability(nextState);
+    var ok = false;
     result.fold(
       onFailure: (failure) => errorMessage.value = failure.message,
       onSuccess: (updated) {
         dashboard.value = current.copyWith(isAcceptingBookings: updated);
+        ok = true;
       },
     );
+    return ok;
   }
 
-  Future<void> toggleStaffFloorStatus(String staffId) async {
+  Future<bool> toggleStaffFloorStatus(String staffId) async {
     final current = dashboard.value;
-    if (current == null) return;
+    if (current == null) return false;
 
+    errorMessage.value = null;
     final result = await _repository.toggleStaffFloorStatus(staffId);
+    var ok = false;
     result.fold(
       onFailure: (failure) => errorMessage.value = failure.message,
       onSuccess: (updatedStaff) {
@@ -61,7 +67,9 @@ class OwnerDashboardController extends GetxController {
           staff: nextStaff,
           activeChairsCount: activeChairs,
         );
+        ok = true;
       },
     );
+    return ok;
   }
 }

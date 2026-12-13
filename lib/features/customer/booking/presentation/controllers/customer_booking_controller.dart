@@ -9,6 +9,7 @@ import 'package:naiyo/features/customer/booking/data/models/salon_service_item.d
 import 'package:naiyo/features/customer/booking/data/repository/customer_booking_repository.dart';
 import 'package:naiyo/features/customer/booking/presentation/controllers/customer_bookings_controller.dart';
 import 'package:naiyo/features/customer/home/data/models/salon_studio.dart';
+import 'package:naiyo/features/customer/home/presentation/controllers/customer_home_controller.dart';
 
 /// GetX Controller coordinating service, date/time, barber, payment/promo selection,
 /// and QR ticket checkout.
@@ -43,6 +44,9 @@ class CustomerBookingController extends GetxController {
   final RxnString errorMessage = RxnString();
 
   String? _preselectedServiceName;
+  String _lastStudioId = 'studio_maison_noir';
+  String? _lastStudioName;
+  bool? _lastIsVerified;
 
   @override
   void onInit() {
@@ -52,7 +56,7 @@ class CustomerBookingController extends GetxController {
 
   Future<void> _loadInitialOptions() async {
     final arg = Get.arguments;
-    String studioId = 'studio_maison_noir';
+    String studioId = '';
     String? studioName;
     bool? isVerified;
 
@@ -84,6 +88,20 @@ class CustomerBookingController extends GetxController {
       }
     }
 
+    if (studioId.trim().isEmpty && Get.isRegistered<CustomerHomeController>()) {
+      final homeStudios =
+          Get.find<CustomerHomeController>().feed.value?.studios;
+      if (homeStudios != null && homeStudios.isNotEmpty) {
+        studioId = homeStudios.first.id;
+        studioName ??= homeStudios.first.name;
+        isVerified ??= homeStudios.first.isVerified;
+      }
+    }
+
+    if (studioId.trim().isEmpty) {
+      studioId = 'studio_maison_noir';
+    }
+
     await loadBookingOptions(
       studioId: studioId,
       studioName: studioName,
@@ -91,11 +109,20 @@ class CustomerBookingController extends GetxController {
     );
   }
 
+  Future<void> retryLoad() => loadBookingOptions(
+    studioId: _lastStudioId,
+    studioName: _lastStudioName,
+    isVerified: _lastIsVerified,
+  );
+
   Future<void> loadBookingOptions({
     required String studioId,
     String? studioName,
     bool? isVerified,
   }) async {
+    _lastStudioId = studioId;
+    _lastStudioName = studioName;
+    _lastIsVerified = isVerified;
     isLoading.value = true;
     errorMessage.value = null;
 

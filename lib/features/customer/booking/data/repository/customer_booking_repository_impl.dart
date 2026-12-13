@@ -144,9 +144,31 @@ final class CustomerBookingRepositoryImpl implements CustomerBookingRepository {
   }) async {
     final api = _api;
     if (api != null) {
+      var targetStudioId = studioId.trim();
+      if (targetStudioId.isEmpty || targetStudioId == 'studio_maison_noir') {
+        final listResponse = await api.get(ApiEndpoints.studios);
+        listResponse.fold(
+          onFailure: (_) {},
+          onSuccess: (listEnvelope) {
+            final studios = extractApiMapList(listEnvelope);
+            if (studios.isNotEmpty) {
+              final firstId = parseJsonString(studios.first['id']);
+              if (firstId.isNotEmpty) {
+                targetStudioId = firstId;
+              }
+            }
+          },
+        );
+      }
+      if (targetStudioId.isEmpty) {
+        return const ResultError(
+          ServerFailure('No studios available for booking right now.'),
+        );
+      }
+
       final response = await api.get(
         ApiEndpoints.studios,
-        queryParameters: {'id': studioId},
+        queryParameters: {'id': targetStudioId},
       );
       return response.fold(
         onFailure: ResultError.new,
@@ -174,7 +196,7 @@ final class CustomerBookingRepositoryImpl implements CustomerBookingRepository {
 
           return Success(
             BookingOptionsModel(
-              studioId: parseJsonString(data['id'], studioId),
+              studioId: parseJsonString(data['id'], targetStudioId),
               studioName: parseJsonString(
                 data['name'],
                 studioName ?? 'Naiyo Studio',

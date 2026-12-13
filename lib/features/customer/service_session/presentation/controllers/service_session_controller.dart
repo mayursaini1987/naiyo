@@ -43,6 +43,9 @@ class CustomerServiceSessionController extends GetxController {
     await loadSession();
   }
 
+  /// Retries loading the initial booking or active chair session.
+  Future<void> retryLoad() => _loadInitialSession();
+
   Future<void> loadSession({
     String? bookingId,
     String? serviceName,
@@ -107,6 +110,7 @@ class CustomerServiceSessionController extends GetxController {
     final current = session.value;
     if (current == null || feedbackSubmitted.value) return null;
 
+    errorMessage.value = null;
     isSubmittingFeedback.value = true;
     final result = await _repository.submitFeedback(
       bookingId: current.bookingId,
