@@ -3,6 +3,7 @@ import 'package:get/get.dart';
 import 'package:naiyo/core/network/api_client.dart';
 import 'package:naiyo/core/services/permission_service.dart';
 import 'package:naiyo/core/services/storage_service.dart';
+import 'package:naiyo/core/utils/auth_logger.dart';
 import 'package:naiyo/features/shared/auth/data/repository/auth_repository.dart';
 import 'package:naiyo/features/shared/auth/data/repository/auth_repository_impl.dart';
 import 'package:naiyo/features/shared/auth/data/services/social_auth_service.dart';
@@ -12,24 +13,28 @@ import 'package:naiyo/features/shared/auth/presentation/controllers/auth_control
 class AuthBinding extends Bindings {
   @override
   void dependencies() {
-    if (!Get.isRegistered<SocialAuthService>() && Firebase.apps.isNotEmpty) {
+    final firebaseAppsCount = Firebase.apps.length;
+    if (!Get.isRegistered<SocialAuthService>() && firebaseAppsCount > 0) {
       Get.lazyPut<SocialAuthService>(FirebaseSocialAuthService.new);
     }
+    final hasApiClient = Get.isRegistered<ApiClient>();
+    final hasSocialAuth = Get.isRegistered<SocialAuthService>();
     if (!Get.isRegistered<AuthRepository>()) {
       Get.lazyPut<AuthRepository>(
         () => AuthRepositoryImpl(
           storageService: Get.find<StorageService>(),
           permissionService: Get.find<PermissionService>(),
-          apiClient: Get.isRegistered<ApiClient>()
-              ? Get.find<ApiClient>()
-              : null,
-          socialAuthService: Get.isRegistered<SocialAuthService>()
-              ? Get.find<SocialAuthService>()
-              : null,
+          apiClient: hasApiClient ? Get.find<ApiClient>() : null,
+          socialAuthService:
+              hasSocialAuth ? Get.find<SocialAuthService>() : null,
         ),
       );
     }
     if (!Get.isRegistered<AuthController>()) {
+      logAuth(
+        'Binding',
+        'Registering AuthController | hasApiClient=$hasApiClient, hasSocialAuth=$hasSocialAuth, firebaseApps=$firebaseAppsCount',
+      );
       Get.put<AuthController>(
         AuthController(repository: Get.find<AuthRepository>()),
       );

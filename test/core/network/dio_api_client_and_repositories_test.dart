@@ -1,13 +1,13 @@
 import 'dart:convert';
 
+import 'package:dio/dio.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:http/http.dart' as http;
-import 'package:http/testing.dart';
 import 'package:naiyo/core/constants/app_constants.dart';
 import 'package:naiyo/core/errors/failures.dart';
 import 'package:naiyo/core/network/api_config.dart';
 import 'package:naiyo/core/network/api_endpoints.dart';
-import 'package:naiyo/core/network/http_api_client.dart';
+import 'package:naiyo/core/network/dio_api_client.dart';
 import 'package:naiyo/core/services/permission_service.dart';
 import 'package:naiyo/core/services/storage_service.dart';
 import 'package:naiyo/features/customer/booking/data/models/customer_booking_item.dart';
@@ -29,11 +29,44 @@ import 'package:naiyo/features/shared/auth/data/models/user_role.dart';
 import 'package:naiyo/features/shared/auth/data/repository/auth_repository_impl.dart';
 import 'package:naiyo/features/shared/notifications/data/repository/notifications_repository_impl.dart';
 
-http.Response _jsonEnvelope(Object? data, {int status = 200, bool success = true, String message = 'OK'}) {
-  return http.Response(
+typedef _MockFetchHandler = Future<ResponseBody> Function(
+  RequestOptions options,
+  String requestBody,
+);
+
+final class _MockDioAdapter implements HttpClientAdapter {
+  _MockDioAdapter(this._handler);
+
+  final _MockFetchHandler _handler;
+
+  @override
+  Future<ResponseBody> fetch(
+    RequestOptions options,
+    Stream<Uint8List>? requestStream,
+    Future<void>? cancelFuture,
+  ) async {
+    final bytes = requestStream == null
+        ? const <int>[]
+        : await requestStream.expand((chunk) => chunk).toList();
+    return _handler(options, utf8.decode(bytes));
+  }
+
+  @override
+  void close({bool force = false}) {}
+}
+
+ResponseBody _jsonEnvelope(
+  Object? data, {
+  int status = 200,
+  bool success = true,
+  String message = 'OK',
+}) {
+  return ResponseBody.fromString(
     jsonEncode({'success': success, 'message': message, 'data': data}),
     status,
-    headers: {'content-type': 'application/json'},
+    headers: {
+      Headers.contentTypeHeader: ['application/json'],
+    },
   );
 }
 
@@ -44,58 +77,131 @@ void main() {
         ApiConfig.defaultBaseUrl,
         'https://naiyyo.sainigirlshosteljbp.site/api',
       );
-      expect(
-        ApiConfig.baseUrl,
-        'https://naiyyo.sainigirlshosteljbp.site/api',
-      );
+      expect(ApiConfig.baseUrl, 'https://naiyyo.sainigirlshosteljbp.site/api');
     });
   });
 
-  group('HttpApiClient', () {
-    test('attaches Bearer token, Content-Type, and query params', () async {
+  group('DioApiClient', () {
+    test('attaches Bearer token, Content-Type, and query params across GET/POST/PUT', () async {
       final storage = InMemoryStorageService();
       await storage.writeString(AppConstants.keyAuthToken, 'jwt-123');
 
       late Uri capturedUri;
-      late Map<String, String> capturedHeaders;
+      late Headers capturedHeaders;
+      late String? capturedContentType;
       late String capturedBody;
+      late String capturedMethod;
 
-      final client = HttpApiClient(
-        storageService: storage,
-        baseUrl: 'http://localhost/naiyo_backend/api',
-        client: MockClient((request) async {
-          capturedUri = request.url;
-          capturedHeaders = request.headers;
-          capturedBody = request.body;
+      final dio = Dio()
+        ..httpClientAdapter = _MockDioAdapter((options, body) async {
+          capturedUri = options.uri;
+          capturedHeaders = Headers();
+          options.headers.forEach((key, value) {
+            if (value != null) {
+              capturedHeaders.set(key, value);
+            }
+          });
+          capturedContentType = options.contentType;
+          capturedBody = body;
+          capturedMethod = options.method;
           return _jsonEnvelope({'ok': true});
-        }),
+        });
+
+      final client = DioApiClient(
+        storageService: storage,
+        baseUrl: 'http://localhost/naiyo_backend/api/',
+        dio: dio,
       );
 
-      final getRes = await client.get('/studios', queryParameters: {'id': 's1'});
+      final getRes = await client.get('studios', queryParameters: {'id': 's1'});
       expect(getRes.isSuccess, isTrue);
-      expect(capturedUri.toString(), 'http://localhost/naiyo_backend/api/studios?id=s1');
-      expect(capturedHeaders['Authorization'], 'Bearer jwt-123');
+      expect(capturedMethod, 'GET');
+      expect(
+        capturedUri.toString(),
+        'http://localhost/naiyo_backend/api/studios?id=s1',
+      );
+      expect(capturedHeaders.value('Authorization'), 'Bearer jwt-123');
+      expect(capturedHeaders.value('Accept'), 'application/json');
+      expect(capturedContentType, isNull);
 
-      final postRes = await client.post('/auth/login', body: {'email': 'a@b.com'});
+      final postRes = await client.post(
+        '/auth/login',
+        body: {'email': 'a@b.com'},
+      );
       expect(postRes.isSuccess, isTrue);
-      expect(capturedHeaders['Content-Type'], 'application/json; charset=UTF-8');
+      expect(capturedMethod, 'POST');
+      expect(capturedContentType, 'application/json; charset=UTF-8');
+      expect(
+        capturedHeaders.value('Content-Type'),
+        'application/json; charset=UTF-8',
+      );
       expect(jsonDecode(capturedBody), {'email': 'a@b.com'});
+
+      await storage.remove(AppConstants.keyAuthToken);
+      final putRes = await client.put('/profile', body: {'name': 'Aarav'});
+      expect(putRes.isSuccess, isTrue);
+      expect(capturedMethod, 'PUT');
+      expect(capturedHeaders.value('Authorization'), isNull);
+      expect(capturedContentType, 'application/json; charset=UTF-8');
+      expect(
+        capturedHeaders.value('Content-Type'),
+        'application/json; charset=UTF-8',
+      );
+      expect(jsonDecode(capturedBody), {'name': 'Aarav'});
     });
 
-    test('maps 422 to ValidationFailure and 401/invalid JSON to ServerFailure', () async {
+    test('maps 400/422 to ValidationFailure and 401/200-false/invalid JSON to ServerFailure', () async {
       final storage = InMemoryStorageService();
-      final client = HttpApiClient(
+      final dio = Dio()
+        ..httpClientAdapter = _MockDioAdapter((options, _) async {
+          if (options.uri.path.endsWith('/422')) {
+            return _jsonEnvelope(
+              null,
+              status: 422,
+              success: false,
+              message: 'Bad input',
+            );
+          }
+          if (options.uri.path.endsWith('/400')) {
+            return _jsonEnvelope(
+              null,
+              status: 400,
+              success: false,
+              message: 'Missing field',
+            );
+          }
+          if (options.uri.path.endsWith('/401')) {
+            return _jsonEnvelope(
+              null,
+              status: 401,
+              success: false,
+              message: 'Unauthorized',
+            );
+          }
+          if (options.uri.path.endsWith('/soft-fail')) {
+            return _jsonEnvelope(
+              null,
+              status: 200,
+              success: false,
+              message: 'Soft failure',
+            );
+          }
+          if (options.uri.path.endsWith('/broken-json-ct')) {
+            return ResponseBody.fromString(
+              '<html>bad</html>',
+              500,
+              headers: {
+                Headers.contentTypeHeader: ['application/json'],
+              },
+            );
+          }
+          return ResponseBody.fromString('<html>bad</html>', 500);
+        });
+
+      final client = DioApiClient(
         storageService: storage,
         baseUrl: 'http://localhost/naiyo_backend/api',
-        client: MockClient((request) async {
-          if (request.url.path.endsWith('/422')) {
-            return _jsonEnvelope(null, status: 422, success: false, message: 'Bad input');
-          }
-          if (request.url.path.endsWith('/401')) {
-            return _jsonEnvelope(null, status: 401, success: false, message: 'Unauthorized');
-          }
-          return http.Response('<html>bad</html>', 500);
-        }),
+        dio: dio,
       );
 
       final r422 = await client.post('/422');
@@ -103,6 +209,17 @@ void main() {
         onFailure: (f) {
           expect(f, isA<ValidationFailure>());
           expect(f.message, 'Bad input');
+          expect(f.code, '422');
+        },
+        onSuccess: (_) => fail('Expected failure'),
+      );
+
+      final r400 = await client.put('/400');
+      r400.fold(
+        onFailure: (f) {
+          expect(f, isA<ValidationFailure>());
+          expect(f.message, 'Missing field');
+          expect(f.code, '400');
         },
         onSuccess: (_) => fail('Expected failure'),
       );
@@ -112,32 +229,137 @@ void main() {
         onFailure: (f) {
           expect(f, isA<ServerFailure>());
           expect(f.message, 'Unauthorized');
+          expect(f.code, '401');
+        },
+        onSuccess: (_) => fail('Expected failure'),
+      );
+
+      final rSoftFail = await client.get('/soft-fail');
+      rSoftFail.fold(
+        onFailure: (f) {
+          expect(f, isA<ServerFailure>());
+          expect(f.message, 'Soft failure');
         },
         onSuccess: (_) => fail('Expected failure'),
       );
 
       final rHtml = await client.get('/broken');
       expect(rHtml.isFailure, isTrue);
+
+      final rBrokenJson = await client.get('/broken-json-ct');
+      rBrokenJson.fold(
+        onFailure: (f) {
+          expect(f, isA<ServerFailure>());
+          expect(f.message, 'Invalid server response.');
+        },
+        onSuccess: (_) => fail('Expected failure'),
+      );
+    });
+
+    test('maps Dio timeout and connection errors to ServerFailure', () async {
+      final storage = InMemoryStorageService();
+
+      final timeoutDio = Dio()
+        ..httpClientAdapter = _MockDioAdapter((options, _) async {
+          throw DioException.receiveTimeout(
+            timeout: const Duration(seconds: 15),
+            requestOptions: options,
+          );
+        });
+      final timeoutClient = DioApiClient(
+        storageService: storage,
+        baseUrl: 'http://localhost/naiyo_backend/api',
+        dio: timeoutDio,
+      );
+      final timeoutRes = await timeoutClient.get('/home');
+      timeoutRes.fold(
+        onFailure: (f) {
+          expect(f, isA<ServerFailure>());
+          expect(f.message, 'Request timed out. Please try again.');
+        },
+        onSuccess: (_) => fail('Expected timeout failure'),
+      );
+
+      final connDio = Dio()
+        ..httpClientAdapter = _MockDioAdapter((options, _) async {
+          throw DioException.connectionError(
+            requestOptions: options,
+            reason: 'Socket unreachable',
+          );
+        });
+      final connClient = DioApiClient(
+        storageService: storage,
+        baseUrl: 'http://localhost/naiyo_backend/api',
+        dio: connDio,
+      );
+      final connRes = await connClient.get('/home');
+      connRes.fold(
+        onFailure: (f) {
+          expect(f, isA<ServerFailure>());
+          expect(f.message, contains('Network error:'));
+        },
+        onSuccess: (_) => fail('Expected connection failure'),
+      );
+    });
+
+    test('logs request and response bodies through Dio LogInterceptor', () async {
+      final logs = <String>[];
+      final originalDebugPrint = debugPrint;
+      debugPrint = (String? message, {int? wrapWidth}) {
+        if (message != null) {
+          logs.add(message);
+        }
+      };
+      addTearDown(() => debugPrint = originalDebugPrint);
+
+      final storage = InMemoryStorageService();
+      final dio = Dio()
+        ..httpClientAdapter = _MockDioAdapter((options, _) async {
+          return _jsonEnvelope(
+            null,
+            status: 401,
+            success: false,
+            message: 'Invalid email or password',
+          );
+        });
+
+      final client = DioApiClient(
+        storageService: storage,
+        baseUrl: 'http://localhost/naiyo_backend/api',
+        dio: dio,
+      );
+
+      final res = await client.post(
+        '/auth/login',
+        body: {'email': 'test@naiyo.app', 'password': 'password123', 'role': 'customer'},
+      );
+      expect(res.isFailure, isTrue);
+      expect(dio.interceptors.whereType<LogInterceptor>(), hasLength(1));
+
+      final output = logs.join('\n');
+      expect(output, contains('*** Request ***'));
+      expect(output, contains('http://localhost/naiyo_backend/api/auth/login'));
+      expect(output, contains('test@naiyo.app'));
+      expect(output, contains('*** DioException ***'));
+      expect(output, contains('Invalid email or password'));
     });
   });
 
   group('Live repository integrations', () {
     late InMemoryStorageService storage;
     late List<String> calledEndpoints;
-    late HttpApiClient apiClient;
+    late DioApiClient apiClient;
 
     setUp(() {
       storage = InMemoryStorageService();
       calledEndpoints = <String>[];
 
-      apiClient = HttpApiClient(
-        storageService: storage,
-        baseUrl: 'http://localhost/naiyo_backend/api',
-        client: MockClient((request) async {
-          final path = request.url.path.replaceFirst('/naiyo_backend/api', '');
-          calledEndpoints.add('${request.method} $path');
-          final body = request.body.isNotEmpty
-              ? jsonDecode(request.body) as Map<String, dynamic>
+      final dio = Dio()
+        ..httpClientAdapter = _MockDioAdapter((options, requestBody) async {
+          final path = options.uri.path.replaceFirst('/naiyo_backend/api', '');
+          calledEndpoints.add('${options.method} $path');
+          final body = requestBody.isNotEmpty
+              ? jsonDecode(requestBody) as Map<String, dynamic>
               : <String, dynamic>{};
 
           switch (path) {
@@ -176,7 +398,8 @@ void main() {
                 'isOnboardingComplete': true,
               });
             case ApiEndpoints.home:
-              final requestedLoc = request.url.queryParameters['location'] ?? '';
+              final requestedLoc =
+                  options.uri.queryParameters['location'] ?? '';
               final hasCommaCityMiss = requestedLoc == 'Jaipur, Rajasthan';
               return _jsonEnvelope({
                 'currentLocation': hasCommaCityMiss ? requestedLoc : 'Jaipur',
@@ -207,7 +430,7 @@ void main() {
             case ApiEndpoints.homeSuggestions:
               return _jsonEnvelope(['The Grooming House']);
             case ApiEndpoints.studios:
-              if (!request.url.queryParameters.containsKey('id')) {
+              if (!options.uri.queryParameters.containsKey('id')) {
                 return _jsonEnvelope([
                   {
                     'id': 'studio-1',
@@ -312,10 +535,10 @@ void main() {
                 'status': path == ApiEndpoints.bookingsCancel
                     ? 'cancelled'
                     : (path == ApiEndpoints.bookingsEnd
-                        ? 'completed'
-                        : (path == ApiEndpoints.bookingsStart
-                            ? 'live'
-                            : 'upcoming')),
+                          ? 'completed'
+                          : (path == ApiEndpoints.bookingsStart
+                                ? 'live'
+                                : 'upcoming')),
                 'chairLabel': 'Chair 01',
                 'remainingSeconds': 2700,
               });
@@ -443,10 +666,12 @@ void main() {
                 'ownerInitial': 'T',
               });
             case ApiEndpoints.dashboardToggle:
-              return _jsonEnvelope({'isAcceptingBookings': body['isAcceptingBookings']});
+              return _jsonEnvelope({
+                'isAcceptingBookings': body['isAcceptingBookings'],
+              });
             case ApiEndpoints.staff:
             case ApiEndpoints.staffToggle:
-              return request.method == 'GET'
+              return options.method == 'GET'
                   ? _jsonEnvelope([
                       {
                         'id': 'st-1',
@@ -476,7 +701,7 @@ void main() {
               return _jsonEnvelope(null);
             case ApiEndpoints.services:
             case ApiEndpoints.servicesToggle:
-              return request.method == 'GET'
+              return options.method == 'GET'
                   ? _jsonEnvelope([
                       {
                         'id': 'srv-1',
@@ -537,52 +762,97 @@ void main() {
             case ApiEndpoints.registrationServices:
               return _jsonEnvelope({'selectedServices': body['services']});
             default:
-              return _jsonEnvelope(null, status: 404, success: false, message: 'Not found');
+              return _jsonEnvelope(
+                null,
+                status: 404,
+                success: false,
+                message: 'Not found',
+              );
           }
-        }),
-      );
-    });
+        });
 
-    test('AuthRepositoryImpl hits all auth endpoints and maps owner role', () async {
-      final repo = AuthRepositoryImpl(
+      apiClient = DioApiClient(
         storageService: storage,
-        permissionService: DefaultPermissionService(),
-        apiClient: apiClient,
+        baseUrl: 'http://localhost/naiyo_backend/api',
+        dio: dio,
       );
-
-      final login = await repo.signInWithEmail(
-        email: 'owner@naiyo.com',
-        password: 'password',
-        role: UserRole.salonOwner,
-      );
-      expect(login.isSuccess, isTrue);
-      login.fold(
-        onFailure: (f) => fail(f.message),
-        onSuccess: (u) => expect(u.role, UserRole.salonOwner),
-      );
-      expect(storage.readString(AppConstants.keyAuthToken), 'tok-abc');
-      expect(storage.readString(AppConstants.keyUserRole), 'salonOwner');
-
-      final emailOtp = await repo.sendEmailVerificationCode(email: 'a@b.com');
-      expect(emailOtp.isSuccess, isTrue);
-      emailOtp.fold(
-        onFailure: (f) => fail(f.message),
-        onSuccess: (code) => expect(code, '1234'),
-      );
-      expect((await repo.verifyEmailCode(email: 'a@b.com', code: '1234')).isSuccess, isTrue);
-      expect((await repo.resetPassword(email: 'a@b.com', newPassword: 'secret1')).isSuccess, isTrue);
-      final phoneOtp = await repo.sendOtp(phoneNumber: '9876543210');
-      expect(phoneOtp.isSuccess, isTrue);
-      phoneOtp.fold(
-        onFailure: (f) => fail(f.message),
-        onSuccess: (code) => expect(code, '1234'),
-      );
-      expect((await repo.verifyOtp(phoneNumber: '9876543210', otp: '1234', role: UserRole.customer)).isSuccess, isTrue);
-      expect((await repo.completeProfile(name: 'Aarav', email: 'a@b.com', city: 'Jaipur')).isSuccess, isTrue);
-      expect((await repo.signInWithSocial(provider: 'google', role: UserRole.customer)).isSuccess, isTrue);
-      expect((await repo.signOut()).isSuccess, isTrue);
-      expect(storage.readString(AppConstants.keyAuthToken), isNull);
     });
+
+    test(
+      'AuthRepositoryImpl hits all auth endpoints and maps owner role',
+      () async {
+        final repo = AuthRepositoryImpl(
+          storageService: storage,
+          permissionService: DefaultPermissionService(),
+          apiClient: apiClient,
+        );
+
+        final login = await repo.signInWithEmail(
+          email: 'owner@naiyo.com',
+          password: 'password',
+          role: UserRole.salonOwner,
+        );
+        expect(login.isSuccess, isTrue);
+        login.fold(
+          onFailure: (f) => fail(f.message),
+          onSuccess: (u) => expect(u.role, UserRole.salonOwner),
+        );
+        expect(storage.readString(AppConstants.keyAuthToken), 'tok-abc');
+        expect(storage.readString(AppConstants.keyUserRole), 'salonOwner');
+
+        final emailOtp = await repo.sendEmailVerificationCode(email: 'a@b.com');
+        expect(emailOtp.isSuccess, isTrue);
+        emailOtp.fold(
+          onFailure: (f) => fail(f.message),
+          onSuccess: (code) => expect(code, '1234'),
+        );
+        expect(
+          (await repo.verifyEmailCode(
+            email: 'a@b.com',
+            code: '1234',
+          )).isSuccess,
+          isTrue,
+        );
+        expect(
+          (await repo.resetPassword(
+            email: 'a@b.com',
+            newPassword: 'secret1',
+          )).isSuccess,
+          isTrue,
+        );
+        final phoneOtp = await repo.sendOtp(phoneNumber: '9876543210');
+        expect(phoneOtp.isSuccess, isTrue);
+        phoneOtp.fold(
+          onFailure: (f) => fail(f.message),
+          onSuccess: (code) => expect(code, '1234'),
+        );
+        expect(
+          (await repo.verifyOtp(
+            phoneNumber: '9876543210',
+            otp: '1234',
+            role: UserRole.customer,
+          )).isSuccess,
+          isTrue,
+        );
+        expect(
+          (await repo.completeProfile(
+            name: 'Aarav',
+            email: 'a@b.com',
+            city: 'Jaipur',
+          )).isSuccess,
+          isTrue,
+        );
+        expect(
+          (await repo.signInWithSocial(
+            provider: 'google',
+            role: UserRole.customer,
+          )).isSuccess,
+          isTrue,
+        );
+        expect((await repo.signOut()).isSuccess, isTrue);
+        expect(storage.readString(AppConstants.keyAuthToken), isNull);
+      },
+    );
 
     test('Customer repositories parse PHP payloads including decimal strings and 0/1 flags', () async {
       final homeRepo = CustomerHomeRepositoryImpl(apiClient: apiClient);
@@ -596,7 +866,9 @@ void main() {
           expect(data.studios.first.startingPrice, 40);
         },
       );
-      final retryFeed = await homeRepo.getHomeFeed(location: 'Jaipur, Rajasthan');
+      final retryFeed = await homeRepo.getHomeFeed(
+        location: 'Jaipur, Rajasthan',
+      );
       retryFeed.fold(
         onFailure: (f) => fail(f.message),
         onSuccess: (data) => expect(data.studios.length, 1),
@@ -614,7 +886,10 @@ void main() {
           expect(details.barbers.single.name, 'Julien M.');
         },
       );
-      expect((await homeRepo.getSearchSuggestions('Grooming')).isSuccess, isTrue);
+      expect(
+        (await homeRepo.getSearchSuggestions('Grooming')).isSuccess,
+        isTrue,
+      );
 
       final bookingRepo = CustomerBookingRepositoryImpl(apiClient: apiClient);
       final resolvedOptions = await bookingRepo.getBookingOptions(studioId: '');
@@ -647,20 +922,50 @@ void main() {
       final list = await bookingRepo.getCustomerBookings();
       list.fold(
         onFailure: (f) => fail(f.message),
-        onSuccess: (items) => expect(items.single.status, CustomerBookingStatus.upcoming),
+        onSuccess: (items) =>
+            expect(items.single.status, CustomerBookingStatus.upcoming),
       );
-      expect((await bookingRepo.toggleRemindMe(bookingId: 'bk-1', remindMe: false)).isSuccess, isTrue);
-      expect((await bookingRepo.rescheduleBooking(bookingId: 'bk-1', dateLabel: 'Dec 13', timeSlot: '5:00 PM')).isSuccess, isTrue);
+      expect(
+        (await bookingRepo.toggleRemindMe(
+          bookingId: 'bk-1',
+          remindMe: false,
+        )).isSuccess,
+        isTrue,
+      );
+      expect(
+        (await bookingRepo.rescheduleBooking(
+          bookingId: 'bk-1',
+          dateLabel: 'Dec 13',
+          timeSlot: '5:00 PM',
+        )).isSuccess,
+        isTrue,
+      );
       expect((await bookingRepo.cancelBooking('bk-1')).isSuccess, isTrue);
 
-      final membershipRepo = CustomerMembershipRepositoryImpl(apiClient: apiClient);
+      final membershipRepo = CustomerMembershipRepositoryImpl(
+        apiClient: apiClient,
+      );
       expect((await membershipRepo.getMembershipOverview()).isSuccess, isTrue);
-      expect((await membershipRepo.subscribeToPlan('plan-plus')).isSuccess, isTrue);
+      expect(
+        (await membershipRepo.subscribeToPlan('plan-plus')).isSuccess,
+        isTrue,
+      );
       expect((await membershipRepo.cancelMembership()).isSuccess, isTrue);
 
-      final profileRepo = CustomerProfileRepositoryImpl(storage, apiClient: apiClient);
+      final profileRepo = CustomerProfileRepositoryImpl(
+        storage,
+        apiClient: apiClient,
+      );
       expect((await profileRepo.getProfile()).isSuccess, isTrue);
-      expect((await profileRepo.updateProfile(name: 'Aarav', email: 'a@b.com', phoneNumber: '999', location: 'Jaipur')).isSuccess, isTrue);
+      expect(
+        (await profileRepo.updateProfile(
+          name: 'Aarav',
+          email: 'a@b.com',
+          phoneNumber: '999',
+          location: 'Jaipur',
+        )).isSuccess,
+        isTrue,
+      );
       expect((await profileRepo.updatePaymentMethod('Card')).isSuccess, isTrue);
 
       final rewardsRepo = CustomerRewardsRepositoryImpl(apiClient: apiClient);
@@ -669,59 +974,147 @@ void main() {
 
       final sessionRepo = ServiceSessionRepositoryImpl(apiClient: apiClient);
       expect((await sessionRepo.getActiveSession()).isSuccess, isTrue);
-      expect((await sessionRepo.submitFeedback(bookingId: 'bk-1', rating: 5)).isSuccess, isTrue);
+      expect(
+        (await sessionRepo.submitFeedback(
+          bookingId: 'bk-1',
+          rating: 5,
+        )).isSuccess,
+        isTrue,
+      );
 
       final notifRepo = NotificationsRepositoryImpl(apiClient: apiClient);
-      expect((await notifRepo.getNotifications(UserRole.customer)).isSuccess, isTrue);
+      expect(
+        (await notifRepo.getNotifications(UserRole.customer)).isSuccess,
+        isTrue,
+      );
       expect((await notifRepo.markAsRead('n1')).isSuccess, isTrue);
-      expect((await notifRepo.markAllAsRead(UserRole.customer)).isSuccess, isTrue);
+      expect(
+        (await notifRepo.markAllAsRead(UserRole.customer)).isSuccess,
+        isTrue,
+      );
     });
 
     test('Owner repositories execute all dashboard, bookings, staff/services, insights, registration, and account endpoints', () async {
       final dashRepo = OwnerDashboardRepositoryImpl(apiClient: apiClient);
       expect((await dashRepo.getDashboard()).isSuccess, isTrue);
-      expect((await dashRepo.toggleStudioAvailability(false)).isSuccess, isTrue);
+      expect(
+        (await dashRepo.toggleStudioAvailability(false)).isSuccess,
+        isTrue,
+      );
       expect((await dashRepo.toggleStaffFloorStatus('st-1')).isSuccess, isTrue);
 
       final ownerBookRepo = OwnerBookingsRepositoryImpl(apiClient: apiClient);
       final bookings = await ownerBookRepo.getBookings();
       bookings.fold(
         onFailure: (f) => fail(f.message),
-        onSuccess: (items) => expect(items.single.status, OwnerBookingStatus.live),
+        onSuccess: (items) =>
+            expect(items.single.status, OwnerBookingStatus.live),
       );
       expect((await ownerBookRepo.startSessionByQr('bk-1')).isSuccess, isTrue);
       expect((await ownerBookRepo.endSessionByQr('bk-1')).isSuccess, isTrue);
-      expect((await ownerBookRepo.updateHistoryBooking(bookingId: 'bk-1', serviceName: 'Cut', barberName: 'Julien', price: 50)).isSuccess, isTrue);
-      expect((await ownerBookRepo.createWalkInBooking(customerName: 'Walkin', serviceName: 'Cut', barberName: 'Julien', price: 35, totalMinutes: 30)).isSuccess, isTrue);
-      expect((await ownerBookRepo.cancelBooking(bookingId: 'bk-1', reason: 'Busy')).isSuccess, isTrue);
+      expect(
+        (await ownerBookRepo.updateHistoryBooking(
+          bookingId: 'bk-1',
+          serviceName: 'Cut',
+          barberName: 'Julien',
+          price: 50,
+        )).isSuccess,
+        isTrue,
+      );
+      expect(
+        (await ownerBookRepo.createWalkInBooking(
+          customerName: 'Walkin',
+          serviceName: 'Cut',
+          barberName: 'Julien',
+          price: 35,
+          totalMinutes: 30,
+        )).isSuccess,
+        isTrue,
+      );
+      expect(
+        (await ownerBookRepo.cancelBooking(
+          bookingId: 'bk-1',
+          reason: 'Busy',
+        )).isSuccess,
+        isTrue,
+      );
 
       final staffRepo = OwnerStaffServicesRepositoryImpl(apiClient: apiClient);
       expect((await staffRepo.getStaff()).isSuccess, isTrue);
-      expect((await staffRepo.addStaff(name: 'Sam', specialty: 'Cut', experienceYears: 3, shiftLabel: '10-6', isIdVerified: true, isSelfieVerified: true)).isSuccess, isTrue);
+      expect(
+        (await staffRepo.addStaff(
+          name: 'Sam',
+          specialty: 'Cut',
+          experienceYears: 3,
+          shiftLabel: '10-6',
+          isIdVerified: true,
+          isSelfieVerified: true,
+        )).isSuccess,
+        isTrue,
+      );
       expect((await staffRepo.toggleStaffFloor('st-1')).isSuccess, isTrue);
       expect((await staffRepo.removeStaff('st-1')).isSuccess, isTrue);
       expect((await staffRepo.getServices()).isSuccess, isTrue);
-      expect((await staffRepo.upsertService(name: 'Beard', category: 'Beard', durationMinutes: 25, price: 30, description: 'Trim')).isSuccess, isTrue);
+      expect(
+        (await staffRepo.upsertService(
+          name: 'Beard',
+          category: 'Beard',
+          durationMinutes: 25,
+          price: 30,
+          description: 'Trim',
+        )).isSuccess,
+        isTrue,
+      );
       expect((await staffRepo.toggleServiceActive('srv-1')).isSuccess, isTrue);
       expect((await staffRepo.removeService('srv-1')).isSuccess, isTrue);
 
       final insightsRepo = OwnerInsightsRepositoryImpl(apiClient: apiClient);
-      expect((await insightsRepo.getInsights(InsightsPeriod.weekly)).isSuccess, isTrue);
+      expect(
+        (await insightsRepo.getInsights(InsightsPeriod.weekly)).isSuccess,
+        isTrue,
+      );
 
       final regRepo = OwnerRegistrationRepositoryImpl(apiClient: apiClient);
       expect((await regRepo.getVerificationStatus()).isSuccess, isTrue);
-      expect((await regRepo.updateSelectedServices(['Haircut'])).isSuccess, isTrue);
-      expect((await regRepo.submitShopSetup(studioName: 'The Grooming House', address: 'Jaipur', phoneNumber: '987', gstNumber: 'GST', panNumber: 'PAN', bankAccountMask: '4821', photosUploaded: true, hygieneSigned: true)).isSuccess, isTrue);
+      expect(
+        (await regRepo.updateSelectedServices(['Haircut'])).isSuccess,
+        isTrue,
+      );
+      expect(
+        (await regRepo.submitShopSetup(
+          studioName: 'The Grooming House',
+          address: 'Jaipur',
+          phoneNumber: '987',
+          gstNumber: 'GST',
+          panNumber: 'PAN',
+          bankAccountMask: '4821',
+          photosUploaded: true,
+          hygieneSigned: true,
+        )).isSuccess,
+        isTrue,
+      );
 
-      final accRepo = OwnerAccountRepositoryImpl(apiClient: apiClient, storageService: storage);
+      final accRepo = OwnerAccountRepositoryImpl(
+        apiClient: apiClient,
+        storageService: storage,
+      );
       expect((await accRepo.getAccount()).isSuccess, isTrue);
-      expect((await accRepo.updateProfile(ownerName: 'Rohan', phoneNumber: '987')).isSuccess, isTrue);
+      expect(
+        (await accRepo.updateProfile(
+          ownerName: 'Rohan',
+          phoneNumber: '987',
+        )).isSuccess,
+        isTrue,
+      );
       expect((await accRepo.updateBankAccount('HDFC 4821')).isSuccess, isTrue);
       expect((await accRepo.withdrawBalance(200)).isSuccess, isTrue);
       expect((await accRepo.getPayoutHistory()).isSuccess, isTrue);
       await storage.writeString(AppConstants.keyAuthToken, 'owner-tok');
       expect((await accRepo.signOut()).isSuccess, isTrue);
-      expect(calledEndpoints.contains('POST ${ApiEndpoints.authLogout}'), isTrue);
+      expect(
+        calledEndpoints.contains('POST ${ApiEndpoints.authLogout}'),
+        isTrue,
+      );
       expect(storage.readString(AppConstants.keyAuthToken), isNull);
     });
   });

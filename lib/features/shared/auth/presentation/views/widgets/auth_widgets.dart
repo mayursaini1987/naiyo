@@ -299,7 +299,7 @@ class AuthFooterLink extends StatelessWidget {
             child: Text(
               linkText,
               style: TextStyle(
-                fontSize: AppFontSizes.body.sp,
+                fontSize: AppFontSizes.heading.sp,
                 color: AuthViewPalette.primaryCoral,
                 fontWeight: FontWeight.w500,
                 decoration: TextDecoration.underline,

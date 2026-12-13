@@ -43,7 +43,7 @@ List<Map<String, dynamic>> extractApiMapList(Map<String, dynamic> envelope) {
       .toList();
 }
 
-/// Default offline-safe API client placeholder ready to be backed by Dio/http.
+/// Default offline-safe API client placeholder ready to be backed by Dio.
 final class StubApiClient implements ApiClient {
   const StubApiClient();
 

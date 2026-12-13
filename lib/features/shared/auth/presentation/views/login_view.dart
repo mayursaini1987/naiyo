@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
-import 'package:naiyo/app/routes/app_routes.dart';
 import 'package:naiyo/core/constants/app_font_sizes.dart';
 import 'package:naiyo/features/shared/auth/presentation/controllers/auth_controller.dart';
 import 'package:naiyo/features/shared/auth/presentation/views/widgets/auth_widgets.dart';
@@ -176,11 +175,7 @@ class LoginView extends GetView<AuthController> {
                     child: TextButton.icon(
                       onPressed: controller.isLoading.value
                           ? null
-                          : () {
-                              controller.errorMessage.value = null;
-                              controller.otpSent.value = false;
-                              Get.toNamed(AppRoutes.phoneLogin);
-                            },
+                          : controller.openPhoneLogin,
                       icon: Icon(
                         Icons.phone_iphone_rounded,
                         size: 16.r,

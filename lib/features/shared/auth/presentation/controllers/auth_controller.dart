@@ -5,6 +5,7 @@ import 'package:naiyo/core/constants/app_constants.dart';
 import 'package:naiyo/core/errors/failures.dart';
 import 'package:naiyo/core/services/permission_service.dart';
 import 'package:naiyo/core/services/storage_service.dart';
+import 'package:naiyo/core/utils/auth_logger.dart';
 import 'package:naiyo/features/shared/auth/data/models/user_role.dart';
 import 'package:naiyo/features/shared/auth/data/repository/auth_repository.dart';
 
@@ -15,7 +16,7 @@ enum VerifyCodePurpose { signUp, forgotPassword }
 class AuthController extends GetxController {
   AuthController({required this._repository});
 
-  static const String dummyLoginEmail = 'aarav@naiyo.app';
+  static const String dummyLoginEmail = 'test@naiyo.app';
   static const String dummyLoginPassword = 'password123';
 
   final AuthRepository _repository;
@@ -89,10 +90,19 @@ class AuthController extends GetxController {
     } else if (arg is UserRole) {
       selectedRole.value = arg;
     }
+    logAuth(
+      'Login',
+      'AuthController initialized | role=${selectedRole.value.storageValue}, args=$arg',
+    );
   }
 
   void selectRole(UserRole role) {
+    final previous = selectedRole.value;
     selectedRole.value = role;
+    logAuth(
+      'Login',
+      'Role changed | from=${previous.storageValue} -> to=${role.storageValue}',
+    );
   }
 
   void togglePasswordVisibility() {
@@ -126,12 +136,30 @@ class AuthController extends GetxController {
   void onSignUp() {
     errorMessage.value = null;
     statusMessage.value = null;
+    logAuth(
+      'Login',
+      'Navigating to Sign Up | role=${selectedRole.value.storageValue}',
+    );
     Get.toNamed(AppRoutes.signUp);
+  }
+
+  void openPhoneLogin() {
+    errorMessage.value = null;
+    otpSent.value = false;
+    logAuth(
+      'Login',
+      'Navigating to Phone OTP login | role=${selectedRole.value.storageValue}',
+    );
+    Get.toNamed(AppRoutes.phoneLogin);
   }
 
   void onBackToSignIn() {
     errorMessage.value = null;
     statusMessage.value = null;
+    logAuth(
+      'Login',
+      'Navigating back to Sign In | previousRoute=${Get.previousRoute}',
+    );
     if (Get.previousRoute == AppRoutes.login) {
       Get.back<void>();
     } else {
@@ -140,16 +168,21 @@ class AuthController extends GetxController {
   }
 
   Future<String?> onForgotPassword() async {
-    if (isLoading.value) return null;
+    if (isLoading.value) {
+      logAuth('ForgotPassword', 'Ignored tap: auth request already in progress');
+      return null;
+    }
     errorMessage.value = null;
     statusMessage.value = null;
     final email = emailController.text.trim();
     if (!GetUtils.isEmail(email)) {
       const message = 'Enter your email above to receive a verification code.';
       statusMessage.value = message;
+      logAuth('ForgotPassword', 'Invalid email entered: "$email"');
       return message;
     }
 
+    logAuth('ForgotPassword', 'Requesting verification code | email=$email');
     isLoading.value = true;
     final result = await _repository.sendEmailVerificationCode(email: email);
     isLoading.value = false;
@@ -159,6 +192,7 @@ class AuthController extends GetxController {
       onFailure: (failure) {
         errorMessage.value = failure.message;
         feedback = failure.message;
+        logAuth('ForgotPassword', 'Failed | ${formatFailureForLog(failure)}');
       },
       onSuccess: (demoCode) {
         verificationEmail.value = email;
@@ -167,6 +201,10 @@ class AuthController extends GetxController {
         if (demoCode != null) {
           statusMessage.value = 'Verification code sent (demo: $demoCode)';
         }
+        logAuth(
+          'ForgotPassword',
+          'Code sent | email=$email, hasDemoCode=${demoCode != null} -> ${AppRoutes.verifyCode}',
+        );
         Get.toNamed(AppRoutes.verifyCode);
       },
     );
@@ -174,16 +212,28 @@ class AuthController extends GetxController {
   }
 
   Future<void> signIn() async {
-    if (isLoading.value) return;
+    if (isLoading.value) {
+      logAuth('Login', 'Email sign-in ignored: request already in progress');
+      return;
+    }
     errorMessage.value = null;
     statusMessage.value = null;
+    final email = emailController.text.trim();
     if (!(formKey.currentState?.validate() ?? false)) {
+      logAuth(
+        'Login',
+        'Email sign-in form validation failed | email=$email, passwordLength=${passwordController.text.length}',
+      );
       return;
     }
 
+    logAuth(
+      'Login',
+      'Email sign-in started | email=$email, role=${selectedRole.value.storageValue}',
+    );
     isLoading.value = true;
     final result = await _repository.signInWithEmail(
-      email: emailController.text.trim(),
+      email: email,
       password: passwordController.text,
       role: selectedRole.value,
       isSignUp: false,
@@ -191,7 +241,10 @@ class AuthController extends GetxController {
     isLoading.value = false;
 
     result.fold(
-      onFailure: (failure) => errorMessage.value = failure.message,
+      onFailure: (failure) {
+        errorMessage.value = failure.message;
+        logAuth('Login', 'Email sign-in failed | ${formatFailureForLog(failure)}');
+      },
       onSuccess: (user) {
         if (user.name != null &&
             user.name!.trim().isNotEmpty &&
@@ -203,30 +256,49 @@ class AuthController extends GetxController {
         } else if (emailController.text.trim() == dummyLoginEmail) {
           emailController.clear();
         }
+        logAuth(
+          'Login',
+          'Email sign-in succeeded | userId=${user.id}, name=${user.name}, email=${user.email}, role=${user.role.storageValue}, onboardingComplete=${user.isOnboardingComplete} -> ${AppRoutes.permissions}',
+        );
         Get.toNamed(AppRoutes.permissions);
       },
     );
   }
 
   Future<void> signUp() async {
-    if (isLoading.value) return;
+    if (isLoading.value) {
+      logAuth('SignUp', 'Sign-up ignored: request already in progress');
+      return;
+    }
     errorMessage.value = null;
     statusMessage.value = null;
     if (!(signUpFormKey.currentState?.validate() ?? false)) {
+      logAuth(
+        'SignUp',
+        'Sign-up form validation failed | email=${signUpEmailController.text.trim()}',
+      );
       return;
     }
     if (!agreeToTerms.value) {
       errorMessage.value = 'Please agree with Terms & Condition';
+      logAuth('SignUp', 'Sign-up blocked: terms not agreed');
       return;
     }
 
     final email = signUpEmailController.text.trim();
+    logAuth(
+      'SignUp',
+      'Sign-up verification started | email=$email, role=${selectedRole.value.storageValue}',
+    );
     isLoading.value = true;
     final result = await _repository.sendEmailVerificationCode(email: email);
     isLoading.value = false;
 
     result.fold(
-      onFailure: (failure) => errorMessage.value = failure.message,
+      onFailure: (failure) {
+        errorMessage.value = failure.message;
+        logAuth('SignUp', 'Verification code failed | ${formatFailureForLog(failure)}');
+      },
       onSuccess: (demoCode) {
         verificationEmail.value = email;
         verifyPurpose.value = VerifyCodePurpose.signUp;
@@ -234,16 +306,24 @@ class AuthController extends GetxController {
         if (demoCode != null) {
           statusMessage.value = 'Verification code sent (demo: $demoCode)';
         }
+        logAuth(
+          'SignUp',
+          'Verification code sent | email=$email, hasDemoCode=${demoCode != null} -> ${AppRoutes.verifyCode}',
+        );
         Get.toNamed(AppRoutes.verifyCode);
       },
     );
   }
 
   Future<void> resendVerificationCode() async {
-    if (isLoading.value) return;
+    if (isLoading.value) {
+      logAuth('VerifyCode', 'Resend ignored: request already in progress');
+      return;
+    }
     errorMessage.value = null;
     final targetEmail = displayVerificationEmail;
 
+    logAuth('VerifyCode', 'Resending verification code | email=$targetEmail');
     isLoading.value = true;
     final result = await _repository.sendEmailVerificationCode(
       email: targetEmail,
@@ -251,27 +331,42 @@ class AuthController extends GetxController {
     isLoading.value = false;
 
     result.fold(
-      onFailure: (failure) => errorMessage.value = failure.message,
+      onFailure: (failure) {
+        errorMessage.value = failure.message;
+        logAuth('VerifyCode', 'Resend failed | ${formatFailureForLog(failure)}');
+      },
       onSuccess: (demoCode) {
         statusMessage.value = demoCode == null
             ? 'Verification code resent to $targetEmail'
             : 'Verification code resent to $targetEmail (demo: $demoCode)';
+        logAuth(
+          'VerifyCode',
+          'Verification code resent | email=$targetEmail, hasDemoCode=${demoCode != null}',
+        );
       },
     );
   }
 
   Future<void> verifyEmailCode() async {
-    if (isLoading.value) return;
+    if (isLoading.value) {
+      logAuth('VerifyCode', 'Verify ignored: request already in progress');
+      return;
+    }
     errorMessage.value = null;
     statusMessage.value = null;
 
     final code = enteredOtp;
     if (code.length < 4) {
       errorMessage.value = 'Please enter the 4-digit verification code.';
+      logAuth('VerifyCode', 'Invalid OTP length (${code.length})');
       return;
     }
 
     final targetEmail = displayVerificationEmail;
+    logAuth(
+      'VerifyCode',
+      'Verifying email code | email=$targetEmail, purpose=${verifyPurpose.value.name}',
+    );
     isLoading.value = true;
     final verifyResult = await _repository.verifyEmailCode(
       email: targetEmail,
@@ -281,7 +376,10 @@ class AuthController extends GetxController {
     if (verifyResult.isFailure) {
       isLoading.value = false;
       verifyResult.fold(
-        onFailure: (failure) => errorMessage.value = failure.message,
+        onFailure: (failure) {
+          errorMessage.value = failure.message;
+          logAuth('VerifyCode', 'Code verification failed | ${formatFailureForLog(failure)}');
+        },
         onSuccess: (_) {},
       );
       return;
@@ -291,10 +389,18 @@ class AuthController extends GetxController {
       isLoading.value = false;
       clearNewPasswordFields();
       statusMessage.value = null;
+      logAuth(
+        'VerifyCode',
+        'Code verified for password reset -> ${AppRoutes.newPassword}',
+      );
       Get.toNamed(AppRoutes.newPassword);
       return;
     }
 
+    logAuth(
+      'VerifyCode',
+      'Code verified for sign-up; creating account | email=$targetEmail, role=${selectedRole.value.storageValue}',
+    );
     final signUpResult = await _repository.signInWithEmail(
       email: targetEmail,
       password: signUpPasswordController.text,
@@ -305,9 +411,16 @@ class AuthController extends GetxController {
     isLoading.value = false;
 
     signUpResult.fold(
-      onFailure: (failure) => errorMessage.value = failure.message,
-      onSuccess: (_) {
+      onFailure: (failure) {
+        errorMessage.value = failure.message;
+        logAuth('SignUp', 'Account creation failed | ${formatFailureForLog(failure)}');
+      },
+      onSuccess: (user) {
         emailController.text = targetEmail;
+        logAuth(
+          'SignUp',
+          'Account created | userId=${user.id}, email=${user.email}, role=${user.role.storageValue} -> ${AppRoutes.permissions}',
+        );
         Get.toNamed(AppRoutes.permissions);
       },
     );
@@ -327,14 +440,19 @@ class AuthController extends GetxController {
   }
 
   Future<void> createNewPassword() async {
-    if (isLoading.value) return;
+    if (isLoading.value) {
+      logAuth('ResetPassword', 'Ignored tap: request already in progress');
+      return;
+    }
     errorMessage.value = null;
     statusMessage.value = null;
     if (!(newPasswordFormKey.currentState?.validate() ?? false)) {
+      logAuth('ResetPassword', 'New password form validation failed');
       return;
     }
 
     final targetEmail = displayVerificationEmail;
+    logAuth('ResetPassword', 'Resetting password | email=$targetEmail');
     isLoading.value = true;
     final result = await _repository.resetPassword(
       email: targetEmail,
@@ -343,13 +461,20 @@ class AuthController extends GetxController {
     isLoading.value = false;
 
     result.fold(
-      onFailure: (failure) => errorMessage.value = failure.message,
+      onFailure: (failure) {
+        errorMessage.value = failure.message;
+        logAuth('ResetPassword', 'Reset failed | ${formatFailureForLog(failure)}');
+      },
       onSuccess: (_) {
         passwordController.clear();
         clearNewPasswordFields();
         clearOtpFields();
         statusMessage.value =
             'Password updated successfully. Sign in with your new password.';
+        logAuth(
+          'ResetPassword',
+          'Password reset succeeded | email=$targetEmail -> ${AppRoutes.login}',
+        );
         var poppedToLogin = false;
         Get.until((route) {
           if (route.settings.name == AppRoutes.login) {
@@ -366,11 +491,21 @@ class AuthController extends GetxController {
   }
 
   Future<void> onSocialSignIn(String provider) async {
-    if (isLoading.value) return;
+    if (isLoading.value) {
+      logAuth(
+        'Login',
+        'Social sign-in ignored ($provider): request already in progress',
+      );
+      return;
+    }
     errorMessage.value = null;
     statusMessage.value = null;
     isLoading.value = true;
     activeSocialProvider.value = provider;
+    logAuth(
+      'Login',
+      'Social sign-in started | provider=$provider, role=${selectedRole.value.storageValue}',
+    );
 
     final result = await _repository.signInWithSocial(
       provider: provider,
@@ -381,8 +516,18 @@ class AuthController extends GetxController {
 
     result.fold(
       onFailure: (failure) {
-        if (failure is AuthCancelledFailure) return;
+        if (failure is AuthCancelledFailure) {
+          logAuth(
+            'Login',
+            'Social sign-in cancelled by user | provider=$provider, message=${failure.message}',
+          );
+          return;
+        }
         errorMessage.value = failure.message;
+        logAuth(
+          'Login',
+          'Social sign-in failed | provider=$provider, ${formatFailureForLog(failure)}',
+        );
       },
       onSuccess: (user) {
         if (user.name != null &&
@@ -393,19 +538,33 @@ class AuthController extends GetxController {
         if (user.email != null && user.email!.trim().isNotEmpty) {
           emailController.text = user.email!.trim();
         }
+        logAuth(
+          'Login',
+          'Social sign-in succeeded | provider=$provider, userId=${user.id}, name=${user.name}, email=${user.email}, role=${user.role.storageValue} -> ${AppRoutes.permissions}',
+        );
         Get.toNamed(AppRoutes.permissions);
       },
     );
   }
 
   Future<void> signOut() async {
-    if (isLoading.value) return;
+    if (isLoading.value) {
+      logAuth('Logout', 'Sign-out ignored: request already in progress');
+      return;
+    }
+    logAuth('Logout', 'Sign-out started');
     isLoading.value = true;
     final result = await _repository.signOut();
     isLoading.value = false;
     result.fold(
-      onFailure: (failure) => errorMessage.value = failure.message,
-      onSuccess: (_) => Get.offAllNamed(AppRoutes.login),
+      onFailure: (failure) {
+        errorMessage.value = failure.message;
+        logAuth('Logout', 'Sign-out failed | ${formatFailureForLog(failure)}');
+      },
+      onSuccess: (_) {
+        logAuth('Logout', 'Sign-out succeeded -> ${AppRoutes.login}');
+        Get.offAllNamed(AppRoutes.login);
+      },
     );
   }
 
@@ -413,19 +572,32 @@ class AuthController extends GetxController {
     errorMessage.value = null;
     isLoading.value = true;
 
-    final phone = phoneController.text.trim().isEmpty
-        ? '9876543210'
-        : phoneController.text.trim();
+    final rawPhone = phoneController.text.trim();
+    final phone = rawPhone.isEmpty ? '9876543210' : rawPhone;
+    logAuth(
+      'PhoneLogin',
+      'Sending OTP | phone=$phone, usingFallbackDefault=${rawPhone.isEmpty}',
+    );
     final result = await _repository.sendOtp(phoneNumber: phone);
 
     isLoading.value = false;
     result.fold(
-      onFailure: (failure) => errorMessage.value = failure.message,
+      onFailure: (failure) {
+        errorMessage.value = failure.message;
+        logAuth(
+          'PhoneLogin',
+          'Send OTP failed | phone=$phone, ${formatFailureForLog(failure)}',
+        );
+      },
       onSuccess: (demoCode) {
         otpSent.value = true;
         if (demoCode != null) {
           statusMessage.value = 'OTP sent (demo: $demoCode)';
         }
+        logAuth(
+          'PhoneLogin',
+          'OTP sent | phone=$phone, hasDemoCode=${demoCode != null}',
+        );
       },
     );
   }
@@ -434,12 +606,15 @@ class AuthController extends GetxController {
     errorMessage.value = null;
     isLoading.value = true;
 
-    final phone = phoneController.text.trim().isEmpty
-        ? '9876543210'
-        : phoneController.text.trim();
-    final otp =
-        otpController.text.trim().isEmpty ? '1234' : otpController.text.trim();
+    final rawPhone = phoneController.text.trim();
+    final rawOtp = otpController.text.trim();
+    final phone = rawPhone.isEmpty ? '9876543210' : rawPhone;
+    final otp = rawOtp.isEmpty ? '1234' : rawOtp;
 
+    logAuth(
+      'PhoneLogin',
+      'Verifying OTP | phone=$phone, otpLength=${otp.length}, usingFallbackOtp=${rawOtp.isEmpty}, role=${selectedRole.value.storageValue}',
+    );
     final result = await _repository.verifyOtp(
       phoneNumber: phone,
       otp: otp,
@@ -448,7 +623,13 @@ class AuthController extends GetxController {
 
     isLoading.value = false;
     result.fold(
-      onFailure: (failure) => errorMessage.value = failure.message,
+      onFailure: (failure) {
+        errorMessage.value = failure.message;
+        logAuth(
+          'PhoneLogin',
+          'Verify OTP failed | phone=$phone, ${formatFailureForLog(failure)}',
+        );
+      },
       onSuccess: (user) {
         if (user.name != null &&
             user.name!.trim().isNotEmpty &&
@@ -460,6 +641,10 @@ class AuthController extends GetxController {
         } else if (emailController.text.trim() == dummyLoginEmail) {
           emailController.clear();
         }
+        logAuth(
+          'PhoneLogin',
+          'Verify OTP succeeded | userId=${user.id}, phone=${user.phoneNumber}, role=${user.role.storageValue} -> ${AppRoutes.permissions}',
+        );
         Get.toNamed(AppRoutes.permissions);
       },
     );

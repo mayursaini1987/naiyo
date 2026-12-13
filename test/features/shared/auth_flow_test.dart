@@ -1,8 +1,11 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:naiyo/core/constants/app_constants.dart';
 import 'package:naiyo/core/errors/failures.dart';
+import 'package:naiyo/core/network/api_client.dart';
 import 'package:naiyo/core/services/permission_service.dart';
 import 'package:naiyo/core/services/storage_service.dart';
+import 'package:naiyo/core/utils/result.dart';
 import 'package:naiyo/features/shared/auth/data/models/user_role.dart';
 import 'package:naiyo/features/shared/auth/data/repository/auth_repository.dart';
 import 'package:naiyo/features/shared/auth/data/repository/auth_repository_impl.dart';
@@ -38,6 +41,51 @@ class _FakeSocialAuthService implements SocialAuthService {
   @override
   Future<void> signOut() async {
     signedOut = true;
+  }
+}
+
+class _FakeApiClient implements ApiClient {
+  _FakeApiClient({required this.secretToken});
+
+  final String secretToken;
+
+  @override
+  Future<Result<Map<String, dynamic>>> get(
+    String path, {
+    Map<String, String>? queryParameters,
+  }) async {
+    return const ResultError(ServerFailure('Unexpected GET'));
+  }
+
+  @override
+  Future<Result<Map<String, dynamic>>> post(
+    String path, {
+    Map<String, dynamic>? body,
+    Map<String, String>? queryParameters,
+  }) async {
+    return Success({
+      'success': true,
+      'message': 'OK',
+      'data': {
+        'token': secretToken,
+        'user': {
+          'id': 'u-99',
+          'phoneNumber': '',
+          'role': 'customer',
+          'email': 'logger@naiyo.app',
+          'isOnboardingComplete': false,
+        },
+      },
+    });
+  }
+
+  @override
+  Future<Result<Map<String, dynamic>>> put(
+    String path, {
+    Map<String, dynamic>? body,
+    Map<String, String>? queryParameters,
+  }) async {
+    return const ResultError(ServerFailure('Unexpected PUT'));
   }
 }
 
@@ -246,6 +294,51 @@ void main() {
       expect(signOutResult.isSuccess, isTrue);
       expect(fakeSocial.signedOut, isTrue);
       expect(storage.readString(AppConstants.keyAuthToken), isNull);
+    });
+
+    test('login flows emit console logs without leaking passwords or tokens',
+        () async {
+      final logs = <String>[];
+      final originalDebugPrint = debugPrint;
+      debugPrint = (String? message, {int? wrapWidth}) {
+        if (message != null) {
+          logs.add(message);
+        }
+      };
+      addTearDown(() => debugPrint = originalDebugPrint);
+
+      const secretPassword = 'superSecretPassword123!';
+      const secretToken = 'jwt_secret_token_value_999';
+
+      final apiClient = _FakeApiClient(secretToken: secretToken);
+
+      final repo = AuthRepositoryImpl(
+        storageService: storage,
+        permissionService: DefaultPermissionService(),
+        apiClient: apiClient,
+        socialAuthService: _FakeSocialAuthService(),
+      );
+
+      final emailResult = await repo.signInWithEmail(
+        email: 'logger@naiyo.app',
+        password: secretPassword,
+        role: UserRole.customer,
+      );
+      expect(emailResult.isSuccess, isTrue);
+
+      final socialResult = await repo.signInWithSocial(
+        provider: 'google',
+        role: UserRole.customer,
+      );
+      expect(socialResult.isSuccess, isTrue);
+
+      final joinedLogs = logs.join('\n');
+      expect(joinedLogs, contains('[Auth][Repo]'));
+      expect(joinedLogs, contains('/auth/login'));
+      expect(joinedLogs, contains('/auth/social'));
+      expect(joinedLogs, contains('hasToken=true'));
+      expect(joinedLogs, isNot(contains(secretPassword)));
+      expect(joinedLogs, isNot(contains(secretToken)));
     });
   });
 }

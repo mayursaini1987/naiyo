@@ -1,7 +1,7 @@
 import 'package:flutter/widgets.dart';
 import 'package:get/get.dart';
 import 'package:naiyo/core/network/api_client.dart';
-import 'package:naiyo/core/network/http_api_client.dart';
+import 'package:naiyo/core/network/dio_api_client.dart';
 import 'package:naiyo/core/services/permission_service.dart';
 import 'package:naiyo/core/services/storage_service.dart';
 
@@ -22,7 +22,7 @@ class InitialBinding extends Bindings {
     // Skip auto-registering live HTTP transport inside widget tests unless a test injects one.
     if (!Get.isRegistered<ApiClient>() && !_isWidgetTestBinding) {
       Get.put<ApiClient>(
-        HttpApiClient(storageService: Get.find<StorageService>()),
+        DioApiClient(storageService: Get.find<StorageService>()),
         permanent: true,
       );
     }

@@ -43,7 +43,7 @@ dependencies:
   flutter_facebook_auth: ^7.3.3
   crypto: ^3.0.8
   flutter_screenutil: ^5.9.3
-  http: ^1.7.0
+  dio: ^5.11.1
 
 dev_dependencies:
   flutter_test:
