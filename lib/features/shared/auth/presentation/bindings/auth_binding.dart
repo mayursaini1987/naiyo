@@ -1,6 +1,7 @@
 import 'package:firebase_core/firebase_core.dart';
 import 'package:get/get.dart';
 import 'package:naiyo/core/network/api_client.dart';
+import 'package:naiyo/core/services/current_location_service.dart';
 import 'package:naiyo/core/services/permission_service.dart';
 import 'package:naiyo/core/services/storage_service.dart';
 import 'package:naiyo/core/utils/auth_logger.dart';
@@ -30,13 +31,19 @@ class AuthBinding extends Bindings {
         ),
       );
     }
+    if (!Get.isRegistered<CurrentLocationService>()) {
+      Get.lazyPut<CurrentLocationService>(CurrentLocationService.new);
+    }
     if (!Get.isRegistered<AuthController>()) {
       logAuth(
         'Binding',
         'Registering AuthController | hasApiClient=$hasApiClient, hasSocialAuth=$hasSocialAuth, firebaseApps=$firebaseAppsCount',
       );
       Get.put<AuthController>(
-        AuthController(repository: Get.find<AuthRepository>()),
+        AuthController(
+          repository: Get.find<AuthRepository>(),
+          currentLocationService: Get.find<CurrentLocationService>(),
+        ),
       );
     }
   }

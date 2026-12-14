@@ -1,14 +1,28 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:geocoding/geocoding.dart';
 import 'package:get/get.dart';
 import 'package:naiyo/app/bindings/initial_binding.dart';
 import 'package:naiyo/app/routes/app_pages.dart';
 import 'package:naiyo/app/routes/app_routes.dart';
 import 'package:naiyo/core/constants/app_font_sizes.dart';
+import 'package:naiyo/core/services/current_location_service.dart';
 import 'package:naiyo/core/services/permission_service.dart';
 import 'package:naiyo/core/theme/app_theme.dart';
 import 'package:naiyo/features/shared/auth/presentation/views/widgets/location_access_illustration.dart';
+
+class _GrantedLocationPermissionService implements PermissionService {
+  @override
+  Future<AppPermissionStatus> requestLocationPermission() async {
+    return AppPermissionStatus.granted;
+  }
+
+  @override
+  Future<AppPermissionStatus> requestNotificationPermission() async {
+    return AppPermissionStatus.granted;
+  }
+}
 
 class _DeniedLocationPermissionService implements PermissionService {
   @override
@@ -22,10 +36,23 @@ class _DeniedLocationPermissionService implements PermissionService {
   }
 }
 
+class _FakeCurrentLocationService extends CurrentLocationService {
+  _FakeCurrentLocationService(this._options);
+
+  final List<DetectedLocationOption> _options;
+
+  @override
+  Future<List<DetectedLocationOption>> getCurrentLocationOptions() async =>
+      _options;
+}
+
 void main() {
   tearDown(Get.reset);
 
-  Widget buildApp({PermissionService? permissionService}) {
+  Widget buildApp({
+    PermissionService? permissionService,
+    CurrentLocationService? currentLocationService,
+  }) {
     return ScreenUtilInit(
       designSize: const Size(412, 920),
       minTextAdapt: true,
@@ -40,6 +67,9 @@ void main() {
           if (permissionService != null) {
             Get.replace<PermissionService>(permissionService);
           }
+          if (currentLocationService != null) {
+            Get.put<CurrentLocationService>(currentLocationService);
+          }
         },
       ),
     );
@@ -50,6 +80,30 @@ void main() {
     tester.view.devicePixelRatio = 1.0;
     addTearDown(tester.view.reset);
   }
+
+  test('buildOptionsFromPlacemarks extracts Street, Area, Locality, and City',
+      () {
+    final options = CurrentLocationService.buildOptionsFromPlacemarks([
+      const Placemark(
+        thoroughfare: 'JLN Marg',
+        subThoroughfare: '14',
+        subLocality: 'Malviya Nagar',
+        locality: 'Jaipur',
+        subAdministrativeArea: 'Jaipur',
+        administrativeArea: 'Rajasthan',
+      ),
+    ]);
+
+    expect(
+      options.map((o) => '${o.category}: ${o.value}').toList(),
+      [
+        'Street: 14 JLN Marg',
+        'Area: Malviya Nagar',
+        'Locality: Malviya Nagar, Jaipur',
+        'City: Jaipur',
+      ],
+    );
+  });
 
   testWidgets(
       'LocationAccessView renders illustration, copy, and primary/secondary actions',
@@ -76,15 +130,49 @@ void main() {
     expect(titleWidget.style?.fontSize, AppFontSizes.heading);
   });
 
-  testWidgets('Allow Location Access navigates to Consumer Home when granted',
+  testWidgets(
+      'Allow Location Access shows multiple detected choices before filling location field',
       (WidgetTester tester) async {
     setViewport(tester, const Size(412, 920));
-    await tester.pumpWidget(buildApp());
+    await tester.pumpWidget(
+      buildApp(
+        permissionService: _GrantedLocationPermissionService(),
+        currentLocationService: _FakeCurrentLocationService(const [
+          DetectedLocationOption(category: 'Street', value: '142 Mercer St'),
+          DetectedLocationOption(category: 'Area', value: 'SoHo'),
+          DetectedLocationOption(category: 'Locality', value: 'SoHo, New York'),
+          DetectedLocationOption(category: 'City', value: 'New York'),
+        ]),
+      ),
+    );
     await tester.pumpAndSettle();
 
     await tester.tap(
       find.widgetWithText(ElevatedButton, 'Allow Location Access'),
     );
+    await tester.pumpAndSettle();
+
+    // Detected list appears first before the location text field is shown/set.
+    expect(find.text('Select Your Location'), findsOneWidget);
+    expect(find.byType(TextFormField), findsNothing);
+    expect(find.text('142 Mercer St'), findsOneWidget);
+    expect(find.text('Street'), findsOneWidget);
+    expect(find.text('SoHo'), findsOneWidget);
+    expect(find.text('Area'), findsOneWidget);
+    expect(find.text('SoHo, New York'), findsOneWidget);
+    expect(find.text('Locality'), findsOneWidget);
+    expect(find.text('New York'), findsOneWidget);
+    expect(find.text('City'), findsOneWidget);
+
+    // Selecting a choice populates the location field for confirmation.
+    await tester.tap(find.text('SoHo, New York'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Enter Your Location'), findsOneWidget);
+    final field = tester.widget<TextFormField>(find.byType(TextFormField));
+    expect(field.controller?.text, 'SoHo, New York');
+
+    await tester.tap(find.widgetWithText(ElevatedButton, 'Confirm Location'));
     await tester.pumpAndSettle();
 
     expect(find.text('Nearby Studios'), findsOneWidget);
@@ -113,7 +201,7 @@ void main() {
   });
 
   testWidgets(
-      'Enter Location Manually validates input, supports quick chips, and fits small viewport',
+      'Enter Location Manually validates input, submits typed location, and fits small viewport',
       (WidgetTester tester) async {
     setViewport(tester, const Size(360, 640));
     await tester.pumpWidget(buildApp());
@@ -131,9 +219,11 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Please enter your city or neighborhood'), findsOneWidget);
 
-    // Select a suggested area chip and confirm
-    await tester.tap(find.text('Williamsburg, Brooklyn'));
-    await tester.pumpAndSettle();
+    // Enter a location manually and confirm
+    await tester.enterText(
+      find.byType(TextFormField),
+      'Williamsburg, Brooklyn',
+    );
     await tester.tap(find.widgetWithText(ElevatedButton, 'Confirm Location'));
     await tester.pumpAndSettle();
 

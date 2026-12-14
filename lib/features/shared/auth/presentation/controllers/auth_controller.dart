@@ -61,6 +61,8 @@ class AuthController extends GetxController {
 
   final RxBool notificationsGranted = false.obs;
   final RxBool locationGranted = false.obs;
+  final RxList<DetectedLocationOption> detectedLocations =
+      <DetectedLocationOption>[].obs;
 
   String get displayVerificationEmail {
     final active = verificationEmail.value.trim();
@@ -676,8 +678,9 @@ class AuthController extends GetxController {
     );
   }
 
-  Future<void> allowLocationAccess({bool returnResult = false}) async {
-    if (isLoading.value) return;
+  /// Requests location permission and returns multiple reverse-geocoded choices.
+  Future<List<DetectedLocationOption>?> detectCurrentLocationOptions() async {
+    if (isLoading.value) return null;
     errorMessage.value = null;
     isLoading.value = true;
 
@@ -688,35 +691,47 @@ class AuthController extends GetxController {
         onFailure: (failure) => errorMessage.value = failure.message,
         onSuccess: (status) => permissionStatus = status,
       );
-      if (permissionStatus == null) return;
+      if (permissionStatus == null) return null;
 
       if (permissionStatus != AppPermissionStatus.granted) {
         locationGranted.value = false;
         errorMessage.value =
             'Location permission denied. Please enter your location manually.';
-        return;
+        return null;
       }
 
       locationGranted.value = true;
-      late final String detectedCity;
       try {
-        detectedCity = await _currentLocationService.getCurrentCity();
+        final options =
+            await _currentLocationService.getCurrentLocationOptions();
+        detectedLocations.assignAll(options);
+        return options;
       } on LocationServicesDisabledException {
         errorMessage.value =
             'Turn on Location Services on your device and try again.';
-        return;
+        return null;
       } catch (_) {
-        errorMessage.value = 'Could not detect your city. Check location settings and try again.';
-        return;
+        errorMessage.value =
+            'Could not detect your location. Check location settings and try again.';
+        return null;
       }
-
-      await _completeLocationSelection(
-        detectedCity,
-        returnResult: returnResult,
-      );
     } finally {
       isLoading.value = false;
     }
+  }
+
+  Future<void> allowLocationAccess({bool returnResult = false}) async {
+    final options = await detectCurrentLocationOptions();
+    if (options == null || options.isEmpty) return;
+
+    final preferred = options.firstWhere(
+      (option) => option.category == 'City',
+      orElse: () => options.last,
+    );
+    await _completeLocationSelection(
+      preferred.value,
+      returnResult: returnResult,
+    );
   }
 
   Future<void> submitManualLocation(
