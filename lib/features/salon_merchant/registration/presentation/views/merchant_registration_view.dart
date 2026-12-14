@@ -150,7 +150,7 @@ class MerchantRegistrationView extends GetView<MerchantRegistrationController> {
                     ),
                     SizedBox(height: 12.h),
                     ElevatedButton(
-                      onPressed: () => Get.offAllNamed(AppRoutes.merchantShell),
+                      onPressed: controller.proceedToDashboard,
                       style: ElevatedButton.styleFrom(
                         backgroundColor: AppColorConstants.primary,
                         foregroundColor: AppColorConstants.white,

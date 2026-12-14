@@ -7,6 +7,7 @@ import 'package:naiyo/core/services/current_location_service.dart';
 import 'package:naiyo/core/services/permission_service.dart';
 import 'package:naiyo/core/services/storage_service.dart';
 import 'package:naiyo/core/utils/auth_logger.dart';
+import 'package:naiyo/features/shared/auth/data/models/auth_user.dart';
 import 'package:naiyo/features/shared/auth/data/models/user_role.dart';
 import 'package:naiyo/features/shared/auth/data/repository/auth_repository.dart';
 
@@ -98,10 +99,108 @@ class AuthController extends GetxController {
     } else if (arg is UserRole) {
       selectedRole.value = arg;
     }
+    _restoreRememberedLocation();
+    _syncRememberedPermissions();
     logAuth(
       'Login',
       'AuthController initialized | role=${selectedRole.value.storageValue}, args=$arg',
     );
+  }
+
+  void _restoreRememberedLocation() {
+    if (cityController.text.trim().isNotEmpty) return;
+    final remembered = _currentLocationService.rememberedLocation;
+    if (remembered != null && remembered.isNotEmpty) {
+      cityController.text = remembered;
+      return;
+    }
+    if (Get.isRegistered<StorageService>()) {
+      final stored = Get.find<StorageService>()
+          .readString(AppConstants.keyUserLocation)
+          ?.trim();
+      if (stored != null && stored.isNotEmpty) {
+        cityController.text = stored;
+        _currentLocationService.rememberLocation(stored);
+      }
+    }
+  }
+
+  Future<void> _syncRememberedPermissions() async {
+    final notifStatus = await _repository.checkNotificationPermission();
+    final locStatus = await _repository.checkLocationPermission();
+    notificationsGranted.value = notifStatus == AppPermissionStatus.granted;
+    locationGranted.value = locStatus == AppPermissionStatus.granted;
+  }
+
+  Future<void> _navigateAfterAuthSuccess(
+    AuthUser user, {
+    required String logTag,
+    required String actionLabel,
+    bool clearDummyEmailWhenMissing = false,
+  }) async {
+    if (user.name != null &&
+        user.name!.trim().isNotEmpty &&
+        nameController.text.trim().isEmpty) {
+      nameController.text = user.name!.trim();
+    } else if (nameController.text.trim().isEmpty &&
+        Get.isRegistered<StorageService>()) {
+      final storedName = Get.find<StorageService>()
+          .readString(AppConstants.keyUserName)
+          ?.trim();
+      if (storedName != null && storedName.isNotEmpty) {
+        nameController.text = storedName;
+      }
+    }
+    if (user.email != null && user.email!.trim().isNotEmpty) {
+      emailController.text = user.email!.trim();
+    } else if (clearDummyEmailWhenMissing &&
+        emailController.text.trim() == dummyLoginEmail) {
+      emailController.clear();
+    }
+
+    final userCity = user.city?.trim();
+    if (userCity != null && userCity.isNotEmpty) {
+      cityController.text = userCity;
+      await _currentLocationService.rememberLocation(userCity);
+    } else {
+      _restoreRememberedLocation();
+    }
+
+    await _syncRememberedPermissions();
+    final hasAllPermissions =
+        notificationsGranted.value && locationGranted.value;
+
+    final String nextRoute;
+    Object? routeArgs;
+    var offAll = false;
+
+    if (!hasAllPermissions) {
+      nextRoute = AppRoutes.permissions;
+    } else if (user.role == UserRole.merchant) {
+      offAll = true;
+      nextRoute = user.isOnboardingComplete
+          ? AppRoutes.merchantShell
+          : AppRoutes.merchantRegistration;
+    } else if (cityController.text.trim().isNotEmpty &&
+        (user.isOnboardingComplete ||
+            nameController.text.trim().isNotEmpty)) {
+      offAll = true;
+      nextRoute = AppRoutes.customerShell;
+      routeArgs = {'location': cityController.text.trim()};
+    } else {
+      nextRoute = AppRoutes.userDetails;
+    }
+
+    logAuth(
+      logTag,
+      '$actionLabel | userId=${user.id}, name=${user.name}, email=${user.email}, role=${user.role.storageValue}, permissionsGranted=$hasAllPermissions, location=${cityController.text.trim()} -> $nextRoute',
+    );
+
+    if (offAll) {
+      Get.offAllNamed(nextRoute, arguments: routeArgs);
+    } else {
+      Get.toNamed(nextRoute, arguments: routeArgs);
+    }
   }
 
   void selectRole(UserRole role) {
@@ -248,29 +347,22 @@ class AuthController extends GetxController {
     );
     isLoading.value = false;
 
+    AuthUser? signedInUser;
     result.fold(
       onFailure: (failure) {
         errorMessage.value = failure.message;
         logAuth('Login', 'Email sign-in failed | ${formatFailureForLog(failure)}');
       },
-      onSuccess: (user) {
-        if (user.name != null &&
-            user.name!.trim().isNotEmpty &&
-            nameController.text.trim().isEmpty) {
-          nameController.text = user.name!.trim();
-        }
-        if (user.email != null && user.email!.trim().isNotEmpty) {
-          emailController.text = user.email!.trim();
-        } else if (emailController.text.trim() == dummyLoginEmail) {
-          emailController.clear();
-        }
-        logAuth(
-          'Login',
-          'Email sign-in succeeded | userId=${user.id}, name=${user.name}, email=${user.email}, role=${user.role.storageValue}, onboardingComplete=${user.isOnboardingComplete} -> ${AppRoutes.permissions}',
-        );
-        Get.toNamed(AppRoutes.permissions);
-      },
+      onSuccess: (user) => signedInUser = user,
     );
+    if (signedInUser != null) {
+      await _navigateAfterAuthSuccess(
+        signedInUser!,
+        logTag: 'Login',
+        actionLabel: 'Email sign-in succeeded',
+        clearDummyEmailWhenMissing: true,
+      );
+    }
   }
 
   Future<void> signUp() async {
@@ -418,6 +510,7 @@ class AuthController extends GetxController {
     );
     isLoading.value = false;
 
+    AuthUser? createdUser;
     signUpResult.fold(
       onFailure: (failure) {
         errorMessage.value = failure.message;
@@ -425,13 +518,16 @@ class AuthController extends GetxController {
       },
       onSuccess: (user) {
         emailController.text = targetEmail;
-        logAuth(
-          'SignUp',
-          'Account created | userId=${user.id}, email=${user.email}, role=${user.role.storageValue} -> ${AppRoutes.permissions}',
-        );
-        Get.toNamed(AppRoutes.permissions);
+        createdUser = user;
       },
     );
+    if (createdUser != null) {
+      await _navigateAfterAuthSuccess(
+        createdUser!,
+        logTag: 'SignUp',
+        actionLabel: 'Account created',
+      );
+    }
   }
 
   void onBackFromVerifyCode() => _navigateBackToAuthEntry();
@@ -522,6 +618,7 @@ class AuthController extends GetxController {
     isLoading.value = false;
     activeSocialProvider.value = null;
 
+    AuthUser? socialUser;
     result.fold(
       onFailure: (failure) {
         if (failure is AuthCancelledFailure) {
@@ -537,22 +634,15 @@ class AuthController extends GetxController {
           'Social sign-in failed | provider=$provider, ${formatFailureForLog(failure)}',
         );
       },
-      onSuccess: (user) {
-        if (user.name != null &&
-            user.name!.trim().isNotEmpty &&
-            nameController.text.trim().isEmpty) {
-          nameController.text = user.name!.trim();
-        }
-        if (user.email != null && user.email!.trim().isNotEmpty) {
-          emailController.text = user.email!.trim();
-        }
-        logAuth(
-          'Login',
-          'Social sign-in succeeded | provider=$provider, userId=${user.id}, name=${user.name}, email=${user.email}, role=${user.role.storageValue} -> ${AppRoutes.permissions}',
-        );
-        Get.toNamed(AppRoutes.permissions);
-      },
+      onSuccess: (user) => socialUser = user,
     );
+    if (socialUser != null) {
+      await _navigateAfterAuthSuccess(
+        socialUser!,
+        logTag: 'Login',
+        actionLabel: 'Social sign-in succeeded ($provider)',
+      );
+    }
   }
 
   Future<void> signOut() async {
@@ -570,6 +660,9 @@ class AuthController extends GetxController {
         logAuth('Logout', 'Sign-out failed | ${formatFailureForLog(failure)}');
       },
       onSuccess: (_) {
+        cityController.clear();
+        detectedLocations.clear();
+        _currentLocationService.clearSessionMemory();
         logAuth('Logout', 'Sign-out succeeded -> ${AppRoutes.login}');
         Get.offAllNamed(AppRoutes.login);
       },
@@ -630,6 +723,7 @@ class AuthController extends GetxController {
     );
 
     isLoading.value = false;
+    AuthUser? otpUser;
     result.fold(
       onFailure: (failure) {
         errorMessage.value = failure.message;
@@ -638,27 +732,25 @@ class AuthController extends GetxController {
           'Verify OTP failed | phone=$phone, ${formatFailureForLog(failure)}',
         );
       },
-      onSuccess: (user) {
-        if (user.name != null &&
-            user.name!.trim().isNotEmpty &&
-            nameController.text.trim().isEmpty) {
-          nameController.text = user.name!.trim();
-        }
-        if (user.email != null && user.email!.trim().isNotEmpty) {
-          emailController.text = user.email!.trim();
-        } else if (emailController.text.trim() == dummyLoginEmail) {
-          emailController.clear();
-        }
-        logAuth(
-          'PhoneLogin',
-          'Verify OTP succeeded | userId=${user.id}, phone=${user.phoneNumber}, role=${user.role.storageValue} -> ${AppRoutes.permissions}',
-        );
-        Get.toNamed(AppRoutes.permissions);
-      },
+      onSuccess: (user) => otpUser = user,
     );
+    if (otpUser != null) {
+      await _navigateAfterAuthSuccess(
+        otpUser!,
+        logTag: 'PhoneLogin',
+        actionLabel: 'Verify OTP succeeded',
+        clearDummyEmailWhenMissing: true,
+      );
+    }
   }
 
   Future<void> requestNotifications() async {
+    if (notificationsGranted.value) return;
+    final current = await _repository.checkNotificationPermission();
+    if (current == AppPermissionStatus.granted) {
+      notificationsGranted.value = true;
+      return;
+    }
     final result = await _repository.requestNotificationPermission();
     result.fold(
       onFailure: (failure) => errorMessage.value = failure.message,
@@ -669,6 +761,12 @@ class AuthController extends GetxController {
   }
 
   Future<void> requestLocation() async {
+    if (locationGranted.value) return;
+    final current = await _repository.checkLocationPermission();
+    if (current == AppPermissionStatus.granted) {
+      locationGranted.value = true;
+      return;
+    }
     final result = await _repository.requestLocationPermission();
     result.fold(
       onFailure: (failure) => errorMessage.value = failure.message,
@@ -685,13 +783,19 @@ class AuthController extends GetxController {
     isLoading.value = true;
 
     try {
-      final result = await _repository.requestLocationPermission();
-      AppPermissionStatus? permissionStatus;
-      result.fold(
-        onFailure: (failure) => errorMessage.value = failure.message,
-        onSuccess: (status) => permissionStatus = status,
-      );
-      if (permissionStatus == null) return null;
+      var permissionStatus = locationGranted.value
+          ? AppPermissionStatus.granted
+          : await _repository.checkLocationPermission();
+      if (permissionStatus != AppPermissionStatus.granted) {
+        final result = await _repository.requestLocationPermission();
+        AppPermissionStatus? requested;
+        result.fold(
+          onFailure: (failure) => errorMessage.value = failure.message,
+          onSuccess: (status) => requested = status,
+        );
+        if (requested == null) return null;
+        permissionStatus = requested!;
+      }
 
       if (permissionStatus != AppPermissionStatus.granted) {
         locationGranted.value = false;
@@ -754,6 +858,7 @@ class AuthController extends GetxController {
     required bool returnResult,
   }) async {
     cityController.text = location;
+    await _currentLocationService.rememberLocation(location);
     if (Get.isRegistered<StorageService>()) {
       await Get.find<StorageService>().writeString(
         AppConstants.keyUserLocation,
@@ -801,26 +906,31 @@ class AuthController extends GetxController {
     final name = nameController.text.trim().isEmpty
         ? 'Aarav Mehta'
         : nameController.text.trim();
+    final location = cityController.text.trim();
+    if (location.isNotEmpty) {
+      await _currentLocationService.rememberLocation(location);
+    }
     final result = await _repository.completeProfile(
       name: name,
       email: _profileEmailArg(),
-      city: cityController.text,
+      city: location,
     );
 
     isLoading.value = false;
+    final routeArgs = location.isNotEmpty ? {'location': location} : null;
     result.fold(
       onFailure: (_) {
         if (selectedRole.value == UserRole.merchant) {
           Get.offAllNamed(AppRoutes.merchantRegistration);
         } else {
-          Get.offAllNamed(AppRoutes.customerShell);
+          Get.offAllNamed(AppRoutes.customerShell, arguments: routeArgs);
         }
       },
       onSuccess: (user) {
         if (user.role == UserRole.merchant) {
           Get.offAllNamed(AppRoutes.merchantRegistration);
         } else {
-          Get.offAllNamed(AppRoutes.customerShell);
+          Get.offAllNamed(AppRoutes.customerShell, arguments: routeArgs);
         }
       },
     );

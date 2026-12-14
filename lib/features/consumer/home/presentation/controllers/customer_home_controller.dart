@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:naiyo/core/constants/app_constants.dart';
+import 'package:naiyo/core/services/current_location_service.dart';
 import 'package:naiyo/core/services/permission_service.dart';
 import 'package:naiyo/core/services/storage_service.dart';
 import 'package:naiyo/features/consumer/home/data/models/home_feed.dart';
@@ -117,13 +118,28 @@ class CustomerHomeController extends GetxController {
     final args = Get.arguments;
     if (args is Map && args['location'] is String) {
       final argLocation = (args['location'] as String).trim();
-      if (argLocation.isNotEmpty) return argLocation;
+      if (argLocation.isNotEmpty) {
+        if (Get.isRegistered<CurrentLocationService>()) {
+          Get.find<CurrentLocationService>().rememberLocation(argLocation);
+        }
+        return argLocation;
+      }
+    }
+    if (Get.isRegistered<CurrentLocationService>()) {
+      final inMemory =
+          Get.find<CurrentLocationService>().rememberedLocation?.trim();
+      if (inMemory != null && inMemory.isNotEmpty) return inMemory;
     }
     if (Get.isRegistered<StorageService>()) {
       final stored = Get.find<StorageService>()
           .readString(AppConstants.keyUserLocation)
           ?.trim();
-      if (stored != null && stored.isNotEmpty) return stored;
+      if (stored != null && stored.isNotEmpty) {
+        if (Get.isRegistered<CurrentLocationService>()) {
+          Get.find<CurrentLocationService>().rememberLocation(stored);
+        }
+        return stored;
+      }
     }
     return null;
   }
@@ -177,6 +193,11 @@ class CustomerHomeController extends GetxController {
 
   Future<void> selectLocation(LocationSuggestion suggestion) async {
     selectedLocation.value = suggestion.displayLabel;
+    if (Get.isRegistered<CurrentLocationService>()) {
+      await Get.find<CurrentLocationService>().rememberLocation(
+        suggestion.displayLabel,
+      );
+    }
     if (Get.isRegistered<StorageService>()) {
       await Get.find<StorageService>().writeString(
         AppConstants.keyUserLocation,
@@ -205,26 +226,31 @@ class CustomerHomeController extends GetxController {
     isDetectingLocation.value = true;
     locationErrorMessage.value = null;
 
-    if (Get.isRegistered<PermissionService>()) {
-      final status =
-          await Get.find<PermissionService>().requestLocationPermission();
-      if (status != AppPermissionStatus.granted) {
-        isDetectingLocation.value = false;
-        locationErrorMessage.value =
-            'Location permission is required to use your current location.';
-        return;
+    try {
+      if (Get.isRegistered<PermissionService>()) {
+        final permissions = Get.find<PermissionService>();
+        var status = await permissions.checkLocationPermission();
+        if (status != AppPermissionStatus.granted) {
+          status = await permissions.requestLocationPermission();
+        }
+        if (status != AppPermissionStatus.granted) {
+          locationErrorMessage.value =
+              'Location permission is required to use your current location.';
+          return;
+        }
       }
+
+      final result = await _repository.getCurrentLocation();
+
+      await result.fold(
+        onFailure: (failure) async {
+          locationErrorMessage.value = failure.message;
+        },
+        onSuccess: selectLocation,
+      );
+    } finally {
+      isDetectingLocation.value = false;
     }
-
-    final result = await _repository.getCurrentLocation();
-    isDetectingLocation.value = false;
-
-    await result.fold(
-      onFailure: (failure) async {
-        locationErrorMessage.value = failure.message;
-      },
-      onSuccess: selectLocation,
-    );
   }
 
   void selectCategory(StudioCategory category) {

@@ -2,6 +2,7 @@ import 'package:flutter/widgets.dart';
 import 'package:get/get.dart';
 import 'package:naiyo/core/network/api_client.dart';
 import 'package:naiyo/core/network/dio_api_client.dart';
+import 'package:naiyo/core/services/current_location_service.dart';
 import 'package:naiyo/core/services/permission_service.dart';
 import 'package:naiyo/core/services/storage_service.dart';
 
@@ -16,13 +17,26 @@ class InitialBinding extends Bindings {
     if (!Get.isRegistered<StorageService>()) {
       Get.put<StorageService>(InMemoryStorageService(), permanent: true);
     }
+    final storage = Get.find<StorageService>();
     if (!Get.isRegistered<PermissionService>()) {
-      Get.put<PermissionService>(DefaultPermissionService(), permanent: true);
+      Get.put<PermissionService>(
+        DefaultPermissionService(
+          storageService: storage,
+          skipPlatformChannel: _isWidgetTestBinding,
+        ),
+        permanent: true,
+      );
+    }
+    if (!Get.isRegistered<CurrentLocationService>()) {
+      Get.put<CurrentLocationService>(
+        CurrentLocationService(storageService: storage),
+        permanent: true,
+      );
     }
     // Skip auto-registering live HTTP transport inside widget tests unless a test injects one.
     if (!Get.isRegistered<ApiClient>() && !_isWidgetTestBinding) {
       Get.put<ApiClient>(
-        DioApiClient(storageService: Get.find<StorageService>()),
+        DioApiClient(storageService: storage),
         permanent: true,
       );
     }

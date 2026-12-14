@@ -32,7 +32,10 @@ class AuthBinding extends Bindings {
       );
     }
     if (!Get.isRegistered<CurrentLocationService>()) {
-      Get.lazyPut<CurrentLocationService>(CurrentLocationService.new);
+      Get.put<CurrentLocationService>(
+        CurrentLocationService(storageService: Get.find<StorageService>()),
+        permanent: true,
+      );
     }
     if (!Get.isRegistered<AuthController>()) {
       logAuth(

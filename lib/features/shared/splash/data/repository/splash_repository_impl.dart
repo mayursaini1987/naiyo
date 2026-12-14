@@ -31,11 +31,7 @@ final class SplashRepositoryImpl implements SplashRepository {
         );
       }
 
-      return Success(
-        onboardingDone
-            ? SessionDestination.customerHome
-            : SessionDestination.login,
-      );
+      return const Success(SessionDestination.customerHome);
     } catch (e) {
       return ResultError(
         CacheFailure('Failed to resolve startup session: $e'),

@@ -523,9 +523,35 @@ final class AuthRepositoryImpl implements AuthRepository {
   }
 
   @override
+  Future<AppPermissionStatus> checkNotificationPermission() async {
+    if (_storage.readBool(AppConstants.keyNotificationPermissionGranted) ==
+        true) {
+      return AppPermissionStatus.granted;
+    }
+    final status = await _permissions.checkNotificationPermission();
+    if (status == AppPermissionStatus.granted) {
+      await _storage.writeBool(
+        AppConstants.keyNotificationPermissionGranted,
+        true,
+      );
+    }
+    return status;
+  }
+
+  @override
   Future<Result<AppPermissionStatus>> requestNotificationPermission() async {
     try {
+      if (_storage.readBool(AppConstants.keyNotificationPermissionGranted) ==
+          true) {
+        return const Success(AppPermissionStatus.granted);
+      }
       final status = await _permissions.requestNotificationPermission();
+      if (status == AppPermissionStatus.granted) {
+        await _storage.writeBool(
+          AppConstants.keyNotificationPermissionGranted,
+          true,
+        );
+      }
       return Success(status);
     } catch (e) {
       return ResultError(
@@ -535,9 +561,31 @@ final class AuthRepositoryImpl implements AuthRepository {
   }
 
   @override
+  Future<AppPermissionStatus> checkLocationPermission() async {
+    final status = await _permissions.checkLocationPermission();
+    if (status == AppPermissionStatus.granted) {
+      await _storage.writeBool(
+        AppConstants.keyLocationPermissionGranted,
+        true,
+      );
+    }
+    return status;
+  }
+
+  @override
   Future<Result<AppPermissionStatus>> requestLocationPermission() async {
     try {
+      final alreadyGranted = await checkLocationPermission();
+      if (alreadyGranted == AppPermissionStatus.granted) {
+        return const Success(AppPermissionStatus.granted);
+      }
       final status = await _permissions.requestLocationPermission();
+      if (status == AppPermissionStatus.granted) {
+        await _storage.writeBool(
+          AppConstants.keyLocationPermissionGranted,
+          true,
+        );
+      }
       return Success(status);
     } catch (e) {
       return ResultError(PermissionFailure('Location permission failed: $e'));
@@ -699,6 +747,7 @@ final class AuthRepositoryImpl implements AuthRepository {
       role: UserRole.fromString(_storage.readString(AppConstants.keyUserRole)),
       name: _storage.readString(AppConstants.keyUserName),
       email: _storage.readString(AppConstants.keyUserEmail),
+      city: _storage.readString(AppConstants.keyUserLocation),
       isOnboardingComplete:
           _storage.readBool(AppConstants.keyOnboardingComplete) ?? false,
     );

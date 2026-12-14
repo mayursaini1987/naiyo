@@ -7,11 +7,24 @@ import 'package:naiyo/app/bindings/initial_binding.dart';
 import 'package:naiyo/app/routes/app_pages.dart';
 import 'package:naiyo/app/routes/app_routes.dart';
 import 'package:naiyo/core/constants/app_constants.dart';
+import 'package:naiyo/core/services/storage_service.dart';
 import 'package:naiyo/core/theme/app_theme.dart';
 import 'package:naiyo/firebase_options.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  try {
+    final prefs = await SharedPreferences.getInstance();
+    if (!Get.isRegistered<StorageService>()) {
+      Get.put<StorageService>(
+        SharedPreferencesStorageService(prefs),
+        permanent: true,
+      );
+    }
+  } catch (error) {
+    debugPrint('SharedPreferences initialization skipped: $error');
+  }
   FirebaseAnalytics? analytics;
   if (DefaultFirebaseOptions.isCurrentPlatformSupported) {
     await Firebase.initializeApp(

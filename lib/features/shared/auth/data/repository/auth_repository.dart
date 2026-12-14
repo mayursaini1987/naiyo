@@ -38,7 +38,11 @@ abstract interface class AuthRepository {
     required UserRole role,
   });
 
+  Future<AppPermissionStatus> checkNotificationPermission();
+
   Future<Result<AppPermissionStatus>> requestNotificationPermission();
+
+  Future<AppPermissionStatus> checkLocationPermission();
 
   Future<Result<AppPermissionStatus>> requestLocationPermission();
 

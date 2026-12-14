@@ -1,5 +1,7 @@
 import 'package:geocoding/geocoding.dart';
 import 'package:geolocator/geolocator.dart';
+import 'package:naiyo/core/constants/app_constants.dart';
+import 'package:naiyo/core/services/storage_service.dart';
 
 final class LocationServicesDisabledException implements Exception {}
 
@@ -17,14 +19,59 @@ class DetectedLocationOption {
   final String value;
 }
 
-/// Reads the device's current coordinates and resolves them to location options.
+/// Reads the device's current coordinates and keeps location selections in memory.
 class CurrentLocationService {
-  CurrentLocationService({Geocoding? geocodingClient})
-      : _geocoding = geocodingClient;
+  CurrentLocationService({
+    Geocoding? geocodingClient,
+    StorageService? storageService,
+  }) : _geocoding = geocodingClient,
+       _storage = storageService;
 
   final Geocoding? _geocoding;
+  final StorageService? _storage;
 
-  Future<List<DetectedLocationOption>> getCurrentLocationOptions() async {
+  List<DetectedLocationOption>? _cachedOptions;
+  String? _rememberedLocation;
+
+  /// Returns the active location currently held in memory or persistent storage.
+  String? get rememberedLocation {
+    final inMemory = _rememberedLocation?.trim();
+    if (inMemory != null && inMemory.isNotEmpty) {
+      return inMemory;
+    }
+    final stored = _storage?.readString(AppConstants.keyUserLocation)?.trim();
+    if (stored != null && stored.isNotEmpty) {
+      _rememberedLocation = stored;
+      return stored;
+    }
+    return null;
+  }
+
+  /// Stores the chosen location in memory and syncs it to persistent storage.
+  Future<void> rememberLocation(String location) async {
+    final trimmed = location.trim();
+    if (trimmed.isEmpty) return;
+    _rememberedLocation = trimmed;
+    await _storage?.writeString(AppConstants.keyUserLocation, trimmed);
+  }
+
+  /// Clears transient session location memory when the user signs out.
+  void clearSessionMemory() {
+    _rememberedLocation = null;
+    _cachedOptions = null;
+  }
+
+  /// Cached reverse-geocoded choices from the current session, if any.
+  List<DetectedLocationOption>? get cachedOptions => _cachedOptions;
+
+  Future<List<DetectedLocationOption>> getCurrentLocationOptions({
+    bool forceRefresh = false,
+  }) async {
+    if (!forceRefresh &&
+        _cachedOptions != null &&
+        _cachedOptions!.isNotEmpty) {
+      return _cachedOptions!;
+    }
     if (!await Geolocator.isLocationServiceEnabled()) {
       throw LocationServicesDisabledException();
     }
@@ -50,7 +97,8 @@ class CurrentLocationService {
         'No location details found for the current coordinates.',
       );
     }
-    return options;
+    _cachedOptions = List<DetectedLocationOption>.unmodifiable(options);
+    return _cachedOptions!;
   }
 
   Future<String> getCurrentCity() async {

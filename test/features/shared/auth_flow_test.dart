@@ -1,8 +1,10 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:naiyo/core/constants/app_constants.dart';
 import 'package:naiyo/core/errors/failures.dart';
 import 'package:naiyo/core/network/api_client.dart';
+import 'package:naiyo/core/services/current_location_service.dart';
 import 'package:naiyo/core/services/permission_service.dart';
 import 'package:naiyo/core/services/storage_service.dart';
 import 'package:naiyo/core/utils/result.dart';
@@ -340,5 +342,131 @@ void main() {
       expect(joinedLogs, isNot(contains(secretPassword)));
       expect(joinedLogs, isNot(contains(secretToken)));
     });
+
+    test(
+        'SharedPreferencesStorageService keeps login session across app restarts without re-login',
+        () async {
+      SharedPreferences.setMockInitialValues({});
+      final prefsFirstLaunch = await SharedPreferences.getInstance();
+      final storageFirstLaunch =
+          SharedPreferencesStorageService(prefsFirstLaunch);
+
+      final authRepoFirstLaunch = AuthRepositoryImpl(
+        storageService: storageFirstLaunch,
+        permissionService:
+            DefaultPermissionService(storageService: storageFirstLaunch),
+      );
+
+      final otpResult = await authRepoFirstLaunch.verifyOtp(
+        phoneNumber: '9876543210',
+        otp: '1234',
+        role: UserRole.consumer,
+      );
+      expect(otpResult.isSuccess, isTrue);
+
+      // Simulate cold restart reading back from SharedPreferences.
+      final prefsSecondLaunch = await SharedPreferences.getInstance();
+      final storageSecondLaunch =
+          SharedPreferencesStorageService(prefsSecondLaunch);
+      final splashSecondLaunch = SplashRepositoryImpl(storageSecondLaunch);
+
+      final sessionResult = await splashSecondLaunch.checkSessionStatus();
+      sessionResult.fold(
+        onFailure: (f) => fail(f.message),
+        onSuccess: (dest) => expect(dest, SessionDestination.customerHome),
+      );
+    });
+
+    test(
+        'remembered permissions skip duplicate prompts and survive signOut',
+        () async {
+      final countingPermissions = _CountingPermissionService();
+      final repo = AuthRepositoryImpl(
+        storageService: storage,
+        permissionService: countingPermissions,
+      );
+
+      expect(
+        (await repo.requestNotificationPermission()).isSuccess,
+        isTrue,
+      );
+      expect(
+        (await repo.requestLocationPermission()).isSuccess,
+        isTrue,
+      );
+      expect(countingPermissions.notificationRequests, 1);
+      expect(countingPermissions.locationRequests, 1);
+
+      // Second request should use remembered state without re-prompting.
+      expect(
+        (await repo.requestNotificationPermission()).isSuccess,
+        isTrue,
+      );
+      expect(
+        (await repo.requestLocationPermission()).isSuccess,
+        isTrue,
+      );
+      expect(countingPermissions.notificationRequests, 1);
+      expect(countingPermissions.locationRequests, 1);
+
+      await repo.signOut();
+      expect(
+        storage.readBool(AppConstants.keyNotificationPermissionGranted),
+        isTrue,
+      );
+      expect(
+        storage.readBool(AppConstants.keyLocationPermissionGranted),
+        isTrue,
+      );
+    });
+
+    test('CurrentLocationService keeps selected location in memory and storage',
+        () async {
+      final locationService = CurrentLocationService(storageService: storage);
+      expect(locationService.rememberedLocation, isNull);
+
+      await locationService.rememberLocation('Indiranagar, Bengaluru');
+      expect(locationService.rememberedLocation, 'Indiranagar, Bengaluru');
+
+      // A new service backed by the same storage restores location immediately.
+      final nextService = CurrentLocationService(storageService: storage);
+      expect(nextService.rememberedLocation, 'Indiranagar, Bengaluru');
+
+      locationService.clearSessionMemory();
+      await storage.remove(AppConstants.keyUserLocation);
+      expect(locationService.rememberedLocation, isNull);
+    });
   });
+}
+
+class _CountingPermissionService implements PermissionService {
+  int notificationRequests = 0;
+  int locationRequests = 0;
+  bool locationGranted = false;
+  bool notificationGranted = false;
+
+  @override
+  Future<AppPermissionStatus> checkLocationPermission() async => locationGranted
+      ? AppPermissionStatus.granted
+      : AppPermissionStatus.denied;
+
+  @override
+  Future<AppPermissionStatus> checkNotificationPermission() async =>
+      notificationGranted
+      ? AppPermissionStatus.granted
+      : AppPermissionStatus.denied;
+
+  @override
+  Future<AppPermissionStatus> requestLocationPermission() async {
+    locationRequests++;
+    locationGranted = true;
+    return AppPermissionStatus.granted;
+  }
+
+  @override
+  Future<AppPermissionStatus> requestNotificationPermission() async {
+    notificationRequests++;
+    notificationGranted = true;
+    return AppPermissionStatus.granted;
+  }
 }

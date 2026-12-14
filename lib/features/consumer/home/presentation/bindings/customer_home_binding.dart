@@ -1,5 +1,7 @@
 import 'package:get/get.dart';
 import 'package:naiyo/core/network/api_client.dart';
+import 'package:naiyo/core/services/current_location_service.dart';
+import 'package:naiyo/core/services/storage_service.dart';
 import 'package:naiyo/features/consumer/home/data/repository/customer_home_repository.dart';
 import 'package:naiyo/features/consumer/home/data/repository/customer_home_repository_impl.dart';
 import 'package:naiyo/features/consumer/home/presentation/controllers/customer_home_controller.dart';
@@ -8,6 +10,16 @@ import 'package:naiyo/features/consumer/home/presentation/controllers/customer_h
 class CustomerHomeBinding extends Bindings {
   @override
   void dependencies() {
+    if (!Get.isRegistered<CurrentLocationService>()) {
+      Get.put<CurrentLocationService>(
+        CurrentLocationService(
+          storageService: Get.isRegistered<StorageService>()
+              ? Get.find<StorageService>()
+              : null,
+        ),
+        permanent: true,
+      );
+    }
     if (!Get.isRegistered<CustomerHomeRepository>()) {
       Get.lazyPut<CustomerHomeRepository>(
         () => CustomerHomeRepositoryImpl(

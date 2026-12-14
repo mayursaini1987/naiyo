@@ -6,15 +6,27 @@ import 'package:get/get.dart';
 import 'package:naiyo/app/bindings/initial_binding.dart';
 import 'package:naiyo/app/routes/app_pages.dart';
 import 'package:naiyo/app/routes/app_routes.dart';
+import 'package:naiyo/core/constants/app_constants.dart';
 import 'package:naiyo/core/constants/app_font_sizes.dart';
 import 'package:naiyo/core/services/current_location_service.dart';
 import 'package:naiyo/core/services/permission_service.dart';
+import 'package:naiyo/core/services/storage_service.dart';
 import 'package:naiyo/core/theme/app_theme.dart';
 import 'package:naiyo/features/shared/auth/presentation/views/widgets/location_access_illustration.dart';
 
 class _GrantedLocationPermissionService implements PermissionService {
   @override
+  Future<AppPermissionStatus> checkLocationPermission() async {
+    return AppPermissionStatus.granted;
+  }
+
+  @override
   Future<AppPermissionStatus> requestLocationPermission() async {
+    return AppPermissionStatus.granted;
+  }
+
+  @override
+  Future<AppPermissionStatus> checkNotificationPermission() async {
     return AppPermissionStatus.granted;
   }
 
@@ -26,8 +38,18 @@ class _GrantedLocationPermissionService implements PermissionService {
 
 class _DeniedLocationPermissionService implements PermissionService {
   @override
+  Future<AppPermissionStatus> checkLocationPermission() async {
+    return AppPermissionStatus.denied;
+  }
+
+  @override
   Future<AppPermissionStatus> requestLocationPermission() async {
     return AppPermissionStatus.denied;
+  }
+
+  @override
+  Future<AppPermissionStatus> checkNotificationPermission() async {
+    return AppPermissionStatus.granted;
   }
 
   @override
@@ -42,8 +64,9 @@ class _FakeCurrentLocationService extends CurrentLocationService {
   final List<DetectedLocationOption> _options;
 
   @override
-  Future<List<DetectedLocationOption>> getCurrentLocationOptions() async =>
-      _options;
+  Future<List<DetectedLocationOption>> getCurrentLocationOptions({
+    bool forceRefresh = false,
+  }) async => _options;
 }
 
 void main() {
@@ -68,7 +91,7 @@ void main() {
             Get.replace<PermissionService>(permissionService);
           }
           if (currentLocationService != null) {
-            Get.put<CurrentLocationService>(currentLocationService);
+            Get.replace<CurrentLocationService>(currentLocationService);
           }
         },
       ),
@@ -239,5 +262,48 @@ void main() {
       ),
     );
     expect(find.text('Nearby Studios'), findsOneWidget);
+  });
+
+  testWidgets(
+      'Sign-in skips permissions and location views when already granted and remembered',
+      (WidgetTester tester) async {
+    setViewport(tester, const Size(412, 920));
+    final storage = InMemoryStorageService();
+    await storage.writeBool(AppConstants.keyNotificationPermissionGranted, true);
+    await storage.writeBool(AppConstants.keyLocationPermissionGranted, true);
+    await storage.writeString(AppConstants.keyUserName, 'Aarav Mehta');
+    await storage.writeString(AppConstants.keyUserLocation, 'Indiranagar');
+
+    await tester.pumpWidget(
+      ScreenUtilInit(
+        designSize: const Size(412, 920),
+        minTextAdapt: true,
+        splitScreenMode: true,
+        fontSizeResolver: FontSizeResolvers.radius,
+        builder: (_, _) => GetMaterialApp(
+          theme: AppTheme.light,
+          initialBinding: InitialBinding(),
+          initialRoute: AppRoutes.login,
+          getPages: AppPages.routes,
+          onInit: () {
+            Get.replace<StorageService>(storage);
+            Get.replace<PermissionService>(_GrantedLocationPermissionService());
+            Get.replace<CurrentLocationService>(
+              CurrentLocationService(storageService: storage),
+            );
+          },
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.widgetWithText(ElevatedButton, 'Sign In'));
+    await tester.pumpAndSettle(const Duration(seconds: 1));
+
+    expect(find.text('Enable Permissions'), findsNothing);
+    expect(find.text('Your Details'), findsNothing);
+    expect(find.text('What is Your Location?'), findsNothing);
+    expect(find.text('Indiranagar'), findsOneWidget);
+    expect(find.text('Current Location'), findsOneWidget);
   });
 }

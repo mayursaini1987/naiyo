@@ -1,4 +1,7 @@
 import 'package:get/get.dart';
+import 'package:naiyo/app/routes/app_routes.dart';
+import 'package:naiyo/core/constants/app_constants.dart';
+import 'package:naiyo/core/services/storage_service.dart';
 import 'package:naiyo/features/salon_merchant/dashboard/presentation/controllers/merchant_dashboard_controller.dart';
 import 'package:naiyo/features/salon_merchant/registration/data/models/studio_verification_status.dart';
 import 'package:naiyo/features/salon_merchant/registration/data/repository/merchant_registration_repository.dart';
@@ -17,6 +20,16 @@ class MerchantRegistrationController extends GetxController {
   void onInit() {
     super.onInit();
     loadVerificationStatus();
+  }
+
+  Future<void> proceedToDashboard() async {
+    if (Get.isRegistered<StorageService>()) {
+      await Get.find<StorageService>().writeBool(
+        AppConstants.keyOnboardingComplete,
+        true,
+      );
+    }
+    Get.offAllNamed(AppRoutes.merchantShell);
   }
 
   Future<void> loadVerificationStatus() async {
