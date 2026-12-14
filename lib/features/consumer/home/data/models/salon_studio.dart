@@ -32,6 +32,13 @@ class SalonStudio {
     this.address = '',
     this.about = '',
     this.offerings = const [],
+    this.salonCategory = 'Unisex Studio',
+    this.openingDate,
+    this.pincode = '',
+    this.totalChairs = 1,
+    this.openingTime = '',
+    this.closingTime = '',
+    this.amenities = const [],
   });
 
   final String id;
@@ -51,6 +58,13 @@ class SalonStudio {
   final String address;
   final String about;
   final List<SalonOffering> offerings;
+  final String salonCategory;
+  final String? openingDate;
+  final String pincode;
+  final int totalChairs;
+  final String openingTime;
+  final String closingTime;
+  final List<String> amenities;
 
   /// Returns a deduplicated list of images ordered with the most relevant image
   /// for [selectedCategory] first.

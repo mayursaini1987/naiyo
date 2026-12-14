@@ -1,7 +1,9 @@
 import 'package:naiyo/core/errors/failures.dart';
 import 'package:naiyo/core/network/api_client.dart';
 import 'package:naiyo/core/network/api_endpoints.dart';
+import 'package:naiyo/core/services/studio_media_picker_service.dart';
 import 'package:naiyo/core/utils/result.dart';
+import 'package:naiyo/features/salon_merchant/registration/data/models/studio_onboarding_details.dart';
 import 'package:naiyo/features/salon_merchant/registration/data/models/studio_verification_model.dart';
 import 'package:naiyo/features/salon_merchant/registration/data/models/studio_verification_status.dart';
 import 'package:naiyo/features/salon_merchant/registration/data/models/verification_step.dart';
@@ -32,8 +34,10 @@ final class MerchantRegistrationRepositoryImpl
   String _studioName = 'Maison Noir Grooming';
   int _currentStep = 3;
   String _estimatedRemaining = '6h remaining';
-  String _registrationSubtitle = 'Shop name, SoHo address & 3 studio photos';
-  String _docSubtitle = 'Bank details, GST number & PAN card';
+  String _registrationSubtitle =
+      'Shop name, opening date, Indian PIN code & 3+ banner photos';
+  String _docSubtitle = 'PAN, GST/exemption, licenses & bank IFSC';
+  StudioOnboardingDetails? _onboardingDetails;
 
   @override
   Future<Result<StudioVerificationStatus>> getVerificationStatus() async {
@@ -54,6 +58,7 @@ final class MerchantRegistrationRepositoryImpl
           currentStep: _currentStep,
           totalSteps: 4,
           estimatedRemaining: _estimatedRemaining,
+          onboardingDetails: _onboardingDetails,
           steps: [
             VerificationStep(
               stepNumber: 1,
@@ -70,7 +75,7 @@ final class MerchantRegistrationRepositoryImpl
             VerificationStep(
               stepNumber: 3,
               title: 'Staff & Shop Check',
-              subtitle: 'Reviewing 3 barber selfies & experience',
+              subtitle: 'Reviewing banner photos, barber selfies & hygiene',
               state: _currentStep >= 4
                   ? VerificationStepState.done
                   : VerificationStepState.active,
@@ -108,8 +113,17 @@ final class MerchantRegistrationRepositoryImpl
         onFailure: ResultError.new,
         onSuccess: (envelope) {
           final data = extractApiMap(envelope);
-          final raw = data['selectedServices'] as List<dynamic>? ?? services;
-          return Success(raw.map((e) => e.toString()).toList());
+          final raw =
+              data['selectedServices'] ?? data['selected_services'];
+          if (raw is List) {
+            final saved = raw.map((e) => e.toString()).toList();
+            // Some successful responses omit the persisted list or return a
+            // stale empty list. Keep the selection the user just submitted.
+            if (saved.isNotEmpty || services.isEmpty) {
+              return Success(List<String>.unmodifiable(saved));
+            }
+          }
+          return Success(List<String>.unmodifiable(services));
         },
       );
     }
@@ -119,6 +133,125 @@ final class MerchantRegistrationRepositoryImpl
       return Success(List<String>.unmodifiable(_selectedServices));
     } catch (e) {
       return ResultError(ServerFailure('Unable to save services: $e'));
+    }
+  }
+
+  @override
+  Future<Result<String>> uploadStudioMedia({
+    required PickedStudioMedia media,
+    required String mediaRole,
+    String? categoryTag,
+  }) async {
+    return uploadOrEncodeStudioMedia(
+      media: media,
+      mediaRole: mediaRole,
+      categoryTag: categoryTag,
+      apiClient: _api,
+    );
+  }
+
+  @override
+  Future<Result<StudioVerificationStatus>> submitFullOnboarding(
+    StudioOnboardingDetails details, {
+    bool submitForVerification = true,
+  }) async {
+    if (details.businessProfile.studioName.trim().isEmpty) {
+      return const ResultError(
+        ValidationFailure('Salon / Studio name is required.'),
+      );
+    }
+
+    if (submitForVerification && !details.media.hasMandatoryMedia) {
+      return const ResultError(
+        ValidationFailure(
+          'Cover banner, storefront photo, and at least 3 banner slider photos are mandatory.',
+        ),
+      );
+    }
+
+    final api = _api;
+    if (api != null) {
+      final response = await api.post(
+        ApiEndpoints.registration,
+        body: details.toRegistrationPayload(
+          submitForVerification: submitForVerification,
+        ),
+      );
+      return response.fold(
+        onFailure: ResultError.new,
+        onSuccess: (envelope) =>
+            Success(StudioVerificationModel.fromJson(extractApiMap(envelope))),
+      );
+    }
+
+    try {
+      final last4 = details.banking.accountNumber.replaceAll(
+        RegExp(r'\D'),
+        '',
+      );
+      final computedLast4 = last4.length >= 4
+          ? last4.substring(last4.length - 4)
+          : details.banking.accountLast4;
+      final mask = computedLast4.isNotEmpty
+          ? '${details.banking.bankName} ••$computedLast4'.trim()
+          : details.banking.accountNumberMasked;
+
+      _onboardingDetails = StudioOnboardingDetails(
+        businessProfile: details.businessProfile,
+        location: details.location,
+        media: details.media,
+        compliance: IndianBusinessCompliance(
+          entityType: details.compliance.entityType,
+          legalBusinessName: details.compliance.legalBusinessName,
+          panNumber: details.compliance.panNumber.toUpperCase(),
+          panDocUrl: details.compliance.panDocUrl,
+          isGstRegistered: details.compliance.isGstRegistered,
+          gstNumber: details.compliance.gstNumber.toUpperCase(),
+          gstDocUrl: details.compliance.gstDocUrl,
+          udyamNumber: details.compliance.udyamNumber.toUpperCase(),
+          cinLlpin: details.compliance.cinLlpin.toUpperCase(),
+          entityDeedDocUrl: details.compliance.entityDeedDocUrl,
+          shopActNumber: details.compliance.shopActNumber,
+          shopActState: details.compliance.shopActState,
+          shopActDocUrl: details.compliance.shopActDocUrl,
+          tradeLicenseNumber: details.compliance.tradeLicenseNumber,
+          tradeLicenseExpiry: details.compliance.tradeLicenseExpiry,
+          tradeLicenseDocUrl: details.compliance.tradeLicenseDocUrl,
+          hygieneSigned: details.compliance.hygieneSigned,
+          verificationStatus: submitForVerification ? 'under_review' : 'draft',
+        ),
+        banking: IndianBankSettlementDetails(
+          accountHolderName: details.banking.accountHolderName,
+          accountType: details.banking.accountType,
+          accountNumberMasked: mask,
+          accountLast4: computedLast4,
+          bankName: details.banking.bankName,
+          ifscCode: details.banking.ifscCode.toUpperCase(),
+          upiId: details.banking.upiId,
+          bankProofDocUrl: details.banking.bankProofDocUrl,
+          isPennyDropVerified: details.banking.isPennyDropVerified,
+        ),
+        ownerKyc: details.ownerKyc,
+      );
+
+      _studioName = details.businessProfile.studioName.trim();
+      final locSummary = details.location.formattedSummary;
+      _registrationSubtitle =
+          '$locSummary · ${details.media.sliderImages.length} slider banners';
+      final gstText = details.compliance.isGstRegistered
+          ? 'GST ${details.compliance.gstNumber}'
+          : 'GST Exempt';
+      _docSubtitle =
+          'PAN ${details.compliance.panNumber} · $gstText · ${mask.isEmpty ? 'Bank linked' : mask}';
+
+      if (submitForVerification && details.media.hasMandatoryMedia) {
+        _currentStep = 3;
+        _estimatedRemaining = 'Under Review (6h remaining)';
+      }
+
+      return await getVerificationStatus();
+    } catch (e) {
+      return ResultError(ServerFailure('Unable to submit studio details: $e'));
     }
   }
 

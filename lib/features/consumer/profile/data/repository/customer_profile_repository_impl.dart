@@ -2,7 +2,9 @@ import 'package:naiyo/core/constants/app_constants.dart';
 import 'package:naiyo/core/errors/failures.dart';
 import 'package:naiyo/core/network/api_client.dart';
 import 'package:naiyo/core/network/api_endpoints.dart';
+import 'package:naiyo/core/services/profile_photo_picker_service.dart';
 import 'package:naiyo/core/services/storage_service.dart';
+import 'package:naiyo/core/utils/profile_validators.dart';
 import 'package:naiyo/core/utils/result.dart';
 import 'package:naiyo/features/consumer/profile/data/models/customer_profile.dart';
 import 'package:naiyo/features/consumer/profile/data/repository/customer_profile_repository.dart';
@@ -35,6 +37,13 @@ final class CustomerProfileRepositoryImpl implements CustomerProfileRepository {
       final email = _storage.readString(AppConstants.keyUserEmail)?.trim();
       final phone = _storage.readString(AppConstants.keyUserPhone)?.trim();
       final location = _storage.readString(AppConstants.keyUserLocation)?.trim();
+      final gender = ProfileValidators.normalizeGender(
+        _storage.readString(AppConstants.keyUserGender),
+      );
+      final age = ProfileValidators.parseValidAge(
+        _storage.readString(AppConstants.keyUserAge),
+      );
+      final photoUrl = _storage.readString(AppConstants.keyUserPhoto)?.trim();
 
       return Success(
         CustomerProfile(
@@ -48,6 +57,10 @@ final class CustomerProfileRepositoryImpl implements CustomerProfileRepository {
               : 'SoHo, New York',
           savedPaymentMethod: _savedPaymentMethod,
           memberTierLabel: 'Naiyo Member',
+          gender: gender ?? '',
+          age: age,
+          profilePhotoUrl:
+              (photoUrl != null && photoUrl.isNotEmpty) ? photoUrl : null,
         ),
       );
     } catch (e) {
@@ -61,10 +74,46 @@ final class CustomerProfileRepositoryImpl implements CustomerProfileRepository {
     required String email,
     required String phoneNumber,
     required String location,
+    required String gender,
+    required int age,
+    PickedProfilePhoto? profilePhoto,
+    bool removeProfilePhoto = false,
   }) async {
     final trimmedName = name.trim();
     if (trimmedName.isEmpty) {
       return const ResultError(ValidationFailure('Name cannot be empty.'));
+    }
+    final normalizedGender = ProfileValidators.normalizeGender(gender);
+    if (normalizedGender == null) {
+      return const ResultError(
+        ValidationFailure(
+          'Please select how you identify yourself (Male or Female).',
+        ),
+      );
+    }
+    final validAge = ProfileValidators.parseValidAge(age);
+    if (validAge == null) {
+      return const ResultError(
+        ValidationFailure('Please enter a valid age between 1 and 120.'),
+      );
+    }
+
+    String? resolvedPhotoUrl;
+    if (removeProfilePhoto) {
+      resolvedPhotoUrl = '';
+    } else if (profilePhoto != null) {
+      final uploadResult = await uploadOrEncodeProfilePhoto(
+        photo: profilePhoto,
+        apiClient: _api,
+      );
+      String? failureMsg;
+      uploadResult.fold(
+        onFailure: (failure) => failureMsg = failure.message,
+        onSuccess: (url) => resolvedPhotoUrl = url,
+      );
+      if (failureMsg != null) {
+        return ResultError(ServerFailure(failureMsg!));
+      }
     }
 
     final api = _api;
@@ -76,6 +125,9 @@ final class CustomerProfileRepositoryImpl implements CustomerProfileRepository {
           'email': email.trim(),
           'phoneNumber': phoneNumber.trim(),
           'location': location.trim(),
+          'gender': normalizedGender,
+          'age': validAge,
+          'profilePhotoUrl': ?resolvedPhotoUrl,
         },
       );
       return response.fold(
@@ -100,6 +152,16 @@ final class CustomerProfileRepositoryImpl implements CustomerProfileRepository {
         await _storage.writeString(
           AppConstants.keyUserLocation,
           location.trim(),
+        );
+      }
+      await _storage.writeString(AppConstants.keyUserGender, normalizedGender);
+      await _storage.writeString(AppConstants.keyUserAge, validAge.toString());
+      if (removeProfilePhoto) {
+        await _storage.remove(AppConstants.keyUserPhoto);
+      } else if (resolvedPhotoUrl != null && resolvedPhotoUrl!.isNotEmpty) {
+        await _storage.writeString(
+          AppConstants.keyUserPhoto,
+          resolvedPhotoUrl!,
         );
       }
       return await getProfile();
@@ -149,6 +211,9 @@ final class CustomerProfileRepositoryImpl implements CustomerProfileRepository {
       await _storage.remove(AppConstants.keyUserName);
       await _storage.remove(AppConstants.keyUserEmail);
       await _storage.remove(AppConstants.keyUserLocation);
+      await _storage.remove(AppConstants.keyUserGender);
+      await _storage.remove(AppConstants.keyUserAge);
+      await _storage.remove(AppConstants.keyUserPhoto);
       await _storage.remove(AppConstants.keyOnboardingComplete);
       return const Success(null);
     } catch (e) {
@@ -171,6 +236,23 @@ final class CustomerProfileRepositoryImpl implements CustomerProfileRepository {
         AppConstants.keyUserLocation,
         profile.location,
       );
+    }
+    if (profile.gender.isNotEmpty) {
+      await _storage.writeString(AppConstants.keyUserGender, profile.gender);
+    }
+    if (profile.age != null) {
+      await _storage.writeString(
+        AppConstants.keyUserAge,
+        profile.age!.toString(),
+      );
+    }
+    if (profile.profilePhotoUrl != null && profile.profilePhotoUrl!.isNotEmpty) {
+      await _storage.writeString(
+        AppConstants.keyUserPhoto,
+        profile.profilePhotoUrl!,
+      );
+    } else {
+      await _storage.remove(AppConstants.keyUserPhoto);
     }
   }
 }

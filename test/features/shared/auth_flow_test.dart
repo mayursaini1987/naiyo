@@ -6,6 +6,7 @@ import 'package:naiyo/core/errors/failures.dart';
 import 'package:naiyo/core/network/api_client.dart';
 import 'package:naiyo/core/services/current_location_service.dart';
 import 'package:naiyo/core/services/permission_service.dart';
+import 'package:naiyo/core/services/profile_photo_picker_service.dart';
 import 'package:naiyo/core/services/storage_service.dart';
 import 'package:naiyo/core/utils/result.dart';
 import 'package:naiyo/features/shared/auth/data/models/user_role.dart';
@@ -127,6 +128,8 @@ void main() {
       final profileResult = await authRepository.completeProfile(
         name: 'Aarav',
         city: 'Pune',
+        gender: 'Male',
+        age: 26,
       );
       expect(profileResult.isSuccess, isTrue);
 
@@ -168,6 +171,8 @@ void main() {
         name: 'Aarav',
         email: 'user@naiyo.app',
         city: 'Pune',
+        gender: 'Male',
+        age: 26,
       );
       expect(profileResult.isSuccess, isTrue);
 
@@ -435,6 +440,60 @@ void main() {
       locationService.clearSessionMemory();
       await storage.remove(AppConstants.keyUserLocation);
       expect(locationService.rememberedLocation, isNull);
+    });
+
+    test(
+        'completeProfile requires Male/Female gender and valid age, and stores optional photo',
+        () async {
+      await authRepository.verifyOtp(
+        phoneNumber: '9876543211',
+        otp: '1234',
+        role: UserRole.merchant,
+      );
+
+      final missingGender = await authRepository.completeProfile(
+        name: 'Rohan',
+        city: 'Jaipur',
+        gender: 'Other',
+        age: 30,
+      );
+      missingGender.fold(
+        onFailure: (f) => expect(f, isA<ValidationFailure>()),
+        onSuccess: (_) => fail('Expected gender validation failure'),
+      );
+
+      final invalidAge = await authRepository.completeProfile(
+        name: 'Rohan',
+        city: 'Jaipur',
+        gender: 'Male',
+        age: 0,
+      );
+      invalidAge.fold(
+        onFailure: (f) => expect(f, isA<ValidationFailure>()),
+        onSuccess: (_) => fail('Expected age validation failure'),
+      );
+
+      final okResult = await authRepository.completeProfile(
+        name: 'Rohan',
+        city: 'Jaipur',
+        gender: 'Male',
+        age: 30,
+        profilePhoto: PickedProfilePhoto(
+          bytes: Uint8List.fromList([0x89, 0x50, 0x4E, 0x47]),
+          filename: 'avatar.png',
+          mimeType: 'image/png',
+        ),
+      );
+      expect(okResult.isSuccess, isTrue);
+      okResult.fold(
+        onFailure: (f) => fail(f.message),
+        onSuccess: (user) {
+          expect(user.gender, 'Male');
+          expect(user.age, 30);
+          expect(user.profilePhotoUrl, startsWith('data:image/png;base64,'));
+          expect(user.isOnboardingComplete, isFalse);
+        },
+      );
     });
   });
 }

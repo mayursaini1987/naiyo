@@ -1,4 +1,5 @@
 import 'package:naiyo/core/services/permission_service.dart';
+import 'package:naiyo/core/services/profile_photo_picker_service.dart';
 import 'package:naiyo/core/utils/result.dart';
 import 'package:naiyo/features/shared/auth/data/models/auth_user.dart';
 import 'package:naiyo/features/shared/auth/data/models/user_role.dart';
@@ -50,6 +51,11 @@ abstract interface class AuthRepository {
     required String name,
     String? email,
     String? city,
+    required String gender,
+    required int age,
+    String? profilePhotoUrl,
+    PickedProfilePhoto? profilePhoto,
+    bool removeProfilePhoto = false,
   });
 
   Future<Result<void>> signOut();

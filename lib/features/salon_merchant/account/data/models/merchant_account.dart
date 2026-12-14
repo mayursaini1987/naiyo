@@ -7,6 +7,9 @@ class MerchantAccount {
     required this.walletBalance,
     required this.coinsBalance,
     required this.bankAccountMask,
+    this.gender = '',
+    this.age,
+    this.profilePhotoUrl,
   });
 
   final String id;
@@ -15,11 +18,17 @@ class MerchantAccount {
   final double walletBalance;
   final int coinsBalance;
   final String bankAccountMask;
+  final String gender;
+  final int? age;
+  final String? profilePhotoUrl;
 
   String get initial {
     final trimmed = merchantName.trim();
     return trimmed.isEmpty ? 'P' : trimmed[0].toUpperCase();
   }
+
+  bool get hasRequiredDemographics =>
+      (gender == 'Male' || gender == 'Female') && age != null && age! > 0;
 
   String get formattedBalance {
     final fixed = walletBalance.toStringAsFixed(2);
@@ -43,6 +52,9 @@ class MerchantAccount {
     double? walletBalance,
     int? coinsBalance,
     String? bankAccountMask,
+    String? gender,
+    int? age,
+    String? profilePhotoUrl,
   }) {
     return MerchantAccount(
       id: id,
@@ -51,6 +63,9 @@ class MerchantAccount {
       walletBalance: walletBalance ?? this.walletBalance,
       coinsBalance: coinsBalance ?? this.coinsBalance,
       bankAccountMask: bankAccountMask ?? this.bankAccountMask,
+      gender: gender ?? this.gender,
+      age: age ?? this.age,
+      profilePhotoUrl: profilePhotoUrl ?? this.profilePhotoUrl,
     );
   }
 }

@@ -36,6 +36,7 @@ abstract final class ApiEndpoints {
 
   // Consumer Profile, Membership, Rewards, Session
   static const String profile = '/profile';
+  static const String profilePhoto = '/profile/photo';
   static const String profilePayment = '/profile/payment';
   static const String membership = '/membership';
   static const String membershipSubscribe = '/membership/subscribe';
@@ -56,6 +57,7 @@ abstract final class ApiEndpoints {
   static const String insights = '/insights';
   static const String registration = '/registration';
   static const String registrationServices = '/registration/services';
+  static const String registrationMedia = '/registration/media';
   static const String merchantAccount = '/merchant_account';
   static const String merchantAccountBank = '/merchant_account/bank';
   static const String merchantAccountWithdraw = '/merchant_account/withdraw';

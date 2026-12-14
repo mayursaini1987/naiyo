@@ -1,8 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:naiyo/core/constants/app_color_constants.dart';
-import 'package:naiyo/features/salon_merchant/account/data/models/merchant_account.dart';
 import 'package:naiyo/core/constants/app_font_sizes.dart';
+import 'package:naiyo/core/widgets/profile_form_fields.dart';
+import 'package:naiyo/features/salon_merchant/account/data/models/merchant_account.dart';
 
 /// Top profile row showing merchant avatar initial, name, phone, and Edit pill button.
 class MerchantAccountHeader extends StatelessWidget {
@@ -19,22 +20,10 @@ class MerchantAccountHeader extends StatelessWidget {
   Widget build(BuildContext context) {
     return Row(
       children: [
-        Container(
-          width: 46.r,
-          height: 46.r,
-          decoration: const BoxDecoration(
-            color: AppColorConstants.primary,
-            shape: BoxShape.circle,
-          ),
-          alignment: Alignment.center,
-          child: Text(
-            account.initial,
-            style: TextStyle(
-              fontSize: AppFontSizes.heading.sp,
-              fontWeight: FontWeight.w700,
-              color: AppColorConstants.white,
-            ),
-          ),
+        UserProfileAvatar(
+          initial: account.initial,
+          radius: 23.r,
+          photoUrl: account.profilePhotoUrl,
         ),
         SizedBox(width: 12.w),
         Expanded(
@@ -61,6 +50,19 @@ class MerchantAccountHeader extends StatelessWidget {
                   color: AppColorConstants.textSecondary,
                 ),
               ),
+              if (account.hasRequiredDemographics) ...[
+                SizedBox(height: 2.h),
+                Text(
+                  '${account.gender} · Age ${account.age}',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    fontSize: AppFontSizes.caption.sp,
+                    fontWeight: FontWeight.w600,
+                    color: AppColorConstants.primary,
+                  ),
+                ),
+              ],
             ],
           ),
         ),

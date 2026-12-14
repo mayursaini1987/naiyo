@@ -1,13 +1,16 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
 import 'package:naiyo/app/routes/app_routes.dart';
 import 'package:naiyo/core/constants/app_color_constants.dart';
 import 'package:naiyo/core/constants/app_font_sizes.dart';
 import 'package:naiyo/core/widgets/primary_button.dart';
+import 'package:naiyo/core/widgets/profile_form_fields.dart';
 import 'package:naiyo/features/shared/auth/presentation/controllers/auth_controller.dart';
 
-/// Collects basic consumer details before entering the consumer home shell.
+/// Collects shared profile details (including mandatory gender & age and optional photo)
+/// for both Consumers and Salon Merchants before branching to role-specific screens.
 class UserDetailsView extends GetView<AuthController> {
   const UserDetailsView({super.key});
 
@@ -32,6 +35,14 @@ class UserDetailsView extends GetView<AuthController> {
             () => Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
+                ProfilePhotoPickerField(
+                  initial: controller.profileInitial,
+                  selectedPhoto: controller.selectedProfilePhoto.value,
+                  existingPhotoUrl: controller.profilePhotoUrl.value,
+                  onPhotoSelected: controller.setSelectedProfilePhoto,
+                  onRemovePhoto: controller.clearProfilePhoto,
+                ),
+                SizedBox(height: 16.h),
                 TextFormField(
                   controller: controller.nameController,
                   style: TextStyle(fontSize: AppFontSizes.body.sp),
@@ -48,6 +59,23 @@ class UserDetailsView extends GetView<AuthController> {
                   decoration: const InputDecoration(
                     labelText: 'Email (Optional)',
                     prefixIcon: Icon(Icons.email_outlined),
+                  ),
+                ),
+                SizedBox(height: 16.h),
+                GenderIdentitySelector(
+                  selectedGender: controller.selectedGender.value,
+                  onChanged: controller.selectGender,
+                ),
+                SizedBox(height: 16.h),
+                TextFormField(
+                  controller: controller.ageController,
+                  keyboardType: TextInputType.number,
+                  inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+                  style: TextStyle(fontSize: AppFontSizes.body.sp),
+                  decoration: const InputDecoration(
+                    labelText: 'Age *',
+                    hintText: 'Enter your age',
+                    prefixIcon: Icon(Icons.cake_outlined),
                   ),
                 ),
                 SizedBox(height: 16.h),

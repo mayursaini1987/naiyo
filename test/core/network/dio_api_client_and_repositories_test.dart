@@ -9,6 +9,7 @@ import 'package:naiyo/core/network/api_config.dart';
 import 'package:naiyo/core/network/api_endpoints.dart';
 import 'package:naiyo/core/network/dio_api_client.dart';
 import 'package:naiyo/core/services/permission_service.dart';
+import 'package:naiyo/core/services/profile_photo_picker_service.dart';
 import 'package:naiyo/core/services/storage_service.dart';
 import 'package:naiyo/features/consumer/booking/data/models/customer_booking_item.dart';
 import 'package:naiyo/features/consumer/booking/data/repository/customer_booking_repository_impl.dart';
@@ -395,6 +396,9 @@ void main() {
                 'name': body['name'],
                 'email': body['email'],
                 'city': body['city'],
+                'gender': body['gender'],
+                'age': body['age'],
+                'profilePhotoUrl': body['profilePhotoUrl'],
                 'isOnboardingComplete': true,
               });
             case ApiEndpoints.home:
@@ -569,9 +573,17 @@ void main() {
                 'email': body['email'] ?? 'aarav@naiyo.com',
                 'phoneNumber': body['phoneNumber'] ?? '9876543210',
                 'location': body['location'] ?? 'Jaipur',
+                'gender': body['gender'] ?? 'Male',
+                'age': body['age'] ?? 26,
+                'profilePhotoUrl': body['profilePhotoUrl'],
                 'savedPaymentMethod': 'UPI',
                 'memberTierLabel': 'Naiyo Plus',
               });
+            case ApiEndpoints.profilePhoto:
+              return _jsonEnvelope({
+                'profilePhotoUrl':
+                    'https://cdn.naiyo.app/uploads/profile_u1.png',
+              }, status: 201);
             case ApiEndpoints.profilePayment:
               return _jsonEnvelope({'savedPaymentMethod': body['methodLabel']});
             case ApiEndpoints.rewards:
@@ -633,6 +645,9 @@ void main() {
                 'id': 'merchant-1',
                 'merchantName': body['merchantName'] ?? 'Rohan',
                 'phoneNumber': body['phoneNumber'] ?? '9876543211',
+                'gender': body['gender'] ?? 'Male',
+                'age': body['age'] ?? 31,
+                'profilePhotoUrl': body['profilePhotoUrl'],
                 'balance': 12000.0,
                 'coinsBalance': 480,
                 'bankAccountMask': body['bankAccountMask'] ?? '**** 4821',
@@ -839,6 +854,8 @@ void main() {
             name: 'Aarav',
             email: 'a@b.com',
             city: 'Jaipur',
+            gender: 'Male',
+            age: 25,
           )).isSuccess,
           isTrue,
         );
@@ -957,14 +974,30 @@ void main() {
         apiClient: apiClient,
       );
       expect((await profileRepo.getProfile()).isSuccess, isTrue);
-      expect(
-        (await profileRepo.updateProfile(
-          name: 'Aarav',
-          email: 'a@b.com',
-          phoneNumber: '999',
-          location: 'Jaipur',
-        )).isSuccess,
-        isTrue,
+      final updatedProfileResult = await profileRepo.updateProfile(
+        name: 'Aarav',
+        email: 'a@b.com',
+        phoneNumber: '999',
+        location: 'Jaipur',
+        gender: 'Male',
+        age: 25,
+        profilePhoto: PickedProfilePhoto(
+          bytes: Uint8List.fromList([0x89, 0x50, 0x4E, 0x47]),
+          filename: 'photo.png',
+          mimeType: 'image/png',
+        ),
+      );
+      expect(updatedProfileResult.isSuccess, isTrue);
+      updatedProfileResult.fold(
+        onFailure: (f) => fail(f.message),
+        onSuccess: (p) {
+          expect(p.gender, 'Male');
+          expect(p.age, 25);
+          expect(
+            p.profilePhotoUrl,
+            'https://cdn.naiyo.app/uploads/profile_u1.png',
+          );
+        },
       );
       expect((await profileRepo.updatePaymentMethod('Card')).isSuccess, isTrue);
 
@@ -1103,6 +1136,8 @@ void main() {
         (await accRepo.updateProfile(
           merchantName: 'Rohan',
           phoneNumber: '987',
+          gender: 'Male',
+          age: 30,
         )).isSuccess,
         isTrue,
       );

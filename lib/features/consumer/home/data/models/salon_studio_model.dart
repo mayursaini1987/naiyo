@@ -22,6 +22,13 @@ class SalonStudioModel extends SalonStudio {
     super.address,
     super.about,
     super.offerings,
+    super.salonCategory,
+    super.openingDate,
+    super.pincode,
+    super.totalChairs,
+    super.openingTime,
+    super.closingTime,
+    super.amenities,
   });
 
   static const List<SalonOffering> _defaultOfferings = [
@@ -74,6 +81,13 @@ class SalonStudioModel extends SalonStudio {
         : 'assets/images/home/studio_maison_noir.jpg';
     final address = parseJsonString(json['address']);
     final city = parseJsonString(json['city']);
+    final rawAmenities = (json['amenities'] as List<dynamic>? ?? const [])
+        .map((e) => e.toString())
+        .where((e) => e.isNotEmpty)
+        .toList();
+    final rawOpeningDate = parseJsonString(
+      json['openingDate'] ?? json['opening_date'],
+    );
 
     return SalonStudioModel(
       id: parseJsonString(json['id']),
@@ -119,6 +133,20 @@ class SalonStudioModel extends SalonStudio {
             : 'Verified NAIYO grooming studio with upfront pricing.',
       ),
       offerings: _defaultOfferings,
+      salonCategory: parseJsonString(
+        json['salonCategory'] ?? json['salon_category'],
+        'Unisex Studio',
+      ),
+      openingDate: rawOpeningDate.isNotEmpty ? rawOpeningDate : null,
+      pincode: parseJsonString(json['pincode']),
+      totalChairs: parseJsonInt(json['totalChairs'] ?? json['total_chairs'], 1),
+      openingTime: parseJsonString(
+        json['openingTime'] ?? json['opening_time'],
+      ),
+      closingTime: parseJsonString(
+        json['closingTime'] ?? json['closing_time'],
+      ),
+      amenities: rawAmenities,
     );
   }
 }

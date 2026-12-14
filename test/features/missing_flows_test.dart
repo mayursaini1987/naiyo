@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -5,7 +6,33 @@ import 'package:get/get.dart';
 import 'package:naiyo/app/bindings/initial_binding.dart';
 import 'package:naiyo/app/routes/app_pages.dart';
 import 'package:naiyo/app/routes/app_routes.dart';
+import 'package:naiyo/core/services/profile_photo_picker_service.dart';
 import 'package:naiyo/core/theme/app_theme.dart';
+
+class _FakeProfilePhotoPickerService implements ProfilePhotoPickerService {
+  static final Uint8List _validPng1x1 = Uint8List.fromList([
+    0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A, 0x00, 0x00, 0x00, 0x0D,
+    0x49, 0x48, 0x44, 0x52, 0x00, 0x00, 0x00, 0x01, 0x00, 0x00, 0x00, 0x01,
+    0x08, 0x06, 0x00, 0x00, 0x00, 0x1F, 0x15, 0xC4, 0x89, 0x00, 0x00, 0x00,
+    0x0A, 0x49, 0x44, 0x41, 0x54, 0x78, 0x9C, 0x63, 0x00, 0x01, 0x00, 0x00,
+    0x05, 0x00, 0x01, 0x0D, 0x0A, 0x2D, 0xB4, 0x00, 0x00, 0x00, 0x00, 0x49,
+    0x45, 0x4E, 0x44, 0xAE, 0x42, 0x60, 0x82,
+  ]);
+
+  @override
+  Future<PickedProfilePhoto?> pickFromGallery() async => PickedProfilePhoto(
+    bytes: _validPng1x1,
+    filename: 'gallery_avatar.png',
+    mimeType: 'image/png',
+  );
+
+  @override
+  Future<PickedProfilePhoto?> pickFromCamera() async => PickedProfilePhoto(
+    bytes: _validPng1x1,
+    filename: 'camera_avatar.png',
+    mimeType: 'image/png',
+  );
+}
 
 void main() {
   tearDown(Get.reset);
@@ -190,18 +217,24 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Studio & KYC Setup'), findsOneWidget);
-    await tester.scrollUntilVisible(
-      find.text('Save & Submit for Verification'),
-      200,
-      scrollable: find.byWidgetPredicate(
-        (w) => w is Scrollable && w.axisDirection == AxisDirection.down,
-      ),
-    );
-    await tester.ensureVisible(find.text('Save & Submit for Verification'));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Save & Submit for Verification'));
-    await tester.pumpAndSettle();
+    expect(find.text('Salon Business Profile'), findsOneWidget);
+    expect(find.text('3. Banners *'), findsOneWidget);
+    expect(find.text('4. Tax & Licenses'), findsOneWidget);
+    expect(find.text('5. Bank & KYC'), findsOneWidget);
 
+    await tester.enterText(
+      find.widgetWithText(TextFormField, 'Salon / Brand Name *'),
+      'Jaipur Grooming Studio',
+    );
+    await tester.tap(find.text('Save Draft'));
+    await tester.pumpAndSettle();
+    expect(
+      find.text('Studio onboarding draft saved'),
+      findsOneWidget,
+    );
+
+    await tester.pageBack();
+    await tester.pumpAndSettle();
     expect(find.text('Studio Verification'), findsOneWidget);
   });
 
@@ -225,5 +258,67 @@ void main() {
     await tester.tap(find.text('Send OTP'));
     await tester.pumpAndSettle();
     expect(find.text('Verify & Continue'), findsOneWidget);
+  });
+
+  testWidgets(
+      'Consumer Profile requires gender and age and supports optional photo upload',
+      (WidgetTester tester) async {
+    setMobileViewport(tester);
+    Get.put<ProfilePhotoPickerService>(_FakeProfilePhotoPickerService());
+
+    await tester.pumpWidget(buildApp(AppRoutes.customerShell));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Profile'));
+    await tester.pumpAndSettle();
+
+    expect(
+      find.text('How do you identify & Age required — tap Edit'),
+      findsOneWidget,
+    );
+
+    await tester.tap(find.text('Edit'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Edit Profile'), findsOneWidget);
+    expect(find.text('Profile Photo (Optional)'), findsOneWidget);
+    expect(find.text('How do you identify yourself *'), findsOneWidget);
+    expect(find.text('Male'), findsOneWidget);
+    expect(find.text('Female'), findsOneWidget);
+
+    await tester.ensureVisible(find.text('Save Changes'));
+    await tester.tap(find.text('Save Changes'));
+    await tester.pumpAndSettle();
+    expect(
+      find.text('Please select how you identify yourself (Male or Female).'),
+      findsOneWidget,
+    );
+
+    await tester.ensureVisible(find.text('Upload Photo'));
+    await tester.tap(find.text('Upload Photo'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Choose from Gallery'));
+    await tester.pumpAndSettle();
+    expect(find.text('Photo added for your profile'), findsOneWidget);
+    expect(find.text('Remove'), findsOneWidget);
+
+    await tester.ensureVisible(find.text('Female'));
+    await tester.tap(find.text('Female'));
+    await tester.pumpAndSettle();
+
+    await tester.ensureVisible(find.text('Save Changes'));
+    await tester.tap(find.text('Save Changes'));
+    await tester.pumpAndSettle();
+    expect(find.text('Please enter your age.'), findsOneWidget);
+
+    final ageField = find.widgetWithText(TextField, 'Age *');
+    await tester.ensureVisible(ageField);
+    await tester.enterText(ageField, '24');
+    await tester.ensureVisible(find.text('Save Changes'));
+    await tester.tap(find.text('Save Changes'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Edit Profile'), findsNothing);
+    expect(find.text('Female · Age 24'), findsOneWidget);
   });
 }

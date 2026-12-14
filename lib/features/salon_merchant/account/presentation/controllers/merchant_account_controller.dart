@@ -1,5 +1,6 @@
 import 'package:get/get.dart';
 import 'package:naiyo/app/routes/app_routes.dart';
+import 'package:naiyo/core/services/profile_photo_picker_service.dart';
 import 'package:naiyo/features/salon_merchant/account/data/models/merchant_account.dart';
 import 'package:naiyo/features/salon_merchant/account/data/models/merchant_payout_record.dart';
 import 'package:naiyo/features/salon_merchant/account/data/repository/merchant_account_repository.dart';
@@ -42,11 +43,19 @@ class MerchantAccountController extends GetxController {
   Future<bool> updateProfile({
     required String merchantName,
     required String phoneNumber,
+    required String gender,
+    required int age,
+    PickedProfilePhoto? profilePhoto,
+    bool removeProfilePhoto = false,
   }) async {
     errorMessage.value = null;
     final result = await _repository.updateProfile(
       merchantName: merchantName,
       phoneNumber: phoneNumber,
+      gender: gender,
+      age: age,
+      profilePhoto: profilePhoto,
+      removeProfilePhoto: removeProfilePhoto,
     );
     var ok = false;
     result.fold(

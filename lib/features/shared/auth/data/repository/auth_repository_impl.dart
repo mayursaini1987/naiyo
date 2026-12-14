@@ -3,8 +3,10 @@ import 'package:naiyo/core/errors/failures.dart';
 import 'package:naiyo/core/network/api_client.dart';
 import 'package:naiyo/core/network/api_endpoints.dart';
 import 'package:naiyo/core/services/permission_service.dart';
+import 'package:naiyo/core/services/profile_photo_picker_service.dart';
 import 'package:naiyo/core/services/storage_service.dart';
 import 'package:naiyo/core/utils/auth_logger.dart';
+import 'package:naiyo/core/utils/profile_validators.dart';
 import 'package:naiyo/core/utils/result.dart';
 import 'package:naiyo/features/shared/auth/data/models/auth_user.dart';
 import 'package:naiyo/features/shared/auth/data/models/auth_user_model.dart';
@@ -597,7 +599,47 @@ final class AuthRepositoryImpl implements AuthRepository {
     required String name,
     String? email,
     String? city,
+    required String gender,
+    required int age,
+    String? profilePhotoUrl,
+    PickedProfilePhoto? profilePhoto,
+    bool removeProfilePhoto = false,
   }) async {
+    final normalizedGender = ProfileValidators.normalizeGender(gender);
+    if (normalizedGender == null) {
+      return const ResultError(
+        ValidationFailure(
+          'Please select how you identify yourself (Male or Female).',
+        ),
+      );
+    }
+    final validAge = ProfileValidators.parseValidAge(age);
+    if (validAge == null) {
+      return const ResultError(
+        ValidationFailure('Please enter a valid age between 1 and 120.'),
+      );
+    }
+
+    String? resolvedPhotoUrl;
+    if (removeProfilePhoto) {
+      resolvedPhotoUrl = '';
+    } else if (profilePhoto != null) {
+      final uploadResult = await uploadOrEncodeProfilePhoto(
+        photo: profilePhoto,
+        apiClient: _api,
+      );
+      String? failureMsg;
+      uploadResult.fold(
+        onFailure: (failure) => failureMsg = failure.message,
+        onSuccess: (url) => resolvedPhotoUrl = url,
+      );
+      if (failureMsg != null) {
+        return ResultError(ServerFailure(failureMsg!));
+      }
+    } else if (profilePhotoUrl != null && profilePhotoUrl.trim().isNotEmpty) {
+      resolvedPhotoUrl = profilePhotoUrl.trim();
+    }
+
     final api = _api;
     if (api != null) {
       final trimmedEmail = email?.trim();
@@ -610,6 +652,9 @@ final class AuthRepositoryImpl implements AuthRepository {
             'email': trimmedEmail,
           if (trimmedCity != null && trimmedCity.isNotEmpty)
             'city': trimmedCity,
+          'gender': normalizedGender,
+          'age': validAge,
+          'profilePhotoUrl': ?resolvedPhotoUrl,
         },
       );
       return response.fold(
@@ -637,6 +682,9 @@ final class AuthRepositoryImpl implements AuthRepository {
       final resolvedEmail = (trimmedEmail != null && trimmedEmail.isNotEmpty)
           ? trimmedEmail
           : sessionUser.email;
+      final effectivePhoto = removeProfilePhoto
+          ? ''
+          : (resolvedPhotoUrl ?? sessionUser.profilePhotoUrl);
       final updated = AuthUserModel(
         id: sessionUser.id,
         phoneNumber: sessionUser.phoneNumber,
@@ -644,6 +692,12 @@ final class AuthRepositoryImpl implements AuthRepository {
         name: name.trim(),
         email: resolvedEmail,
         city: city?.trim(),
+        gender: normalizedGender,
+        age: validAge,
+        profilePhotoUrl:
+            (effectivePhoto != null && effectivePhoto.isNotEmpty)
+                ? effectivePhoto
+                : null,
         isOnboardingComplete: sessionUser.role == UserRole.consumer,
       );
       final existingToken = _storage.readString(AppConstants.keyAuthToken);
@@ -679,6 +733,9 @@ final class AuthRepositoryImpl implements AuthRepository {
       await _storage.remove(AppConstants.keyUserName);
       await _storage.remove(AppConstants.keyUserEmail);
       await _storage.remove(AppConstants.keyUserLocation);
+      await _storage.remove(AppConstants.keyUserGender);
+      await _storage.remove(AppConstants.keyUserAge);
+      await _storage.remove(AppConstants.keyUserPhoto);
       await _storage.remove(AppConstants.keyOnboardingComplete);
       logAuth('Repo', 'Local session cleared');
       return const Success(null);
@@ -726,6 +783,24 @@ final class AuthRepositoryImpl implements AuthRepository {
         user.city!.trim(),
       );
     }
+    if (user.gender != null && user.gender!.trim().isNotEmpty) {
+      await _storage.writeString(
+        AppConstants.keyUserGender,
+        user.gender!.trim(),
+      );
+    }
+    if (user.age != null) {
+      await _storage.writeString(
+        AppConstants.keyUserAge,
+        user.age!.toString(),
+      );
+    }
+    final photo = user.profilePhotoUrl?.trim();
+    if (photo != null && photo.isNotEmpty) {
+      await _storage.writeString(AppConstants.keyUserPhoto, photo);
+    } else if (photo != null && photo.isEmpty) {
+      await _storage.remove(AppConstants.keyUserPhoto);
+    }
     await _storage.writeBool(
       AppConstants.keyOnboardingComplete,
       user.isOnboardingComplete,
@@ -748,6 +823,13 @@ final class AuthRepositoryImpl implements AuthRepository {
       name: _storage.readString(AppConstants.keyUserName),
       email: _storage.readString(AppConstants.keyUserEmail),
       city: _storage.readString(AppConstants.keyUserLocation),
+      gender: ProfileValidators.normalizeGender(
+        _storage.readString(AppConstants.keyUserGender),
+      ),
+      age: ProfileValidators.parseValidAge(
+        _storage.readString(AppConstants.keyUserAge),
+      ),
+      profilePhotoUrl: _storage.readString(AppConstants.keyUserPhoto),
       isOnboardingComplete:
           _storage.readBool(AppConstants.keyOnboardingComplete) ?? false,
     );

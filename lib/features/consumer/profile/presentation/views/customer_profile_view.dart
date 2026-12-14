@@ -1,9 +1,13 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
 import 'package:naiyo/app/routes/app_routes.dart';
 import 'package:naiyo/core/constants/app_color_constants.dart';
 import 'package:naiyo/core/constants/app_font_sizes.dart';
+import 'package:naiyo/core/services/profile_photo_picker_service.dart';
+import 'package:naiyo/core/utils/profile_validators.dart';
+import 'package:naiyo/core/widgets/profile_form_fields.dart';
 import 'package:naiyo/features/consumer/profile/data/models/customer_profile.dart';
 import 'package:naiyo/features/consumer/profile/presentation/controllers/customer_profile_controller.dart';
 import 'package:naiyo/features/consumer/shell/presentation/controllers/customer_shell_controller.dart';
@@ -161,11 +165,24 @@ class CustomerProfileView extends GetView<CustomerProfileController> {
       ),
       builder: (_) => _EditCustomerProfileSheet(
         profile: profile,
-        onSave: (name, email, phone, location) => controller.updateProfile(
+        onSave: (
+          name,
+          email,
+          phone,
+          location,
+          gender,
+          age,
+          profilePhoto,
+          removePhoto,
+        ) => controller.updateProfile(
           name: name,
           email: email,
           phoneNumber: phone,
           location: location,
+          gender: gender,
+          age: age,
+          profilePhoto: profilePhoto,
+          removeProfilePhoto: removePhoto,
         ),
         getErrorMessage: () => controller.errorMessage.value,
       ),
@@ -255,17 +272,10 @@ class _ProfileHeaderCard extends StatelessWidget {
       ),
       child: Row(
         children: [
-          CircleAvatar(
+          UserProfileAvatar(
+            initial: profile.initial,
             radius: 26.r,
-            backgroundColor: AppColorConstants.primary,
-            child: Text(
-              profile.initial,
-              style: TextStyle(
-                fontSize: AppFontSizes.heading.sp,
-                fontWeight: FontWeight.w700,
-                color: AppColorConstants.white,
-              ),
-            ),
+            photoUrl: profile.profilePhotoUrl,
           ),
           SizedBox(width: 14.w),
           Expanded(
@@ -288,6 +298,21 @@ class _ProfileHeaderCard extends StatelessWidget {
                   style: TextStyle(
                     fontSize: AppFontSizes.caption.sp,
                     color: AppColorConstants.textSecondary,
+                  ),
+                ),
+                SizedBox(height: 6.h),
+                Text(
+                  profile.hasRequiredDemographics
+                      ? '${profile.gender} · Age ${profile.age}'
+                      : 'How do you identify & Age required — tap Edit',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    fontSize: AppFontSizes.caption.sp,
+                    fontWeight: FontWeight.w600,
+                    color: profile.hasRequiredDemographics
+                        ? AppColorConstants.primary
+                        : AppColorConstants.error,
                   ),
                 ),
               ],
@@ -396,6 +421,10 @@ class _EditCustomerProfileSheet extends StatefulWidget {
     String email,
     String phone,
     String location,
+    String gender,
+    int age,
+    PickedProfilePhoto? profilePhoto,
+    bool removePhoto,
   ) onSave;
   final String? Function()? getErrorMessage;
 
@@ -409,6 +438,12 @@ class _EditCustomerProfileSheetState extends State<_EditCustomerProfileSheet> {
   late final TextEditingController _emailCtrl;
   late final TextEditingController _phoneCtrl;
   late final TextEditingController _locationCtrl;
+  late final TextEditingController _ageCtrl;
+  String? _selectedGender;
+  PickedProfilePhoto? _selectedPhoto;
+  String? _existingPhotoUrl;
+  bool _removePhoto = false;
+  bool _isSaving = false;
   String? _errorText;
 
   @override
@@ -418,6 +453,11 @@ class _EditCustomerProfileSheetState extends State<_EditCustomerProfileSheet> {
     _emailCtrl = TextEditingController(text: widget.profile.email);
     _phoneCtrl = TextEditingController(text: widget.profile.phoneNumber);
     _locationCtrl = TextEditingController(text: widget.profile.location);
+    _ageCtrl = TextEditingController(
+      text: widget.profile.age?.toString() ?? '',
+    );
+    _selectedGender = ProfileValidators.normalizeGender(widget.profile.gender);
+    _existingPhotoUrl = widget.profile.profilePhotoUrl;
   }
 
   @override
@@ -426,6 +466,7 @@ class _EditCustomerProfileSheetState extends State<_EditCustomerProfileSheet> {
     _emailCtrl.dispose();
     _phoneCtrl.dispose();
     _locationCtrl.dispose();
+    _ageCtrl.dispose();
     super.dispose();
   }
 
@@ -453,9 +494,25 @@ class _EditCustomerProfileSheetState extends State<_EditCustomerProfileSheet> {
                 ),
               ),
               SizedBox(height: 14.h),
+              ProfilePhotoPickerField(
+                initial: widget.profile.initial,
+                selectedPhoto: _selectedPhoto,
+                existingPhotoUrl: _removePhoto ? null : _existingPhotoUrl,
+                onPhotoSelected: (photo) => setState(() {
+                  _selectedPhoto = photo;
+                  _removePhoto = false;
+                  _errorText = null;
+                }),
+                onRemovePhoto: () => setState(() {
+                  _selectedPhoto = null;
+                  _existingPhotoUrl = null;
+                  _removePhoto = true;
+                }),
+              ),
+              SizedBox(height: 12.h),
               TextField(
                 controller: _nameCtrl,
-                decoration: const InputDecoration(labelText: 'Full Name'),
+                decoration: const InputDecoration(labelText: 'Full Name *'),
               ),
               SizedBox(height: 12.h),
               TextField(
@@ -474,6 +531,24 @@ class _EditCustomerProfileSheetState extends State<_EditCustomerProfileSheet> {
                 controller: _locationCtrl,
                 decoration: const InputDecoration(labelText: 'Neighborhood'),
               ),
+              SizedBox(height: 12.h),
+              GenderIdentitySelector(
+                selectedGender: _selectedGender,
+                onChanged: (value) => setState(() {
+                  _selectedGender = value;
+                  _errorText = null;
+                }),
+              ),
+              SizedBox(height: 12.h),
+              TextField(
+                controller: _ageCtrl,
+                keyboardType: TextInputType.number,
+                inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+                decoration: const InputDecoration(
+                  labelText: 'Age *',
+                  hintText: 'Enter your age',
+                ),
+              ),
               if (_errorText != null) ...[
                 SizedBox(height: 12.h),
                 Text(
@@ -487,25 +562,64 @@ class _EditCustomerProfileSheetState extends State<_EditCustomerProfileSheet> {
               ],
               SizedBox(height: 18.h),
               ElevatedButton(
-                onPressed: () async {
-                  setState(() => _errorText = null);
-                  final ok = await widget.onSave(
-                    _nameCtrl.text,
-                    _emailCtrl.text,
-                    _phoneCtrl.text,
-                    _locationCtrl.text,
-                  );
-                  if (!context.mounted) return;
-                  if (ok) {
-                    Navigator.of(context).pop();
-                  } else {
-                    setState(() {
-                      _errorText =
-                          widget.getErrorMessage?.call() ??
-                          'Unable to update profile.';
-                    });
-                  }
-                },
+                onPressed: _isSaving
+                    ? null
+                    : () async {
+                        final trimmedName = _nameCtrl.text.trim();
+                        if (trimmedName.isEmpty) {
+                          setState(
+                            () => _errorText = 'Full name is required.',
+                          );
+                          return;
+                        }
+                        final genderError = ProfileValidators.validateGender(
+                          _selectedGender,
+                        );
+                        if (genderError != null) {
+                          setState(() => _errorText = genderError);
+                          return;
+                        }
+                        final ageError = ProfileValidators.validateAgeText(
+                          _ageCtrl.text,
+                        );
+                        if (ageError != null) {
+                          setState(() => _errorText = ageError);
+                          return;
+                        }
+
+                        final validGender = ProfileValidators.normalizeGender(
+                          _selectedGender,
+                        )!;
+                        final validAge = ProfileValidators.parseValidAge(
+                          _ageCtrl.text,
+                        )!;
+
+                        setState(() {
+                          _errorText = null;
+                          _isSaving = true;
+                        });
+                        final ok = await widget.onSave(
+                          trimmedName,
+                          _emailCtrl.text,
+                          _phoneCtrl.text,
+                          _locationCtrl.text,
+                          validGender,
+                          validAge,
+                          _selectedPhoto,
+                          _removePhoto,
+                        );
+                        if (!context.mounted) return;
+                        setState(() => _isSaving = false);
+                        if (ok) {
+                          Navigator.of(context).pop();
+                        } else {
+                          setState(() {
+                            _errorText =
+                                widget.getErrorMessage?.call() ??
+                                'Unable to update profile.';
+                          });
+                        }
+                      },
                 style: ElevatedButton.styleFrom(
                   backgroundColor: AppColorConstants.primary,
                   foregroundColor: AppColorConstants.white,

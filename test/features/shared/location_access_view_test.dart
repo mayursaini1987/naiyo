@@ -273,6 +273,8 @@ void main() {
     await storage.writeBool(AppConstants.keyLocationPermissionGranted, true);
     await storage.writeString(AppConstants.keyUserName, 'Aarav Mehta');
     await storage.writeString(AppConstants.keyUserLocation, 'Indiranagar');
+    await storage.writeString(AppConstants.keyUserGender, 'Male');
+    await storage.writeString(AppConstants.keyUserAge, '28');
 
     await tester.pumpWidget(
       ScreenUtilInit(

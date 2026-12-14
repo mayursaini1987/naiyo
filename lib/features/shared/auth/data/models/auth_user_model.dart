@@ -1,3 +1,4 @@
+import 'package:naiyo/core/utils/profile_validators.dart';
 import 'package:naiyo/features/shared/auth/data/models/auth_user.dart';
 import 'package:naiyo/features/shared/auth/data/models/user_role.dart';
 
@@ -10,6 +11,9 @@ class AuthUserModel extends AuthUser {
     super.name,
     super.email,
     super.city,
+    super.gender,
+    super.age,
+    super.profilePhotoUrl,
     super.isOnboardingComplete,
   });
 
@@ -29,7 +33,11 @@ class AuthUserModel extends AuthUser {
       role: UserRole.fromString(json['role'] as String?),
       name: json['name'] as String?,
       email: json['email'] as String?,
-      city: json['city'] as String?,
+      city: (json['city'] ?? json['location']) as String?,
+      gender: ProfileValidators.normalizeGender(json['gender'] as String?),
+      age: ProfileValidators.parseValidAge(json['age']),
+      profilePhotoUrl:
+          (json['profilePhotoUrl'] ?? json['profile_photo_url']) as String?,
       isOnboardingComplete: isOnboardingComplete,
     );
   }
@@ -42,6 +50,9 @@ class AuthUserModel extends AuthUser {
       'name': name,
       'email': email,
       'city': city,
+      'gender': gender,
+      'age': age,
+      'profilePhotoUrl': profilePhotoUrl,
       'isOnboardingComplete': isOnboardingComplete,
     };
   }

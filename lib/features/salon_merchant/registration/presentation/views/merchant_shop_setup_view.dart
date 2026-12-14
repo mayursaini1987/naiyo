@@ -1,234 +1,1263 @@
+import 'dart:async';
+import 'dart:convert';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:geocoding/geocoding.dart';
+import 'package:geolocator/geolocator.dart';
 import 'package:get/get.dart';
 import 'package:naiyo/core/constants/app_color_constants.dart';
+import 'package:naiyo/core/constants/app_constants.dart';
 import 'package:naiyo/core/constants/app_font_sizes.dart';
+import 'package:naiyo/core/services/storage_service.dart';
+import 'package:naiyo/core/services/studio_media_picker_service.dart';
+import 'package:naiyo/core/utils/indian_business_validators.dart';
+import 'package:naiyo/features/salon_merchant/registration/data/models/studio_onboarding_details.dart';
 import 'package:naiyo/features/salon_merchant/registration/presentation/controllers/merchant_registration_controller.dart';
+import 'package:naiyo/features/salon_merchant/registration/presentation/views/widgets/shop_setup_step_banking_kyc.dart';
+import 'package:naiyo/features/salon_merchant/registration/presentation/views/widgets/shop_setup_step_business.dart';
+import 'package:naiyo/features/salon_merchant/registration/presentation/views/widgets/shop_setup_step_compliance.dart';
+import 'package:naiyo/features/salon_merchant/registration/presentation/views/widgets/shop_setup_step_location.dart';
+import 'package:naiyo/features/salon_merchant/registration/presentation/views/widgets/shop_setup_step_media.dart';
 
-/// Studio Onboarding & KYC Setup form for entering shop info, bank/GST/PAN, and studio checks.
+/// Multi-step salon registration wizard covering core business details,
+/// location, mandatory salon photos, and optional tax and payout details.
 class MerchantShopSetupView extends StatefulWidget {
-  const MerchantShopSetupView({super.key});
+  const MerchantShopSetupView({
+    super.key,
+    this.mediaPickerService,
+  });
+
+  final StudioMediaPickerService? mediaPickerService;
 
   @override
   State<MerchantShopSetupView> createState() => _MerchantShopSetupViewState();
 }
 
-class _MerchantShopSetupViewState extends State<MerchantShopSetupView> {
+class _MerchantShopSetupViewState extends State<MerchantShopSetupView>
+    with WidgetsBindingObserver {
+  static const List<String> _stepTitles = [
+    '1. Business',
+    '2. Location',
+    '3. Banners *',
+    '4. Tax & Licenses (Optional)',
+    '5. Bank & KYC (Optional)',
+  ];
+
   final _formKey = GlobalKey<FormState>();
+  int _currentStep = 0;
+  String? _stepError;
+  bool _isDetectingLocation = false;
+  bool _isUploadingLocal = false;
+  Timer? _draftSaveTimer;
+  Future<void> _draftSaveQueue = Future<void>.value();
+  bool _draftCleared = false;
+  String? _draftStorageKey;
+
+  // Step 1: Business Profile
   late final TextEditingController _studioNameCtrl;
-  late final TextEditingController _addressCtrl;
+  late final TextEditingController _openingDateCtrl;
   late final TextEditingController _phoneCtrl;
-  late final TextEditingController _gstCtrl;
+  late final TextEditingController _aboutCtrl;
+  String _salonCategory = 'Unisex Studio';
+  int _totalChairs = 2;
+  String _openingTime = '09:30 AM';
+  String _closingTime = '09:30 PM';
+  List<String> _weeklyOffDays = [];
+  List<String> _amenities = ['AC', 'UPI/Card'];
+
+  // Step 2: Location
+  late final TextEditingController _addressLine1Ctrl;
+  late final TextEditingController _localityCtrl;
+  late final TextEditingController _landmarkCtrl;
+  late final TextEditingController _cityCtrl;
+  late final TextEditingController _pincodeCtrl;
+  String _selectedState = 'Rajasthan';
+  double? _latitude;
+  double? _longitude;
+
+  // Step 3: Mandatory Banner Slider & Storefront Media
+  String _primaryBannerUrl = '';
+  String _storefrontPhotoUrl = '';
+  List<StudioSliderImage> _sliderImages = [];
+
+  // Step 4: Optional India Tax & Municipal Licenses
+  String _entityType = 'sole_proprietorship';
+  late final TextEditingController _legalBusinessNameCtrl;
   late final TextEditingController _panCtrl;
-  late final TextEditingController _bankCtrl;
-  bool _photosUploaded = true;
-  bool _hygieneSigned = true;
+  String _panDocUrl = '';
+  bool _isGstRegistered = false;
+  late final TextEditingController _gstCtrl;
+  String _gstDocUrl = '';
+  late final TextEditingController _udyamCtrl;
+  late final TextEditingController _cinLlpinCtrl;
+  String _entityDeedDocUrl = '';
+  late final TextEditingController _shopActCtrl;
+  String _shopActState = 'Rajasthan';
+  String _shopActDocUrl = '';
+  late final TextEditingController _tradeLicenseCtrl;
+  late final TextEditingController _tradeLicenseExpiryCtrl;
+  String _tradeLicenseDocUrl = '';
+  bool _hygieneSigned = false;
+
+  // Step 5: Optional India Bank Settlement & Owner KYC
+  late final TextEditingController _accountHolderNameCtrl;
+  String _bankAccountType = 'current';
+  late final TextEditingController _bankNameCtrl;
+  late final TextEditingController _accountNumberCtrl;
+  late final TextEditingController _confirmAccountNumberCtrl;
+  late final TextEditingController _ifscCodeCtrl;
+  late final TextEditingController _upiIdCtrl;
+  String _bankProofDocUrl = '';
+  String _existingAccountLast4 = '';
+  String _existingAccountMasked = '';
+
+  late final TextEditingController _signatoryNameCtrl;
+  late final TextEditingController _signatoryDesignationCtrl;
+  String _kycIdType = 'aadhaar_masked';
+  late final TextEditingController _kycIdNumberCtrl;
+  String _existingKycMasked = '';
+  String _kycIdFrontUrl = '';
+  String _kycIdBackUrl = '';
+  String _ownerSelfieUrl = '';
 
   @override
   void initState() {
     super.initState();
-    final currentName = Get.isRegistered<MerchantRegistrationController>()
-        ? Get.find<MerchantRegistrationController>().status.value?.studioName
+    WidgetsBinding.instance.addObserver(this);
+    final controller = Get.isRegistered<MerchantRegistrationController>()
+        ? Get.find<MerchantRegistrationController>()
         : null;
-    _studioNameCtrl = TextEditingController(
-      text: (currentName != null && currentName.trim().isNotEmpty)
-          ? currentName.trim()
-          : 'Maison Noir Grooming',
+    final status = controller?.status.value;
+    final storage = Get.isRegistered<StorageService>()
+        ? Get.find<StorageService>()
+        : null;
+    _draftStorageKey = storage == null ? null : _localDraftStorageKey(storage);
+    StudioOnboardingDetails? localDraft;
+    var isResumingLocalDraft = false;
+    String? localConfirmAccountNumber;
+    if (storage != null) {
+      final rawDraft = storage.readString(_draftStorageKey!);
+      if (rawDraft != null) {
+        try {
+          final decoded = jsonDecode(rawDraft);
+          if (decoded is Map) {
+            final details = decoded['details'];
+            if (details is Map) {
+              localDraft = StudioOnboardingDetails.fromJson(
+                Map<String, dynamic>.from(details),
+              );
+              isResumingLocalDraft = true;
+            }
+            final rawStep = decoded['currentStep'];
+            if (rawStep is num) {
+              _currentStep = rawStep
+                  .toInt()
+                  .clamp(0, _stepTitles.length - 1)
+                  .toInt();
+            }
+            final form = decoded['form'];
+            if (form is Map) {
+              final confirm = form['confirmAccountNumber'];
+              if (confirm is String) localConfirmAccountNumber = confirm;
+            }
+          }
+        } catch (_) {
+          // Ignore an unreadable draft and fall back to the server profile.
+        }
+      }
+    }
+    final existing = localDraft ?? status?.onboardingDetails;
+
+    final bp = existing?.businessProfile;
+    final loc = existing?.location;
+    final media = existing?.media;
+    final comp = existing?.compliance;
+    final bank = existing?.banking;
+    final kyc = existing?.ownerKyc;
+
+    final String initialStudioName;
+    if (isResumingLocalDraft) {
+      initialStudioName = bp?.studioName ?? '';
+    } else if (bp != null && bp.studioName.trim().isNotEmpty) {
+      initialStudioName = bp.studioName;
+    } else if (status != null &&
+        status.studioName.trim().isNotEmpty &&
+        status.studioName != 'New Studio') {
+      initialStudioName = status.studioName;
+    } else {
+      initialStudioName = '';
+    }
+    final String initialPhone;
+    if (isResumingLocalDraft) {
+      initialPhone = bp?.phoneNumber ?? '';
+    } else if (bp != null && bp.phoneNumber.isNotEmpty) {
+      initialPhone = bp.phoneNumber;
+    } else {
+      initialPhone = storage?.readString(AppConstants.keyUserPhone) ?? '';
+    }
+    final String initialCity;
+    if (isResumingLocalDraft) {
+      initialCity = loc?.city ?? '';
+    } else if (loc != null && loc.city.isNotEmpty) {
+      initialCity = loc.city;
+    } else {
+      initialCity = storage?.readString(AppConstants.keyUserLocation) ?? '';
+    }
+
+    _studioNameCtrl = TextEditingController(text: initialStudioName);
+    _openingDateCtrl = TextEditingController(text: bp?.openingDate ?? '');
+    _phoneCtrl = TextEditingController(text: initialPhone);
+    _aboutCtrl = TextEditingController(text: bp?.about ?? '');
+    if (bp != null) {
+      _salonCategory = bp.salonCategory;
+      _totalChairs = bp.totalChairs;
+      _openingTime = bp.openingTime;
+      _closingTime = bp.closingTime;
+      _weeklyOffDays = List<String>.from(bp.weeklyOffDays);
+      _amenities = List<String>.from(bp.amenities);
+    }
+
+    _addressLine1Ctrl = TextEditingController(text: loc?.addressLine1 ?? '');
+    _localityCtrl = TextEditingController(text: loc?.locality ?? '');
+    _landmarkCtrl = TextEditingController(text: loc?.landmark ?? '');
+    _cityCtrl = TextEditingController(text: initialCity);
+    _pincodeCtrl = TextEditingController(text: loc?.pincode ?? '');
+    if (loc != null && loc.state.isNotEmpty) {
+      _selectedState = loc.state;
+    }
+    _latitude = loc?.latitude;
+    _longitude = loc?.longitude;
+
+    if (media != null) {
+      _primaryBannerUrl = media.primaryBannerUrl;
+      _storefrontPhotoUrl = media.storefrontPhotoUrl;
+      _sliderImages = List<StudioSliderImage>.from(media.sliderImages);
+    }
+
+    _entityType = comp?.entityType ?? 'sole_proprietorship';
+    _legalBusinessNameCtrl = TextEditingController(
+      text: comp?.legalBusinessName ?? '',
     );
-    _addressCtrl = TextEditingController(
-      text: '142 Mercer St, SoHo, New York',
+    _panCtrl = TextEditingController(text: comp?.panNumber ?? '');
+    _panDocUrl = comp?.panDocUrl ?? '';
+    _isGstRegistered = comp?.isGstRegistered ?? false;
+    _gstCtrl = TextEditingController(text: comp?.gstNumber ?? '');
+    _gstDocUrl = comp?.gstDocUrl ?? '';
+    _udyamCtrl = TextEditingController(text: comp?.udyamNumber ?? '');
+    _cinLlpinCtrl = TextEditingController(text: comp?.cinLlpin ?? '');
+    _entityDeedDocUrl = comp?.entityDeedDocUrl ?? '';
+    _shopActCtrl = TextEditingController(text: comp?.shopActNumber ?? '');
+    _shopActState = (comp != null && comp.shopActState.isNotEmpty)
+        ? comp.shopActState
+        : _selectedState;
+    _shopActDocUrl = comp?.shopActDocUrl ?? '';
+    _tradeLicenseCtrl = TextEditingController(
+      text: comp?.tradeLicenseNumber ?? '',
     );
-    _phoneCtrl = TextEditingController(text: '+1 (212) 555-0194');
-    _gstCtrl = TextEditingController(text: '27AAACN4920R1ZV');
-    _panCtrl = TextEditingController(text: 'AAACN4920R');
-    _bankCtrl = TextEditingController(text: 'HDFC ••4821');
+    _tradeLicenseExpiryCtrl = TextEditingController(
+      text: comp?.tradeLicenseExpiry ?? '',
+    );
+    _tradeLicenseDocUrl = comp?.tradeLicenseDocUrl ?? '';
+    _hygieneSigned = comp?.hygieneSigned ?? false;
+
+    final ownerName = storage?.readString(AppConstants.keyUserName) ?? '';
+    final initialAccountHolderName = isResumingLocalDraft
+        ? (bank?.accountHolderName ?? '')
+        : (bank != null && bank.accountHolderName.isNotEmpty)
+        ? bank.accountHolderName
+        : ownerName;
+    _accountHolderNameCtrl = TextEditingController(
+      text: initialAccountHolderName,
+    );
+    _bankAccountType = bank?.accountType ?? 'current';
+    _bankNameCtrl = TextEditingController(text: bank?.bankName ?? '');
+    _accountNumberCtrl = TextEditingController(
+      text: bank?.accountNumber ?? '',
+    );
+    _confirmAccountNumberCtrl = TextEditingController(
+      text: localConfirmAccountNumber ?? bank?.accountNumber ?? '',
+    );
+    _ifscCodeCtrl = TextEditingController(text: bank?.ifscCode ?? '');
+    _upiIdCtrl = TextEditingController(text: bank?.upiId ?? '');
+    _bankProofDocUrl = bank?.bankProofDocUrl ?? '';
+    _existingAccountLast4 = bank?.accountLast4 ?? '';
+    _existingAccountMasked = bank?.accountNumberMasked ?? '';
+
+    final initialSignatoryName = isResumingLocalDraft
+        ? (kyc?.signatoryName ?? '')
+        : (kyc != null && kyc.signatoryName.isNotEmpty)
+        ? kyc.signatoryName
+        : ownerName;
+    _signatoryNameCtrl = TextEditingController(text: initialSignatoryName);
+    _signatoryDesignationCtrl = TextEditingController(
+      text: kyc?.signatoryDesignation ?? 'Proprietor',
+    );
+    _kycIdType = kyc?.kycIdType ?? 'aadhaar_masked';
+    _kycIdNumberCtrl = TextEditingController(text: kyc?.kycIdNumber ?? '');
+    _existingKycMasked = kyc?.kycIdNumberMasked ?? '';
+    _kycIdFrontUrl = kyc?.kycIdFrontUrl ?? '';
+    _kycIdBackUrl = kyc?.kycIdBackUrl ?? '';
+    _ownerSelfieUrl = kyc?.ownerSelfieUrl ?? '';
+
+    for (final textController in _draftTextControllers) {
+      textController.addListener(_scheduleDraftSave);
+    }
+  }
+
+  List<TextEditingController> get _draftTextControllers => [
+    _studioNameCtrl,
+    _openingDateCtrl,
+    _phoneCtrl,
+    _aboutCtrl,
+    _addressLine1Ctrl,
+    _localityCtrl,
+    _landmarkCtrl,
+    _cityCtrl,
+    _pincodeCtrl,
+    _legalBusinessNameCtrl,
+    _panCtrl,
+    _gstCtrl,
+    _udyamCtrl,
+    _cinLlpinCtrl,
+    _shopActCtrl,
+    _tradeLicenseCtrl,
+    _tradeLicenseExpiryCtrl,
+    _accountHolderNameCtrl,
+    _bankNameCtrl,
+    _accountNumberCtrl,
+    _confirmAccountNumberCtrl,
+    _ifscCodeCtrl,
+    _upiIdCtrl,
+    _signatoryNameCtrl,
+    _signatoryDesignationCtrl,
+    _kycIdNumberCtrl,
+  ];
+
+  String _localDraftStorageKey(StorageService storage) {
+    final userId = storage.readString(AppConstants.keyUserId)?.trim();
+    final ownerKey = userId == null || userId.isEmpty ? 'session' : userId;
+    return '${AppConstants.keyMerchantOnboardingDraft}_$ownerKey';
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state != AppLifecycleState.resumed) {
+      unawaited(_persistLocalDraft());
+    }
+  }
+
+  void _scheduleDraftSave() {
+    if (_draftCleared) return;
+    _draftSaveTimer?.cancel();
+    _draftSaveTimer = Timer(
+      const Duration(milliseconds: 300),
+      () => unawaited(_persistLocalDraft()),
+    );
+  }
+
+  Future<void> _persistLocalDraft() async {
+    if (_draftCleared) return;
+    _draftSaveTimer?.cancel();
+    _draftSaveTimer = null;
+    if (!Get.isRegistered<StorageService>()) return;
+
+    final storage = Get.find<StorageService>();
+    final encoded = jsonEncode({
+      'currentStep': _currentStep,
+      'details': _buildLocalDraftDetails(),
+      'form': {
+        'confirmAccountNumber': _confirmAccountNumberCtrl.text,
+      },
+    });
+    _draftSaveQueue = _draftSaveQueue
+        .catchError((_) {})
+        .then(
+          (_) => storage.writeString(
+            _draftStorageKey ?? _localDraftStorageKey(storage),
+            encoded,
+          ),
+        );
+    await _draftSaveQueue;
+  }
+
+  Map<String, dynamic> _buildLocalDraftDetails() {
+    final details = _buildDetails();
+    final payload = details.toRegistrationPayload(
+      submitForVerification: false,
+    );
+    final banking = Map<String, dynamic>.from(payload['banking'] as Map);
+    banking['accountNumberMasked'] = details.banking.accountNumberMasked;
+    banking['accountLast4'] = details.banking.accountLast4;
+    payload['banking'] = banking;
+    final ownerKyc = Map<String, dynamic>.from(payload['ownerKyc'] as Map);
+    ownerKyc['kycIdNumberMasked'] = details.ownerKyc.kycIdNumberMasked;
+    payload['ownerKyc'] = ownerKyc;
+    return payload;
+  }
+
+  Future<void> _clearLocalDraft() async {
+    _draftCleared = true;
+    _draftSaveTimer?.cancel();
+    _draftSaveTimer = null;
+    await _draftSaveQueue.catchError((_) {});
+    if (Get.isRegistered<StorageService>()) {
+      await Get.find<StorageService>().remove(
+        _draftStorageKey ??
+            _localDraftStorageKey(Get.find<StorageService>()),
+      );
+    }
   }
 
   @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    _draftSaveTimer?.cancel();
+    for (final textController in _draftTextControllers) {
+      textController.removeListener(_scheduleDraftSave);
+    }
+    if (!_draftCleared) unawaited(_persistLocalDraft());
     _studioNameCtrl.dispose();
-    _addressCtrl.dispose();
+    _openingDateCtrl.dispose();
     _phoneCtrl.dispose();
-    _gstCtrl.dispose();
+    _aboutCtrl.dispose();
+    _addressLine1Ctrl.dispose();
+    _localityCtrl.dispose();
+    _landmarkCtrl.dispose();
+    _cityCtrl.dispose();
+    _pincodeCtrl.dispose();
+    _legalBusinessNameCtrl.dispose();
     _panCtrl.dispose();
-    _bankCtrl.dispose();
+    _gstCtrl.dispose();
+    _udyamCtrl.dispose();
+    _cinLlpinCtrl.dispose();
+    _shopActCtrl.dispose();
+    _tradeLicenseCtrl.dispose();
+    _tradeLicenseExpiryCtrl.dispose();
+    _accountHolderNameCtrl.dispose();
+    _bankNameCtrl.dispose();
+    _accountNumberCtrl.dispose();
+    _confirmAccountNumberCtrl.dispose();
+    _ifscCodeCtrl.dispose();
+    _upiIdCtrl.dispose();
+    _signatoryNameCtrl.dispose();
+    _signatoryDesignationCtrl.dispose();
+    _kycIdNumberCtrl.dispose();
     super.dispose();
   }
 
-  Future<void> _submit() async {
-    if (!(_formKey.currentState?.validate() ?? false)) return;
+  StudioMediaPickerService _resolveMediaPicker() {
+    if (widget.mediaPickerService != null) return widget.mediaPickerService!;
+    if (Get.isRegistered<StudioMediaPickerService>()) {
+      return Get.find<StudioMediaPickerService>();
+    }
+    return DefaultStudioMediaPickerService();
+  }
+
+  Future<String?> _uploadPickedMedia(
+    PickedStudioMedia picked, {
+    required String mediaRole,
+  }) async {
+    setState(() {
+      _isUploadingLocal = true;
+      _stepError = null;
+    });
+    String? resultUrl;
     if (Get.isRegistered<MerchantRegistrationController>()) {
-      final ok = await Get.find<MerchantRegistrationController>().submitShopSetup(
-        studioName: _studioNameCtrl.text,
-        address: _addressCtrl.text,
-        phoneNumber: _phoneCtrl.text,
-        gstNumber: _gstCtrl.text,
-        panNumber: _panCtrl.text,
-        bankAccountMask: _bankCtrl.text,
-        photosUploaded: _photosUploaded,
+      final controller = Get.find<MerchantRegistrationController>();
+      resultUrl = await controller.uploadStudioMedia(
+        media: picked,
+        mediaRole: mediaRole,
+      );
+      if (resultUrl == null && mounted) {
+        setState(() {
+          _stepError = controller.errorMessage.value ?? 'Media upload failed.';
+        });
+      }
+    } else {
+      resultUrl = picked.toDataUrl();
+    }
+    if (mounted) {
+      setState(() => _isUploadingLocal = false);
+    }
+    return resultUrl;
+  }
+
+  Future<void> _pickSingleAndAssign({
+    required String mediaRole,
+    required ValueChanged<String> onUploaded,
+    bool useCamera = false,
+  }) async {
+    final picker = _resolveMediaPicker();
+    final picked = useCamera
+        ? await picker.pickSingleFromCamera()
+        : await picker.pickSingleFromGallery();
+    if (picked == null) return;
+    final url = await _uploadPickedMedia(picked, mediaRole: mediaRole);
+    if (url != null && mounted) {
+      setState(() => onUploaded(url));
+      _scheduleDraftSave();
+    }
+  }
+
+  Future<void> _addSliderPhotosFromGallery() async {
+    final picker = _resolveMediaPicker();
+    final remaining = 10 - _sliderImages.length;
+    if (remaining <= 0) return;
+
+    final pickedList = await picker.pickMultipleFromGallery();
+    if (pickedList.isEmpty) return;
+
+    for (final picked in pickedList.take(remaining)) {
+      final url = await _uploadPickedMedia(picked, mediaRole: 'slider');
+      if (url != null && mounted) {
+        setState(() {
+          _sliderImages.add(
+            StudioSliderImage(
+              imageUrl: url,
+              sortOrder: _sliderImages.length,
+            ),
+          );
+        });
+        _scheduleDraftSave();
+      }
+    }
+  }
+
+  Future<void> _addSliderPhotoFromCamera() async {
+    if (_sliderImages.length >= 10) return;
+    await _pickSingleAndAssign(
+      mediaRole: 'slider',
+      useCamera: true,
+      onUploaded: (url) {
+        _sliderImages.add(
+          StudioSliderImage(
+            imageUrl: url,
+            sortOrder: _sliderImages.length,
+          ),
+        );
+      },
+    );
+  }
+
+  Future<void> _pickDate({
+    required TextEditingController controller,
+    required DateTime firstDate,
+    required DateTime lastDate,
+    required DateTime initialDate,
+  }) async {
+    final existing = DateTime.tryParse(controller.text.trim());
+    final picked = await showDatePicker(
+      context: context,
+      initialDate: existing ?? initialDate,
+      firstDate: firstDate,
+      lastDate: lastDate,
+    );
+    if (picked != null && mounted) {
+      final mm = picked.month.toString().padLeft(2, '0');
+      final dd = picked.day.toString().padLeft(2, '0');
+      setState(() {
+        controller.text = '${picked.year}-$mm-$dd';
+      });
+    }
+  }
+
+  Future<void> _pickTime({
+    required String currentLabel,
+    required ValueChanged<String> onSelected,
+  }) async {
+    final picked = await showTimePicker(
+      context: context,
+      initialTime: const TimeOfDay(hour: 9, minute: 30),
+    );
+    if (picked != null && mounted) {
+      final hour12 = picked.hourOfPeriod == 0 ? 12 : picked.hourOfPeriod;
+      final minute = picked.minute.toString().padLeft(2, '0');
+      final suffix = picked.period == DayPeriod.am ? 'AM' : 'PM';
+      setState(() {
+        onSelected('${hour12.toString().padLeft(2, '0')}:$minute $suffix');
+      });
+      _scheduleDraftSave();
+    }
+  }
+
+  Future<void> _detectGpsLocation() async {
+    setState(() {
+      _isDetectingLocation = true;
+      _stepError = null;
+    });
+    try {
+      final serviceEnabled = await Geolocator.isLocationServiceEnabled();
+      if (!serviceEnabled) {
+        setState(() {
+          _stepError = 'Enable device GPS/location services to pin your salon.';
+        });
+        return;
+      }
+      var permission = await Geolocator.checkPermission();
+      if (permission == LocationPermission.denied) {
+        permission = await Geolocator.requestPermission();
+      }
+      if (permission == LocationPermission.denied ||
+          permission == LocationPermission.deniedForever) {
+        setState(() {
+          _stepError =
+              'Location permission denied. Enter address and PIN manually.';
+        });
+        return;
+      }
+      final pos = await Geolocator.getCurrentPosition(
+        locationSettings: const LocationSettings(
+          accuracy: LocationAccuracy.high,
+          timeLimit: Duration(seconds: 10),
+        ),
+      );
+      _latitude = pos.latitude;
+      _longitude = pos.longitude;
+      final placemarks = await Geocoding().placemarkFromCoordinates(
+        pos.latitude,
+        pos.longitude,
+      );
+      if (placemarks.isNotEmpty && mounted) {
+        final p = placemarks.first;
+        if ((p.street ?? '').trim().isNotEmpty &&
+            _addressLine1Ctrl.text.trim().isEmpty) {
+          _addressLine1Ctrl.text = p.street!.trim();
+        }
+        if ((p.subLocality ?? '').trim().isNotEmpty) {
+          _localityCtrl.text = p.subLocality!.trim();
+        }
+        if ((p.locality ?? '').trim().isNotEmpty) {
+          _cityCtrl.text = p.locality!.trim();
+        }
+        if ((p.postalCode ?? '').trim().isNotEmpty &&
+            IndianBusinessValidators.validatePincode(p.postalCode) == null) {
+          _pincodeCtrl.text = p.postalCode!.trim();
+        }
+        final adminArea = (p.administrativeArea ?? '').trim();
+        if (IndianBusinessValidators.indianStates.contains(adminArea)) {
+          _selectedState = adminArea;
+        }
+      }
+    } catch (_) {
+      if (mounted) {
+        setState(() {
+          _stepError =
+              'Unable to detect GPS coordinates right now. Fill address manually.';
+        });
+      }
+    } finally {
+      if (mounted) {
+        setState(() => _isDetectingLocation = false);
+        _scheduleDraftSave();
+      }
+    }
+  }
+
+  void _assignDocUrl(String docType, String url) {
+    switch (docType) {
+      case 'pan_doc':
+        _panDocUrl = url;
+      case 'gst_doc':
+        _gstDocUrl = url;
+      case 'entity_deed_doc':
+        _entityDeedDocUrl = url;
+      case 'shop_act_doc':
+        _shopActDocUrl = url;
+      case 'trade_license_doc':
+        _tradeLicenseDocUrl = url;
+      case 'bank_proof_doc':
+        _bankProofDocUrl = url;
+      case 'kyc_id_front':
+        _kycIdFrontUrl = url;
+      case 'kyc_id_back':
+        _kycIdBackUrl = url;
+      case 'owner_selfie':
+        _ownerSelfieUrl = url;
+    }
+    _scheduleDraftSave();
+  }
+
+  String? _validateStep(int step) {
+    switch (step) {
+      case 0:
+        if (!(_formKey.currentState?.validate() ?? false)) {
+          return 'Please complete all required Salon Business details.';
+        }
+        return null;
+      case 1:
+        if (!(_formKey.currentState?.validate() ?? false)) {
+          return 'Please complete the Indian salon address and 6-digit PIN code.';
+        }
+        return null;
+      case 2:
+        if (_primaryBannerUrl.trim().isEmpty) {
+          return 'Primary cover banner photo is mandatory.';
+        }
+        if (_sliderImages.length < StudioBannerMedia.minMandatorySliderPhotos) {
+          return 'Please upload at least ${StudioBannerMedia.minMandatorySliderPhotos} salon banner slider photos.';
+        }
+        if (_storefrontPhotoUrl.trim().isEmpty) {
+          return 'Storefront exterior signboard photo is mandatory.';
+        }
+        return null;
+      case 4:
+      case 3:
+        // Tax, licenses, banking, and KYC can be added after registration.
+        return null;
+      default:
+        return null;
+    }
+  }
+
+  /// Cross-checks required business, location, and photo steps before submission.
+  int? _findFirstIncompleteStepForSubmission() {
+    if (_studioNameCtrl.text.trim().isEmpty ||
+        IndianBusinessValidators.validateOpeningDate(_openingDateCtrl.text) !=
+            null ||
+        IndianBusinessValidators.validateIndianPhone(_phoneCtrl.text) != null) {
+      return 0;
+    }
+    if (_addressLine1Ctrl.text.trim().isEmpty ||
+        _localityCtrl.text.trim().isEmpty ||
+        _cityCtrl.text.trim().isEmpty ||
+        IndianBusinessValidators.validatePincode(_pincodeCtrl.text) != null) {
+      return 1;
+    }
+    if (_primaryBannerUrl.trim().isEmpty ||
+        _storefrontPhotoUrl.trim().isEmpty ||
+        _sliderImages.length < StudioBannerMedia.minMandatorySliderPhotos) {
+      return 2;
+    }
+    return null;
+  }
+
+  StudioOnboardingDetails _buildDetails() {
+    return StudioOnboardingDetails(
+      businessProfile: StudioBusinessProfile(
+        studioName: _studioNameCtrl.text.trim(),
+        salonCategory: _salonCategory,
+        openingDate: _openingDateCtrl.text.trim(),
+        phoneNumber: _phoneCtrl.text.trim(),
+        totalChairs: _totalChairs,
+        openingTime: _openingTime,
+        closingTime: _closingTime,
+        weeklyOffDays: _weeklyOffDays,
+        amenities: _amenities,
+        about: _aboutCtrl.text.trim(),
+      ),
+      location: StudioLocationDetails(
+        addressLine1: _addressLine1Ctrl.text.trim(),
+        locality: _localityCtrl.text.trim(),
+        landmark: _landmarkCtrl.text.trim(),
+        city: _cityCtrl.text.trim(),
+        state: _selectedState,
+        pincode: _pincodeCtrl.text.trim(),
+        latitude: _latitude,
+        longitude: _longitude,
+      ),
+      media: StudioBannerMedia(
+        primaryBannerUrl: _primaryBannerUrl.trim(),
+        storefrontPhotoUrl: _storefrontPhotoUrl.trim(),
+        sliderImages: _sliderImages,
+        photosUploaded:
+            _primaryBannerUrl.trim().isNotEmpty &&
+            _storefrontPhotoUrl.trim().isNotEmpty &&
+            _sliderImages.length >= StudioBannerMedia.minMandatorySliderPhotos,
+      ),
+      compliance: IndianBusinessCompliance(
+        entityType: _entityType,
+        legalBusinessName: _legalBusinessNameCtrl.text.trim(),
+        panNumber: _panCtrl.text.trim().toUpperCase(),
+        panDocUrl: _panDocUrl,
+        isGstRegistered: _isGstRegistered,
+        gstNumber: _gstCtrl.text.trim().toUpperCase(),
+        gstDocUrl: _gstDocUrl,
+        udyamNumber: _udyamCtrl.text.trim().toUpperCase(),
+        cinLlpin: _cinLlpinCtrl.text.trim().toUpperCase(),
+        entityDeedDocUrl: _entityDeedDocUrl,
+        shopActNumber: _shopActCtrl.text.trim(),
+        shopActState: _shopActState,
+        shopActDocUrl: _shopActDocUrl,
+        tradeLicenseNumber: _tradeLicenseCtrl.text.trim(),
+        tradeLicenseExpiry: _tradeLicenseExpiryCtrl.text.trim(),
+        tradeLicenseDocUrl: _tradeLicenseDocUrl,
         hygieneSigned: _hygieneSigned,
+      ),
+      banking: IndianBankSettlementDetails(
+        accountHolderName: _accountHolderNameCtrl.text.trim(),
+        accountType: _bankAccountType,
+        accountNumber: _accountNumberCtrl.text.trim(),
+        accountNumberMasked: _existingAccountMasked,
+        accountLast4: _existingAccountLast4,
+        bankName: _bankNameCtrl.text.trim(),
+        ifscCode: _ifscCodeCtrl.text.trim().toUpperCase(),
+        upiId: _upiIdCtrl.text.trim(),
+        bankProofDocUrl: _bankProofDocUrl,
+      ),
+      ownerKyc: OwnerIdentityKyc(
+        signatoryName: _signatoryNameCtrl.text.trim(),
+        signatoryDesignation: _signatoryDesignationCtrl.text.trim(),
+        kycIdType: _kycIdType,
+        kycIdNumber: _kycIdNumberCtrl.text.trim(),
+        kycIdNumberMasked: _existingKycMasked,
+        kycIdFrontUrl: _kycIdFrontUrl,
+        kycIdBackUrl: _kycIdBackUrl,
+        ownerSelfieUrl: _ownerSelfieUrl,
+      ),
+    );
+  }
+
+  Future<void> _onNextStep() async {
+    await _persistLocalDraft();
+    if (!mounted) return;
+    final err = _validateStep(_currentStep);
+    if (err != null) {
+      setState(() => _stepError = err);
+      return;
+    }
+    setState(() {
+      _stepError = null;
+      if (_currentStep < _stepTitles.length - 1) {
+        _currentStep++;
+      }
+    });
+    await _persistLocalDraft();
+  }
+
+  Future<void> _submit({required bool submitForVerification}) async {
+    await _persistLocalDraft();
+    if (!mounted) return;
+    if (submitForVerification) {
+      final currentErr = _validateStep(_currentStep);
+      if (currentErr != null) {
+        setState(() => _stepError = currentErr);
+        return;
+      }
+      final incompleteStep = _findFirstIncompleteStepForSubmission();
+      if (incompleteStep != null) {
+        setState(() {
+          _currentStep = incompleteStep;
+          _stepError =
+              'Please complete Step ${incompleteStep + 1} (${_stepTitles[incompleteStep]}) before submitting.';
+        });
+        _scheduleDraftSave();
+        return;
+      }
+    } else if (_studioNameCtrl.text.trim().isEmpty) {
+      setState(() {
+        _currentStep = 0;
+        _stepError = 'Enter at least your Salon / Brand Name to save a draft.';
+      });
+      _scheduleDraftSave();
+      return;
+    }
+
+    setState(() => _stepError = null);
+    final details = _buildDetails();
+    if (Get.isRegistered<MerchantRegistrationController>()) {
+      final controller = Get.find<MerchantRegistrationController>();
+      final ok = await controller.submitFullOnboarding(
+        details,
+        submitForVerification: submitForVerification,
       );
       if (!mounted) return;
       if (ok) {
         ScaffoldMessenger.of(context)
           ..hideCurrentSnackBar()
           ..showSnackBar(
-            const SnackBar(content: Text('Studio details & KYC saved')),
+            SnackBar(
+              content: Text(
+                submitForVerification
+                    ? 'Salon registration submitted. Tax and payout details can be added later.'
+                    : 'Studio onboarding draft saved',
+              ),
+            ),
           );
-        Get.back<void>();
+        if (submitForVerification) {
+          await _clearLocalDraft();
+          Get.back<void>();
+        }
       } else {
-        final message =
-            Get.find<MerchantRegistrationController>().errorMessage.value ??
-            'Unable to save studio details.';
-        ScaffoldMessenger.of(context)
-          ..hideCurrentSnackBar()
-          ..showSnackBar(SnackBar(content: Text(message)));
+        setState(() {
+          _stepError =
+              controller.errorMessage.value ?? 'Unable to save studio details.';
+        });
       }
     } else {
       Get.back<void>();
     }
   }
 
+  Widget _buildActiveStepBody() {
+    return switch (_currentStep) {
+      0 => ShopSetupStepBusiness(
+        studioNameCtrl: _studioNameCtrl,
+        openingDateCtrl: _openingDateCtrl,
+        phoneCtrl: _phoneCtrl,
+        aboutCtrl: _aboutCtrl,
+        salonCategory: _salonCategory,
+        totalChairs: _totalChairs,
+        openingTime: _openingTime,
+        closingTime: _closingTime,
+        weeklyOffDays: _weeklyOffDays,
+        amenities: _amenities,
+        onCategoryChanged: (val) {
+          setState(() => _salonCategory = val);
+          _scheduleDraftSave();
+        },
+        onPickOpeningDate: () => _pickDate(
+          controller: _openingDateCtrl,
+          firstDate: DateTime(1950),
+          lastDate: DateTime.now().add(const Duration(days: 90)),
+          initialDate: DateTime.now(),
+        ),
+        onChairsChanged: (count) {
+          setState(() => _totalChairs = count);
+          _scheduleDraftSave();
+        },
+        onPickOpeningTime: () => _pickTime(
+          currentLabel: _openingTime,
+          onSelected: (val) => _openingTime = val,
+        ),
+        onPickClosingTime: () => _pickTime(
+          currentLabel: _closingTime,
+          onSelected: (val) => _closingTime = val,
+        ),
+        onToggleWeekOff: (day) => setState(() {
+          if (_weeklyOffDays.contains(day)) {
+            _weeklyOffDays.remove(day);
+          } else {
+            _weeklyOffDays.add(day);
+          }
+          _scheduleDraftSave();
+        }),
+        onToggleAmenity: (item) => setState(() {
+          if (_amenities.contains(item)) {
+            _amenities.remove(item);
+          } else {
+            _amenities.add(item);
+          }
+          _scheduleDraftSave();
+        }),
+      ),
+      1 => ShopSetupStepLocation(
+        addressLine1Ctrl: _addressLine1Ctrl,
+        localityCtrl: _localityCtrl,
+        landmarkCtrl: _landmarkCtrl,
+        cityCtrl: _cityCtrl,
+        pincodeCtrl: _pincodeCtrl,
+        selectedState: _selectedState,
+        latitude: _latitude,
+        longitude: _longitude,
+        isDetectingLocation: _isDetectingLocation,
+        onStateChanged: (val) {
+          if (val != null) {
+            setState(() {
+              _selectedState = val;
+              _shopActState = val;
+            });
+            _scheduleDraftSave();
+          }
+        },
+        onDetectLocation: _detectGpsLocation,
+      ),
+      2 => ShopSetupStepMedia(
+        primaryBannerUrl: _primaryBannerUrl,
+        storefrontPhotoUrl: _storefrontPhotoUrl,
+        sliderImages: _sliderImages,
+        isUploading: _isUploadingLocal,
+        onPickPrimaryBanner: () => _pickSingleAndAssign(
+          mediaRole: 'cover',
+          onUploaded: (url) => _primaryBannerUrl = url,
+        ),
+        onPickStorefrontPhoto: () => _pickSingleAndAssign(
+          mediaRole: 'storefront',
+          onUploaded: (url) => _storefrontPhotoUrl = url,
+        ),
+        onAddSliderFromGallery: _addSliderPhotosFromGallery,
+        onAddSliderFromCamera: _addSliderPhotoFromCamera,
+        onRemoveSliderAt: (index) {
+          setState(() => _sliderImages.removeAt(index));
+          _scheduleDraftSave();
+        },
+        onMoveSlider: (oldIndex, newIndex) => setState(() {
+          final item = _sliderImages.removeAt(oldIndex);
+          _sliderImages.insert(newIndex, item);
+          _scheduleDraftSave();
+        }),
+        onSliderCategoryChanged: (index, tag) => setState(() {
+          _sliderImages[index] = _sliderImages[index].copyWith(
+            categoryTag: tag,
+            clearCategoryTag: tag == null,
+          );
+          _scheduleDraftSave();
+        }),
+      ),
+      3 => ShopSetupStepCompliance(
+        entityType: _entityType,
+        legalBusinessNameCtrl: _legalBusinessNameCtrl,
+        panCtrl: _panCtrl,
+        panDocUrl: _panDocUrl,
+        isGstRegistered: _isGstRegistered,
+        gstCtrl: _gstCtrl,
+        gstDocUrl: _gstDocUrl,
+        udyamCtrl: _udyamCtrl,
+        cinLlpinCtrl: _cinLlpinCtrl,
+        entityDeedDocUrl: _entityDeedDocUrl,
+        shopActCtrl: _shopActCtrl,
+        shopActState: _shopActState,
+        shopActDocUrl: _shopActDocUrl,
+        tradeLicenseCtrl: _tradeLicenseCtrl,
+        tradeLicenseExpiryCtrl: _tradeLicenseExpiryCtrl,
+        tradeLicenseDocUrl: _tradeLicenseDocUrl,
+        hygieneSigned: _hygieneSigned,
+        isUploading: _isUploadingLocal,
+        onEntityTypeChanged: (val) {
+          if (val != null) {
+            setState(() => _entityType = val);
+            _scheduleDraftSave();
+          }
+        },
+        onGstRegisteredChanged: (val) {
+          setState(() => _isGstRegistered = val);
+          _scheduleDraftSave();
+        },
+        onShopActStateChanged: (val) {
+          if (val != null) {
+            setState(() => _shopActState = val);
+            _scheduleDraftSave();
+          }
+        },
+        onPickTradeLicenseExpiry: () => _pickDate(
+          controller: _tradeLicenseExpiryCtrl,
+          firstDate: DateTime.now(),
+          lastDate: DateTime.now().add(const Duration(days: 3650)),
+          initialDate: DateTime.now().add(const Duration(days: 365)),
+        ),
+        onHygieneChanged: (val) {
+          setState(() => _hygieneSigned = val);
+          _scheduleDraftSave();
+        },
+        onUploadDoc: (docType) => _pickSingleAndAssign(
+          mediaRole: 'kyc_doc',
+          onUploaded: (url) => _assignDocUrl(docType, url),
+        ),
+        onClearDoc: (docType) => setState(() => _assignDocUrl(docType, '')),
+      ),
+      _ => ShopSetupStepBankingKyc(
+        accountHolderNameCtrl: _accountHolderNameCtrl,
+        bankAccountType: _bankAccountType,
+        bankNameCtrl: _bankNameCtrl,
+        accountNumberCtrl: _accountNumberCtrl,
+        confirmAccountNumberCtrl: _confirmAccountNumberCtrl,
+        ifscCodeCtrl: _ifscCodeCtrl,
+        upiIdCtrl: _upiIdCtrl,
+        bankProofDocUrl: _bankProofDocUrl,
+        existingAccountLast4: _existingAccountLast4,
+        signatoryNameCtrl: _signatoryNameCtrl,
+        signatoryDesignationCtrl: _signatoryDesignationCtrl,
+        kycIdType: _kycIdType,
+        kycIdNumberCtrl: _kycIdNumberCtrl,
+        existingKycMasked: _existingKycMasked,
+        kycIdFrontUrl: _kycIdFrontUrl,
+        kycIdBackUrl: _kycIdBackUrl,
+        ownerSelfieUrl: _ownerSelfieUrl,
+        isUploading: _isUploadingLocal,
+        onAccountTypeChanged: (val) {
+          setState(() => _bankAccountType = val);
+          _scheduleDraftSave();
+        },
+        onKycIdTypeChanged: (val) {
+          if (val != null) {
+            setState(() => _kycIdType = val);
+            _scheduleDraftSave();
+          }
+        },
+        onUploadDoc: (docType) => _pickSingleAndAssign(
+          mediaRole: 'kyc_doc',
+          useCamera: docType == 'owner_selfie',
+          onUploaded: (url) => _assignDocUrl(docType, url),
+        ),
+        onClearDoc: (docType) => setState(() => _assignDocUrl(docType, '')),
+      ),
+    };
+  }
+
   @override
   Widget build(BuildContext context) {
+    final controller = Get.isRegistered<MerchantRegistrationController>()
+        ? Get.find<MerchantRegistrationController>()
+        : null;
+
     return Scaffold(
       backgroundColor: AppColorConstants.surface,
       appBar: AppBar(
         backgroundColor: AppColorConstants.surface,
         title: const Text('Studio & KYC Setup'),
+        actions: [
+          TextButton(
+            onPressed: _isUploadingLocal
+                ? null
+                : () => _submit(submitForVerification: false),
+            child: const Text('Save Draft'),
+          ),
+        ],
       ),
       body: SafeArea(
-        child: Form(
-          key: _formKey,
-          child: ListView(
-            padding: EdgeInsets.fromLTRB(18.w, 12.h, 18.w, 28.h),
-            children: [
-              _FormSectionCard(
-                title: '1. Studio Profile',
-                children: [
-                  TextFormField(
-                    controller: _studioNameCtrl,
-                    decoration: const InputDecoration(labelText: 'Studio Name'),
-                    validator: (v) =>
-                        v == null || v.trim().isEmpty ? 'Required' : null,
-                  ),
-                  SizedBox(height: 12.h),
-                  TextFormField(
-                    controller: _addressCtrl,
-                    decoration: const InputDecoration(
-                      labelText: 'Street Address & Neighborhood',
-                    ),
-                    validator: (v) =>
-                        v == null || v.trim().isEmpty ? 'Required' : null,
-                  ),
-                  SizedBox(height: 12.h),
-                  TextFormField(
-                    controller: _phoneCtrl,
-                    keyboardType: TextInputType.phone,
-                    decoration: const InputDecoration(
-                      labelText: 'Studio Contact Phone',
-                    ),
-                  ),
-                ],
-              ),
-              SizedBox(height: 16.h),
-              _FormSectionCard(
-                title: '2. Bank & Tax KYC',
-                children: [
-                  TextFormField(
-                    controller: _bankCtrl,
-                    decoration: const InputDecoration(
-                      labelText: 'Payout Bank Account / Mask',
-                    ),
-                  ),
-                  SizedBox(height: 12.h),
-                  TextFormField(
-                    controller: _gstCtrl,
-                    decoration: const InputDecoration(labelText: 'GST Number'),
-                  ),
-                  SizedBox(height: 12.h),
-                  TextFormField(
-                    controller: _panCtrl,
-                    decoration: const InputDecoration(labelText: 'PAN Number'),
-                  ),
-                ],
-              ),
-              SizedBox(height: 16.h),
-              _FormSectionCard(
-                title: '3. Photos & Compliance',
-                children: [
-                  CheckboxListTile(
-                    contentPadding: EdgeInsets.zero,
-                    value: _photosUploaded,
-                    activeColor: AppColorConstants.primary,
-                    onChanged: (v) =>
-                        setState(() => _photosUploaded = v ?? false),
-                    title: const Text('3 Studio Interior & Chair Photos'),
-                    subtitle: const Text('Verified resolution & lighting'),
-                  ),
-                  CheckboxListTile(
-                    contentPadding: EdgeInsets.zero,
-                    value: _hygieneSigned,
-                    activeColor: AppColorConstants.primary,
-                    onChanged: (v) =>
-                        setState(() => _hygieneSigned = v ?? false),
-                    title: const Text('Single-Use Blade & Hygiene Pledge'),
-                    subtitle: const Text('Required for Verified Studio badge'),
-                  ),
-                ],
-              ),
-              SizedBox(height: 22.h),
-              ElevatedButton(
-                onPressed: _submit,
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: AppColorConstants.primary,
-                  foregroundColor: AppColorConstants.white,
-                  minimumSize: Size.fromHeight(50.h),
-                  elevation: 0,
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(26.r),
-                  ),
-                ),
-                child: const Text('Save & Submit for Verification'),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class _FormSectionCard extends StatelessWidget {
-  const _FormSectionCard({
-    required this.title,
-    required this.children,
-  });
-
-  final String title;
-  final List<Widget> children;
-
-  @override
-  Widget build(BuildContext context) {
-    return Material(
-      color: AppColorConstants.cardSurface,
-      borderRadius: BorderRadius.circular(22.r),
-      clipBehavior: Clip.antiAlias,
-      child: Padding(
-        padding: EdgeInsets.all(18.r),
         child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Text(
-              title,
-              style: TextStyle(
-                fontSize: AppFontSizes.heading.sp,
-                fontWeight: FontWeight.w700,
-                color: AppColorConstants.textPrimary,
+            SingleChildScrollView(
+              padding: EdgeInsets.symmetric(horizontal: 18.w, vertical: 6.h),
+              scrollDirection: Axis.horizontal,
+              child: Row(
+                children: List.generate(_stepTitles.length, (index) {
+                  final selected = index == _currentStep;
+                  return Padding(
+                    padding: EdgeInsets.only(
+                      right: index < _stepTitles.length - 1 ? 8.w : 0,
+                    ),
+                    child: ChoiceChip(
+                      label: Text(_stepTitles[index]),
+                      selected: selected,
+                      onSelected: (_) {
+                        setState(() {
+                          _stepError = null;
+                          _currentStep = index;
+                        });
+                        _scheduleDraftSave();
+                      },
+                    ),
+                  );
+                }),
               ),
             ),
-            SizedBox(height: 14.h),
-            ...children,
+            Expanded(
+              child: SingleChildScrollView(
+                padding: EdgeInsets.fromLTRB(18.w, 10.h, 18.w, 24.h),
+                child: Form(
+                  key: _formKey,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      _buildActiveStepBody(),
+                      if (_stepError != null) ...[
+                        SizedBox(height: 14.h),
+                        Container(
+                          padding: EdgeInsets.all(12.r),
+                          decoration: BoxDecoration(
+                            color: AppColorConstants.error.withValues(
+                              alpha: 0.08,
+                            ),
+                            borderRadius: BorderRadius.circular(14.r),
+                            border: Border.all(color: AppColorConstants.error),
+                          ),
+                          child: Text(
+                            _stepError!,
+                            style: TextStyle(
+                              fontSize: AppFontSizes.caption.sp,
+                              fontWeight: FontWeight.w600,
+                              color: AppColorConstants.error,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ],
+                  ),
+                ),
+              ),
+            ),
+            Container(
+              padding: EdgeInsets.fromLTRB(18.w, 10.h, 18.w, 14.h),
+              decoration: const BoxDecoration(
+                color: AppColorConstants.surface,
+                border: Border(
+                  top: BorderSide(color: AppColorConstants.border),
+                ),
+              ),
+              child: Row(
+                children: [
+                  if (_currentStep > 0) ...[
+                    Expanded(
+                      child: OutlinedButton(
+                        onPressed: _isUploadingLocal
+                            ? null
+                            : () {
+                                setState(() {
+                                  _stepError = null;
+                                  _currentStep--;
+                                });
+                                _scheduleDraftSave();
+                              },
+                        style: OutlinedButton.styleFrom(
+                          minimumSize: Size.fromHeight(50.h),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(26.r),
+                          ),
+                        ),
+                        child: const Text('Previous'),
+                      ),
+                    ),
+                    SizedBox(width: 12.w),
+                  ],
+                  Expanded(
+                    flex: 2,
+                    child: controller != null
+                        ? Obx(() {
+                            final busy =
+                                controller.isLoading.value ||
+                                controller.isUploadingMedia.value ||
+                                _isUploadingLocal;
+                            final isLast =
+                                _currentStep == _stepTitles.length - 1;
+                            return ElevatedButton(
+                              onPressed: busy
+                                  ? null
+                                  : (isLast
+                                        ? () => _submit(
+                                            submitForVerification: true,
+                                          )
+                                        : _onNextStep),
+                              style: ElevatedButton.styleFrom(
+                                backgroundColor: AppColorConstants.primary,
+                                foregroundColor: AppColorConstants.white,
+                                minimumSize: Size.fromHeight(50.h),
+                                elevation: 0,
+                                shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.circular(26.r),
+                                ),
+                              ),
+                              child: Text(
+                                isLast
+                                    ? 'Complete Registration'
+                                    : 'Continue',
+                              ),
+                            );
+                          })
+                        : ElevatedButton(
+                            onPressed:
+                                _currentStep == _stepTitles.length - 1
+                                ? () => _submit(submitForVerification: true)
+                                : _onNextStep,
+                            style: ElevatedButton.styleFrom(
+                              backgroundColor: AppColorConstants.primary,
+                              foregroundColor: AppColorConstants.white,
+                              minimumSize: Size.fromHeight(50.h),
+                              elevation: 0,
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(26.r),
+                              ),
+                            ),
+                            child: Text(
+                              _currentStep == _stepTitles.length - 1
+                                  ? 'Complete Registration'
+                                  : 'Continue',
+                            ),
+                          ),
+                  ),
+                ],
+              ),
+            ),
           ],
         ),
       ),

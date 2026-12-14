@@ -225,7 +225,7 @@ class MerchantServicesView extends GetView<MerchantStaffServicesController> {
                         controller: priceCtrl,
                         keyboardType: TextInputType.number,
                         decoration: const InputDecoration(
-                          labelText: 'Price (\$)',
+                          labelText: 'Price (₹)',
                         ),
                       ),
                     ),
@@ -338,7 +338,7 @@ class _ServiceCatalogCard extends StatelessWidget {
                     ),
                     SizedBox(height: 2.h),
                     Text(
-                      '${service.category} · ${service.durationMinutes} min · \$${service.price.toStringAsFixed(0)}',
+                      '${service.category} · ${service.durationMinutes} min · ₹${service.price.toStringAsFixed(0)}',
                       style: TextStyle(
                         fontSize: AppFontSizes.caption.sp,
                         fontWeight: FontWeight.w600,

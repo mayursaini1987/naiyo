@@ -1,3 +1,4 @@
+import 'package:naiyo/features/salon_merchant/registration/data/models/studio_onboarding_details.dart';
 import 'package:naiyo/features/salon_merchant/registration/data/models/verification_step.dart';
 
 /// Aggregate verification status & selected catalog for a newly registered studio.
@@ -9,6 +10,7 @@ class StudioVerificationStatus {
     required this.estimatedRemaining,
     required this.steps,
     required this.selectedServices,
+    this.onboardingDetails,
   });
 
   final String studioName;
@@ -17,6 +19,7 @@ class StudioVerificationStatus {
   final String estimatedRemaining;
   final List<VerificationStep> steps;
   final List<String> selectedServices;
+  final StudioOnboardingDetails? onboardingDetails;
 
   String get servicesPreview {
     if (selectedServices.isEmpty) return 'No services selected';
@@ -24,7 +27,10 @@ class StudioVerificationStatus {
     return '${selectedServices[0]}, ${selectedServices[1]},\n${selectedServices[2]}';
   }
 
-  StudioVerificationStatus copyWith({List<String>? selectedServices}) {
+  StudioVerificationStatus copyWith({
+    List<String>? selectedServices,
+    StudioOnboardingDetails? onboardingDetails,
+  }) {
     return StudioVerificationStatus(
       studioName: studioName,
       currentStep: currentStep,
@@ -32,6 +38,7 @@ class StudioVerificationStatus {
       estimatedRemaining: estimatedRemaining,
       steps: steps,
       selectedServices: selectedServices ?? this.selectedServices,
+      onboardingDetails: onboardingDetails ?? this.onboardingDetails,
     );
   }
 }

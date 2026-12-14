@@ -307,6 +307,32 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Your Details'), findsOneWidget);
+    expect(find.text('Profile Photo (Optional)'), findsOneWidget);
+    expect(find.text('How do you identify yourself *'), findsOneWidget);
+    expect(find.text('Male'), findsOneWidget);
+    expect(find.text('Female'), findsOneWidget);
+
+    await tester.ensureVisible(find.text('Complete Setup'));
+    await tester.tap(find.text('Complete Setup'));
+    await tester.pumpAndSettle();
+    expect(
+      find.text('Please select how you identify yourself (Male or Female).'),
+      findsOneWidget,
+    );
+
+    await tester.ensureVisible(find.text('Male'));
+    await tester.tap(find.text('Male'));
+    await tester.pumpAndSettle();
+
+    await tester.ensureVisible(find.text('Complete Setup'));
+    await tester.tap(find.text('Complete Setup'));
+    await tester.pumpAndSettle();
+    expect(find.text('Please enter your age.'), findsOneWidget);
+
+    final ageField = find.widgetWithText(TextFormField, 'Age *');
+    await tester.ensureVisible(ageField);
+    await tester.enterText(ageField, '26');
+    await tester.ensureVisible(find.text('Complete Setup'));
     await tester.tap(find.text('Complete Setup'));
     await tester.pumpAndSettle();
 
@@ -343,6 +369,18 @@ void main() {
     await tester.pumpAndSettle();
 
     await tester.tap(find.text('Continue'));
+    await tester.pumpAndSettle();
+
+    // Shared User Details profile screen is also required for Salon Merchants.
+    expect(find.text('Your Details'), findsOneWidget);
+    await tester.ensureVisible(find.text('Female'));
+    await tester.tap(find.text('Female'));
+    await tester.pumpAndSettle();
+    final ageField = find.widgetWithText(TextFormField, 'Age *');
+    await tester.ensureVisible(ageField);
+    await tester.enterText(ageField, '30');
+    await tester.ensureVisible(find.text('Complete Setup'));
+    await tester.tap(find.text('Complete Setup'));
     await tester.pumpAndSettle();
 
     expect(find.text('Studio Verification'), findsOneWidget);
@@ -390,6 +428,18 @@ void main() {
 
     expect(find.text('Permissions'), findsOneWidget);
     await tester.tap(find.text('Continue'));
+    await tester.pumpAndSettle();
+
+    // Shared User Details profile screen is also required for Salon Merchants.
+    expect(find.text('Your Details'), findsOneWidget);
+    await tester.ensureVisible(find.text('Female'));
+    await tester.tap(find.text('Female'));
+    await tester.pumpAndSettle();
+    final ageField = find.widgetWithText(TextFormField, 'Age *');
+    await tester.ensureVisible(ageField);
+    await tester.enterText(ageField, '30');
+    await tester.ensureVisible(find.text('Complete Setup'));
+    await tester.tap(find.text('Complete Setup'));
     await tester.pumpAndSettle();
 
     expect(find.text('Studio Verification'), findsOneWidget);

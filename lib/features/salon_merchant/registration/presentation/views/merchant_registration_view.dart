@@ -3,6 +3,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
 import 'package:naiyo/app/routes/app_routes.dart';
 import 'package:naiyo/core/constants/app_color_constants.dart';
+import 'package:naiyo/features/salon_merchant/registration/data/models/studio_verification_status.dart';
 import 'package:naiyo/features/salon_merchant/registration/presentation/controllers/merchant_registration_controller.dart';
 import 'package:naiyo/features/salon_merchant/registration/presentation/views/widgets/edit_services_sheet.dart';
 import 'package:naiyo/features/salon_merchant/registration/presentation/views/widgets/selected_services_summary_card.dart';
@@ -135,6 +136,8 @@ class MerchantRegistrationView extends GetView<MerchantRegistrationController> {
                       ),
                     ),
                     SizedBox(height: 16.h),
+                    _OnboardingSummaryChecklistCard(status: status),
+                    SizedBox(height: 16.h),
                     OutlinedButton.icon(
                       onPressed: () => Get.toNamed<void>(AppRoutes.merchantShopSetup),
                       icon: Icon(Icons.edit_document, size: 18.r),
@@ -183,6 +186,123 @@ class MerchantRegistrationView extends GetView<MerchantRegistrationController> {
       builder: (_) => EditServicesSheet(
         initialSelected: currentServices,
         onSave: (updated) => controller.saveSelectedServices(updated),
+      ),
+    );
+  }
+}
+
+class _OnboardingSummaryChecklistCard extends StatelessWidget {
+  const _OnboardingSummaryChecklistCard({required this.status});
+
+  final StudioVerificationStatus status;
+
+  @override
+  Widget build(BuildContext context) {
+    final details = status.onboardingDetails;
+    final sliderCount = details?.media.sliderImages.length ?? 0;
+    final hasBanners = details?.media.hasMandatoryMedia ?? false;
+    final hasBusiness = details?.businessProfile.isComplete ?? false;
+    final hasLocation = details?.location.isComplete ?? false;
+    final hasCompliance = details?.compliance.isComplete ?? false;
+    final hasBanking = details?.banking.isComplete ?? false;
+
+    return Container(
+      padding: EdgeInsets.all(16.r),
+      decoration: BoxDecoration(
+        color: AppColorConstants.cardSurface,
+        borderRadius: BorderRadius.circular(22.r),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            'Salon & India KYC Checklist',
+            style: TextStyle(
+              fontSize: AppFontSizes.body.sp,
+              fontWeight: FontWeight.w700,
+              color: AppColorConstants.textPrimary,
+            ),
+          ),
+          SizedBox(height: 10.h),
+          _ChecklistItemRow(
+            label: 'Business Name & Opening Date',
+            done: hasBusiness,
+          ),
+          _ChecklistItemRow(
+            label: 'Indian Address & 6-Digit PIN Code',
+            done: hasLocation,
+          ),
+          _ChecklistItemRow(
+            label: 'Mandatory Banner Slider Photos ($sliderCount/3+)',
+            done: hasBanners,
+          ),
+          _ChecklistItemRow(
+            label: 'PAN, GST/Exemption, Shop Act & Hygiene',
+            done: hasCompliance,
+          ),
+          _ChecklistItemRow(
+            label: 'Indian Bank IFSC & Owner KYC',
+            done: hasBanking,
+          ),
+          SizedBox(height: 8.h),
+          Row(
+            children: [
+              Expanded(
+                child: OutlinedButton.icon(
+                  onPressed: () => Get.toNamed<void>(AppRoutes.merchantServices),
+                  icon: Icon(Icons.content_cut_rounded, size: 16.r),
+                  label: const Text('Catalog'),
+                ),
+              ),
+              SizedBox(width: 10.w),
+              Expanded(
+                child: OutlinedButton.icon(
+                  onPressed: () => Get.toNamed<void>(AppRoutes.merchantStaff),
+                  icon: Icon(Icons.group_outlined, size: 16.r),
+                  label: const Text('Barbers'),
+                ),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _ChecklistItemRow extends StatelessWidget {
+  const _ChecklistItemRow({
+    required this.label,
+    required this.done,
+  });
+
+  final String label;
+  final bool done;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: EdgeInsets.symmetric(vertical: 4.h),
+      child: Row(
+        children: [
+          Icon(
+            done ? Icons.check_circle_rounded : Icons.radio_button_unchecked,
+            size: 16.r,
+            color: done
+                ? AppColorConstants.verifiedGreen
+                : AppColorConstants.textSecondary,
+          ),
+          SizedBox(width: 8.w),
+          Expanded(
+            child: Text(
+              label,
+              style: TextStyle(
+                fontSize: AppFontSizes.caption.sp,
+                color: AppColorConstants.textPrimary,
+              ),
+            ),
+          ),
+        ],
       ),
     );
   }

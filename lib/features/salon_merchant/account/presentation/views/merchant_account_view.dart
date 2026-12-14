@@ -1,14 +1,18 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
 import 'package:naiyo/app/routes/app_routes.dart';
 import 'package:naiyo/core/constants/app_color_constants.dart';
+import 'package:naiyo/core/constants/app_font_sizes.dart';
+import 'package:naiyo/core/services/profile_photo_picker_service.dart';
+import 'package:naiyo/core/utils/profile_validators.dart';
+import 'package:naiyo/core/widgets/profile_form_fields.dart';
 import 'package:naiyo/features/salon_merchant/account/data/models/merchant_account.dart';
 import 'package:naiyo/features/salon_merchant/account/presentation/controllers/merchant_account_controller.dart';
 import 'package:naiyo/features/salon_merchant/account/presentation/views/widgets/merchant_account_header.dart';
 import 'package:naiyo/features/salon_merchant/account/presentation/views/widgets/merchant_account_menu_card.dart';
 import 'package:naiyo/features/salon_merchant/account/presentation/views/widgets/merchant_wallet_card.dart';
-import 'package:naiyo/core/constants/app_font_sizes.dart';
 
 /// Salon Merchant More / Account tab presenting profile, Naiyo Wallet, and partner actions.
 class MerchantAccountView extends GetView<MerchantAccountController> {
@@ -135,12 +139,16 @@ class MerchantAccountView extends GetView<MerchantAccountController> {
         borderRadius: BorderRadius.vertical(top: Radius.circular(24.r)),
       ),
       builder: (_) => _EditProfileSheet(
-        initialName: account.merchantName,
-        initialPhone: account.phoneNumber,
-        onSave: (name, phone) => controller.updateProfile(
-          merchantName: name,
-          phoneNumber: phone,
-        ),
+        account: account,
+        onSave: (name, phone, gender, age, photo, removePhoto) =>
+            controller.updateProfile(
+              merchantName: name,
+              phoneNumber: phone,
+              gender: gender,
+              age: age,
+              profilePhoto: photo,
+              removeProfilePhoto: removePhoto,
+            ),
         getErrorMessage: () => controller.errorMessage.value,
       ),
     );
@@ -155,15 +163,20 @@ class MerchantAccountView extends GetView<MerchantAccountController> {
 
 class _EditProfileSheet extends StatefulWidget {
   const _EditProfileSheet({
-    required this.initialName,
-    required this.initialPhone,
+    required this.account,
     required this.onSave,
     this.getErrorMessage,
   });
 
-  final String initialName;
-  final String initialPhone;
-  final Future<bool> Function(String name, String phone) onSave;
+  final MerchantAccount account;
+  final Future<bool> Function(
+    String name,
+    String phone,
+    String gender,
+    int age,
+    PickedProfilePhoto? photo,
+    bool removePhoto,
+  ) onSave;
   final String? Function()? getErrorMessage;
 
   @override
@@ -173,19 +186,31 @@ class _EditProfileSheet extends StatefulWidget {
 class _EditProfileSheetState extends State<_EditProfileSheet> {
   late final TextEditingController _nameCtrl;
   late final TextEditingController _phoneCtrl;
+  late final TextEditingController _ageCtrl;
+  String? _selectedGender;
+  PickedProfilePhoto? _selectedPhoto;
+  String? _existingPhotoUrl;
+  bool _removePhoto = false;
+  bool _isSaving = false;
   String? _errorText;
 
   @override
   void initState() {
     super.initState();
-    _nameCtrl = TextEditingController(text: widget.initialName);
-    _phoneCtrl = TextEditingController(text: widget.initialPhone);
+    _nameCtrl = TextEditingController(text: widget.account.merchantName);
+    _phoneCtrl = TextEditingController(text: widget.account.phoneNumber);
+    _ageCtrl = TextEditingController(
+      text: widget.account.age?.toString() ?? '',
+    );
+    _selectedGender = ProfileValidators.normalizeGender(widget.account.gender);
+    _existingPhotoUrl = widget.account.profilePhotoUrl;
   }
 
   @override
   void dispose() {
     _nameCtrl.dispose();
     _phoneCtrl.dispose();
+    _ageCtrl.dispose();
     super.dispose();
   }
 
@@ -199,70 +224,145 @@ class _EditProfileSheetState extends State<_EditProfileSheet> {
           24.w,
           24.h + MediaQuery.of(context).viewInsets.bottom,
         ),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Text(
-              'Edit Merchant Profile',
-              style: TextStyle(
-                fontSize: AppFontSizes.heading.sp,
-                fontWeight: FontWeight.w700,
-                color: AppColorConstants.textPrimary,
-              ),
-            ),
-            SizedBox(height: 14.h),
-            TextField(
-              controller: _nameCtrl,
-              decoration: const InputDecoration(labelText: 'Merchant Name'),
-            ),
-            SizedBox(height: 12.h),
-            TextField(
-              controller: _phoneCtrl,
-              keyboardType: TextInputType.phone,
-              decoration: const InputDecoration(labelText: 'Mobile Number'),
-            ),
-            if (_errorText != null) ...[
-              SizedBox(height: 12.h),
+        child: SingleChildScrollView(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
               Text(
-                _errorText!,
+                'Edit Merchant Profile',
                 style: TextStyle(
-                  fontSize: AppFontSizes.caption.sp,
-                  color: Theme.of(context).colorScheme.error,
-                  fontWeight: FontWeight.w600,
+                  fontSize: AppFontSizes.heading.sp,
+                  fontWeight: FontWeight.w700,
+                  color: AppColorConstants.textPrimary,
                 ),
+              ),
+              SizedBox(height: 14.h),
+              ProfilePhotoPickerField(
+                initial: widget.account.initial,
+                selectedPhoto: _selectedPhoto,
+                existingPhotoUrl: _removePhoto ? null : _existingPhotoUrl,
+                onPhotoSelected: (photo) => setState(() {
+                  _selectedPhoto = photo;
+                  _removePhoto = false;
+                  _errorText = null;
+                }),
+                onRemovePhoto: () => setState(() {
+                  _selectedPhoto = null;
+                  _existingPhotoUrl = null;
+                  _removePhoto = true;
+                }),
+              ),
+              SizedBox(height: 12.h),
+              TextField(
+                controller: _nameCtrl,
+                decoration: const InputDecoration(labelText: 'Merchant Name *'),
+              ),
+              SizedBox(height: 12.h),
+              TextField(
+                controller: _phoneCtrl,
+                keyboardType: TextInputType.phone,
+                decoration: const InputDecoration(labelText: 'Mobile Number'),
+              ),
+              SizedBox(height: 12.h),
+              GenderIdentitySelector(
+                selectedGender: _selectedGender,
+                onChanged: (value) => setState(() {
+                  _selectedGender = value;
+                  _errorText = null;
+                }),
+              ),
+              SizedBox(height: 12.h),
+              TextField(
+                controller: _ageCtrl,
+                keyboardType: TextInputType.number,
+                inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+                decoration: const InputDecoration(
+                  labelText: 'Age *',
+                  hintText: 'Enter your age',
+                ),
+              ),
+              if (_errorText != null) ...[
+                SizedBox(height: 12.h),
+                Text(
+                  _errorText!,
+                  style: TextStyle(
+                    fontSize: AppFontSizes.caption.sp,
+                    color: Theme.of(context).colorScheme.error,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ],
+              SizedBox(height: 18.h),
+              ElevatedButton(
+                onPressed: _isSaving
+                    ? null
+                    : () async {
+                        final trimmedName = _nameCtrl.text.trim();
+                        if (trimmedName.isEmpty) {
+                          setState(
+                            () => _errorText = 'Merchant name is required.',
+                          );
+                          return;
+                        }
+                        final genderError = ProfileValidators.validateGender(
+                          _selectedGender,
+                        );
+                        if (genderError != null) {
+                          setState(() => _errorText = genderError);
+                          return;
+                        }
+                        final ageError = ProfileValidators.validateAgeText(
+                          _ageCtrl.text,
+                        );
+                        if (ageError != null) {
+                          setState(() => _errorText = ageError);
+                          return;
+                        }
+
+                        final validGender = ProfileValidators.normalizeGender(
+                          _selectedGender,
+                        )!;
+                        final validAge = ProfileValidators.parseValidAge(
+                          _ageCtrl.text,
+                        )!;
+
+                        setState(() {
+                          _errorText = null;
+                          _isSaving = true;
+                        });
+                        final ok = await widget.onSave(
+                          trimmedName,
+                          _phoneCtrl.text,
+                          validGender,
+                          validAge,
+                          _selectedPhoto,
+                          _removePhoto,
+                        );
+                        if (!context.mounted) return;
+                        setState(() => _isSaving = false);
+                        if (ok) {
+                          Navigator.of(context).pop();
+                        } else {
+                          setState(() {
+                            _errorText =
+                                widget.getErrorMessage?.call() ??
+                                'Unable to save profile.';
+                          });
+                        }
+                      },
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: AppColorConstants.primary,
+                  foregroundColor: AppColorConstants.white,
+                  minimumSize: Size.fromHeight(48.h),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(24.r),
+                  ),
+                ),
+                child: const Text('Save Profile'),
               ),
             ],
-            SizedBox(height: 18.h),
-            ElevatedButton(
-              onPressed: () async {
-                setState(() => _errorText = null);
-                final ok = await widget.onSave(
-                  _nameCtrl.text,
-                  _phoneCtrl.text,
-                );
-                if (!context.mounted) return;
-                if (ok) {
-                  Navigator.of(context).pop();
-                } else {
-                  setState(() {
-                    _errorText =
-                        widget.getErrorMessage?.call() ??
-                        'Unable to save profile.';
-                  });
-                }
-              },
-              style: ElevatedButton.styleFrom(
-                backgroundColor: AppColorConstants.primary,
-                foregroundColor: AppColorConstants.white,
-                minimumSize: Size.fromHeight(48.h),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(24.r),
-                ),
-              ),
-              child: const Text('Save Profile'),
-            ),
-          ],
+          ),
         ),
       ),
     );

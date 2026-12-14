@@ -1,4 +1,5 @@
 import 'package:naiyo/core/network/json_parsers.dart';
+import 'package:naiyo/core/utils/profile_validators.dart';
 import 'package:naiyo/features/salon_merchant/account/data/models/merchant_account.dart';
 
 class MerchantAccountModel extends MerchantAccount {
@@ -9,9 +10,15 @@ class MerchantAccountModel extends MerchantAccount {
     required super.walletBalance,
     required super.coinsBalance,
     required super.bankAccountMask,
+    super.gender,
+    super.age,
+    super.profilePhotoUrl,
   });
 
   factory MerchantAccountModel.fromJson(Map<String, dynamic> json) {
+    final rawPhoto =
+        json['profilePhotoUrl'] ?? json['profile_photo_url'];
+    final photoString = rawPhoto is String ? rawPhoto.trim() : '';
     return MerchantAccountModel(
       id: parseJsonString(json['id']),
       merchantName: parseJsonString(
@@ -27,6 +34,9 @@ class MerchantAccountModel extends MerchantAccount {
         json['bankAccountMask'],
         '**** 4821',
       ),
+      gender: ProfileValidators.normalizeGender(json['gender'] as String?) ?? '',
+      age: ProfileValidators.parseValidAge(json['age']),
+      profilePhotoUrl: photoString.isNotEmpty ? photoString : null,
     );
   }
 }

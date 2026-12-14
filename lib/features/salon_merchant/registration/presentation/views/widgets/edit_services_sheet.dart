@@ -13,7 +13,7 @@ class EditServicesSheet extends StatefulWidget {
   });
 
   final List<String> initialSelected;
-  final ValueChanged<List<String>> onSave;
+  final Future<bool> Function(List<String>) onSave;
 
   @override
   State<EditServicesSheet> createState() => _EditServicesSheetState();
@@ -21,6 +21,8 @@ class EditServicesSheet extends StatefulWidget {
 
 class _EditServicesSheetState extends State<EditServicesSheet> {
   late final Set<String> _selected;
+  bool _isSaving = false;
+  String? _saveError;
 
   @override
   void initState() {
@@ -58,26 +60,54 @@ class _EditServicesSheetState extends State<EditServicesSheet> {
                     return FilterChip(
                       label: Text(service),
                       selected: active,
-                      onSelected: (checked) {
-                        setState(() {
-                          if (checked) {
-                            _selected.add(service);
-                          } else {
-                            _selected.remove(service);
-                          }
-                        });
-                      },
+                      onSelected: _isSaving
+                          ? null
+                          : (checked) {
+                              setState(() {
+                                if (checked) {
+                                  _selected.add(service);
+                                } else {
+                                  _selected.remove(service);
+                                }
+                              });
+                            },
                     );
                   }).toList(),
                 ),
               ),
             ),
+            if (_saveError != null) ...[
+              SizedBox(height: 10.h),
+              Text(
+                _saveError!,
+                textAlign: TextAlign.center,
+                style: TextStyle(
+                  fontSize: AppFontSizes.caption.sp,
+                  color: Theme.of(context).colorScheme.error,
+                ),
+              ),
+            ],
             SizedBox(height: 18.h),
             ElevatedButton(
-              onPressed: () {
-                widget.onSave(_selected.toList());
-                Navigator.of(context).pop();
-              },
+              onPressed: _isSaving
+                  ? null
+                  : () async {
+                      setState(() {
+                        _isSaving = true;
+                        _saveError = null;
+                      });
+                      final saved = await widget.onSave(_selected.toList());
+                      if (!mounted) return;
+                      if (saved) {
+                        Navigator.of(context).pop();
+                      } else {
+                        setState(() {
+                          _isSaving = false;
+                          _saveError =
+                              'Unable to save services. Please try again.';
+                        });
+                      }
+                    },
               style: ElevatedButton.styleFrom(
                 backgroundColor: AppColorConstants.primary,
                 foregroundColor: AppColorConstants.white,
@@ -86,7 +116,16 @@ class _EditServicesSheetState extends State<EditServicesSheet> {
                   borderRadius: BorderRadius.circular(24.r),
                 ),
               ),
-              child: Text('Save (${_selected.length})'),
+              child: _isSaving
+                  ? SizedBox(
+                      width: 20.r,
+                      height: 20.r,
+                      child: const CircularProgressIndicator(
+                        strokeWidth: 2,
+                        color: AppColorConstants.white,
+                      ),
+                    )
+                  : Text('Save (${_selected.length})'),
             ),
           ],
         ),

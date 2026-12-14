@@ -9,6 +9,9 @@ class AuthUser {
     this.name,
     this.email,
     this.city,
+    this.gender,
+    this.age,
+    this.profilePhotoUrl,
     this.isOnboardingComplete = false,
   });
 
@@ -18,6 +21,9 @@ class AuthUser {
   final String? name;
   final String? email;
   final String? city;
+  final String? gender;
+  final int? age;
+  final String? profilePhotoUrl;
   final bool isOnboardingComplete;
 
   AuthUser copyWith({
@@ -27,6 +33,9 @@ class AuthUser {
     String? name,
     String? email,
     String? city,
+    String? gender,
+    int? age,
+    String? profilePhotoUrl,
     bool? isOnboardingComplete,
   }) {
     return AuthUser(
@@ -36,6 +45,9 @@ class AuthUser {
       name: name ?? this.name,
       email: email ?? this.email,
       city: city ?? this.city,
+      gender: gender ?? this.gender,
+      age: age ?? this.age,
+      profilePhotoUrl: profilePhotoUrl ?? this.profilePhotoUrl,
       isOnboardingComplete: isOnboardingComplete ?? this.isOnboardingComplete,
     );
   }

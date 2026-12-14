@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:naiyo/core/constants/app_color_constants.dart';
@@ -93,6 +95,31 @@ class HomeBannerImage extends StatelessWidget {
           icon: fallbackIcon,
           label: fallbackLabel,
         ),
+      );
+    }
+
+    if (path.startsWith('data:image/')) {
+      final commaIndex = path.indexOf(',');
+      if (commaIndex > 0 && commaIndex + 1 < path.length) {
+        try {
+          final bytes = base64Decode(path.substring(commaIndex + 1));
+          if (bytes.isNotEmpty) {
+            return Image.memory(
+              bytes,
+              key: ValueKey<String>(path.substring(0, commaIndex)),
+              fit: BoxFit.cover,
+              width: double.infinity,
+              height: resolvedHeight,
+            );
+          }
+        } catch (_) {
+          // Fall through to editorial fallback below.
+        }
+      }
+      return _EditorialFallbackBanner(
+        key: const ValueKey<String>('fallback_data_uri'),
+        icon: fallbackIcon,
+        label: fallbackLabel,
       );
     }
 

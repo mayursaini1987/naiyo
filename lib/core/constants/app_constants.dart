@@ -13,6 +13,11 @@ abstract final class AppConstants {
   static const String keyUserEmail = 'user_email';
   static const String keyUserPhone = 'user_phone';
   static const String keyUserLocation = 'user_location';
+  static const String keyUserGender = 'user_gender';
+  static const String keyUserAge = 'user_age';
+  static const String keyUserPhoto = 'user_photo';
+  static const String keyMerchantOnboardingDraft =
+      'merchant_onboarding_draft';
   static const String keyNotificationPermissionGranted =
       'notification_permission_granted';
   static const String keyLocationPermissionGranted =

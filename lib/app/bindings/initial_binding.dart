@@ -4,7 +4,9 @@ import 'package:naiyo/core/network/api_client.dart';
 import 'package:naiyo/core/network/dio_api_client.dart';
 import 'package:naiyo/core/services/current_location_service.dart';
 import 'package:naiyo/core/services/permission_service.dart';
+import 'package:naiyo/core/services/profile_photo_picker_service.dart';
 import 'package:naiyo/core/services/storage_service.dart';
+import 'package:naiyo/core/services/studio_media_picker_service.dart';
 
 /// Registers app-wide singleton dependencies at startup.
 class InitialBinding extends Bindings {
@@ -30,6 +32,18 @@ class InitialBinding extends Bindings {
     if (!Get.isRegistered<CurrentLocationService>()) {
       Get.put<CurrentLocationService>(
         CurrentLocationService(storageService: storage),
+        permanent: true,
+      );
+    }
+    if (!Get.isRegistered<ProfilePhotoPickerService>()) {
+      Get.put<ProfilePhotoPickerService>(
+        DefaultProfilePhotoPickerService(),
+        permanent: true,
+      );
+    }
+    if (!Get.isRegistered<StudioMediaPickerService>()) {
+      Get.put<StudioMediaPickerService>(
+        DefaultStudioMediaPickerService(),
         permanent: true,
       );
     }

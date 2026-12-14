@@ -1,5 +1,6 @@
 import 'package:get/get.dart';
 import 'package:naiyo/app/routes/app_routes.dart';
+import 'package:naiyo/core/services/profile_photo_picker_service.dart';
 import 'package:naiyo/features/consumer/profile/data/models/customer_profile.dart';
 import 'package:naiyo/features/consumer/profile/data/repository/customer_profile_repository.dart';
 
@@ -44,6 +45,10 @@ class CustomerProfileController extends GetxController {
     required String email,
     required String phoneNumber,
     required String location,
+    required String gender,
+    required int age,
+    PickedProfilePhoto? profilePhoto,
+    bool removeProfilePhoto = false,
   }) async {
     errorMessage.value = null;
     final result = await _repository.updateProfile(
@@ -51,6 +56,10 @@ class CustomerProfileController extends GetxController {
       email: email,
       phoneNumber: phoneNumber,
       location: location,
+      gender: gender,
+      age: age,
+      profilePhoto: profilePhoto,
+      removeProfilePhoto: removeProfilePhoto,
     );
 
     var ok = false;
