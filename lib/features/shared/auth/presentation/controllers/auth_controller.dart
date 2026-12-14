@@ -3,6 +3,7 @@ import 'package:get/get.dart';
 import 'package:naiyo/app/routes/app_routes.dart';
 import 'package:naiyo/core/constants/app_constants.dart';
 import 'package:naiyo/core/errors/failures.dart';
+import 'package:naiyo/core/services/current_location_service.dart';
 import 'package:naiyo/core/services/permission_service.dart';
 import 'package:naiyo/core/services/storage_service.dart';
 import 'package:naiyo/core/utils/auth_logger.dart';
@@ -14,12 +15,17 @@ enum VerifyCodePurpose { signUp, forgotPassword }
 
 /// Controller managing sign-in, role selection, permissions, and profile details.
 class AuthController extends GetxController {
-  AuthController({required this._repository});
+  AuthController({
+    required this._repository,
+    CurrentLocationService? currentLocationService,
+  }) : _currentLocationService =
+           currentLocationService ?? CurrentLocationService();
 
   static const String dummyLoginEmail = 'test@naiyo.app';
   static const String dummyLoginPassword = 'password123';
 
   final AuthRepository _repository;
+  final CurrentLocationService _currentLocationService;
 
   final formKey = GlobalKey<FormState>();
   final signUpFormKey = GlobalKey<FormState>();
@@ -660,8 +666,6 @@ class AuthController extends GetxController {
     );
   }
 
-  static const String defaultDetectedLocation = 'SoHo, New York';
-
   Future<void> requestLocation() async {
     final result = await _repository.requestLocationPermission();
     result.fold(
@@ -677,31 +681,42 @@ class AuthController extends GetxController {
     errorMessage.value = null;
     isLoading.value = true;
 
-    final result = await _repository.requestLocationPermission();
-    isLoading.value = false;
+    try {
+      final result = await _repository.requestLocationPermission();
+      AppPermissionStatus? permissionStatus;
+      result.fold(
+        onFailure: (failure) => errorMessage.value = failure.message,
+        onSuccess: (status) => permissionStatus = status,
+      );
+      if (permissionStatus == null) return;
 
-    AppPermissionStatus? permissionStatus;
-    result.fold(
-      onFailure: (failure) => errorMessage.value = failure.message,
-      onSuccess: (status) => permissionStatus = status,
-    );
-    if (permissionStatus == null) return;
+      if (permissionStatus != AppPermissionStatus.granted) {
+        locationGranted.value = false;
+        errorMessage.value =
+            'Location permission denied. Please enter your location manually.';
+        return;
+      }
 
-    if (permissionStatus != AppPermissionStatus.granted) {
-      locationGranted.value = false;
-      errorMessage.value =
-          'Location permission denied. Please enter your location manually.';
-      return;
+      locationGranted.value = true;
+      late final String detectedCity;
+      try {
+        detectedCity = await _currentLocationService.getCurrentCity();
+      } on LocationServicesDisabledException {
+        errorMessage.value =
+            'Turn on Location Services on your device and try again.';
+        return;
+      } catch (_) {
+        errorMessage.value = 'Could not detect your city. Check location settings and try again.';
+        return;
+      }
+
+      await _completeLocationSelection(
+        detectedCity,
+        returnResult: returnResult,
+      );
+    } finally {
+      isLoading.value = false;
     }
-
-    locationGranted.value = true;
-    final resolvedLocation = cityController.text.trim().isNotEmpty
-        ? cityController.text.trim()
-        : defaultDetectedLocation;
-    await _completeLocationSelection(
-      resolvedLocation,
-      returnResult: returnResult,
-    );
   }
 
   Future<void> submitManualLocation(

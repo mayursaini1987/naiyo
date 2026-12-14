@@ -44,6 +44,8 @@ dependencies:
   crypto: ^3.0.8
   flutter_screenutil: ^5.9.3
   dio: ^5.11.1
+  geolocator: ^14.2.0
+  geocoding: ^5.1.0
 
 dev_dependencies:
   flutter_test:
