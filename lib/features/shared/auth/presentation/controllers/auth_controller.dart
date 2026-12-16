@@ -919,12 +919,14 @@ class AuthController extends GetxController {
     await _completeLocationSelection(
       preferred.value,
       returnResult: returnResult,
+      preserveGpsCoordinates: true,
     );
   }
 
   Future<void> submitManualLocation(
     String location, {
     bool returnResult = false,
+    bool preserveGpsCoordinates = false,
   }) async {
     if (isLoading.value) return;
     final trimmed = location.trim();
@@ -934,14 +936,22 @@ class AuthController extends GetxController {
     }
 
     errorMessage.value = null;
-    await _completeLocationSelection(trimmed, returnResult: returnResult);
+    await _completeLocationSelection(
+      trimmed,
+      returnResult: returnResult,
+      preserveGpsCoordinates: preserveGpsCoordinates,
+    );
   }
 
   Future<void> _completeLocationSelection(
     String location, {
     required bool returnResult,
+    bool preserveGpsCoordinates = false,
   }) async {
     cityController.text = location;
+    if (!preserveGpsCoordinates) {
+      await _currentLocationService.clearRememberedCoordinates();
+    }
     await _currentLocationService.rememberLocation(location);
     if (Get.isRegistered<StorageService>()) {
       await Get.find<StorageService>().writeString(

@@ -16,7 +16,7 @@ final class DioApiClient implements ApiClient {
     Dio? dio,
     String? baseUrl,
     this.timeout = ApiConfig.requestTimeout,
-    bool enableLogging = kDebugMode,
+    bool enableLogging = true,
   }) : baseUrl = baseUrl != null ? _normalizeBaseUrl(baseUrl) : null,
        _dio = _configureDio(
          dio: dio,

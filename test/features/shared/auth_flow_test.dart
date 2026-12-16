@@ -250,7 +250,7 @@ void main() {
       expect(newPasswordResult.isSuccess, isTrue);
     });
 
-    test('social auth service handles Apple, Google, Facebook, cancel, and signOut',
+    test('social auth service handles Apple, Google, cancel, and signOut',
         () async {
       final fakeSocial = _FakeSocialAuthService();
       final wiredRepo = AuthRepositoryImpl(
@@ -259,7 +259,7 @@ void main() {
         socialAuthService: fakeSocial,
       );
 
-      for (final provider in ['apple', 'google', 'facebook']) {
+      for (final provider in ['apple', 'google']) {
         final result = await wiredRepo.signInWithSocial(
           provider: provider,
           role: UserRole.consumer,
@@ -289,7 +289,7 @@ void main() {
       fakeSocial.shouldCancel = false;
       fakeSocial.failureToThrow = const SocialAuthException('Provider error');
       final errorResult = await wiredRepo.signInWithSocial(
-        provider: 'facebook',
+        provider: 'google',
         role: UserRole.consumer,
       );
       errorResult.fold(

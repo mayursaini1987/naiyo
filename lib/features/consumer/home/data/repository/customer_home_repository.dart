@@ -6,8 +6,11 @@ import 'package:naiyo/features/consumer/home/data/models/studio_details.dart';
 
 /// Repository contract for Consumer Home discovery, offers, studio details, and search suggestions.
 abstract interface class CustomerHomeRepository {
-  Future<Result<HomeFeed>> getHomeFeed({String? location});
-  Future<Result<List<SalonStudio>>> getStudios({String? location});
+  Future<Result<HomeFeed>> getHomeFeed({String? location, double? radiusKm});
+  Future<Result<List<SalonStudio>>> getStudios({
+    String? location,
+    double? radiusKm,
+  });
   Future<Result<StudioDetails>> getStudioDetails(String studioId);
   Future<Result<List<String>>> getSearchSuggestions(String query);
   Future<Result<List<LocationSuggestion>>> searchLocations(String query);

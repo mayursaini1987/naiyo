@@ -50,7 +50,10 @@ class InitialBinding extends Bindings {
     // Skip auto-registering live HTTP transport inside widget tests unless a test injects one.
     if (!Get.isRegistered<ApiClient>() && !_isWidgetTestBinding) {
       Get.put<ApiClient>(
-        DioApiClient(storageService: storage),
+        DioApiClient(
+          storageService: storage,
+          enableLogging: true,
+        ),
         permanent: true,
       );
     }

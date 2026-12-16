@@ -6,7 +6,7 @@ import 'package:naiyo/core/constants/app_font_sizes.dart';
 import 'package:naiyo/core/utils/indian_business_validators.dart';
 import 'package:naiyo/features/salon_merchant/registration/presentation/views/widgets/onboarding_form_section_card.dart';
 
-/// Step 4: Formal Indian business entity, PAN/GST/Udyam/CIN, local licenses, and hygiene pledge.
+/// Optional step 4: Indian tax registrations, local licenses, and hygiene pledge.
 class ShopSetupStepCompliance extends StatelessWidget {
   const ShopSetupStepCompliance({
     super.key,
@@ -74,15 +74,15 @@ class ShopSetupStepCompliance extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         OnboardingFormSectionCard(
-          title: 'Indian Business Entity & Tax',
+          title: 'Indian Business Entity & Tax (Optional for now)',
           subtitle:
-              'Mandatory for Indian merchant onboarding, TDS compliance, and payouts.',
+              'Add tax registration details now or later when they are available.',
           children: [
             DropdownButtonFormField<String>(
               initialValue: entityType,
               isExpanded: true,
               decoration: const InputDecoration(
-                labelText: 'Business Entity Type *',
+                labelText: 'Business Entity Type',
                 prefixIcon: Icon(Icons.apartment_outlined),
               ),
               items: IndianBusinessValidators.entityTypeLabels.entries
@@ -104,7 +104,7 @@ class ShopSetupStepCompliance extends StatelessWidget {
               textCapitalization: TextCapitalization.words,
               style: TextStyle(fontSize: AppFontSizes.body.sp),
               decoration: const InputDecoration(
-                labelText: 'Legal Registered Business Name *',
+                labelText: 'Legal Registered Business Name',
                 hintText: 'As on PAN / Registration Certificate',
                 prefixIcon: Icon(Icons.badge_outlined),
               ),
@@ -123,7 +123,7 @@ class ShopSetupStepCompliance extends StatelessWidget {
               ],
               style: TextStyle(fontSize: AppFontSizes.body.sp),
               decoration: const InputDecoration(
-                labelText: 'Business / Proprietor PAN *',
+                labelText: 'Business / Proprietor PAN',
                 hintText: 'e.g. AAACN4920R',
                 counterText: '',
                 prefixIcon: Icon(Icons.credit_card_outlined),
@@ -169,7 +169,7 @@ class ShopSetupStepCompliance extends StatelessWidget {
                 ],
                 style: TextStyle(fontSize: AppFontSizes.body.sp),
                 decoration: const InputDecoration(
-                  labelText: 'GSTIN (15 Characters) *',
+                  labelText: 'GSTIN (15 Characters)',
                   hintText: 'e.g. 08AAACN4920R1ZV',
                   counterText: '',
                   prefixIcon: Icon(Icons.receipt_long_outlined),
@@ -208,7 +208,7 @@ class ShopSetupStepCompliance extends StatelessWidget {
                   textCapitalization: TextCapitalization.characters,
                   style: TextStyle(fontSize: AppFontSizes.body.sp),
                   decoration: const InputDecoration(
-                    labelText: 'CIN / LLPIN *',
+                    labelText: 'CIN / LLPIN',
                     hintText: 'Company / LLP Identification Number',
                     prefixIcon: Icon(Icons.domain_verification_outlined),
                   ),
@@ -233,13 +233,13 @@ class ShopSetupStepCompliance extends StatelessWidget {
         OnboardingFormSectionCard(
           title: 'Local Municipal Licenses & Hygiene',
           subtitle:
-              'State Shops & Establishment Act (Gumasta), Trade License, and hygiene pledge.',
+              'Add local licenses and the hygiene pledge now or later.',
           children: [
             TextFormField(
               controller: shopActCtrl,
               style: TextStyle(fontSize: AppFontSizes.body.sp),
               decoration: const InputDecoration(
-                labelText: 'Shop & Establishment / Gumasta No. *',
+                labelText: 'Shop & Establishment / Gumasta No.',
                 hintText: 'e.g. RJ/JPR/SHOP/2023/4481',
                 prefixIcon: Icon(Icons.assignment_outlined),
               ),
@@ -255,7 +255,7 @@ class ShopSetupStepCompliance extends StatelessWidget {
                   : null,
               isExpanded: true,
               decoration: const InputDecoration(
-                labelText: 'License Issuing State *',
+                labelText: 'License Issuing State',
                 prefixIcon: Icon(Icons.location_on_outlined),
               ),
               items: IndianBusinessValidators.indianStates
@@ -320,14 +320,14 @@ class ShopSetupStepCompliance extends StatelessWidget {
               activeColor: AppColorConstants.primary,
               onChanged: (v) => onHygieneChanged(v ?? false),
               title: Text(
-                'Single-Use Blade, Sanitization & Sharp-Waste Pledge *',
+                'Single-Use Blade, Sanitization & Sharp-Waste Pledge',
                 style: TextStyle(
                   fontSize: AppFontSizes.body.sp,
                   fontWeight: FontWeight.w600,
                 ),
               ),
               subtitle: Text(
-                'Mandatory for Verified Studio badge on Naiyo India',
+                'Can be completed later when preparing for verified status.',
                 style: TextStyle(fontSize: AppFontSizes.caption.sp),
               ),
             ),

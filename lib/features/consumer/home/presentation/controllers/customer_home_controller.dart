@@ -144,12 +144,15 @@ class CustomerHomeController extends GetxController {
     return null;
   }
 
-  Future<void> loadHomeFeed({String? location}) async {
+  Future<void> loadHomeFeed({String? location, double? radiusKm}) async {
     isLoading.value = true;
     errorMessage.value = null;
 
     final targetLocation = location ?? selectedLocation.value;
-    final result = await _repository.getHomeFeed(location: targetLocation);
+    final result = await _repository.getHomeFeed(
+      location: targetLocation,
+      radiusKm: radiusKm,
+    );
 
     isLoading.value = false;
     result.fold(
@@ -191,12 +194,17 @@ class CustomerHomeController extends GetxController {
     onLocationSearchChanged('');
   }
 
-  Future<void> selectLocation(LocationSuggestion suggestion) async {
+  Future<void> selectLocation(
+    LocationSuggestion suggestion, {
+    bool preserveGpsCoordinates = false,
+  }) async {
     selectedLocation.value = suggestion.displayLabel;
     if (Get.isRegistered<CurrentLocationService>()) {
-      await Get.find<CurrentLocationService>().rememberLocation(
-        suggestion.displayLabel,
-      );
+      final locationService = Get.find<CurrentLocationService>();
+      if (!preserveGpsCoordinates) {
+        await locationService.clearRememberedCoordinates();
+      }
+      await locationService.rememberLocation(suggestion.displayLabel);
     }
     if (Get.isRegistered<StorageService>()) {
       await Get.find<StorageService>().writeString(
@@ -240,14 +248,29 @@ class CustomerHomeController extends GetxController {
         }
       }
 
-      final result = await _repository.getCurrentLocation();
-
-      await result.fold(
-        onFailure: (failure) async {
-          locationErrorMessage.value = failure.message;
-        },
-        onSuccess: selectLocation,
+      final locationService = Get.find<CurrentLocationService>();
+      final options = await locationService.getCurrentLocationOptions(
+        forceRefresh: true,
       );
+      final city = options.firstWhere(
+        (option) => option.category == 'City',
+        orElse: () => options.last,
+      );
+      await selectLocation(
+        LocationSuggestion(
+          id: 'current_gps',
+          title: city.value,
+          address: city.value,
+          displayLabel: city.value,
+        ),
+        preserveGpsCoordinates: true,
+      );
+    } on LocationServicesDisabledException {
+      locationErrorMessage.value =
+          'Turn on Location Services on your device and try again.';
+    } catch (_) {
+      locationErrorMessage.value =
+          'Could not detect your location. Check location settings and try again.';
     } finally {
       isDetectingLocation.value = false;
     }

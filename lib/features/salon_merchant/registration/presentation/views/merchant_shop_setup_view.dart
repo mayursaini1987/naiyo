@@ -869,7 +869,8 @@ class _MerchantShopSetupViewState extends State<MerchantShopSetupView>
             SnackBar(
               content: Text(
                 submitForVerification
-                    ? 'Salon registration submitted. Tax and payout details can be added later.'
+                    ? 'Salon registration submitted. '
+                          'Tax and payout details can be added later.'
                     : 'Studio onboarding draft saved',
               ),
             ),

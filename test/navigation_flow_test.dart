@@ -446,7 +446,7 @@ void main() {
   });
 
   testWidgets(
-      'Social buttons render Apple, Google, Facebook and prefill Consumer details',
+      'Social buttons render Apple and Google and prefill Consumer details',
       (WidgetTester tester) async {
     setMobileViewport(tester);
     final fakeSocial = _WidgetFakeSocialAuthService(cancelOnApple: true);
@@ -457,7 +457,7 @@ void main() {
 
     expect(find.bySemanticsLabel('Continue with Apple'), findsOneWidget);
     expect(find.bySemanticsLabel('Continue with Google'), findsOneWidget);
-    expect(find.bySemanticsLabel('Continue with Facebook'), findsOneWidget);
+    expect(find.bySemanticsLabel('Continue with Facebook'), findsNothing);
 
     // Cancelled Apple sign-in stays on Sign In without showing an error banner
     await tester.tap(find.bySemanticsLabel('Continue with Apple'));
@@ -466,16 +466,16 @@ void main() {
     expect(find.text('Sign In'), findsNWidgets(2));
     expect(find.text('Sign-in was cancelled.'), findsNothing);
 
-    // Facebook sign-in succeeds and pre-fills User Details
-    await tester.tap(find.bySemanticsLabel('Continue with Facebook'));
+    // Google sign-in succeeds and pre-fills User Details
+    await tester.tap(find.bySemanticsLabel('Continue with Google'));
     await tester.pumpAndSettle();
-    expect(fakeSocial.invokedProvider, SocialAuthProvider.facebook);
+    expect(fakeSocial.invokedProvider, SocialAuthProvider.google);
     expect(find.text('Permissions'), findsOneWidget);
 
     await tester.tap(find.text('Continue'));
     await tester.pumpAndSettle();
     expect(find.text('Your Details'), findsOneWidget);
-    expect(find.text('Facebook Tester'), findsOneWidget);
-    expect(find.text('facebook.user@naiyo.app'), findsOneWidget);
+    expect(find.text('Google Tester'), findsOneWidget);
+    expect(find.text('google.user@naiyo.app'), findsOneWidget);
   });
 }

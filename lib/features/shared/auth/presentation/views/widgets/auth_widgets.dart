@@ -202,7 +202,7 @@ class AuthSocialDivider extends StatelessWidget {
   }
 }
 
-/// Row of circular Apple, Google, and Facebook auth buttons.
+/// Row of circular Apple and Google auth buttons.
 class AuthSocialButtonsRow extends StatelessWidget {
   const AuthSocialButtonsRow({
     super.key,
@@ -247,20 +247,6 @@ class AuthSocialButtonsRow extends StatelessWidget {
                     color: const Color(0xFFDB4437),
                   ),
                 ),
-        ),
-        SizedBox(width: 18.w),
-        _SocialCircleButton(
-          semanticLabel: 'Continue with Facebook',
-          isLoading: activeProvider == 'facebook',
-          onTap: isDisabled ? null : () => onSocialTap('facebook'),
-          child: Text(
-            'f',
-            style: TextStyle(
-              fontSize: AppFontSizes.heading.sp,
-              fontWeight: FontWeight.bold,
-              color: const Color(0xFF1877F2),
-            ),
-          ),
         ),
       ],
     );

@@ -172,6 +172,7 @@ class LocationAccessView extends GetView<AuthController> {
       await controller.submitManualLocation(
         selected,
         returnResult: returnResult,
+        preserveGpsCoordinates: detectedOptions.isNotEmpty,
       );
     }
   }

@@ -6,7 +6,7 @@ import 'package:naiyo/core/constants/app_font_sizes.dart';
 import 'package:naiyo/core/utils/indian_business_validators.dart';
 import 'package:naiyo/features/salon_merchant/registration/presentation/views/widgets/onboarding_form_section_card.dart';
 
-/// Step 5: Indian bank settlement (Account/IFSC/UPI) & Owner/Signatory Identity KYC.
+/// Optional step 5: Indian bank settlement and owner/signatory identity KYC.
 class ShopSetupStepBankingKyc extends StatelessWidget {
   const ShopSetupStepBankingKyc({
     super.key,
@@ -67,16 +67,16 @@ class ShopSetupStepBankingKyc extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         OnboardingFormSectionCard(
-          title: 'Indian Bank Settlement Account',
+          title: 'Indian Bank Settlement Account (Optional for now)',
           subtitle:
-              'Used for IMPS / NEFT payouts. Account holder must match business or proprietor PAN.',
+              'Add payout details later, before receiving IMPS or NEFT settlements.',
           children: [
             TextFormField(
               controller: accountHolderNameCtrl,
               textCapitalization: TextCapitalization.words,
               style: TextStyle(fontSize: AppFontSizes.body.sp),
               decoration: const InputDecoration(
-                labelText: 'Account Holder / Beneficiary Name *',
+                labelText: 'Account Holder / Beneficiary Name',
                 hintText: 'As printed on bank passbook/cheque',
                 prefixIcon: Icon(Icons.account_box_outlined),
               ),
@@ -111,7 +111,7 @@ class ShopSetupStepBankingKyc extends StatelessWidget {
               textCapitalization: TextCapitalization.words,
               style: TextStyle(fontSize: AppFontSizes.body.sp),
               decoration: const InputDecoration(
-                labelText: 'Bank Name *',
+                labelText: 'Bank Name',
                 hintText: 'e.g. HDFC Bank / SBI / ICICI Bank',
                 prefixIcon: Icon(Icons.account_balance_outlined),
               ),
@@ -127,7 +127,7 @@ class ShopSetupStepBankingKyc extends StatelessWidget {
               decoration: InputDecoration(
                 labelText: hasSavedAccount
                     ? 'Account Number (saved ••$existingAccountLast4)'
-                    : 'Bank Account Number *',
+                    : 'Bank Account Number',
                 hintText: hasSavedAccount
                     ? 'Enter to replace saved account'
                     : '9 to 18 digits',
@@ -147,7 +147,7 @@ class ShopSetupStepBankingKyc extends StatelessWidget {
               inputFormatters: [FilteringTextInputFormatter.digitsOnly],
               style: TextStyle(fontSize: AppFontSizes.body.sp),
               decoration: const InputDecoration(
-                labelText: 'Confirm Bank Account Number *',
+                labelText: 'Confirm Bank Account Number',
                 hintText: 'Re-enter account number',
                 prefixIcon: Icon(Icons.verified_user_outlined),
               ),
@@ -173,7 +173,7 @@ class ShopSetupStepBankingKyc extends StatelessWidget {
               ],
               style: TextStyle(fontSize: AppFontSizes.body.sp),
               decoration: const InputDecoration(
-                labelText: 'IFSC Code (11 Characters) *',
+                labelText: 'IFSC Code (11 Characters)',
                 hintText: 'e.g. HDFC0001234',
                 counterText: '',
                 prefixIcon: Icon(Icons.qr_code_outlined),
@@ -204,16 +204,16 @@ class ShopSetupStepBankingKyc extends StatelessWidget {
         ),
         SizedBox(height: 16.h),
         OnboardingFormSectionCard(
-          title: 'Owner / Authorized Signatory KYC',
+          title: 'Owner / Authorized Signatory KYC (Optional for now)',
           subtitle:
-              'RBI payment aggregator KYC. Aadhaar numbers are stored masked to last 4 digits.',
+              'Complete identity verification later when setting up payouts.',
           children: [
             TextFormField(
               controller: signatoryNameCtrl,
               textCapitalization: TextCapitalization.words,
               style: TextStyle(fontSize: AppFontSizes.body.sp),
               decoration: const InputDecoration(
-                labelText: 'Authorized Signatory Name *',
+                labelText: 'Authorized Signatory Name',
                 hintText: 'Full name as on Govt ID',
                 prefixIcon: Icon(Icons.person_outline_rounded),
               ),
@@ -228,7 +228,7 @@ class ShopSetupStepBankingKyc extends StatelessWidget {
               textCapitalization: TextCapitalization.words,
               style: TextStyle(fontSize: AppFontSizes.body.sp),
               decoration: const InputDecoration(
-                labelText: 'Designation *',
+                labelText: 'Designation',
                 hintText: 'Proprietor / Partner / Director',
                 prefixIcon: Icon(Icons.work_outline_rounded),
               ),
@@ -240,7 +240,7 @@ class ShopSetupStepBankingKyc extends StatelessWidget {
               initialValue: kycIdType,
               isExpanded: true,
               decoration: const InputDecoration(
-                labelText: 'Identity Proof Type *',
+                labelText: 'Identity Proof Type',
                 prefixIcon: Icon(Icons.perm_identity_rounded),
               ),
               items: IndianBusinessValidators.kycIdTypeLabels.entries
@@ -263,7 +263,7 @@ class ShopSetupStepBankingKyc extends StatelessWidget {
               decoration: InputDecoration(
                 labelText: existingKycMasked.isNotEmpty
                     ? 'ID Number (saved $existingKycMasked)'
-                    : 'Identity Document Number *',
+                    : 'Identity Document Number',
                 hintText: kycIdType == 'aadhaar_masked'
                     ? 'Last 4 digits or 12-digit Aadhaar (masked)'
                     : 'Enter document number',
@@ -298,7 +298,7 @@ class ShopSetupStepBankingKyc extends StatelessWidget {
             ),
             SizedBox(height: 10.h),
             OnboardingDocUploadRow(
-              label: 'Owner Live Selfie *',
+              label: 'Owner Live Selfie',
               uploadedUrl: ownerSelfieUrl,
               isUploading: isUploading,
               onUploadPressed: () => onUploadDoc('owner_selfie'),

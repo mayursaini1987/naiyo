@@ -5,7 +5,6 @@ import 'package:crypto/crypto.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/foundation.dart';
-import 'package:flutter_facebook_auth/flutter_facebook_auth.dart';
 import 'package:google_sign_in/google_sign_in.dart';
 import 'package:naiyo/core/utils/auth_logger.dart';
 import 'package:sign_in_with_apple/sign_in_with_apple.dart';
@@ -13,8 +12,7 @@ import 'package:sign_in_with_apple/sign_in_with_apple.dart';
 /// Supported federated social login providers.
 enum SocialAuthProvider {
   apple('apple', 'Apple'),
-  google('google', 'Google'),
-  facebook('facebook', 'Facebook');
+  google('google', 'Google');
 
   const SocialAuthProvider(this.id, this.displayName);
 
@@ -77,19 +75,16 @@ abstract interface class SocialAuthService {
   Future<void> signOut();
 }
 
-/// Production [SocialAuthService] integrating Google, Apple, and Facebook with [FirebaseAuth].
+/// Production [SocialAuthService] integrating Google and Apple with [FirebaseAuth].
 final class FirebaseSocialAuthService implements SocialAuthService {
   FirebaseSocialAuthService({
     FirebaseAuth? firebaseAuth,
     GoogleSignIn? googleSignIn,
-    FacebookAuth? facebookAuth,
   })  : _firebaseAuthOverride = firebaseAuth,
-        _googleSignIn = googleSignIn ?? GoogleSignIn.instance,
-        _facebookAuth = facebookAuth ?? FacebookAuth.instance;
+        _googleSignIn = googleSignIn ?? GoogleSignIn.instance;
 
   final FirebaseAuth? _firebaseAuthOverride;
   final GoogleSignIn _googleSignIn;
-  final FacebookAuth _facebookAuth;
 
   Future<void>? _googleInitFuture;
   bool _googleInitialized = false;
@@ -127,7 +122,6 @@ final class FirebaseSocialAuthService implements SocialAuthService {
       return switch (provider) {
         SocialAuthProvider.google => await _signInWithGoogle(),
         SocialAuthProvider.apple => await _signInWithApple(),
-        SocialAuthProvider.facebook => await _signInWithFacebook(),
       };
     } on SocialAuthException catch (e) {
       logAuth(
@@ -300,72 +294,6 @@ final class FirebaseSocialAuthService implements SocialAuthService {
     }
   }
 
-  Future<SocialAuthAccount> _signInWithFacebook() async {
-    final rawNonce = _generateNonce();
-    final hashedNonce = _sha256ofString(rawNonce);
-
-    logAuth('Social', 'Facebook: invoking FacebookAuth.login()');
-    final result = await _facebookAuth.login(
-      permissions: const ['email', 'public_profile'],
-      nonce: hashedNonce,
-    );
-    logAuth(
-      'Social',
-      'Facebook: login status=${result.status.name}, message=${result.message}',
-    );
-
-    switch (result.status) {
-      case LoginStatus.cancelled:
-        throw const SocialAuthCancelledException();
-      case LoginStatus.operationInProgress:
-        throw const SocialAuthException(
-          'Facebook login is already in progress.',
-          code: 'operation-in-progress',
-        );
-      case LoginStatus.failed:
-        throw SocialAuthException(
-          result.message ?? 'Facebook sign-in failed.',
-          code: 'facebook-login-failed',
-        );
-      case LoginStatus.success:
-        final accessToken = result.accessToken;
-        if (accessToken == null) {
-          throw const SocialAuthException(
-            'Facebook sign-in succeeded without returning an access token.',
-            code: 'missing-access-token',
-          );
-        }
-
-        final OAuthCredential credential;
-        String? fallbackName;
-        String? fallbackEmail;
-
-        if (accessToken is LimitedToken) {
-          logAuth('Social', 'Facebook: using LimitedToken OAuth credential');
-          credential = OAuthProvider('facebook.com').credential(
-            idToken: accessToken.tokenString,
-            rawNonce: rawNonce,
-          );
-          fallbackName = accessToken.userName;
-          fallbackEmail = accessToken.userEmail;
-        } else {
-          logAuth('Social', 'Facebook: using standard AccessToken credential');
-          credential = FacebookAuthProvider.credential(accessToken.tokenString);
-        }
-
-        logAuth('Social', 'Facebook: signing in to FirebaseAuth with credential');
-        final userCredential =
-            await _firebaseAuth.signInWithCredential(credential);
-
-        return _toAccount(
-          userCredential,
-          SocialAuthProvider.facebook,
-          fallbackEmail: fallbackEmail,
-          fallbackName: fallbackName,
-        );
-    }
-  }
-
   Future<SocialAuthAccount> _toAccount(
     UserCredential credential,
     SocialAuthProvider provider, {
@@ -452,11 +380,6 @@ final class FirebaseSocialAuthService implements SocialAuthService {
       } catch (e) {
         logAuth('Social', 'Google signOut warning: $e');
       }
-    }
-    try {
-      await _facebookAuth.logOut();
-    } catch (e) {
-      logAuth('Social', 'Facebook logOut warning: $e');
     }
     if (_firebaseAuthOverride != null || Firebase.apps.isNotEmpty) {
       try {

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:naiyo/core/errors/failures.dart';
 import 'package:naiyo/core/network/api_client.dart';
 import 'package:naiyo/core/network/api_endpoints.dart';
+import 'package:naiyo/core/services/current_location_service.dart';
 import 'package:naiyo/core/utils/result.dart';
 import 'package:naiyo/features/consumer/booking/data/models/barber_profile.dart';
 import 'package:naiyo/features/consumer/booking/data/models/salon_service_item.dart';
@@ -16,10 +17,18 @@ import 'package:naiyo/features/consumer/home/data/models/studio_details.dart';
 import 'package:naiyo/features/consumer/home/data/repository/customer_home_repository.dart';
 
 final class CustomerHomeRepositoryImpl implements CustomerHomeRepository {
-  CustomerHomeRepositoryImpl({ApiClient? apiClient}) : _api = apiClient;
+  CustomerHomeRepositoryImpl({
+    ApiClient? apiClient,
+    CurrentLocationService? locationService,
+  }) : _api = apiClient,
+       _locationService = locationService;
 
   final ApiClient? _api;
+  final CurrentLocationService? _locationService;
   List<LocationSuggestion>? _cachedStudioLocations;
+
+  /// A broad search radius intended to include studios across the user's city.
+  static const double defaultStudioRadiusKm = 100;
 
   static const String _imgHotTowel = 'assets/images/home/offer_hot_towel.jpg';
   static const String _imgHaircutFade =
@@ -185,7 +194,10 @@ final class CustomerHomeRepositoryImpl implements CustomerHomeRepository {
   ];
 
   @override
-  Future<Result<HomeFeed>> getHomeFeed({String? location}) async {
+  Future<Result<HomeFeed>> getHomeFeed({
+    String? location,
+    double? radiusKm,
+  }) async {
     final api = _api;
     if (api != null) {
       final trimmedLocation = location?.trim();
@@ -228,6 +240,22 @@ final class CustomerHomeRepositoryImpl implements CustomerHomeRepository {
               );
             }
           }
+          final nearbyStudios = await _fetchStudioModels(
+            api,
+            location: trimmedLocation,
+            radiusKm: radiusKm,
+          );
+          if (nearbyStudios != null ||
+              _locationService?.rememberedCoordinates != null) {
+            final studios = nearbyStudios ?? const <SalonStudioModel>[];
+            feed = HomeFeedModel(
+              currentLocation: feed.currentLocation,
+              openStudiosCount:
+                  studios.where((studio) => studio.isOpenNow).length,
+              featuredOffer: feed.featuredOffer,
+              studios: studios,
+            );
+          }
           return Success(feed);
         },
       );
@@ -265,15 +293,19 @@ final class CustomerHomeRepositoryImpl implements CustomerHomeRepository {
   }
 
   @override
-  Future<Result<List<SalonStudio>>> getStudios({String? location}) async {
+  Future<Result<List<SalonStudio>>> getStudios({
+    String? location,
+    double? radiusKm,
+  }) async {
     final api = _api;
     if (api != null) {
       final trimmedLocation = location?.trim();
-      final response = await api.get(
+      final response = await api.post(
         ApiEndpoints.studios,
-        queryParameters: (trimmedLocation != null && trimmedLocation.isNotEmpty)
-            ? {'location': trimmedLocation}
-            : null,
+        body: _buildStudiosSearchBody(
+          location: trimmedLocation,
+          radiusKm: radiusKm,
+        ),
       );
       return response.fold(
         onFailure: ResultError.new,
@@ -299,6 +331,73 @@ final class CustomerHomeRepositoryImpl implements CustomerHomeRepository {
           )
           .toList(),
     );
+  }
+
+  Future<List<SalonStudioModel>?> _fetchStudioModels(
+    ApiClient api, {
+    String? location,
+    double? radiusKm,
+  }) async {
+    final requestBody = _buildStudiosSearchBody(
+      location: location,
+      radiusKm: radiusKm,
+    );
+    final response = await api.post(
+      ApiEndpoints.studios,
+      body: requestBody,
+    );
+    List<SalonStudioModel>? studios;
+    response.fold(
+      onFailure: (_) {},
+      onSuccess: (envelope) {
+        studios = extractApiMapList(envelope)
+            .map(SalonStudioModel.fromJson)
+            .toList();
+      },
+    );
+
+    final hasGpsCoordinates = _locationService?.rememberedCoordinates != null;
+    final locationText = location?.trim() ?? '';
+    if (studios != null &&
+        studios!.isEmpty &&
+        !hasGpsCoordinates &&
+        locationText.contains(',')) {
+      final cityToken = locationText.split(',').first.trim();
+      if (cityToken.isNotEmpty) {
+        final retry = await api.post(
+          ApiEndpoints.studios,
+          body: {'action': 'search', 'location': cityToken},
+        );
+        retry.fold(
+          onFailure: (_) {},
+          onSuccess: (envelope) {
+            studios = extractApiMapList(envelope)
+                .map(SalonStudioModel.fromJson)
+                .toList();
+          },
+        );
+      }
+    }
+    return studios;
+  }
+
+  Map<String, dynamic> _buildStudiosSearchBody({
+    String? location,
+    double? radiusKm,
+  }) {
+    final coordinates = _locationService?.rememberedCoordinates;
+    if (coordinates != null) {
+      return {
+        'action': 'search',
+        'latitude': coordinates.latitude,
+        'longitude': coordinates.longitude,
+        'radius': radiusKm ?? defaultStudioRadiusKm,
+      };
+    }
+    if (location != null && location.isNotEmpty) {
+      return {'action': 'search', 'location': location};
+    }
+    return const {'action': 'search'};
   }
 
   @override

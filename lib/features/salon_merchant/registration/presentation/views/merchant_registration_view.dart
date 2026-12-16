@@ -216,7 +216,7 @@ class _OnboardingSummaryChecklistCard extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            'Salon & India KYC Checklist',
+            'Registration Checklist',
             style: TextStyle(
               fontSize: AppFontSizes.body.sp,
               fontWeight: FontWeight.w700,
@@ -237,11 +237,11 @@ class _OnboardingSummaryChecklistCard extends StatelessWidget {
             done: hasBanners,
           ),
           _ChecklistItemRow(
-            label: 'PAN, GST/Exemption, Shop Act & Hygiene',
+            label: 'Tax & Licenses (Optional for now)',
             done: hasCompliance,
           ),
           _ChecklistItemRow(
-            label: 'Indian Bank IFSC & Owner KYC',
+            label: 'Bank Settlement & Owner KYC (Optional for now)',
             done: hasBanking,
           ),
           SizedBox(height: 8.h),

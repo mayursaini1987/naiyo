@@ -5,6 +5,14 @@ import 'package:naiyo/core/services/storage_service.dart';
 
 final class LocationServicesDisabledException implements Exception {}
 
+/// GPS coordinates saved for nearby studio searches.
+class LocationCoordinates {
+  const LocationCoordinates({required this.latitude, required this.longitude});
+
+  final double latitude;
+  final double longitude;
+}
+
 /// A single reverse-geocoded location option presented to the user.
 class DetectedLocationOption {
   const DetectedLocationOption({
@@ -32,6 +40,7 @@ class CurrentLocationService {
 
   List<DetectedLocationOption>? _cachedOptions;
   String? _rememberedLocation;
+  LocationCoordinates? _rememberedCoordinates;
 
   /// Returns the active location currently held in memory or persistent storage.
   String? get rememberedLocation {
@@ -55,9 +64,42 @@ class CurrentLocationService {
     await _storage?.writeString(AppConstants.keyUserLocation, trimmed);
   }
 
+  /// Most recently saved GPS coordinates, if available.
+  LocationCoordinates? get rememberedCoordinates {
+    final inMemory = _rememberedCoordinates;
+    if (inMemory != null) return inMemory;
+
+    final latitude = double.tryParse(
+      _storage?.readString(AppConstants.keyUserLatitude) ?? '',
+    );
+    final longitude = double.tryParse(
+      _storage?.readString(AppConstants.keyUserLongitude) ?? '',
+    );
+    if (latitude == null || longitude == null) return null;
+    if (latitude < -90 ||
+        latitude > 90 ||
+        longitude < -180 ||
+        longitude > 180) {
+      return null;
+    }
+    return _rememberedCoordinates = LocationCoordinates(
+      latitude: latitude,
+      longitude: longitude,
+    );
+  }
+
+  /// Removes saved GPS coordinates when the user chooses a typed location.
+  Future<void> clearRememberedCoordinates() async {
+    _rememberedCoordinates = null;
+    _cachedOptions = null;
+    await _storage?.remove(AppConstants.keyUserLatitude);
+    await _storage?.remove(AppConstants.keyUserLongitude);
+  }
+
   /// Clears transient session location memory when the user signs out.
   void clearSessionMemory() {
     _rememberedLocation = null;
+    _rememberedCoordinates = null;
     _cachedOptions = null;
   }
 
@@ -72,20 +114,13 @@ class CurrentLocationService {
         _cachedOptions!.isNotEmpty) {
       return _cachedOptions!;
     }
-    if (!await Geolocator.isLocationServiceEnabled()) {
-      throw LocationServicesDisabledException();
-    }
-
-    final position = await Geolocator.getCurrentPosition(
-      locationSettings: const LocationSettings(
-        accuracy: LocationAccuracy.medium,
-        timeLimit: Duration(seconds: 20),
-      ),
+    final coordinates = await getCurrentCoordinates(
+      forceRefresh: forceRefresh,
     );
     final geocoding = _geocoding ?? Geocoding();
     final placemarks = await geocoding.placemarkFromCoordinates(
-      position.latitude,
-      position.longitude,
+      coordinates.latitude,
+      coordinates.longitude,
     );
     if (placemarks.isEmpty) {
       throw StateError('No address found for the current coordinates.');
@@ -99,6 +134,40 @@ class CurrentLocationService {
     }
     _cachedOptions = List<DetectedLocationOption>.unmodifiable(options);
     return _cachedOptions!;
+  }
+
+  /// Gets the device's GPS position and persists it for studio searches.
+  Future<LocationCoordinates> getCurrentCoordinates({
+    bool forceRefresh = false,
+  }) async {
+    if (!forceRefresh) {
+      final saved = rememberedCoordinates;
+      if (saved != null) return saved;
+    }
+    if (!await Geolocator.isLocationServiceEnabled()) {
+      throw LocationServicesDisabledException();
+    }
+
+    final position = await Geolocator.getCurrentPosition(
+      locationSettings: const LocationSettings(
+        accuracy: LocationAccuracy.medium,
+        timeLimit: Duration(seconds: 20),
+      ),
+    );
+    final coordinates = LocationCoordinates(
+      latitude: position.latitude,
+      longitude: position.longitude,
+    );
+    _rememberedCoordinates = coordinates;
+    await _storage?.writeString(
+      AppConstants.keyUserLatitude,
+      coordinates.latitude.toString(),
+    );
+    await _storage?.writeString(
+      AppConstants.keyUserLongitude,
+      coordinates.longitude.toString(),
+    );
+    return coordinates;
   }
 
   Future<String> getCurrentCity() async {

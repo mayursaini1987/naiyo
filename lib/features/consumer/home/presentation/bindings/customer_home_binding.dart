@@ -26,6 +26,7 @@ class CustomerHomeBinding extends Bindings {
           apiClient: Get.isRegistered<ApiClient>()
               ? Get.find<ApiClient>()
               : null,
+          locationService: Get.find<CurrentLocationService>(),
         ),
       );
     }
