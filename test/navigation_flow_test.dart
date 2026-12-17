@@ -308,9 +308,20 @@ void main() {
 
     expect(find.text('Your Details'), findsOneWidget);
     expect(find.text('Profile Photo (Optional)'), findsOneWidget);
+    expect(find.text('Full Name *'), findsOneWidget);
     expect(find.text('How do you identify yourself *'), findsOneWidget);
     expect(find.text('Male'), findsOneWidget);
     expect(find.text('Female'), findsOneWidget);
+    expect(find.text('City / Area *'), findsOneWidget);
+
+    await tester.ensureVisible(find.text('Complete Setup'));
+    await tester.tap(find.text('Complete Setup'));
+    await tester.pumpAndSettle();
+    expect(find.text('Please enter your full name.'), findsOneWidget);
+
+    final nameField = find.widgetWithText(TextFormField, 'Full Name *');
+    await tester.ensureVisible(nameField);
+    await tester.enterText(nameField, 'Aarav Consumer');
 
     await tester.ensureVisible(find.text('Complete Setup'));
     await tester.tap(find.text('Complete Setup'));
@@ -332,6 +343,16 @@ void main() {
     final ageField = find.widgetWithText(TextFormField, 'Age *');
     await tester.ensureVisible(ageField);
     await tester.enterText(ageField, '26');
+
+    await tester.ensureVisible(find.text('Complete Setup'));
+    await tester.tap(find.text('Complete Setup'));
+    await tester.pumpAndSettle();
+    expect(find.text('Please enter your city or area.'), findsOneWidget);
+
+    final cityField = find.widgetWithText(TextFormField, 'City / Area *');
+    await tester.ensureVisible(cityField);
+    await tester.enterText(cityField, 'Indiranagar');
+
     await tester.ensureVisible(find.text('Complete Setup'));
     await tester.tap(find.text('Complete Setup'));
     await tester.pumpAndSettle();
@@ -373,12 +394,19 @@ void main() {
 
     // Shared User Details profile screen is also required for Salon Merchants.
     expect(find.text('Your Details'), findsOneWidget);
+    await tester.enterText(
+      find.widgetWithText(TextFormField, 'Full Name *'),
+      'Pranav Sharma',
+    );
     await tester.ensureVisible(find.text('Female'));
     await tester.tap(find.text('Female'));
     await tester.pumpAndSettle();
     final ageField = find.widgetWithText(TextFormField, 'Age *');
     await tester.ensureVisible(ageField);
     await tester.enterText(ageField, '30');
+    final cityField = find.widgetWithText(TextFormField, 'City / Area *');
+    await tester.ensureVisible(cityField);
+    await tester.enterText(cityField, 'Jaipur');
     await tester.ensureVisible(find.text('Complete Setup'));
     await tester.tap(find.text('Complete Setup'));
     await tester.pumpAndSettle();
@@ -432,12 +460,19 @@ void main() {
 
     // Shared User Details profile screen is also required for Salon Merchants.
     expect(find.text('Your Details'), findsOneWidget);
+    await tester.enterText(
+      find.widgetWithText(TextFormField, 'Full Name *'),
+      'Pranav Merchant',
+    );
     await tester.ensureVisible(find.text('Female'));
     await tester.tap(find.text('Female'));
     await tester.pumpAndSettle();
     final ageField = find.widgetWithText(TextFormField, 'Age *');
     await tester.ensureVisible(ageField);
     await tester.enterText(ageField, '30');
+    final cityField = find.widgetWithText(TextFormField, 'City / Area *');
+    await tester.ensureVisible(cityField);
+    await tester.enterText(cityField, 'Jaipur');
     await tester.ensureVisible(find.text('Complete Setup'));
     await tester.tap(find.text('Complete Setup'));
     await tester.pumpAndSettle();
@@ -476,6 +511,11 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Your Details'), findsOneWidget);
     expect(find.text('Google Tester'), findsOneWidget);
-    expect(find.text('google.user@naiyo.app'), findsOneWidget);
+    expect(find.text('Email (Optional)'), findsNothing);
+    expect(find.text('google.user@naiyo.app'), findsNothing);
+    expect(
+      Get.find<AuthController>().emailController.text,
+      'google.user@naiyo.app',
+    );
   });
 }

@@ -68,6 +68,7 @@ class AuthController extends GetxController {
   final RxnString activeSocialProvider = RxnString();
   final RxnString errorMessage = RxnString();
   final RxnString statusMessage = RxnString();
+  bool _isOnboardingComplete = false;
 
   final RxBool notificationsGranted = false.obs;
   final RxBool locationGranted = false.obs;
@@ -104,23 +105,33 @@ class AuthController extends GetxController {
     return trimmed.isNotEmpty ? trimmed[0].toUpperCase() : 'N';
   }
 
-  bool get hasCompleteMandatoryDemographics =>
-      ProfileValidators.normalizeGender(selectedGender.value) != null &&
-      ProfileValidators.parseValidAge(ageController.text) != null;
+  bool get hasCompleteMandatoryUserDetails =>
+      ProfileValidators.hasAllMandatoryUserDetails(
+        name: nameController.text,
+        gender: selectedGender.value,
+        age: ageController.text,
+        city: cityController.text,
+      );
 
-  void selectGender(String gender) {
-    selectedGender.value = ProfileValidators.normalizeGender(gender);
+  bool get shouldSkipUserDetailsForConsumer =>
+      selectedRole.value == UserRole.consumer &&
+      hasCompleteMandatoryUserDetails;
+
+  void clearError() {
     if (errorMessage.value != null) {
       errorMessage.value = null;
     }
   }
 
+  void selectGender(String gender) {
+    selectedGender.value = ProfileValidators.normalizeGender(gender);
+    clearError();
+  }
+
   void setSelectedProfilePhoto(PickedProfilePhoto photo) {
     selectedProfilePhoto.value = photo;
     removeProfilePhotoRequested.value = false;
-    if (errorMessage.value != null) {
-      errorMessage.value = null;
-    }
+    clearError();
   }
 
   void clearProfilePhoto() {
@@ -138,6 +149,13 @@ class AuthController extends GetxController {
     } else if (arg is UserRole) {
       selectedRole.value = arg;
     }
+    if (Get.isRegistered<StorageService>()) {
+      _isOnboardingComplete =
+          Get.find<StorageService>().readBool(
+            AppConstants.keyOnboardingComplete,
+          ) ??
+          false;
+    }
     _restoreRememberedLocation();
     _restoreRememberedDemographics();
     _syncRememberedPermissions();
@@ -150,6 +168,12 @@ class AuthController extends GetxController {
   void _restoreRememberedDemographics() {
     if (!Get.isRegistered<StorageService>()) return;
     final storage = Get.find<StorageService>();
+    if (nameController.text.trim().isEmpty) {
+      final storedName = storage.readString(AppConstants.keyUserName)?.trim();
+      if (storedName != null && storedName.isNotEmpty) {
+        nameController.text = storedName;
+      }
+    }
     if (selectedGender.value == null) {
       selectedGender.value = ProfileValidators.normalizeGender(
         storage.readString(AppConstants.keyUserGender),
@@ -203,9 +227,10 @@ class AuthController extends GetxController {
     required String actionLabel,
     bool clearDummyEmailWhenMissing = false,
   }) async {
-    if (user.name != null &&
-        user.name!.trim().isNotEmpty &&
-        nameController.text.trim().isEmpty) {
+    selectedRole.value = user.role;
+    _isOnboardingComplete = user.isOnboardingComplete;
+
+    if (user.name != null && user.name!.trim().isNotEmpty) {
       nameController.text = user.name!.trim();
     } else if (nameController.text.trim().isEmpty &&
         Get.isRegistered<StorageService>()) {
@@ -254,21 +279,18 @@ class AuthController extends GetxController {
 
     if (!hasAllPermissions) {
       nextRoute = AppRoutes.permissions;
-    } else if (!hasCompleteMandatoryDemographics) {
+    } else if (!hasCompleteMandatoryUserDetails) {
       nextRoute = AppRoutes.userDetails;
     } else if (user.role == UserRole.merchant) {
       offAll = true;
       nextRoute = user.isOnboardingComplete
           ? AppRoutes.merchantShell
           : AppRoutes.merchantRegistration;
-    } else if (cityController.text.trim().isNotEmpty &&
-        (user.isOnboardingComplete ||
-            nameController.text.trim().isNotEmpty)) {
+    } else {
+      await _syncCompletedConsumerProfileIfNeeded();
       offAll = true;
       nextRoute = AppRoutes.customerShell;
       routeArgs = _customerHomeLocationArgs(cityController.text.trim());
-    } else {
-      nextRoute = AppRoutes.userDetails;
     }
 
     logAuth(
@@ -740,12 +762,14 @@ class AuthController extends GetxController {
         logAuth('Logout', 'Sign-out failed | ${formatFailureForLog(failure)}');
       },
       onSuccess: (_) {
+        nameController.clear();
         cityController.clear();
         ageController.clear();
         selectedGender.value = null;
         selectedProfilePhoto.value = null;
         profilePhotoUrl.value = null;
         removeProfilePhotoRequested.value = false;
+        _isOnboardingComplete = false;
         detectedLocations.clear();
         _currentLocationService.clearSessionMemory();
         logAuth('Logout', 'Sign-out succeeded -> ${AppRoutes.login}');
@@ -993,31 +1017,21 @@ class AuthController extends GetxController {
     }
 
     if (selectedRole.value == UserRole.merchant) {
-      if (hasCompleteMandatoryDemographics) {
-        Get.offAllNamed(AppRoutes.merchantRegistration);
+      if (hasCompleteMandatoryUserDetails) {
+        Get.offAllNamed(
+          _isOnboardingComplete
+              ? AppRoutes.merchantShell
+              : AppRoutes.merchantRegistration,
+        );
       } else {
         Get.toNamed(AppRoutes.userDetails);
       }
       return;
     }
 
-    final validGender = ProfileValidators.normalizeGender(selectedGender.value);
-    final validAge = ProfileValidators.parseValidAge(ageController.text);
-    if (validGender != null && validAge != null) {
+    if (hasCompleteMandatoryUserDetails) {
       isLoading.value = true;
-      final name = nameController.text.trim().isEmpty
-          ? 'Aarav Mehta'
-          : nameController.text.trim();
-      await _repository.completeProfile(
-        name: name,
-        email: _profileEmailArg(),
-        city: location,
-        gender: validGender,
-        age: validAge,
-        profilePhotoUrl: profilePhotoUrl.value,
-        profilePhoto: selectedProfilePhoto.value,
-        removeProfilePhoto: removeProfilePhotoRequested.value,
-      );
+      await _syncCompletedConsumerProfileIfNeeded();
       isLoading.value = false;
     }
     Get.offAllNamed(
@@ -1039,14 +1053,84 @@ class AuthController extends GetxController {
     };
   }
 
-  /// Proceeds to the shared User Details profile step for both Consumer and Merchant.
-  void continueFromPermissions() {
+  /// Proceeds to User Details when mandatory inputs are missing, or skips directly
+  /// to the role's next screen once all mandatory details are already filled.
+  Future<void> continueFromPermissions() async {
+    if (isLoading.value) return;
     errorMessage.value = null;
-    Get.toNamed(AppRoutes.userDetails);
+    if (!hasCompleteMandatoryUserDetails) {
+      Get.toNamed(AppRoutes.userDetails);
+      return;
+    }
+    if (selectedRole.value == UserRole.merchant) {
+      Get.offAllNamed(
+        _isOnboardingComplete
+            ? AppRoutes.merchantShell
+            : AppRoutes.merchantRegistration,
+      );
+      return;
+    }
+    await _navigateCompletedConsumerToHome();
+  }
+
+  /// Redirects a Consumer away from [AppRoutes.userDetails] when mandatory inputs
+  /// are already filled.
+  Future<void> redirectCompletedConsumerFromUserDetails() async {
+    if (!shouldSkipUserDetailsForConsumer) return;
+    await _navigateCompletedConsumerToHome();
+  }
+
+  Future<void> _navigateCompletedConsumerToHome() async {
+    isLoading.value = true;
+    await _syncCompletedConsumerProfileIfNeeded();
+    isLoading.value = false;
+    Get.offAllNamed(
+      AppRoutes.customerShell,
+      arguments: _customerHomeLocationArgs(cityController.text.trim()),
+    );
+  }
+
+  Future<void> _syncCompletedConsumerProfileIfNeeded() async {
+    if (selectedRole.value != UserRole.consumer ||
+        _isOnboardingComplete ||
+        !hasCompleteMandatoryUserDetails) {
+      return;
+    }
+    final validGender = ProfileValidators.normalizeGender(selectedGender.value)!;
+    final validAge = ProfileValidators.parseValidAge(ageController.text)!;
+    final location = cityController.text.trim();
+    if (location.isNotEmpty) {
+      await _currentLocationService.rememberLocation(location);
+    }
+    final result = await _repository.completeProfile(
+      name: nameController.text.trim(),
+      email: _profileEmailArg(),
+      city: location,
+      gender: validGender,
+      age: validAge,
+      profilePhotoUrl: profilePhotoUrl.value,
+      profilePhoto: selectedProfilePhoto.value,
+      removeProfilePhoto: removeProfilePhotoRequested.value,
+    );
+    result.fold(
+      onFailure: (_) {},
+      onSuccess: (user) {
+        _isOnboardingComplete = user.isOnboardingComplete;
+        profilePhotoUrl.value = user.profilePhotoUrl;
+        selectedProfilePhoto.value = null;
+        removeProfilePhotoRequested.value = false;
+      },
+    );
   }
 
   Future<void> submitUserDetails() async {
+    if (isLoading.value) return;
     errorMessage.value = null;
+    final nameError = ProfileValidators.validateFullName(nameController.text);
+    if (nameError != null) {
+      errorMessage.value = nameError;
+      return;
+    }
     final genderError = ProfileValidators.validateGender(selectedGender.value);
     if (genderError != null) {
       errorMessage.value = genderError;
@@ -1057,19 +1141,30 @@ class AuthController extends GetxController {
       errorMessage.value = ageError;
       return;
     }
+    final cityError = ProfileValidators.validateCityOrArea(cityController.text);
+    if (cityError != null) {
+      errorMessage.value = cityError;
+      return;
+    }
 
     final validGender = ProfileValidators.normalizeGender(selectedGender.value)!;
     final validAge = ProfileValidators.parseValidAge(ageController.text)!;
 
     isLoading.value = true;
-    final name = nameController.text.trim().isEmpty
-        ? 'Aarav Mehta'
-        : nameController.text.trim();
+    final name = nameController.text.trim();
     final location = cityController.text.trim();
-    if (location.isNotEmpty) {
-      await _currentLocationService.rememberLocation(location);
-      if (_currentLocationService.rememberedCoordinates == null) {
-        await _currentLocationService.resolveCoordinatesForAddress(location);
+    final previousLocation = _currentLocationService.rememberedLocation?.trim();
+    final locationChanged =
+        previousLocation != null &&
+        previousLocation.isNotEmpty &&
+        previousLocation.toLowerCase() != location.toLowerCase();
+    await _currentLocationService.rememberLocation(location);
+    if (_currentLocationService.rememberedCoordinates == null ||
+        locationChanged) {
+      final resolved = await _currentLocationService
+          .resolveCoordinatesForAddress(location);
+      if (resolved == null && locationChanged) {
+        await _currentLocationService.clearRememberedCoordinates();
       }
     }
     final result = await _repository.completeProfile(
@@ -1084,14 +1179,13 @@ class AuthController extends GetxController {
     );
 
     isLoading.value = false;
-    final routeArgs = location.isNotEmpty
-        ? _customerHomeLocationArgs(location)
-        : null;
+    final routeArgs = _customerHomeLocationArgs(location);
     result.fold(
       onFailure: (failure) {
         errorMessage.value = failure.message;
       },
       onSuccess: (user) {
+        _isOnboardingComplete = user.isOnboardingComplete;
         profilePhotoUrl.value = user.profilePhotoUrl;
         selectedProfilePhoto.value = null;
         removeProfilePhotoRequested.value = false;

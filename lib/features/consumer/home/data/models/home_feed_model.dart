@@ -1,3 +1,4 @@
+import 'package:naiyo/core/network/api_client.dart';
 import 'package:naiyo/core/network/json_parsers.dart';
 import 'package:naiyo/features/consumer/home/data/models/home_feed.dart';
 import 'package:naiyo/features/consumer/home/data/models/promo_offer_model.dart';
@@ -12,7 +13,9 @@ class HomeFeedModel extends HomeFeed {
   });
 
   factory HomeFeedModel.fromJson(Map<String, dynamic> json) {
-    final studiosJson = json['studios'] as List<dynamic>? ?? [];
+    final studiosMaps = coerceApiMapList(
+      json['studios'] ?? json['salons'] ?? json['items'] ?? json['results'],
+    );
     final rawOffer = json['featuredOffer'] ?? json['featured_offer'];
     final offerMap = rawOffer is Map
         ? Map<String, dynamic>.from(rawOffer)
@@ -26,10 +29,7 @@ class HomeFeedModel extends HomeFeed {
         json['openStudiosCount'] ?? json['open_studios_count'],
       ),
       featuredOffer: PromoOfferModel.fromJson(offerMap),
-      studios: studiosJson
-          .whereType<Map<dynamic, dynamic>>()
-          .map((item) => SalonStudioModel.fromJson(Map<String, dynamic>.from(item)))
-          .toList(),
+      studios: studiosMaps.map(SalonStudioModel.fromJson).toList(),
     );
   }
 }

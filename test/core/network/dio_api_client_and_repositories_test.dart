@@ -6,6 +6,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:geocoding/geocoding.dart' as geo;
 import 'package:naiyo/core/constants/app_constants.dart';
 import 'package:naiyo/core/errors/failures.dart';
+import 'package:naiyo/core/network/api_client.dart';
 import 'package:naiyo/core/network/api_config.dart';
 import 'package:naiyo/core/network/api_endpoints.dart';
 import 'package:naiyo/core/network/dio_api_client.dart';
@@ -1506,6 +1507,151 @@ void main() {
         ),
       );
     });
+
+    test(
+      'CustomerHomeRepositoryImpl parses PHP map-wrapped /studios, /home fallback, and location-search fallback',
+      () async {
+        final storage = InMemoryStorageService();
+        final locationService = CurrentLocationService(
+          storageService: storage,
+          skipPlatformChannel: true,
+        );
+        await locationService.rememberLocation('Jaipur');
+        await locationService.rememberCoordinates(
+          const LocationCoordinates(latitude: 26.9124, longitude: 75.7873),
+        );
+
+        expect(
+          extractApiMapList({
+            'success': true,
+            'data': {
+              'studios': [
+                {'id': 's1', 'name': 'One'},
+              ],
+            },
+          }),
+          hasLength(1),
+        );
+        expect(
+          extractApiMapList({
+            'success': true,
+            'data': {
+              '1': {'id': 's2', 'name': 'Two'},
+            },
+          }),
+          hasLength(1),
+        );
+
+        final recordedRequests = <Map<String, dynamic>>[];
+        var mode = 'wrapped';
+        final dio = Dio()
+          ..httpClientAdapter = _MockDioAdapter((options, requestBody) async {
+            final path = options.uri.path.replaceFirst('/naiyo_backend/api', '');
+            final body = requestBody.isNotEmpty
+                ? jsonDecode(requestBody) as Map<String, dynamic>
+                : <String, dynamic>{};
+
+            if (path == ApiEndpoints.studios) {
+              recordedRequests.add(body);
+              if (mode == 'wrapped') {
+                return _jsonEnvelope({
+                  'studios': [
+                    {
+                      'id': 'st-wrapped',
+                      'name': 'Wrapped Studio',
+                      'categories': '["haircutAndFade"]',
+                      'amenities': 'AC, Parking',
+                      'is_verified': 1,
+                      'is_accepting_bookings': 1,
+                    },
+                  ],
+                });
+              }
+              if (mode == 'home_fallback') {
+                return _jsonEnvelope(const <Map<String, dynamic>>[]);
+              }
+              if (mode == 'location_fallback') {
+                if (body['location'] == 'Jabalpur') {
+                  return _jsonEnvelope([
+                    {
+                      'id': 'st-jbp',
+                      'name': 'Jabalpur Studio',
+                      'city': 'Jabalpur',
+                      'is_verified': 1,
+                      'is_accepting_bookings': 1,
+                    },
+                  ]);
+                }
+                return _jsonEnvelope(const <Map<String, dynamic>>[]);
+              }
+            }
+            if (path == ApiEndpoints.home) {
+              if (mode == 'home_fallback') {
+                return _jsonEnvelope({
+                  'currentLocation': 'Jaipur',
+                  'openStudiosCount': 1,
+                  'featuredOffer': {'id': 'o1', 'title': 'Offer'},
+                  'studios': [
+                    {
+                      'id': 'st-home',
+                      'name': 'From Home Studio',
+                      'is_verified': 1,
+                      'is_accepting_bookings': 1,
+                    },
+                  ],
+                });
+              }
+              return _jsonEnvelope({
+                'currentLocation': 'Jaipur',
+                'openStudiosCount': 0,
+                'featuredOffer': {'id': 'o1', 'title': 'Offer'},
+                'studios': const <Map<String, dynamic>>[],
+              });
+            }
+            return _jsonEnvelope(const <String, dynamic>{});
+          });
+
+        final apiClient = DioApiClient(
+          storageService: storage,
+          baseUrl: 'http://localhost/naiyo_backend/api',
+          dio: dio,
+        );
+        final repo = CustomerHomeRepositoryImpl(
+          apiClient: apiClient,
+          locationService: locationService,
+        );
+
+        final wrappedFeed = await repo.getHomeFeed(location: 'Jaipur');
+        wrappedFeed.fold(
+          onFailure: (f) => fail(f.message),
+          onSuccess: (feed) {
+            expect(feed.studios.single.name, 'Wrapped Studio');
+            expect(feed.studios.single.amenities, ['AC', 'Parking']);
+          },
+        );
+
+        mode = 'home_fallback';
+        final homeFallbackFeed = await repo.getHomeFeed(location: 'Jaipur');
+        homeFallbackFeed.fold(
+          onFailure: (f) => fail(f.message),
+          onSuccess: (feed) =>
+              expect(feed.studios.single.name, 'From Home Studio'),
+        );
+
+        mode = 'location_fallback';
+        final locFallbackFeed = await repo.getHomeFeed(
+          location: 'Vijay Nagar, Jabalpur',
+          latitude: 23.1815,
+          longitude: 79.9864,
+        );
+        locFallbackFeed.fold(
+          onFailure: (f) => fail(f.message),
+          onSuccess: (feed) =>
+              expect(feed.studios.single.name, 'Jabalpur Studio'),
+        );
+        expect(recordedRequests.last['location'], 'Jabalpur');
+      },
+    );
   });
 }
 

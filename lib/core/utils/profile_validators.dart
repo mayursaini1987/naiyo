@@ -7,6 +7,35 @@ import 'package:flutter/widgets.dart';
 abstract final class ProfileValidators {
   static const List<String> genderOptions = ['Male', 'Female'];
 
+  /// Validates mandatory full name input.
+  static String? validateFullName(String? raw) {
+    if ((raw?.trim() ?? '').isEmpty) {
+      return 'Please enter your full name.';
+    }
+    return null;
+  }
+
+  /// Validates mandatory city/area input.
+  static String? validateCityOrArea(String? raw) {
+    if ((raw?.trim() ?? '').isEmpty) {
+      return 'Please enter your city or area.';
+    }
+    return null;
+  }
+
+  /// Returns true when all mandatory User Details inputs are present and valid.
+  static bool hasAllMandatoryUserDetails({
+    required String? name,
+    required String? gender,
+    required Object? age,
+    required String? city,
+  }) {
+    return validateFullName(name) == null &&
+        validateGender(gender) == null &&
+        parseValidAge(age) != null &&
+        validateCityOrArea(city) == null;
+  }
+
   /// Normalizes incoming gender strings to `'Male'` or `'Female'`, or null if invalid.
   static String? normalizeGender(String? raw) {
     final lower = raw?.trim().toLowerCase();

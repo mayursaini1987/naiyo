@@ -419,7 +419,7 @@ class _LocationPickerSheetState extends State<_LocationPickerSheet> {
             itemBuilder: (context, index) {
               final option = widget.detectedOptions[index];
               return Material(
-                color: const Color(0xFFFDF2F1),
+                color: AppColorConstants.secondaryContainer,
                 borderRadius: BorderRadius.circular(14.r),
                 child: InkWell(
                   borderRadius: BorderRadius.circular(14.r),

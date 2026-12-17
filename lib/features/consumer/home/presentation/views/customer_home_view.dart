@@ -195,6 +195,7 @@ class CustomerHomeView extends GetView<CustomerHomeController> {
                     (studio) => Padding(
                       padding: EdgeInsets.only(bottom: 16.h),
                       child: StudioCard(
+                        key: ValueKey(studio.id),
                         studio: studio,
                         activeCategory: controller.filter.value.category,
                         onTap: () => Get.toNamed(

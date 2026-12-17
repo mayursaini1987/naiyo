@@ -18,12 +18,12 @@ class LandingView extends StatelessWidget {
   final VoidCallback? onGetStarted;
   final VoidCallback? onSignIn;
 
-  static const Color _warmIvoryTop = Color(0xFFFBF7F2);
+  static const Color _warmIvoryTop = AppColorConstants.white;
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppColorConstants.creamBadge,
+      backgroundColor: AppColorConstants.white,
       body: DecoratedBox(
         decoration: const BoxDecoration(
           gradient: LinearGradient(
@@ -31,8 +31,8 @@ class LandingView extends StatelessWidget {
             end: Alignment.bottomCenter,
             colors: [
               _warmIvoryTop,
-              AppColorConstants.creamBadge,
-              AppColorConstants.sandBackground,
+              AppColorConstants.white,
+              AppColorConstants.white,
             ],
             stops: [0.0, 0.48, 1.0],
           ),
@@ -164,7 +164,7 @@ class _LandingBottomSheet extends StatelessWidget {
         ),
         boxShadow: [
           BoxShadow(
-            color: const Color(0x16332018),
+            color: AppColorConstants.espresso.withValues(alpha: 0.09),
             blurRadius: 28.r,
             offset: Offset(0, -8.h),
           ),

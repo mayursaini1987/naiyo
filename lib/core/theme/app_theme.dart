@@ -96,10 +96,16 @@ abstract final class AppTheme {
       colorScheme: colorScheme,
       textTheme: textTheme,
       primaryTextTheme: primaryTextTheme,
-      scaffoldBackgroundColor: AppColorConstants.surface,
+      scaffoldBackgroundColor: AppColorConstants.white,
       cardTheme: const CardThemeData(color: AppColorConstants.cardSurface),
+      canvasColor: AppColorConstants.white,
+      bottomSheetTheme: const BottomSheetThemeData(
+        backgroundColor: AppColorConstants.white,
+        modalBackgroundColor: AppColorConstants.white,
+        surfaceTintColor: AppColorConstants.transparent,
+      ),
       appBarTheme: AppBarTheme(
-        backgroundColor: AppColorConstants.surface,
+        backgroundColor: AppColorConstants.white,
         foregroundColor: AppColorConstants.textPrimary,
         elevation: 0,
         centerTitle: true,

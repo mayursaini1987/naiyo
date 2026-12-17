@@ -285,7 +285,8 @@ final class CustomerHomeRepositoryImpl implements CustomerHomeRepository {
       );
       return studiosResult.fold(
         onFailure: ResultError.new,
-        onSuccess: (studios) async {
+        onSuccess: (initialStudios) async {
+          var studios = initialStudios;
           final effectiveRadius = radiusKm ?? defaultStudioRadiusKm;
           var resolvedLocation =
               (trimmedLocation != null && trimmedLocation.isNotEmpty)
@@ -309,6 +310,11 @@ final class CustomerHomeRepositoryImpl implements CustomerHomeRepository {
                   homeData.currentLocation.trim().isNotEmpty) {
                 resolvedLocation = homeData.currentLocation.trim();
               }
+              if (studios.isEmpty && homeData.studios.isNotEmpty) {
+                studios = homeData.studios
+                    .whereType<SalonStudioModel>()
+                    .toList();
+              }
               featuredOffer = PromoOfferModel(
                 id: homeData.featuredOffer.id,
                 eyebrow: homeData.featuredOffer.eyebrow,
@@ -321,6 +327,16 @@ final class CustomerHomeRepositoryImpl implements CustomerHomeRepository {
               );
             },
           );
+
+          if (studios.isEmpty &&
+              trimmedLocation != null &&
+              trimmedLocation.isNotEmpty) {
+            studios = await _fetchStudiosByLocationFallback(
+              api,
+              location: trimmedLocation,
+              radiusKm: effectiveRadius,
+            );
+          }
 
           return Success(
             HomeFeedModel(
@@ -376,12 +392,13 @@ final class CustomerHomeRepositoryImpl implements CustomerHomeRepository {
     double? latitude,
     double? longitude,
   }) async {
+    final trimmedLocation = location?.trim();
     final api = _api;
     if (api != null) {
       final coordinates = await _resolveSearchCoordinates(
         latitude: latitude,
         longitude: longitude,
-        location: location?.trim(),
+        location: trimmedLocation,
       );
       if (coordinates == null) {
         return const ResultError(
@@ -397,7 +414,21 @@ final class CustomerHomeRepositoryImpl implements CustomerHomeRepository {
       );
       return result.fold(
         onFailure: ResultError.new,
-        onSuccess: Success<List<SalonStudio>>.new,
+        onSuccess: (studios) async {
+          if (studios.isEmpty &&
+              trimmedLocation != null &&
+              trimmedLocation.isNotEmpty) {
+            final fallbackStudios = await _fetchStudiosByLocationFallback(
+              api,
+              location: trimmedLocation,
+              radiusKm: radiusKm,
+            );
+            if (fallbackStudios.isNotEmpty) {
+              return Success<List<SalonStudio>>(fallbackStudios);
+            }
+          }
+          return Success<List<SalonStudio>>(studios);
+        },
       );
     }
 
@@ -418,12 +449,23 @@ final class CustomerHomeRepositoryImpl implements CustomerHomeRepository {
       return null;
     }
 
+    final trimmed = location?.trim();
+    final rememberedLocation = locationService.rememberedLocation?.trim();
+    final isGenericCurrentLocation =
+        trimmed != null && trimmed.toLowerCase() == 'current location';
+    final locationMatchesRemembered =
+        trimmed == null ||
+        trimmed.isEmpty ||
+        isGenericCurrentLocation ||
+        rememberedLocation == null ||
+        rememberedLocation.isEmpty ||
+        trimmed.toLowerCase() == rememberedLocation.toLowerCase();
+
     final remembered = locationService.rememberedCoordinates;
-    if (remembered != null) {
+    if (remembered != null && locationMatchesRemembered) {
       return remembered;
     }
 
-    final trimmed = location?.trim();
     if (trimmed != null && trimmed.isNotEmpty) {
       final geocoded = await locationService.resolveCoordinatesForAddress(
         trimmed,
@@ -439,7 +481,7 @@ final class CustomerHomeRepositoryImpl implements CustomerHomeRepository {
       }
     }
 
-    return null;
+    return locationMatchesRemembered ? remembered : null;
   }
 
   LocationCoordinates? _presetCoordinatesForLocation(String query) {
@@ -472,13 +514,59 @@ final class CustomerHomeRepositoryImpl implements CustomerHomeRepository {
     );
     return response.fold(
       onFailure: ResultError.new,
-      onSuccess: (envelope) {
-        final studios = extractApiMapList(envelope)
-            .map(SalonStudioModel.fromJson)
-            .toList();
-        return Success(studios);
-      },
+      onSuccess: (envelope) => Success(_parseStudioModels(envelope)),
     );
+  }
+
+  Future<List<SalonStudioModel>> _fetchStudiosByLocationFallback(
+    ApiClient api, {
+    required String location,
+    double? radiusKm,
+  }) async {
+    final candidates = <String>[
+      location.trim(),
+      if (location.contains(','))
+        ...location
+            .split(',')
+            .map((part) => part.trim())
+            .where((part) => part.isNotEmpty),
+    ];
+    final seen = <String>{};
+    for (final candidate in candidates) {
+      final normalized = candidate.toLowerCase();
+      if (normalized.isEmpty ||
+          normalized == 'current location' ||
+          !seen.add(normalized)) {
+        continue;
+      }
+      final response = await api.post(
+        ApiEndpoints.studios,
+        body: {
+          'action': 'search',
+          'location': candidate,
+          'radius': radiusKm ?? defaultStudioRadiusKm,
+        },
+      );
+      var parsed = const <SalonStudioModel>[];
+      response.fold(
+        onFailure: (_) {},
+        onSuccess: (envelope) => parsed = _parseStudioModels(envelope),
+      );
+      if (parsed.isNotEmpty) {
+        return parsed;
+      }
+    }
+    return const <SalonStudioModel>[];
+  }
+
+  List<SalonStudioModel> _parseStudioModels(Map<String, dynamic> envelope) {
+    final parsed = <SalonStudioModel>[];
+    for (final item in extractApiMapList(envelope)) {
+      try {
+        parsed.add(SalonStudioModel.fromJson(item));
+      } catch (_) {}
+    }
+    return parsed;
   }
 
   Map<String, dynamic> _buildLatLngSearchBody({

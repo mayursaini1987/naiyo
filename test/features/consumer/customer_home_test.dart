@@ -857,6 +857,147 @@ void main() {
     expect(find.text('Places quota exceeded'), findsOneWidget);
     expect(find.text('Search studios near "Bandra"'), findsOneWidget);
   });
+
+  testWidgets(
+      'Location change refreshes visibleStudios from PHP map-wrapped /studios, GET /home fallback, and clears stale search text',
+      (WidgetTester tester) async {
+    tester.view.physicalSize = const Size(412, 920);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.reset);
+
+    final storage = InMemoryStorageService();
+    await storage.writeString(AppConstants.keyUserLatitude, '26.9124');
+    await storage.writeString(AppConstants.keyUserLongitude, '75.7873');
+    await storage.writeString(AppConstants.keyUserLocation, 'Jaipur');
+
+    final dio = Dio()
+      ..httpClientAdapter = _HomeMockDioAdapter((options, requestBody) async {
+        final path = options.uri.path.replaceFirst('/naiyo_backend/api', '');
+        final body = requestBody.isNotEmpty
+            ? jsonDecode(requestBody) as Map<String, dynamic>
+            : <String, dynamic>{};
+
+        switch (path) {
+          case ApiEndpoints.home:
+            final lat = double.tryParse(
+              options.uri.queryParameters['latitude'] ?? '',
+            );
+            if (lat != null && lat > 35 && lat < 42) {
+              return _homeJsonEnvelope({
+                'currentLocation': 'SoHo, New York',
+                'openStudiosCount': 1,
+                'featuredOffer': {'id': 'o1', 'title': 'Offer'},
+                'studios': [
+                  {
+                    'id': 'st-soho-home',
+                    'name': 'SoHo Heritage Cuts',
+                    'address': '142 Mercer St, SoHo, New York',
+                    'rating': '4.9',
+                    'is_verified': 1,
+                    'is_accepting_bookings': 1,
+                    'starting_price': '50',
+                  },
+                ],
+              });
+            }
+            return _homeJsonEnvelope({
+              'currentLocation': 'Jaipur',
+              'openStudiosCount': 1,
+              'featuredOffer': {'id': 'o1', 'title': 'Offer'},
+              'studios': const <Map<String, dynamic>>[],
+            });
+          case ApiEndpoints.studios:
+            final lat = (body['latitude'] as num?)?.toDouble();
+            if (lat != null && lat < 30) {
+              return _homeJsonEnvelope([
+                {
+                  'id': 'st-jpr-1',
+                  'name': 'Jaipur Classic Salon',
+                  'address': 'C-Scheme, Jaipur',
+                  'rating': '4.8',
+                  'is_verified': 1,
+                  'is_accepting_bookings': 1,
+                  'starting_price': '40',
+                },
+              ]);
+            }
+            if (lat != null && lat < 42) {
+              // Empty /studios triggers GET /home studios fallback
+              return _homeJsonEnvelope(const <Map<String, dynamic>>[]);
+            }
+            // Golden Avenue (lat 43.9106): PHP array_filter object response {"1": {...}}
+            return _homeJsonEnvelope({
+              '1': {
+                'id': 'st-gold-1',
+                'name': 'Golden Blade Studio',
+                'address': 'Golden Avenue',
+                'rating': '4.9',
+                'categories': '["haircutAndFade","beardRitual"]',
+                'amenities': 'AC, WiFi',
+                'is_verified': 1,
+                'is_accepting_bookings': 1,
+                'starting_price': '55',
+              },
+            });
+          default:
+            return _homeJsonEnvelope(const <String, dynamic>{});
+        }
+      });
+
+    final apiClient = DioApiClient(
+      storageService: storage,
+      baseUrl: 'http://localhost/naiyo_backend/api',
+      dio: dio,
+    );
+
+    await tester.pumpWidget(
+      ScreenUtilInit(
+        designSize: const Size(412, 920),
+        minTextAdapt: true,
+        splitScreenMode: true,
+        fontSizeResolver: FontSizeResolvers.radius,
+        builder: (_, _) => GetMaterialApp(
+          theme: AppTheme.light,
+          initialBinding: InitialBinding(),
+          initialRoute: AppRoutes.customerShell,
+          getPages: AppPages.routes,
+          onInit: () {
+            Get.replace<StorageService>(storage);
+            Get.replace<CurrentLocationService>(
+              CurrentLocationService(
+                storageService: storage,
+                skipPlatformChannel: true,
+              ),
+            );
+            Get.put<ApiClient>(apiClient, permanent: true);
+          },
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('Jaipur Classic Salon'), findsOneWidget);
+
+    // Type a studio search query before switching location.
+    await tester.enterText(find.byType(TextField), 'Jaipur Classic');
+    await tester.pumpAndSettle();
+
+    // Switch to Golden Avenue -> clears stale search and parses PHP keyed map {"1": {...}}.
+    await tester.tap(find.text('Jaipur'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Golden Avenue'));
+    await tester.pumpAndSettle();
+    expect(find.text('Golden Blade Studio'), findsOneWidget);
+    expect(find.text('Jaipur Classic Salon'), findsNothing);
+
+    // Switch to SoHo, New York -> falls back to GET /home studios when /studios returns [].
+    await tester.tap(find.text('Golden Avenue'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('SoHo, New York'));
+    await tester.pumpAndSettle();
+    expect(find.text('SoHo Heritage Cuts'), findsOneWidget);
+    expect(find.text('Golden Blade Studio'), findsNothing);
+  });
 }
 
 class _TestGeocodingClient implements geo.Geocoding {

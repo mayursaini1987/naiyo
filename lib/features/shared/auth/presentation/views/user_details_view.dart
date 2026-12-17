@@ -9,10 +9,32 @@ import 'package:naiyo/core/widgets/primary_button.dart';
 import 'package:naiyo/core/widgets/profile_form_fields.dart';
 import 'package:naiyo/features/shared/auth/presentation/controllers/auth_controller.dart';
 
-/// Collects shared profile details (including mandatory gender & age and optional photo)
-/// for both Consumers and Salon Merchants before branching to role-specific screens.
-class UserDetailsView extends GetView<AuthController> {
+/// Collects shared mandatory profile details (full name, gender, age, and city/area)
+/// and an optional profile photo for Consumers and Salon Merchants before branching
+/// to role-specific screens.
+class UserDetailsView extends StatefulWidget {
   const UserDetailsView({super.key});
+
+  @override
+  State<UserDetailsView> createState() => _UserDetailsViewState();
+}
+
+class _UserDetailsViewState extends State<UserDetailsView> {
+  AuthController get controller => Get.find<AuthController>();
+  late final bool _skipForCompletedConsumer;
+
+  @override
+  void initState() {
+    super.initState();
+    _skipForCompletedConsumer = controller.shouldSkipUserDetailsForConsumer;
+    if (_skipForCompletedConsumer) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) {
+          controller.redirectCompletedConsumerFromUserDetails();
+        }
+      });
+    }
+  }
 
   Future<void> _pickLocation() async {
     final result = await Get.toNamed<dynamic>(
@@ -21,11 +43,18 @@ class UserDetailsView extends GetView<AuthController> {
     );
     if (result is String && result.trim().isNotEmpty) {
       controller.cityController.text = result.trim();
+      controller.clearError();
     }
   }
 
   @override
   Widget build(BuildContext context) {
+    if (_skipForCompletedConsumer) {
+      return const Scaffold(
+        body: Center(child: CircularProgressIndicator()),
+      );
+    }
+
     return Scaffold(
       appBar: AppBar(title: const Text('Your Details')),
       body: SafeArea(
@@ -45,20 +74,12 @@ class UserDetailsView extends GetView<AuthController> {
                 SizedBox(height: 16.h),
                 TextFormField(
                   controller: controller.nameController,
+                  onChanged: (_) => controller.clearError(),
                   style: TextStyle(fontSize: AppFontSizes.body.sp),
                   decoration: const InputDecoration(
-                    labelText: 'Full Name (optional for demo)',
+                    labelText: 'Full Name *',
+                    hintText: 'Enter your full name',
                     prefixIcon: Icon(Icons.person_outline_rounded),
-                  ),
-                ),
-                SizedBox(height: 16.h),
-                TextFormField(
-                  controller: controller.emailController,
-                  keyboardType: TextInputType.emailAddress,
-                  style: TextStyle(fontSize: AppFontSizes.body.sp),
-                  decoration: const InputDecoration(
-                    labelText: 'Email (Optional)',
-                    prefixIcon: Icon(Icons.email_outlined),
                   ),
                 ),
                 SizedBox(height: 16.h),
@@ -69,6 +90,7 @@ class UserDetailsView extends GetView<AuthController> {
                 SizedBox(height: 16.h),
                 TextFormField(
                   controller: controller.ageController,
+                  onChanged: (_) => controller.clearError(),
                   keyboardType: TextInputType.number,
                   inputFormatters: [FilteringTextInputFormatter.digitsOnly],
                   style: TextStyle(fontSize: AppFontSizes.body.sp),
@@ -81,9 +103,11 @@ class UserDetailsView extends GetView<AuthController> {
                 SizedBox(height: 16.h),
                 TextFormField(
                   controller: controller.cityController,
+                  onChanged: (_) => controller.clearError(),
                   style: TextStyle(fontSize: AppFontSizes.body.sp),
                   decoration: InputDecoration(
-                    labelText: 'City / Area',
+                    labelText: 'City / Area *',
+                    hintText: 'Enter your city or area',
                     prefixIcon: const Icon(Icons.location_city_outlined),
                     suffixIcon: TextButton(
                       onPressed: _pickLocation,

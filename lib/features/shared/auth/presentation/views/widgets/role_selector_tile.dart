@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:naiyo/core/constants/app_color_constants.dart';
 import 'package:naiyo/core/constants/app_font_sizes.dart';
 import 'package:naiyo/features/shared/auth/data/models/user_role.dart';
 
@@ -14,11 +15,11 @@ class RoleSelectorTile extends StatelessWidget {
   final UserRole selectedRole;
   final ValueChanged<UserRole> onSelect;
 
-  static const Color _primaryCoral = Color(0xFFE05D56);
-  static const Color _primaryTint = Color(0xFFFEF2F1);
-  static const Color _textDark = Color(0xFF222222);
-  static const Color _textGrey = Color(0xFF7D7D7D);
-  static const Color _borderGrey = Color(0xFFE2E2E2);
+  static const Color _primaryCoral = AppColorConstants.primary;
+  static const Color _primaryTint = AppColorConstants.secondaryContainer;
+  static const Color _textDark = AppColorConstants.textPrimary;
+  static const Color _textGrey = AppColorConstants.textSecondary;
+  static const Color _borderGrey = AppColorConstants.border;
 
   @override
   Widget build(BuildContext context) {

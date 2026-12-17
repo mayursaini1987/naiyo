@@ -75,7 +75,7 @@ class _ScissorLogoAnimationState extends State<ScissorLogoAnimation>
                         fontSize: AppFontSizes.heading.sp,
                         fontWeight: FontWeight.w900,
                         letterSpacing: 6.w,
-                        color: AppColorConstants.white,
+                        color: AppColorConstants.textPrimary,
                       ),
                     ),
                   ],
@@ -111,7 +111,7 @@ class _ScissorLogoAnimationState extends State<ScissorLogoAnimation>
               border: Border.all(
                 color: AppColorConstants.accent.withValues(alpha: 0.6),
               ),
-              color: AppColorConstants.whiteGlass,
+              color: AppColorConstants.white,
             ),
             child: Row(
               mainAxisSize: MainAxisSize.min,
@@ -127,7 +127,7 @@ class _ScissorLogoAnimationState extends State<ScissorLogoAnimation>
                     'Precision Grooming & Booking',
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(
-                      color: AppColorConstants.white70,
+                      color: AppColorConstants.textSecondary,
                       fontSize: AppFontSizes.body.sp,
                       letterSpacing: 0.6.w,
                     ),

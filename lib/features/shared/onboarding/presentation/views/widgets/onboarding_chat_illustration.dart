@@ -25,7 +25,7 @@ class OnboardingChatIllustration extends StatelessWidget {
 
 class _ChatIllustrationPainter extends CustomPainter {
   static const Color _coral = AuthViewPalette.primaryCoral;
-  static const Color _coralSoft = Color(0xFFF48983);
+  static const Color _coralSoft = Color(0xFFAFC2FF);
   static const Color _charcoal = Color(0xFF202124);
   static const Color _bubbleDark = Color(0xFF43454A);
   static const Color _skin = Color(0xFFF3BA9B);

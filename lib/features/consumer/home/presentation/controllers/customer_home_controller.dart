@@ -41,6 +41,7 @@ class CustomerHomeController extends GetxController {
 
   Timer? _locationSearchDebounce;
   int _locationSearchSeq = 0;
+  int _loadFeedSeq = 0;
 
   final RxBool isLoading = false.obs;
   final RxnString errorMessage = RxnString();
@@ -62,7 +63,7 @@ class CustomerHomeController extends GetxController {
       subtitle: 'Clear, calm &\nhealthy skin',
       imagePath: 'assets/images/home/treatment_acne.jpg',
       category: TreatmentCategory.skinCare,
-      backdropColor: Color(0xFFB59A84),
+      backdropColor: Color(0xFF3154B5),
       studioCategory: StudioCategory.hotTowel,
     ),
     TreatmentShowcaseItem(
@@ -71,7 +72,7 @@ class CustomerHomeController extends GetxController {
       subtitle: 'Deep hydration &\nradiant finish',
       imagePath: 'assets/images/home/studio_atelier_lumiere.jpg',
       category: TreatmentCategory.skinCare,
-      backdropColor: Color(0xFF7D6B5D),
+      backdropColor: Color(0xFF234EE0),
       studioCategory: StudioCategory.hotTowel,
     ),
     TreatmentShowcaseItem(
@@ -80,7 +81,7 @@ class CustomerHomeController extends GetxController {
       subtitle: 'Tailored cuts &\nscalp care',
       imagePath: 'assets/images/home/service_haircut_fade.jpg',
       category: TreatmentCategory.hairCare,
-      backdropColor: Color(0xFF332018),
+      backdropColor: Color(0xFF142454),
       studioCategory: StudioCategory.haircutAndFade,
     ),
     TreatmentShowcaseItem(
@@ -89,7 +90,7 @@ class CustomerHomeController extends GetxController {
       subtitle: 'Steam therapy &\nsoothing finish',
       imagePath: 'assets/images/home/offer_hot_towel.jpg',
       category: TreatmentCategory.treatments,
-      backdropColor: Color(0xFF5A453A),
+      backdropColor: Color(0xFF1D43C2),
       studioCategory: StudioCategory.hotTowel,
     ),
     TreatmentShowcaseItem(
@@ -98,7 +99,7 @@ class CustomerHomeController extends GetxController {
       subtitle: 'Sharp lines &\nconditioning oil',
       imagePath: 'assets/images/home/service_beard_ritual.jpg',
       category: TreatmentCategory.hairCare,
-      backdropColor: Color(0xFF423128),
+      backdropColor: Color(0xFF193279),
       studioCategory: StudioCategory.beardRitual,
     ),
     TreatmentShowcaseItem(
@@ -107,7 +108,7 @@ class CustomerHomeController extends GetxController {
       subtitle: 'Purifying mist &\nmassage ritual',
       imagePath: 'assets/images/home/studio_maison_noir.jpg',
       category: TreatmentCategory.treatments,
-      backdropColor: Color(0xFF4B382F),
+      backdropColor: Color(0xFF2D54CC),
       studioCategory: StudioCategory.all,
     ),
   ];
@@ -171,6 +172,7 @@ class CustomerHomeController extends GetxController {
     double? latitude,
     double? longitude,
   }) async {
+    final seq = ++_loadFeedSeq;
     isLoading.value = true;
     errorMessage.value = null;
 
@@ -180,6 +182,8 @@ class CustomerHomeController extends GetxController {
       explicitLongitude: longitude,
       locationLabel: resolvedLocation,
     );
+    if (seq != _loadFeedSeq || isClosed) return;
+
     final targetLocation = (resolvedLocation != null && resolvedLocation.isNotEmpty)
         ? resolvedLocation
         : selectedLocation.value;
@@ -190,6 +194,7 @@ class CustomerHomeController extends GetxController {
       latitude: coordinates?.latitude,
       longitude: coordinates?.longitude,
     );
+    if (seq != _loadFeedSeq || isClosed) return;
 
     isLoading.value = false;
     result.fold(
@@ -231,9 +236,34 @@ class CustomerHomeController extends GetxController {
       return null;
     }
 
+    final trimmedLabel = locationLabel?.trim();
+    final rememberedLabel = locationService.rememberedLocation?.trim();
+    final isGenericCurrentLocation =
+        trimmedLabel != null &&
+        trimmedLabel.toLowerCase() == 'current location';
+    final labelMatchesRemembered =
+        trimmedLabel == null ||
+        trimmedLabel.isEmpty ||
+        isGenericCurrentLocation ||
+        rememberedLabel == null ||
+        rememberedLabel.isEmpty ||
+        trimmedLabel.toLowerCase() == rememberedLabel.toLowerCase();
+
     final saved = locationService.rememberedCoordinates;
-    if (saved != null) {
+    if (saved != null && labelMatchesRemembered) {
       return saved;
+    }
+
+    if (!labelMatchesRemembered &&
+        trimmedLabel.isNotEmpty &&
+        !isGenericCurrentLocation) {
+      final geocoded = await locationService.resolveCoordinatesForAddress(
+        trimmedLabel,
+      );
+      if (geocoded != null) {
+        return geocoded;
+      }
+      return null;
     }
 
     // Try live GPS coordinates first when location permission is granted (or can
@@ -391,6 +421,11 @@ class CustomerHomeController extends GetxController {
           AppConstants.keyUserLocation,
           suggestion.displayLabel,
         );
+      }
+      if (searchController.text.isNotEmpty || filter.value.query.isNotEmpty) {
+        searchController.clear();
+        searchSuggestions.clear();
+        filter.value = filter.value.copyWith(query: '');
       }
       await loadHomeFeed(
         location: suggestion.displayLabel,

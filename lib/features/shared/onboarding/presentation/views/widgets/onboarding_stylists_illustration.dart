@@ -25,7 +25,7 @@ class OnboardingStylistsIllustration extends StatelessWidget {
 
 class _StylistsIllustrationPainter extends CustomPainter {
   static const Color _coral = AuthViewPalette.primaryCoral;
-  static const Color _apronPocket = Color(0xFF932724);
+  static const Color _apronPocket = Color(0xFF173CB5);
   static const Color _charcoal = Color(0xFF202124);
   static const Color _charcoalSoft = Color(0xFF34363C);
   static const Color _skin = Color(0xFFF3BA9B);
@@ -218,7 +218,7 @@ class _StylistsIllustrationPainter extends CustomPainter {
     final skinShadowPaint = Paint()..color = _skinShadow;
     final hairPaint = Paint()..color = _charcoal;
     final topPaint = Paint()..color = _coral;
-    final sleeveShadowPaint = Paint()..color = const Color(0xFFC94B45);
+    final sleeveShadowPaint = Paint()..color = const Color(0xFF173CB5);
     final beltPaint = Paint()..color = _charcoalSoft;
     final linePaint = Paint()
       ..color = _charcoal

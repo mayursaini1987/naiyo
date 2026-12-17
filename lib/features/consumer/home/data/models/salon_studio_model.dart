@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:flutter/material.dart';
 import 'package:naiyo/core/network/json_parsers.dart';
 import 'package:naiyo/features/consumer/home/data/models/salon_studio.dart';
@@ -38,34 +40,69 @@ class SalonStudioModel extends SalonStudio {
     SalonOffering(label: 'Scalp Detox', icon: Icons.auto_awesome_outlined),
   ];
 
+  static List<String> _parseStringList(Object? raw) {
+    if (raw is List) {
+      return raw
+          .map((item) => item?.toString().trim() ?? '')
+          .where((item) => item.isNotEmpty)
+          .toList();
+    }
+    if (raw is Map) {
+      return raw.values
+          .map((item) => item?.toString().trim() ?? '')
+          .where((item) => item.isNotEmpty)
+          .toList();
+    }
+    if (raw is String) {
+      final trimmed = raw.trim();
+      if (trimmed.isEmpty) return const [];
+      if (trimmed.startsWith('[')) {
+        try {
+          final decoded = jsonDecode(trimmed);
+          if (decoded is List) {
+            return _parseStringList(decoded);
+          }
+        } catch (_) {}
+      }
+      return trimmed
+          .split(',')
+          .map((item) => item.trim())
+          .where((item) => item.isNotEmpty)
+          .toList();
+    }
+    return const [];
+  }
+
+  static StudioCategory _parseCategory(String raw) {
+    final normalized = raw.trim().toLowerCase();
+    for (final category in StudioCategory.values) {
+      if (category.name.toLowerCase() == normalized ||
+          category.label.toLowerCase() == normalized) {
+        return category;
+      }
+    }
+    return StudioCategory.all;
+  }
+
   factory SalonStudioModel.fromJson(Map<String, dynamic> json) {
-    final rawCategories = (json['categories'] as List<dynamic>? ?? [])
-        .whereType<String>()
-        .map(
-          (name) => StudioCategory.values.firstWhere(
-            (c) => c.name == name,
-            orElse: () => StudioCategory.all,
-          ),
-        )
+    final rawCategories = _parseStringList(json['categories'])
+        .map(_parseCategory)
         .toList();
 
-    final rawGalleryList =
-        (json['galleryImages'] ?? json['gallery_images']) as List<dynamic>? ??
-            const [];
-    final rawGallery = rawGalleryList
-        .whereType<String>()
-        .where((path) => path.isNotEmpty)
-        .toList();
+    final rawGallery = _parseStringList(
+      json['galleryImages'] ?? json['gallery_images'],
+    );
 
     final rawCategoryImages =
         json['categoryImages'] ?? json['category_images'];
     final parsedCategoryImages = <StudioCategory, String>{};
     if (rawCategoryImages is Map) {
       for (final entry in rawCategoryImages.entries) {
-        final value = entry.value;
-        if (value is! String || value.isEmpty) continue;
+        final value = entry.value?.toString().trim() ?? '';
+        if (value.isEmpty) continue;
+        final key = entry.key?.toString() ?? '';
         for (final category in StudioCategory.values) {
-          if (category.name == entry.key) {
+          if (category.name == key || category.label == key) {
             parsedCategoryImages[category] = value;
             break;
           }
@@ -73,25 +110,24 @@ class SalonStudioModel extends SalonStudio {
       }
     }
 
-    final resolvedImage =
-        (json['imageUrl'] ?? json['image_url'] ?? json['image_asset'])
-            as String?;
-    final safeImage = (resolvedImage != null && resolvedImage.isNotEmpty)
+    final resolvedImage = parseJsonString(
+      json['imageUrl'] ?? json['image_url'] ?? json['image_asset'],
+    ).trim();
+    final safeImage = resolvedImage.isNotEmpty
         ? resolvedImage
         : 'assets/images/home/studio_maison_noir.jpg';
-    final address = parseJsonString(json['address']);
+    final address = parseJsonString(json['address'] ?? json['full_address']);
     final city = parseJsonString(json['city']);
-    final rawAmenities = (json['amenities'] as List<dynamic>? ?? const [])
-        .map((e) => e.toString())
-        .where((e) => e.isNotEmpty)
-        .toList();
+    final rawAmenities = _parseStringList(json['amenities']);
     final rawOpeningDate = parseJsonString(
       json['openingDate'] ?? json['opening_date'],
     );
 
     return SalonStudioModel(
-      id: parseJsonString(json['id']),
-      name: parseJsonString(json['name']),
+      id: parseJsonString(json['id'] ?? json['studio_id'] ?? json['salon_id']),
+      name: parseJsonString(
+        json['name'] ?? json['studio_name'] ?? json['salon_name'],
+      ),
       isVerified: parseJsonBool(json['isVerified'] ?? json['is_verified']),
       rating: parseJsonDouble(json['rating']),
       distanceMiles: parseJsonDouble(
@@ -102,7 +138,7 @@ class SalonStudioModel extends SalonStudio {
         '4:30 PM',
       ),
       startingPrice: parseJsonInt(
-        json['startingPrice'] ?? json['starting_price'],
+        json['startingPrice'] ?? json['starting_price'] ?? json['min_price'],
         35,
       ),
       categories: rawCategories.isNotEmpty

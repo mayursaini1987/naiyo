@@ -24,7 +24,7 @@ class LocationAccessIllustration extends StatelessWidget {
 
 class _LocationAccessIllustrationPainter extends CustomPainter {
   static const Color _coral = AuthViewPalette.primaryCoral;
-  static const Color _coralDark = Color(0xFFC94B45);
+  static const Color _coralDark = Color(0xFF173CB5);
   static const Color _charcoal = Color(0xFF202124);
   static const Color _shirtGrey = Color(0xFF6B6E75);
   static const Color _skin = Color(0xFFF3BA9B);

@@ -133,7 +133,7 @@ class _MembershipHeroCard extends StatelessWidget {
       padding: EdgeInsets.all(20.r),
       decoration: BoxDecoration(
         gradient: const LinearGradient(
-          colors: [AppColorConstants.espresso, Color(0xFF4B3126)],
+          colors: [AppColorConstants.espresso, AppColorConstants.primary],
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
         ),

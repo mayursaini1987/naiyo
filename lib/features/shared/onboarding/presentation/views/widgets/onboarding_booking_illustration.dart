@@ -25,7 +25,7 @@ class OnboardingBookingIllustration extends StatelessWidget {
 
 class _BookingIllustrationPainter extends CustomPainter {
   static const Color _coral = AuthViewPalette.primaryCoral;
-  static const Color _coralLight = Color(0xFFF38A84);
+  static const Color _coralLight = Color(0xFFAFC2FF);
   static const Color _charcoal = Color(0xFF202124);
   static const Color _charcoalSoft = Color(0xFF3E4046);
   static const Color _skin = Color(0xFFF3BA9B);

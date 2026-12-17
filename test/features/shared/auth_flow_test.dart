@@ -443,12 +443,23 @@ void main() {
     });
 
     test(
-        'completeProfile requires Male/Female gender and valid age, and stores optional photo',
+        'completeProfile requires name, Male/Female gender, valid age, and city, and stores optional photo',
         () async {
       await authRepository.verifyOtp(
         phoneNumber: '9876543211',
         otp: '1234',
         role: UserRole.merchant,
+      );
+
+      final missingName = await authRepository.completeProfile(
+        name: '   ',
+        city: 'Jaipur',
+        gender: 'Male',
+        age: 30,
+      );
+      missingName.fold(
+        onFailure: (f) => expect(f, isA<ValidationFailure>()),
+        onSuccess: (_) => fail('Expected name validation failure'),
       );
 
       final missingGender = await authRepository.completeProfile(
@@ -471,6 +482,17 @@ void main() {
       invalidAge.fold(
         onFailure: (f) => expect(f, isA<ValidationFailure>()),
         onSuccess: (_) => fail('Expected age validation failure'),
+      );
+
+      final missingCity = await authRepository.completeProfile(
+        name: 'Rohan',
+        city: '   ',
+        gender: 'Male',
+        age: 30,
+      );
+      missingCity.fold(
+        onFailure: (f) => expect(f, isA<ValidationFailure>()),
+        onSuccess: (_) => fail('Expected city validation failure'),
       );
 
       final okResult = await authRepository.completeProfile(

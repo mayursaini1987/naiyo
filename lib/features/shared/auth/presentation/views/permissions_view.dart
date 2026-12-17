@@ -56,6 +56,7 @@ class PermissionsView extends GetView<AuthController> {
                 const Spacer(),
                 PrimaryButton(
                   label: 'Continue',
+                  isLoading: controller.isLoading.value,
                   onPressed: controller.continueFromPermissions,
                 ),
               ],

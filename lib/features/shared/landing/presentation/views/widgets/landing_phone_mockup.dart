@@ -5,7 +5,7 @@ import 'package:naiyo/core/constants/app_font_sizes.dart';
 import 'package:naiyo/features/consumer/home/presentation/views/widgets/home_banner_image.dart';
 
 /// Editorial smartphone preview mockup showcasing NAIYO's live Consumer Home
-/// layout, warm salon palette, and floating Chair Sync / privilege accents.
+/// layout, blue-and-white palette, and floating Chair Sync / privilege accents.
 class LandingPhoneMockup extends StatefulWidget {
   const LandingPhoneMockup({super.key});
 
@@ -70,7 +70,7 @@ class _LandingPhoneMockupState extends State<LandingPhoneMockup>
                   clipBehavior: Clip.none,
                   alignment: Alignment.bottomCenter,
                   children: [
-                    // Editorial mirror arch and warm scissor-cut ribbon behind device
+                    // Editorial mirror arch and scissor-cut ribbon behind device
                     Positioned.fill(
                       child: Opacity(
                         opacity: _phoneOpacity.value,
@@ -110,7 +110,9 @@ class _LandingPhoneMockupState extends State<LandingPhoneMockup>
                               ),
                               boxShadow: [
                                 BoxShadow(
-                                  color: const Color(0x18332018),
+                                  color: AppColorConstants.espresso.withValues(
+                                    alpha: 0.09,
+                                  ),
                                   blurRadius: 10.r,
                                   offset: Offset(0, 4.r),
                                 ),
@@ -207,7 +209,7 @@ class _FloatingFeaturePill extends StatelessWidget {
         border: Border.all(color: borderColor, width: 1.1.r),
         boxShadow: [
           BoxShadow(
-            color: const Color(0x1F332018),
+            color: AppColorConstants.espresso.withValues(alpha: 0.12),
             blurRadius: 14.r,
             offset: Offset(0, 6.r),
           ),
@@ -243,12 +245,12 @@ class _PhoneDeviceFrame extends StatelessWidget {
     return Container(
       width: 242.r,
       decoration: BoxDecoration(
-        color: const Color(0xFF1F1511),
+        color: AppColorConstants.espresso,
         borderRadius: BorderRadius.circular(36.r),
-        border: Border.all(color: const Color(0xFF5A453B), width: 1.4.r),
+        border: Border.all(color: AppColorConstants.dividerSand, width: 1.4.r),
         boxShadow: [
           BoxShadow(
-            color: const Color(0x332D1912),
+            color: AppColorConstants.espresso.withValues(alpha: 0.2),
             blurRadius: 28.r,
             offset: Offset(0, 12.r),
           ),
@@ -323,7 +325,7 @@ class _MockupStatusBar extends StatelessWidget {
             width: 102.r,
             height: 26.r,
             decoration: BoxDecoration(
-              color: const Color(0xFF1F1511),
+              color: AppColorConstants.espresso,
               borderRadius: BorderRadius.circular(16.r),
             ),
             alignment: Alignment.centerRight,
@@ -332,7 +334,7 @@ class _MockupStatusBar extends StatelessWidget {
               width: 9.r,
               height: 9.r,
               decoration: const BoxDecoration(
-                color: Color(0xFF42322B),
+                color: AppColorConstants.primary,
                 shape: BoxShape.circle,
               ),
             ),
@@ -564,7 +566,9 @@ class _MockupTreatmentShowcase extends StatelessWidget {
                 fit: StackFit.expand,
                 children: [
                   const DecoratedBox(
-                    decoration: BoxDecoration(color: Color(0xFFB59A84)),
+                    decoration: BoxDecoration(
+                      color: AppColorConstants.primary,
+                    ),
                   ),
                   Image.asset(
                     'assets/images/home/treatment_acne.jpg',
@@ -576,7 +580,7 @@ class _MockupTreatmentShowcase extends StatelessWidget {
                           begin: Alignment.topLeft,
                           end: Alignment.bottomRight,
                           colors: [
-                            Color(0xFFB59A84),
+                            AppColorConstants.primary,
                             AppColorConstants.espresso,
                           ],
                         ),
@@ -589,9 +593,9 @@ class _MockupTreatmentShowcase extends StatelessWidget {
                         begin: Alignment.centerLeft,
                         end: Alignment.centerRight,
                         colors: [
-                          const Color(0xFFB59A84).withValues(alpha: 0.94),
-                          const Color(0xFFB59A84).withValues(alpha: 0.72),
-                          const Color(0xFFB59A84).withValues(alpha: 0.14),
+                          AppColorConstants.primary.withValues(alpha: 0.94),
+                          AppColorConstants.primary.withValues(alpha: 0.72),
+                          AppColorConstants.primary.withValues(alpha: 0.14),
                           AppColorConstants.transparent,
                         ],
                         stops: const [0.0, 0.36, 0.66, 1.0],

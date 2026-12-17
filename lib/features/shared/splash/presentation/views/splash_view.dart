@@ -11,7 +11,7 @@ class SplashView extends GetView<SplashController> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppColorConstants.primary,
+      backgroundColor: AppColorConstants.white,
       body: Center(
         child: Obx(
           () => ScissorLogoAnimation(

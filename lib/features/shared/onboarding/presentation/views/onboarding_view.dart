@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
+import 'package:naiyo/core/constants/app_color_constants.dart';
 import 'package:naiyo/core/constants/app_font_sizes.dart';
 import 'package:naiyo/features/shared/auth/presentation/views/widgets/auth_widgets.dart';
 import 'package:naiyo/features/shared/onboarding/data/models/onboarding_slide.dart';
@@ -13,12 +14,12 @@ import 'package:naiyo/features/shared/onboarding/presentation/views/widgets/onbo
 class OnboardingView extends GetView<OnboardingController> {
   const OnboardingView({super.key});
 
-  static const Color _inactiveDotColor = Color(0xFFF6D4D2);
+  static const Color _inactiveDotColor = AppColorConstants.secondaryContainer;
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Colors.white,
+      backgroundColor: AppColorConstants.white,
       body: SafeArea(
         child: Column(
           children: [

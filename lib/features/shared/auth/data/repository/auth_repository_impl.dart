@@ -605,6 +605,10 @@ final class AuthRepositoryImpl implements AuthRepository {
     PickedProfilePhoto? profilePhoto,
     bool removeProfilePhoto = false,
   }) async {
+    final nameError = ProfileValidators.validateFullName(name);
+    if (nameError != null) {
+      return ResultError(ValidationFailure(nameError));
+    }
     final normalizedGender = ProfileValidators.normalizeGender(gender);
     if (normalizedGender == null) {
       return const ResultError(
@@ -618,6 +622,10 @@ final class AuthRepositoryImpl implements AuthRepository {
       return const ResultError(
         ValidationFailure('Please enter a valid age between 1 and 120.'),
       );
+    }
+    final cityError = ProfileValidators.validateCityOrArea(city);
+    if (cityError != null) {
+      return ResultError(ValidationFailure(cityError));
     }
 
     String? resolvedPhotoUrl;

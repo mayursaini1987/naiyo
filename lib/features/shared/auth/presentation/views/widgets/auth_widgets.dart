@@ -2,14 +2,15 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:naiyo/core/constants/app_color_constants.dart';
 import 'package:naiyo/core/constants/app_font_sizes.dart';
 
 /// Shared palette tokens used across the Sign In and Sign Up screens.
 abstract final class AuthViewPalette {
-  static const Color primaryCoral = Color(0xFFE05D56);
-  static const Color textDark = Color(0xFF222222);
-  static const Color textGrey = Color(0xFF7D7D7D);
-  static const Color borderGrey = Color(0xFFE2E2E2);
+  static const Color primaryCoral = AppColorConstants.primary;
+  static const Color textDark = AppColorConstants.textPrimary;
+  static const Color textGrey = AppColorConstants.textSecondary;
+  static const Color borderGrey = AppColorConstants.border;
 }
 
 /// Consistent input text style matching hint typography across auth fields.
