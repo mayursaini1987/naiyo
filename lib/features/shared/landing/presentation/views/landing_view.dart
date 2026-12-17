@@ -18,7 +18,7 @@ class LandingView extends StatelessWidget {
   final VoidCallback? onGetStarted;
   final VoidCallback? onSignIn;
 
-  static const Color _warmIvoryTop = AppColorConstants.white;
+  static const Color _whiteBackground = AppColorConstants.white;
 
   @override
   Widget build(BuildContext context) {
@@ -30,7 +30,7 @@ class LandingView extends StatelessWidget {
             begin: Alignment.topCenter,
             end: Alignment.bottomCenter,
             colors: [
-              _warmIvoryTop,
+              _whiteBackground,
               AppColorConstants.white,
               AppColorConstants.white,
             ],

@@ -116,7 +116,7 @@ class AuthFieldLabel extends StatelessWidget {
   }
 }
 
-/// Full-width coral pill button for Sign In / Sign Up submission.
+/// Full-width primary pill button for Sign In / Sign Up submission.
 class AuthPrimaryButton extends StatelessWidget {
   const AuthPrimaryButton({
     super.key,
@@ -254,7 +254,7 @@ class AuthSocialButtonsRow extends StatelessWidget {
   }
 }
 
-/// Footer prompt with an underlined coral action link.
+/// Footer prompt with an underlined primary action link.
 class AuthFooterLink extends StatelessWidget {
   const AuthFooterLink({
     super.key,

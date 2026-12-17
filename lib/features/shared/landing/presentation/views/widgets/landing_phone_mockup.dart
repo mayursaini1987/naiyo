@@ -971,7 +971,7 @@ class _EditorialSalonBackdropPainter extends CustomPainter {
     canvas.save();
     canvas.scale(size.width / logicalWidth, size.height / logicalHeight);
 
-    // Soft ambient warm sand & coral blush glows behind phone stage
+    // Soft blue ambient glows behind the phone stage
     canvas.drawCircle(
       const Offset(logicalWidth * 0.22, logicalHeight * 0.34),
       92,
@@ -1001,7 +1001,7 @@ class _EditorialSalonBackdropPainter extends CustomPainter {
         ..strokeWidth = 1.4,
     );
 
-    // Sweeping gold-to-coral scissor cut arc entering left and exiting right behind phone
+    // Sweeping blue scissor-cut arc behind the phone
     final ribbonPaint = Paint()
       ..shader = LinearGradient(
         begin: Alignment.centerLeft,
