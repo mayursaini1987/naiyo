@@ -10,6 +10,7 @@ import 'package:naiyo/app/bindings/initial_binding.dart';
 import 'package:naiyo/app/routes/app_pages.dart';
 import 'package:naiyo/core/network/api_endpoints.dart';
 import 'package:naiyo/core/network/dio_api_client.dart';
+import 'package:naiyo/core/services/google_places_service.dart';
 import 'package:naiyo/core/services/storage_service.dart';
 import 'package:naiyo/core/services/studio_media_picker_service.dart';
 import 'package:naiyo/core/theme/app_theme.dart';
@@ -588,6 +589,176 @@ void main() {
           controller.status.value?.onboardingDetails?.location.pincode,
           '302001',
         );
+      },
+    );
+
+    testWidgets(
+      'Step 2 Search Salon Address auto-fills structured Indian address and GPS from backend Places API',
+      (WidgetTester tester) async {
+        tester.view.physicalSize = const Size(412, 920);
+        tester.view.devicePixelRatio = 1.0;
+        addTearDown(tester.view.reset);
+
+        final storage = InMemoryStorageService();
+        await storage.writeString('auth_token', 'jwt-merchant');
+        final dio = Dio()
+          ..httpClientAdapter = _MockDioAdapter((options, _) async {
+            final path = options.uri.path.replaceFirst('/naiyo_backend/api', '');
+            if (path == ApiEndpoints.placesAutocomplete) {
+              return ResponseBody.fromString(
+                jsonEncode({
+                  'success': true,
+                  'message': 'Place predictions fetched',
+                  'data': {
+                    'suggestions': [
+                      {
+                        'type': 'place',
+                        'placeId': 'ChIJ_CONNAUGHT',
+                        'placeResourceName': 'places/ChIJ_CONNAUGHT',
+                        'description':
+                            'Block B, Connaught Place, New Delhi, Delhi, India',
+                        'mainText': 'Block B, Connaught Place',
+                        'secondaryText': 'New Delhi, Delhi, India',
+                      },
+                    ],
+                  },
+                }),
+                200,
+                headers: {
+                  Headers.contentTypeHeader: ['application/json'],
+                },
+              );
+            }
+            if (path == ApiEndpoints.placesDetails) {
+              return ResponseBody.fromString(
+                jsonEncode({
+                  'success': true,
+                  'message': 'Place details fetched',
+                  'data': {
+                    'placeId': 'ChIJ_CONNAUGHT',
+                    'placeResourceName': 'places/ChIJ_CONNAUGHT',
+                    'formattedAddress':
+                        'Block B, Connaught Place, New Delhi, Delhi 110001, India',
+                    'latitude': 28.6328,
+                    'longitude': 77.2197,
+                    'address': {
+                      'addressLine1': 'Block B, Inner Circle',
+                      'locality': 'Connaught Place',
+                      'city': 'New Delhi',
+                      'state': 'National Capital Territory of Delhi',
+                      'pincode': '110001',
+                      'country': 'India',
+                      'countryCode': 'IN',
+                    },
+                  },
+                }),
+                200,
+                headers: {
+                  Headers.contentTypeHeader: ['application/json'],
+                },
+              );
+            }
+            return ResponseBody.fromString('Not Found', 404);
+          });
+
+        final apiClient = DioApiClient(
+          storageService: storage,
+          baseUrl: 'http://localhost/naiyo_backend/api',
+          dio: dio,
+        );
+
+        await tester.pumpWidget(
+          ScreenUtilInit(
+            designSize: const Size(412, 920),
+            minTextAdapt: true,
+            splitScreenMode: true,
+            fontSizeResolver: FontSizeResolvers.radius,
+            builder: (_, _) => GetMaterialApp(
+              theme: AppTheme.light,
+              initialBinding: InitialBinding(),
+              getPages: AppPages.routes,
+              onInit: () {
+                Get.put<GooglePlacesService>(
+                  GooglePlacesService(apiClient: apiClient),
+                  permanent: true,
+                );
+              },
+              home: const MerchantShopSetupView(),
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        await tester.tap(find.text('2. Location'));
+        await tester.pumpAndSettle();
+
+        expect(find.text('Search Salon Address'), findsOneWidget);
+        await tester.tap(find.text('Search Salon Address'));
+        await tester.pumpAndSettle();
+
+        await tester.enterText(
+          find.widgetWithText(
+            TextField,
+            'Search building, street, locality, or PIN...',
+          ),
+          'Connaught Place',
+        );
+        await tester.pump(const Duration(milliseconds: 350));
+        await tester.pumpAndSettle();
+
+        expect(find.text('Powered by Google'), findsOneWidget);
+        expect(find.text('Block B, Connaught Place'), findsOneWidget);
+
+        await tester.tap(find.text('Block B, Connaught Place'));
+        await tester.pumpAndSettle();
+
+        expect(find.text('Pinned GPS: 28.63280, 77.21970'), findsOneWidget);
+        expect(
+          tester
+              .widget<TextFormField>(
+                find.widgetWithText(
+                  TextFormField,
+                  'Shop / Building / Floor No. *',
+                ),
+              )
+              .controller
+              ?.text,
+          'Block B, Inner Circle',
+        );
+        expect(
+          tester
+              .widget<TextFormField>(
+                find.widgetWithText(
+                  TextFormField,
+                  'Street / Market / Locality *',
+                ),
+              )
+              .controller
+              ?.text,
+          'Connaught Place',
+        );
+        expect(
+          tester
+              .widget<TextFormField>(
+                find.widgetWithText(TextFormField, 'City *'),
+              )
+              .controller
+              ?.text,
+          'New Delhi',
+        );
+        expect(
+          tester
+              .widget<TextFormField>(
+                find.widgetWithText(
+                  TextFormField,
+                  '6-Digit Indian PIN Code *',
+                ),
+              )
+              .controller
+              ?.text,
+          '110001',
+        );
+        expect(find.text('Delhi'), findsOneWidget);
       },
     );
   });

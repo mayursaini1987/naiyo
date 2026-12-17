@@ -40,6 +40,16 @@ class EnterLocationView extends GetView<CustomerHomeController> {
               ),
               const Divider(height: 1, color: AppColorConstants.border),
               Obx(() {
+                final isBusy = controller.isSearchingLocations.value ||
+                    controller.isResolvingLocation.value;
+                if (!isBusy) return const SizedBox.shrink();
+                return const LinearProgressIndicator(
+                  minHeight: 2,
+                  color: AppColorConstants.primary,
+                  backgroundColor: AppColorConstants.border,
+                );
+              }),
+              Obx(() {
                 final error = controller.locationErrorMessage.value;
                 if (error == null) return const SizedBox.shrink();
                 return Padding(
@@ -54,21 +64,52 @@ class EnterLocationView extends GetView<CustomerHomeController> {
                 );
               }),
               SizedBox(height: 18.h),
-              Text(
-                'SEARCH RESULT',
-                style: TextStyle(
-                  fontSize: AppFontSizes.caption.sp,
-                  fontWeight: FontWeight.w500,
-                  letterSpacing: 0.9,
-                  color: AppColorConstants.textSecondary,
-                ),
+              Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      'SEARCH RESULT',
+                      style: TextStyle(
+                        fontSize: AppFontSizes.caption.sp,
+                        fontWeight: FontWeight.w500,
+                        letterSpacing: 0.9,
+                        color: AppColorConstants.textSecondary,
+                      ),
+                    ),
+                  ),
+                  Obx(() {
+                    final hasGoogleResults = controller.locationResults.any(
+                      (item) => item.isGooglePlace,
+                    );
+                    if (!hasGoogleResults) return const SizedBox.shrink();
+                    return Text(
+                      'Powered by Google',
+                      style: TextStyle(
+                        fontSize: AppFontSizes.caption.sp,
+                        color: AppColorConstants.textSecondary,
+                      ),
+                    );
+                  }),
+                ],
               ),
               SizedBox(height: 8.h),
               Expanded(
                 child: Obx(() {
                   final results = controller.locationResults;
                   final query = controller.locationQuery.value.trim();
+                  final isBusy = controller.isResolvingLocation.value;
                   if (results.isEmpty) {
+                    if (controller.isSearchingLocations.value) {
+                      return Center(
+                        child: Text(
+                          'Searching locations...',
+                          style: TextStyle(
+                            fontSize: AppFontSizes.body.sp,
+                            color: AppColorConstants.textSecondary,
+                          ),
+                        ),
+                      );
+                    }
                     if (query.isNotEmpty) {
                       return ListView(
                         children: [
@@ -79,7 +120,9 @@ class EnterLocationView extends GetView<CustomerHomeController> {
                               address: 'Resolve coordinates for this location',
                               displayLabel: query,
                             ),
-                            onTap: () => controller.submitTypedLocation(query),
+                            onTap: isBusy
+                                ? null
+                                : () => controller.submitTypedLocation(query),
                           ),
                         ],
                       );
@@ -101,7 +144,9 @@ class EnterLocationView extends GetView<CustomerHomeController> {
                       final item = results[index];
                       return _LocationResultTile(
                         suggestion: item,
-                        onTap: () => controller.selectLocation(item),
+                        onTap: isBusy
+                            ? null
+                            : () => controller.selectLocation(item),
                       );
                     },
                   );
@@ -301,7 +346,7 @@ class _LocationResultTile extends StatelessWidget {
   });
 
   final LocationSuggestion suggestion;
-  final VoidCallback onTap;
+  final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
@@ -316,7 +361,9 @@ class _LocationResultTile extends StatelessWidget {
             Row(
               children: [
                 Icon(
-                  Icons.near_me_rounded,
+                  suggestion.isGooglePlace
+                      ? Icons.location_on_outlined
+                      : Icons.near_me_rounded,
                   size: 18.r,
                   color: AppColorConstants.primary,
                 ),
@@ -333,6 +380,16 @@ class _LocationResultTile extends StatelessWidget {
                     ),
                   ),
                 ),
+                if (suggestion.distanceMeters != null) ...[
+                  SizedBox(width: 8.w),
+                  Text(
+                    _formatDistanceMeters(suggestion.distanceMeters!),
+                    style: TextStyle(
+                      fontSize: AppFontSizes.caption.sp,
+                      color: AppColorConstants.textSecondary,
+                    ),
+                  ),
+                ],
               ],
             ),
             SizedBox(height: 4.h),
@@ -349,5 +406,10 @@ class _LocationResultTile extends StatelessWidget {
         ),
       ),
     );
+  }
+
+  static String _formatDistanceMeters(int meters) {
+    if (meters < 1000) return '$meters m';
+    return '${(meters / 1000).toStringAsFixed(1)} km';
   }
 }

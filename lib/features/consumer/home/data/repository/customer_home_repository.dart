@@ -1,3 +1,4 @@
+import 'package:naiyo/core/services/current_location_service.dart';
 import 'package:naiyo/core/utils/result.dart';
 import 'package:naiyo/features/consumer/home/data/models/home_feed.dart';
 import 'package:naiyo/features/consumer/home/data/models/location_suggestion.dart';
@@ -21,5 +22,8 @@ abstract interface class CustomerHomeRepository {
   Future<Result<StudioDetails>> getStudioDetails(String studioId);
   Future<Result<List<String>>> getSearchSuggestions(String query);
   Future<Result<List<LocationSuggestion>>> searchLocations(String query);
+  Future<Result<LocationCoordinates>> resolveLocationCoordinates(
+    LocationSuggestion suggestion,
+  );
   Future<Result<LocationSuggestion>> getCurrentLocation();
 }

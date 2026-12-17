@@ -9,7 +9,9 @@ import 'package:naiyo/core/errors/failures.dart';
 import 'package:naiyo/core/network/api_config.dart';
 import 'package:naiyo/core/network/api_endpoints.dart';
 import 'package:naiyo/core/network/dio_api_client.dart';
+import 'package:naiyo/core/network/google_maps_config.dart';
 import 'package:naiyo/core/services/current_location_service.dart';
+import 'package:naiyo/core/services/google_places_service.dart';
 import 'package:naiyo/core/services/permission_service.dart';
 import 'package:naiyo/core/services/profile_photo_picker_service.dart';
 import 'package:naiyo/core/services/storage_service.dart';
@@ -1324,6 +1326,185 @@ void main() {
         location: 'Malviya Nagar, Jaipur',
       );
       expect(failedFeed.isFailure, isTrue);
+    });
+
+    test('GooglePlacesService calls authenticated backend /places/autocomplete and /places/details with session tokens', () async {
+      final placesCalls = <({String method, String path, Map<String, dynamic> headers, Map<String, String> query, Map<String, dynamic> body})>[];
+      var failPlacesMode = false;
+
+      await storage.writeString(AppConstants.keyAuthToken, 'jwt-places-token');
+
+      final placesDio = Dio()
+        ..httpClientAdapter = _MockDioAdapter((options, requestBody) async {
+          final path = options.uri.path.replaceFirst('/naiyo_backend/api', '');
+          final body = requestBody.isNotEmpty
+              ? jsonDecode(requestBody) as Map<String, dynamic>
+              : <String, dynamic>{};
+          placesCalls.add((
+            method: options.method,
+            path: path,
+            headers: Map<String, dynamic>.from(options.headers),
+            query: options.uri.queryParameters,
+            body: body,
+          ));
+
+          if (failPlacesMode) {
+            return _jsonEnvelope(
+              null,
+              status: 503,
+              success: false,
+              message: 'Location search service is not configured',
+            );
+          }
+
+          if (path == ApiEndpoints.placesAutocomplete) {
+            return _jsonEnvelope({
+              'input': body['input'],
+              'sessionToken': body['sessionToken'],
+              'count': 1,
+              'suggestions': [
+                {
+                  'type': 'place',
+                  'placeId': 'ChIJ_C_SCHEME',
+                  'placeResourceName': 'places/ChIJ_C_SCHEME',
+                  'description': 'C-Scheme, Jaipur, Rajasthan, India',
+                  'mainText': 'C-Scheme',
+                  'secondaryText': 'Jaipur, Rajasthan, India',
+                  'types': ['sublocality_level_1', 'sublocality'],
+                  'distanceMeters': 1450,
+                },
+              ],
+            }, message: 'Place predictions fetched');
+          }
+
+          if (path == ApiEndpoints.placesDetails) {
+            return _jsonEnvelope({
+              'placeId': options.uri.queryParameters['placeId'],
+              'placeResourceName':
+                  'places/${options.uri.queryParameters['placeId']}',
+              'formattedAddress':
+                  'Ahinsa Circle, C-Scheme, Jaipur, Rajasthan 302001, India',
+              'shortFormattedAddress': 'C-Scheme, Jaipur, Rajasthan',
+              'latitude': 26.9048,
+              'longitude': 75.7995,
+              'address': {
+                'addressLine1': 'Ahinsa Circle, Ashok Marg',
+                'locality': 'C-Scheme',
+                'city': 'Jaipur',
+                'state': 'Rajasthan',
+                'pincode': '302001',
+                'postalCode': '302001',
+                'country': 'India',
+                'countryCode': 'IN',
+              },
+              'viewport': {
+                'low': {'latitude': 26.899, 'longitude': 75.791},
+                'high': {'latitude': 26.911, 'longitude': 75.808},
+              },
+              if (options.uri.queryParameters['includeDisplayName'] == 'true')
+                'displayName': 'C-Scheme',
+            }, message: 'Place details fetched');
+          }
+
+          return _jsonEnvelope(null, status: 404, success: false);
+        });
+
+      expect(GoogleMapsConfig.defaultRegionCode, 'in');
+      expect(GoogleMapsConfig.defaultAutocompleteRadiusMeters, 50000.0);
+
+      final placesApiClient = DioApiClient(
+        storageService: storage,
+        baseUrl: 'http://localhost/naiyo_backend/api',
+        dio: placesDio,
+      );
+      final service = GooglePlacesService(apiClient: placesApiClient);
+
+      // Queries < 2 characters do not call backend /places/autocomplete.
+      expect(await service.autocomplete('C'), isEmpty);
+      expect(placesCalls, isEmpty);
+
+      // POST /places/autocomplete sends Bearer token, India region restriction, sessionToken, locationBias, and origin.
+      final predictions = await service.autocomplete(
+        'C-Scheme',
+        biasCoordinates: const LocationCoordinates(
+          latitude: 26.9124,
+          longitude: 75.7873,
+        ),
+        radiusMeters: 90000, // clamped to backend max 50000
+      );
+      expect(predictions.single.title, 'C-Scheme');
+      expect(predictions.single.address, 'Jaipur, Rajasthan, India');
+      expect(predictions.single.placeId, 'ChIJ_C_SCHEME');
+      expect(predictions.single.placeResourceName, 'places/ChIJ_C_SCHEME');
+      expect(predictions.single.distanceMeters, 1450);
+      expect(predictions.single.types, ['sublocality_level_1', 'sublocality']);
+      expect(predictions.single.isGooglePlace, isTrue);
+
+      final autoCall = placesCalls.single;
+      expect(autoCall.method, 'POST');
+      expect(autoCall.path, ApiEndpoints.placesAutocomplete);
+      expect(autoCall.headers['Authorization'], 'Bearer jwt-places-token');
+      expect(autoCall.body['input'], 'C-Scheme');
+      expect(autoCall.body['regionCode'], 'IN');
+      expect(autoCall.body['includedRegionCodes'], ['in']);
+      expect(
+        ((autoCall.body['locationBias'] as Map)['circle'] as Map)['radius'],
+        50000.0,
+      );
+      expect(autoCall.body['origin'], {'latitude': 26.9124, 'longitude': 75.7873});
+      final sessionToken = autoCall.body['sessionToken'] as String;
+      expect(sessionToken, isNotEmpty);
+
+      // GET /places/details consumes the same sessionToken and returns structured address & coordinates.
+      final details = await service.fetchPlaceDetails(
+        'places/ChIJ_C_SCHEME',
+        includeDisplayName: true,
+      );
+      expect(details.placeId, 'ChIJ_C_SCHEME');
+      expect(
+        details.coordinates,
+        const LocationCoordinates(latitude: 26.9048, longitude: 75.7995),
+      );
+      expect(details.address.addressLine1, 'Ahinsa Circle, Ashok Marg');
+      expect(details.address.locality, 'C-Scheme');
+      expect(details.address.city, 'Jaipur');
+      expect(details.address.state, 'Rajasthan');
+      expect(details.address.pincode, '302001');
+      expect(details.address.countryCode, 'IN');
+      expect(details.viewport?.low.latitude, 26.899);
+      expect(details.displayName, 'C-Scheme');
+
+      final detailsCall = placesCalls.last;
+      expect(detailsCall.method, 'GET');
+      expect(detailsCall.path, ApiEndpoints.placesDetails);
+      expect(detailsCall.headers['Authorization'], 'Bearer jwt-places-token');
+      expect(detailsCall.query['placeId'], 'ChIJ_C_SCHEME');
+      expect(detailsCall.query['sessionToken'], sessionToken);
+      expect(detailsCall.query['regionCode'], 'IN');
+      expect(detailsCall.query['includeDisplayName'], 'true');
+
+      // Subsequent details call without autocomplete does not reuse the consumed sessionToken.
+      final coords = await service.fetchPlaceCoordinates('ChIJ_C_SCHEME');
+      expect(
+        coords,
+        const LocationCoordinates(latitude: 26.9048, longitude: 75.7995),
+      );
+      expect(placesCalls.last.query.containsKey('sessionToken'), isFalse);
+
+      // Backend failures throw GooglePlacesException with status code and message.
+      failPlacesMode = true;
+      await expectLater(
+        () => service.autocomplete('Jaipur'),
+        throwsA(
+          isA<GooglePlacesException>()
+              .having((e) => e.code, 'code', '503')
+              .having(
+                (e) => e.message,
+                'message',
+                'Location search service is not configured',
+              ),
+        ),
+      );
     });
   });
 }

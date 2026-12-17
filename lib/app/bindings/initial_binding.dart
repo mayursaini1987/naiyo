@@ -3,6 +3,7 @@ import 'package:get/get.dart';
 import 'package:naiyo/core/network/api_client.dart';
 import 'package:naiyo/core/network/dio_api_client.dart';
 import 'package:naiyo/core/services/current_location_service.dart';
+import 'package:naiyo/core/services/google_places_service.dart';
 import 'package:naiyo/core/services/permission_service.dart';
 import 'package:naiyo/core/services/profile_photo_picker_service.dart';
 import 'package:naiyo/core/services/storage_service.dart';
@@ -57,6 +58,14 @@ class InitialBinding extends Bindings {
           storageService: storage,
           enableLogging: true,
         ),
+        permanent: true,
+      );
+    }
+    if (!Get.isRegistered<GooglePlacesService>() &&
+        Get.isRegistered<ApiClient>() &&
+        !_isWidgetTestBinding) {
+      Get.put<GooglePlacesService>(
+        GooglePlacesService(apiClient: Get.find<ApiClient>()),
         permanent: true,
       );
     }

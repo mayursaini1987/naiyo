@@ -9,9 +9,12 @@ import 'package:get/get.dart';
 import 'package:naiyo/core/constants/app_color_constants.dart';
 import 'package:naiyo/core/constants/app_constants.dart';
 import 'package:naiyo/core/constants/app_font_sizes.dart';
+import 'package:naiyo/core/services/current_location_service.dart';
+import 'package:naiyo/core/services/google_places_service.dart';
 import 'package:naiyo/core/services/storage_service.dart';
 import 'package:naiyo/core/services/studio_media_picker_service.dart';
 import 'package:naiyo/core/utils/indian_business_validators.dart';
+import 'package:naiyo/core/widgets/places_autocomplete_sheet.dart';
 import 'package:naiyo/features/salon_merchant/registration/data/models/studio_onboarding_details.dart';
 import 'package:naiyo/features/salon_merchant/registration/presentation/controllers/merchant_registration_controller.dart';
 import 'package:naiyo/features/salon_merchant/registration/presentation/views/widgets/shop_setup_step_banking_kyc.dart';
@@ -654,6 +657,83 @@ class _MerchantShopSetupViewState extends State<MerchantShopSetupView>
     }
   }
 
+  Future<void> _openPlacesAddressSearch() async {
+    if (!Get.isRegistered<GooglePlacesService>()) return;
+    final placesService = Get.find<GooglePlacesService>();
+    final bias = CurrentLocationService.areValidCoordinates(_latitude, _longitude)
+        ? LocationCoordinates(latitude: _latitude!, longitude: _longitude!)
+        : (Get.isRegistered<CurrentLocationService>()
+              ? Get.find<CurrentLocationService>().rememberedCoordinates
+              : null);
+
+    final selected = await showPlacesAddressSearchSheet(
+      context,
+      placesService: placesService,
+      biasCoordinates: bias,
+    );
+    if (selected == null || !mounted) return;
+
+    final addr = selected.details.address;
+    final title = selected.suggestion.title.trim();
+    setState(() {
+      _latitude = selected.details.coordinates.latitude;
+      _longitude = selected.details.coordinates.longitude;
+      if (addr.addressLine1.isNotEmpty) {
+        _addressLine1Ctrl.text = addr.addressLine1;
+      } else if (_addressLine1Ctrl.text.trim().isEmpty && title.isNotEmpty) {
+        _addressLine1Ctrl.text = title;
+      }
+      if (addr.locality.isNotEmpty) {
+        _localityCtrl.text = addr.locality;
+      } else if (_localityCtrl.text.trim().isEmpty &&
+          title.isNotEmpty &&
+          title.toLowerCase() != addr.city.toLowerCase()) {
+        _localityCtrl.text = title;
+      }
+      if (addr.city.isNotEmpty) {
+        _cityCtrl.text = addr.city;
+      }
+      if (addr.pincode.isNotEmpty &&
+          IndianBusinessValidators.validatePincode(addr.pincode) == null) {
+        _pincodeCtrl.text = addr.pincode;
+      }
+      final matchedState = _matchIndianState(addr.state);
+      if (matchedState != null) {
+        _selectedState = matchedState;
+        _shopActState = matchedState;
+      }
+      _stepError = null;
+    });
+    _scheduleDraftSave();
+  }
+
+  static String? _matchIndianState(String rawState) {
+    final normalized = rawState.trim().toLowerCase();
+    if (normalized.isEmpty) return null;
+
+    const aliases = <String, String>{
+      'national capital territory of delhi': 'Delhi',
+      'nct of delhi': 'Delhi',
+      'new delhi': 'Delhi',
+      'jammu and kashmir': 'Jammu & Kashmir',
+      'orissa': 'Odisha',
+      'pondicherry': 'Puducherry',
+      'uttaranchal': 'Uttarakhand',
+    };
+    final aliased = aliases[normalized];
+    if (aliased != null &&
+        IndianBusinessValidators.indianStates.contains(aliased)) {
+      return aliased;
+    }
+
+    for (final state in IndianBusinessValidators.indianStates) {
+      if (state.toLowerCase() == normalized) {
+        return state;
+      }
+    }
+    return null;
+  }
+
   void _assignDocUrl(String docType, String url) {
     switch (docType) {
       case 'pan_doc':
@@ -962,6 +1042,9 @@ class _MerchantShopSetupViewState extends State<MerchantShopSetupView>
           }
         },
         onDetectLocation: _detectGpsLocation,
+        onSearchAddress: Get.isRegistered<GooglePlacesService>()
+            ? _openPlacesAddressSearch
+            : null,
       ),
       2 => ShopSetupStepMedia(
         primaryBannerUrl: _primaryBannerUrl,

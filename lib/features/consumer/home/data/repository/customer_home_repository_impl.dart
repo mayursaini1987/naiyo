@@ -3,6 +3,7 @@ import 'package:naiyo/core/errors/failures.dart';
 import 'package:naiyo/core/network/api_client.dart';
 import 'package:naiyo/core/network/api_endpoints.dart';
 import 'package:naiyo/core/services/current_location_service.dart';
+import 'package:naiyo/core/services/google_places_service.dart';
 import 'package:naiyo/core/utils/result.dart';
 import 'package:naiyo/features/consumer/booking/data/models/barber_profile.dart';
 import 'package:naiyo/features/consumer/booking/data/models/salon_service_item.dart';
@@ -19,12 +20,13 @@ import 'package:naiyo/features/consumer/home/data/repository/customer_home_repos
 final class CustomerHomeRepositoryImpl implements CustomerHomeRepository {
   CustomerHomeRepositoryImpl({
     ApiClient? apiClient,
-    CurrentLocationService? locationService,
-  }) : _api = apiClient,
-       _locationService = locationService;
+    this._locationService,
+    this._placesService,
+  }) : _api = apiClient;
 
   final ApiClient? _api;
   final CurrentLocationService? _locationService;
+  final GooglePlacesService? _placesService;
 
   /// A broad search radius intended to include studios across the user's city.
   static const double defaultStudioRadiusKm = 100;
@@ -157,6 +159,57 @@ final class CustomerHomeRepositoryImpl implements CustomerHomeRepository {
     'Beard Ritual',
     'Hot Towel Shave',
     'Classic Scissor Cut',
+  ];
+
+  static const List<LocationSuggestion> _indiaDefaultLocations = [
+    LocationSuggestion(
+      id: 'in_jaipur',
+      title: 'Jaipur',
+      address: 'Jaipur, Rajasthan, India',
+      displayLabel: 'Jaipur',
+      latitude: 26.9124,
+      longitude: 75.7873,
+    ),
+    LocationSuggestion(
+      id: 'in_bengaluru',
+      title: 'Bengaluru',
+      address: 'Bengaluru, Karnataka, India',
+      displayLabel: 'Bengaluru',
+      latitude: 12.9716,
+      longitude: 77.5946,
+    ),
+    LocationSuggestion(
+      id: 'in_mumbai',
+      title: 'Mumbai',
+      address: 'Mumbai, Maharashtra, India',
+      displayLabel: 'Mumbai',
+      latitude: 19.0760,
+      longitude: 72.8777,
+    ),
+    LocationSuggestion(
+      id: 'in_delhi',
+      title: 'New Delhi',
+      address: 'New Delhi, Delhi, India',
+      displayLabel: 'New Delhi',
+      latitude: 28.6139,
+      longitude: 77.2090,
+    ),
+    LocationSuggestion(
+      id: 'in_hyderabad',
+      title: 'Hyderabad',
+      address: 'Hyderabad, Telangana, India',
+      displayLabel: 'Hyderabad',
+      latitude: 17.3850,
+      longitude: 78.4867,
+    ),
+    LocationSuggestion(
+      id: 'in_pune',
+      title: 'Pune',
+      address: 'Pune, Maharashtra, India',
+      displayLabel: 'Pune',
+      latitude: 18.5204,
+      longitude: 73.8567,
+    ),
   ];
 
   static const List<LocationSuggestion> _locationCorpus = [
@@ -392,7 +445,7 @@ final class CustomerHomeRepositoryImpl implements CustomerHomeRepository {
   LocationCoordinates? _presetCoordinatesForLocation(String query) {
     final normalized = query.trim().toLowerCase();
     if (normalized.isEmpty) return null;
-    for (final suggestion in _locationCorpus) {
+    for (final suggestion in [..._indiaDefaultLocations, ..._locationCorpus]) {
       if (!suggestion.hasCoordinates) continue;
       if (suggestion.displayLabel.toLowerCase() == normalized ||
           suggestion.title.toLowerCase() == normalized) {
@@ -539,6 +592,36 @@ final class CustomerHomeRepositoryImpl implements CustomerHomeRepository {
   @override
   Future<Result<List<LocationSuggestion>>> searchLocations(String query) async {
     try {
+      final trimmed = query.trim();
+      final placesService = _placesService;
+      if (placesService != null) {
+        if (trimmed.isEmpty) {
+          placesService.resetSessionToken();
+          return const Success(_indiaDefaultLocations);
+        }
+        if (trimmed.length < 2) {
+          final lower = trimmed.toLowerCase();
+          return Success(
+            _indiaDefaultLocations
+                .where(
+                  (item) =>
+                      item.title.toLowerCase().contains(lower) ||
+                      item.address.toLowerCase().contains(lower),
+                )
+                .toList(),
+          );
+        }
+        try {
+          final predictions = await placesService.autocomplete(
+            trimmed,
+            biasCoordinates: _locationService?.rememberedCoordinates,
+          );
+          return Success(predictions);
+        } on GooglePlacesException catch (e) {
+          return ResultError(_failureFromPlacesException(e));
+        }
+      }
+
       final corpus = <LocationSuggestion>[];
       final seenLabels = <String>{};
 
@@ -548,7 +631,7 @@ final class CustomerHomeRepositoryImpl implements CustomerHomeRepository {
         corpus.add(item);
       }
 
-      final normalized = query.trim().toLowerCase();
+      final normalized = trimmed.toLowerCase();
       if (normalized.isEmpty) {
         return Success(corpus);
       }
@@ -565,6 +648,84 @@ final class CustomerHomeRepositoryImpl implements CustomerHomeRepository {
     } catch (e) {
       return ResultError(ServerFailure('Failed to search locations: $e'));
     }
+  }
+
+  @override
+  Future<Result<LocationCoordinates>> resolveLocationCoordinates(
+    LocationSuggestion suggestion,
+  ) async {
+    if (CurrentLocationService.areValidCoordinates(
+      suggestion.latitude,
+      suggestion.longitude,
+    )) {
+      return Success(
+        LocationCoordinates(
+          latitude: suggestion.latitude!,
+          longitude: suggestion.longitude!,
+        ),
+      );
+    }
+
+    final placesService = _placesService;
+    if (suggestion.isGooglePlace && placesService != null) {
+      try {
+        final coordinates = await placesService.fetchPlaceCoordinates(
+          suggestion.placeId!,
+        );
+        return Success(coordinates);
+      } on GooglePlacesException catch (e) {
+        final geocoded = await _geocodeSuggestionFallback(suggestion);
+        if (geocoded != null) {
+          return Success(geocoded);
+        }
+        return ResultError(_failureFromPlacesException(e));
+      }
+    }
+
+    final geocoded = await _geocodeSuggestionFallback(suggestion);
+    if (geocoded != null) {
+      return Success(geocoded);
+    }
+
+    return ResultError(
+      ValidationFailure(
+        'Could not determine coordinates for "${suggestion.displayLabel}".',
+      ),
+    );
+  }
+
+  Future<LocationCoordinates?> _geocodeSuggestionFallback(
+    LocationSuggestion suggestion,
+  ) async {
+    final locationService = _locationService;
+    if (locationService == null) return null;
+
+    final candidates = <String>[
+      if (suggestion.address.trim().isNotEmpty &&
+          suggestion.title.trim().isNotEmpty &&
+          !suggestion.address.toLowerCase().contains(
+            suggestion.title.toLowerCase(),
+          ))
+        '${suggestion.title.trim()}, ${suggestion.address.trim()}',
+      suggestion.title.trim(),
+      suggestion.displayLabel.trim(),
+    ];
+
+    for (final candidate in candidates) {
+      if (candidate.isEmpty) continue;
+      final resolved = await locationService.resolveCoordinatesForAddress(
+        candidate,
+      );
+      if (resolved != null) return resolved;
+    }
+    return null;
+  }
+
+  Failure _failureFromPlacesException(GooglePlacesException error) {
+    if (error.code == '400' || error.code == '422') {
+      return ValidationFailure(error.message, code: error.code);
+    }
+    return ServerFailure(error.message, code: error.code);
   }
 
   @override

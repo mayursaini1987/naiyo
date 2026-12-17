@@ -1,8 +1,14 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
+import 'package:naiyo/core/constants/app_color_constants.dart';
 import 'package:naiyo/core/constants/app_font_sizes.dart';
 import 'package:naiyo/core/services/current_location_service.dart';
+import 'package:naiyo/core/services/google_places_service.dart';
+import 'package:naiyo/core/widgets/places_autocomplete_sheet.dart';
+import 'package:naiyo/features/consumer/home/data/models/location_suggestion.dart';
 import 'package:naiyo/features/shared/auth/presentation/controllers/auth_controller.dart';
 import 'package:naiyo/features/shared/auth/presentation/views/widgets/auth_widgets.dart';
 import 'package:naiyo/features/shared/auth/presentation/views/widgets/location_access_illustration.dart';
@@ -154,7 +160,13 @@ class LocationAccessView extends GetView<AuthController> {
     required List<DetectedLocationOption> detectedOptions,
     required bool showDetectedListInitially,
   }) async {
-    final selected = await showModalBottomSheet<String>(
+    final selected = await showModalBottomSheet<
+      ({
+        String location,
+        bool preserveGpsCoordinates,
+        LocationCoordinates? coordinates,
+      })
+    >(
       context: context,
       isScrollControlled: true,
       backgroundColor: Colors.white,
@@ -168,15 +180,17 @@ class LocationAccessView extends GetView<AuthController> {
       ),
     );
 
-    if (selected != null && selected.trim().isNotEmpty) {
-      final normalized = selected.trim().toLowerCase();
+    if (selected != null && selected.location.trim().isNotEmpty) {
+      final normalized = selected.location.trim().toLowerCase();
       final matchesDetected = detectedOptions.any(
         (option) => option.value.trim().toLowerCase() == normalized,
       );
       await controller.submitManualLocation(
-        selected,
+        selected.location,
         returnResult: returnResult,
-        preserveGpsCoordinates: matchesDetected,
+        preserveGpsCoordinates:
+            selected.preserveGpsCoordinates || matchesDetected,
+        coordinates: selected.coordinates,
       );
     }
   }
@@ -201,6 +215,12 @@ class _LocationPickerSheetState extends State<_LocationPickerSheet> {
   final _formKey = GlobalKey<FormState>();
   late bool _showingDetectedList;
   late final TextEditingController _locationController;
+  Timer? _placesDebounce;
+  int _placesSearchSeq = 0;
+  List<LocationSuggestion> _predictions = const [];
+  bool _isSearchingPlaces = false;
+  bool _isResolvingPlace = false;
+  String? _placesError;
 
   @override
   void initState() {
@@ -214,21 +234,133 @@ class _LocationPickerSheetState extends State<_LocationPickerSheet> {
 
   @override
   void dispose() {
+    _placesDebounce?.cancel();
     _locationController.dispose();
     super.dispose();
   }
 
   void _selectDetectedOption(DetectedLocationOption option) {
+    _placesDebounce?.cancel();
     _locationController.text = option.value;
     _locationController.selection = TextSelection.collapsed(
       offset: option.value.length,
     );
-    setState(() => _showingDetectedList = false);
+    setState(() {
+      _showingDetectedList = false;
+      _predictions = const [];
+      _placesError = null;
+    });
+  }
+
+  void _onLocationChanged(String value) {
+    if (!Get.isRegistered<GooglePlacesService>()) return;
+    final placesService = Get.find<GooglePlacesService>();
+    _placesDebounce?.cancel();
+    final trimmed = value.trim();
+    final seq = ++_placesSearchSeq;
+
+    if (trimmed.length < 2) {
+      if (trimmed.isEmpty) {
+        placesService.resetSessionToken();
+      }
+      setState(() {
+        _isSearchingPlaces = false;
+        _placesError = null;
+        _predictions = const [];
+      });
+      return;
+    }
+
+    setState(() {
+      _isSearchingPlaces = true;
+      _placesError = null;
+    });
+
+    _placesDebounce = Timer(
+      const Duration(milliseconds: 300),
+      () => _searchPlaces(placesService, trimmed, seq: seq),
+    );
+  }
+
+  Future<void> _searchPlaces(
+    GooglePlacesService placesService,
+    String query, {
+    required int seq,
+  }) async {
+    final bias = Get.isRegistered<CurrentLocationService>()
+        ? Get.find<CurrentLocationService>().rememberedCoordinates
+        : null;
+    try {
+      final results = await placesService.autocomplete(
+        query,
+        biasCoordinates: bias,
+      );
+      if (!mounted || seq != _placesSearchSeq) return;
+      setState(() {
+        _isSearchingPlaces = false;
+        _predictions = results;
+      });
+    } on GooglePlacesException catch (e) {
+      if (!mounted || seq != _placesSearchSeq) return;
+      setState(() {
+        _isSearchingPlaces = false;
+        _predictions = const [];
+        _placesError = e.message;
+      });
+    } catch (_) {
+      if (!mounted || seq != _placesSearchSeq) return;
+      setState(() {
+        _isSearchingPlaces = false;
+        _predictions = const [];
+      });
+    }
+  }
+
+  Future<void> _selectPlacePrediction(LocationSuggestion suggestion) async {
+    final placeId = suggestion.placeId?.trim() ?? '';
+    if (placeId.isEmpty || _isResolvingPlace) return;
+    if (!Get.isRegistered<GooglePlacesService>()) return;
+
+    setState(() {
+      _isResolvingPlace = true;
+      _placesError = null;
+    });
+
+    try {
+      final coords = await Get.find<GooglePlacesService>()
+          .fetchPlaceCoordinates(placeId);
+      if (Get.isRegistered<CurrentLocationService>()) {
+        await Get.find<CurrentLocationService>().rememberCoordinates(coords);
+      }
+      if (!mounted) return;
+      Navigator.of(context).pop((
+        location: suggestion.displayLabel,
+        preserveGpsCoordinates: true,
+        coordinates: coords,
+      ));
+    } on GooglePlacesException catch (e) {
+      if (!mounted) return;
+      setState(() {
+        _isResolvingPlace = false;
+        _placesError = e.message;
+      });
+    } catch (_) {
+      if (!mounted) return;
+      setState(() {
+        _isResolvingPlace = false;
+        _placesError = 'Could not resolve coordinates for this place.';
+      });
+    }
   }
 
   void _confirm() {
+    if (_isResolvingPlace) return;
     if (!(_formKey.currentState?.validate() ?? false)) return;
-    Navigator.of(context).pop(_locationController.text.trim());
+    Navigator.of(context).pop((
+      location: _locationController.text.trim(),
+      preserveGpsCoordinates: false,
+      coordinates: null,
+    ));
   }
 
   IconData _iconForCategory(String category) {
@@ -395,6 +527,7 @@ class _LocationPickerSheetState extends State<_LocationPickerSheet> {
           TextFormField(
             controller: _locationController,
             autofocus: true,
+            onChanged: _onLocationChanged,
             textCapitalization: TextCapitalization.words,
             textInputAction: TextInputAction.done,
             onFieldSubmitted: (_) => _confirm(),
@@ -409,6 +542,38 @@ class _LocationPickerSheetState extends State<_LocationPickerSheet> {
               return null;
             },
           ),
+          if (_isSearchingPlaces || _isResolvingPlace) ...[
+            SizedBox(height: 8.h),
+            const LinearProgressIndicator(
+              minHeight: 2,
+              color: AppColorConstants.primary,
+              backgroundColor: AppColorConstants.border,
+            ),
+          ],
+          if (_placesError != null) ...[
+            SizedBox(height: 8.h),
+            Text(
+              _placesError!,
+              style: TextStyle(
+                fontSize: AppFontSizes.caption.sp,
+                color: AppColorConstants.error,
+              ),
+            ),
+          ],
+          if (_predictions.isNotEmpty) ...[
+            SizedBox(height: 12.h),
+            ConstrainedBox(
+              constraints: BoxConstraints(maxHeight: 220.h),
+              child: SingleChildScrollView(
+                child: PlacesPredictionsList(
+                  suggestions: _predictions,
+                  isBusy: _isResolvingPlace,
+                  shrinkWrap: true,
+                  onSelect: _selectPlacePrediction,
+                ),
+              ),
+            ),
+          ],
           if (widget.detectedOptions.isNotEmpty) ...[
             SizedBox(height: 10.h),
             Align(

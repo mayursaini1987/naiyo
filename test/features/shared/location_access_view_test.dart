@@ -1,3 +1,7 @@
+import 'dart:convert';
+
+import 'package:dio/dio.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -8,7 +12,11 @@ import 'package:naiyo/app/routes/app_pages.dart';
 import 'package:naiyo/app/routes/app_routes.dart';
 import 'package:naiyo/core/constants/app_constants.dart';
 import 'package:naiyo/core/constants/app_font_sizes.dart';
+import 'package:naiyo/core/network/api_client.dart';
+import 'package:naiyo/core/network/api_endpoints.dart';
+import 'package:naiyo/core/network/dio_api_client.dart';
 import 'package:naiyo/core/services/current_location_service.dart';
+import 'package:naiyo/core/services/google_places_service.dart';
 import 'package:naiyo/core/services/permission_service.dart';
 import 'package:naiyo/core/services/storage_service.dart';
 import 'package:naiyo/core/theme/app_theme.dart';
@@ -308,4 +316,189 @@ void main() {
     expect(find.text('Indiranagar'), findsOneWidget);
     expect(find.text('Current Location'), findsOneWidget);
   });
+
+  testWidgets(
+      'Enter Location Manually supports backend Google Places Autocomplete and preserves resolved coordinates',
+      (WidgetTester tester) async {
+    setViewport(tester, const Size(412, 920));
+    final storage = InMemoryStorageService();
+    await storage.writeString(AppConstants.keyAuthToken, 'jwt-user');
+
+    final recordedStudioRequests = <Map<String, dynamic>>[];
+    final dio = Dio()
+      ..httpClientAdapter = _LocationMockDioAdapter((options, requestBody) async {
+        final path = options.uri.path.replaceFirst('/naiyo_backend/api', '');
+        final body = requestBody.isNotEmpty
+            ? jsonDecode(requestBody) as Map<String, dynamic>
+            : <String, dynamic>{};
+
+        switch (path) {
+          case ApiEndpoints.placesAutocomplete:
+            return ResponseBody.fromString(
+              jsonEncode({
+                'success': true,
+                'message': 'Place predictions fetched',
+                'data': {
+                  'suggestions': [
+                    {
+                      'type': 'place',
+                      'placeId': 'ChIJ_VAISHALI',
+                      'description':
+                          'Vaishali Nagar, Jaipur, Rajasthan, India',
+                      'mainText': 'Vaishali Nagar',
+                      'secondaryText': 'Jaipur, Rajasthan, India',
+                    },
+                  ],
+                },
+              }),
+              200,
+              headers: {
+                Headers.contentTypeHeader: ['application/json'],
+              },
+            );
+          case ApiEndpoints.placesDetails:
+            return ResponseBody.fromString(
+              jsonEncode({
+                'success': true,
+                'message': 'Place details fetched',
+                'data': {
+                  'placeId': 'ChIJ_VAISHALI',
+                  'latitude': 26.9112,
+                  'longitude': 75.7442,
+                },
+              }),
+              200,
+              headers: {
+                Headers.contentTypeHeader: ['application/json'],
+              },
+            );
+          case ApiEndpoints.home:
+            return ResponseBody.fromString(
+              jsonEncode({
+                'success': true,
+                'message': 'OK',
+                'data': {
+                  'currentLocation': 'Vaishali Nagar',
+                  'openStudiosCount': 1,
+                  'featuredOffer': {'id': 'o1', 'title': 'Offer'},
+                  'studios': const <Map<String, dynamic>>[],
+                },
+              }),
+              200,
+              headers: {
+                Headers.contentTypeHeader: ['application/json'],
+              },
+            );
+          case ApiEndpoints.studios:
+            recordedStudioRequests.add(body);
+            return ResponseBody.fromString(
+              jsonEncode({
+                'success': true,
+                'message': 'OK',
+                'data': [
+                  {
+                    'id': 'st-vaishali',
+                    'name': 'Vaishali Grooming Lounge',
+                    'address': 'Vaishali Nagar, Jaipur',
+                    'rating': '4.9',
+                    'is_verified': 1,
+                    'is_accepting_bookings': 1,
+                    'starting_price': '45',
+                  },
+                ],
+              }),
+              200,
+              headers: {
+                Headers.contentTypeHeader: ['application/json'],
+              },
+            );
+          default:
+            return ResponseBody.fromString(
+              jsonEncode({'success': true, 'message': 'OK', 'data': {}}),
+              200,
+              headers: {
+                Headers.contentTypeHeader: ['application/json'],
+              },
+            );
+        }
+      });
+
+    final apiClient = DioApiClient(
+      storageService: storage,
+      baseUrl: 'http://localhost/naiyo_backend/api',
+      dio: dio,
+    );
+
+    await tester.pumpWidget(
+      ScreenUtilInit(
+        designSize: const Size(412, 920),
+        minTextAdapt: true,
+        splitScreenMode: true,
+        fontSizeResolver: FontSizeResolvers.radius,
+        builder: (_, _) => GetMaterialApp(
+          theme: AppTheme.light,
+          initialBinding: InitialBinding(),
+          initialRoute: AppRoutes.locationAccess,
+          getPages: AppPages.routes,
+          onInit: () {
+            Get.replace<StorageService>(storage);
+            Get.replace<CurrentLocationService>(
+              CurrentLocationService(
+                storageService: storage,
+                skipPlatformChannel: true,
+              ),
+            );
+            Get.put<ApiClient>(apiClient, permanent: true);
+            Get.put<GooglePlacesService>(
+              GooglePlacesService(apiClient: apiClient),
+              permanent: true,
+            );
+          },
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Enter Location Manually'));
+    await tester.pumpAndSettle();
+
+    await tester.enterText(find.byType(TextFormField), 'Vaishali');
+    await tester.pump(const Duration(milliseconds: 350));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Powered by Google'), findsOneWidget);
+    expect(find.text('Vaishali Nagar'), findsOneWidget);
+
+    await tester.tap(find.text('Vaishali Nagar'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Vaishali Grooming Lounge'), findsOneWidget);
+    expect(recordedStudioRequests.single['action'], 'search');
+    expect(recordedStudioRequests.single.containsKey('location'), isFalse);
+    expect(recordedStudioRequests.single['latitude'], 26.9112);
+    expect(recordedStudioRequests.single['longitude'], 75.7442);
+    expect(recordedStudioRequests.single['radius'], 100.0);
+  });
+}
+
+final class _LocationMockDioAdapter implements HttpClientAdapter {
+  _LocationMockDioAdapter(this._handler);
+
+  final Future<ResponseBody> Function(RequestOptions options, String body)
+  _handler;
+
+  @override
+  Future<ResponseBody> fetch(
+    RequestOptions options,
+    Stream<Uint8List>? requestStream,
+    Future<void>? cancelFuture,
+  ) async {
+    final bytes = requestStream == null
+        ? const <int>[]
+        : await requestStream.expand((chunk) => chunk).toList();
+    return _handler(options, utf8.decode(bytes));
+  }
+
+  @override
+  void close({bool force = false}) {}
 }

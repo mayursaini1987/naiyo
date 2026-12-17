@@ -1,6 +1,7 @@
 import 'package:get/get.dart';
 import 'package:naiyo/core/network/api_client.dart';
 import 'package:naiyo/core/services/current_location_service.dart';
+import 'package:naiyo/core/services/google_places_service.dart';
 import 'package:naiyo/core/services/storage_service.dart';
 import 'package:naiyo/features/consumer/home/data/repository/customer_home_repository.dart';
 import 'package:naiyo/features/consumer/home/data/repository/customer_home_repository_impl.dart';
@@ -27,6 +28,9 @@ class CustomerHomeBinding extends Bindings {
               ? Get.find<ApiClient>()
               : null,
           locationService: Get.find<CurrentLocationService>(),
+          placesService: Get.isRegistered<GooglePlacesService>()
+              ? Get.find<GooglePlacesService>()
+              : null,
         ),
       );
     }

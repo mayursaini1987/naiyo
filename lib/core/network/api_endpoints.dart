@@ -61,4 +61,8 @@ abstract final class ApiEndpoints {
   static const String merchantAccount = '/merchant_account';
   static const String merchantAccountBank = '/merchant_account/bank';
   static const String merchantAccountWithdraw = '/merchant_account/withdraw';
+
+  // Places (Google Places API New proxy)
+  static const String placesAutocomplete = '/places/autocomplete';
+  static const String placesDetails = '/places/details';
 }

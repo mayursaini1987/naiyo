@@ -15,6 +15,7 @@ import 'package:naiyo/core/network/api_client.dart';
 import 'package:naiyo/core/network/api_endpoints.dart';
 import 'package:naiyo/core/network/dio_api_client.dart';
 import 'package:naiyo/core/services/current_location_service.dart';
+import 'package:naiyo/core/services/google_places_service.dart';
 import 'package:naiyo/core/services/permission_service.dart';
 import 'package:naiyo/core/services/storage_service.dart';
 import 'package:naiyo/core/theme/app_theme.dart';
@@ -637,6 +638,224 @@ void main() {
     expect(studioSearchBodies.last['latitude'], 12.9784);
     expect(studioSearchBodies.last['longitude'], 77.6408);
     expect(find.text('Indiranagar Studio'), findsOneWidget);
+  });
+
+  testWidgets(
+      'EnterLocationView uses backend Google Places Autocomplete for any valid typed India location and resolves lat/lng',
+      (WidgetTester tester) async {
+    tester.view.physicalSize = const Size(412, 920);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.reset);
+
+    final storage = InMemoryStorageService();
+    await storage.writeString(AppConstants.keyAuthToken, 'jwt-consumer');
+    await storage.writeString(AppConstants.keyUserLatitude, '26.9124');
+    await storage.writeString(AppConstants.keyUserLongitude, '75.7873');
+    await storage.writeString(AppConstants.keyUserLocation, 'Jaipur');
+
+    var denyPlaces = false;
+    final studioSearchBodies = <Map<String, dynamic>>[];
+    final placesRequests = <({String method, String path, String? auth})>[];
+    final dio = Dio()
+      ..httpClientAdapter = _HomeMockDioAdapter((options, requestBody) async {
+        final path = options.uri.path.replaceFirst('/naiyo_backend/api', '');
+        final body = requestBody.isNotEmpty
+            ? jsonDecode(requestBody) as Map<String, dynamic>
+            : <String, dynamic>{};
+
+        switch (path) {
+          case ApiEndpoints.home:
+            return _homeJsonEnvelope({
+              'currentLocation': 'Jaipur',
+              'openStudiosCount': 1,
+              'featuredOffer': {'id': 'o1', 'title': 'Offer'},
+              'studios': const <Map<String, dynamic>>[],
+            });
+          case ApiEndpoints.studios:
+            studioSearchBodies.add(body);
+            final lat = (body['latitude'] as num).toDouble();
+            return _homeJsonEnvelope([
+              {
+                'id': lat < 20 ? 'st-koramangala' : 'st-jpr',
+                'name': lat < 20 ? 'Koramangala Grooming' : 'Jaipur Studio',
+                'address': lat < 20 ? 'Koramangala, Bengaluru' : 'Jaipur',
+                'rating': '4.9',
+                'is_verified': 1,
+                'is_accepting_bookings': 1,
+                'starting_price': '45',
+              },
+            ]);
+          case ApiEndpoints.placesAutocomplete:
+            placesRequests.add((
+              method: options.method,
+              path: path,
+              auth: options.headers['Authorization'] as String?,
+            ));
+            if (denyPlaces) {
+              return ResponseBody.fromString(
+                jsonEncode({
+                  'success': false,
+                  'message': 'Places quota exceeded',
+                }),
+                429,
+                headers: {
+                  Headers.contentTypeHeader: ['application/json'],
+                },
+              );
+            }
+            final query = (body['input'] as String? ?? '').toLowerCase();
+            final isIndiranagar = query.contains('indira');
+            return _homeJsonEnvelope({
+              'input': body['input'],
+              'sessionToken': body['sessionToken'],
+              'count': 1,
+              'suggestions': [
+                {
+                  'type': 'place',
+                  'placeId': isIndiranagar
+                      ? 'ChIJ_INDIRANAGAR'
+                      : 'ChIJ_KORAMANGALA',
+                  'placeResourceName': isIndiranagar
+                      ? 'places/ChIJ_INDIRANAGAR'
+                      : 'places/ChIJ_KORAMANGALA',
+                  'description': isIndiranagar
+                      ? 'Indiranagar, Bengaluru, Karnataka, India'
+                      : 'Koramangala, Bengaluru, Karnataka, India',
+                  'mainText': isIndiranagar ? 'Indiranagar' : 'Koramangala',
+                  'secondaryText': 'Bengaluru, Karnataka, India',
+                  'distanceMeters': isIndiranagar ? 4200 : 1400,
+                },
+              ],
+            });
+          case ApiEndpoints.placesDetails:
+            placesRequests.add((
+              method: options.method,
+              path: path,
+              auth: options.headers['Authorization'] as String?,
+            ));
+            final placeId = options.uri.queryParameters['placeId'] ?? '';
+            final isIndiranagar = placeId == 'ChIJ_INDIRANAGAR';
+            return _homeJsonEnvelope({
+              'placeId': placeId,
+              'placeResourceName': 'places/$placeId',
+              'formattedAddress': isIndiranagar
+                  ? 'Indiranagar, Bengaluru, Karnataka, India'
+                  : 'Koramangala, Bengaluru, Karnataka, India',
+              'latitude': isIndiranagar ? 12.9784 : 12.9352,
+              'longitude': isIndiranagar ? 77.6408 : 77.6245,
+              'address': {
+                'addressLine1': '',
+                'locality': isIndiranagar ? 'Indiranagar' : 'Koramangala',
+                'city': 'Bengaluru',
+                'state': 'Karnataka',
+                'pincode': isIndiranagar ? '560038' : '560034',
+                'country': 'India',
+                'countryCode': 'IN',
+              },
+            });
+          default:
+            return _homeJsonEnvelope(const <String, dynamic>{});
+        }
+      });
+
+    final apiClient = DioApiClient(
+      storageService: storage,
+      baseUrl: 'http://localhost/naiyo_backend/api',
+      dio: dio,
+    );
+
+    await tester.pumpWidget(
+      ScreenUtilInit(
+        designSize: const Size(412, 920),
+        minTextAdapt: true,
+        splitScreenMode: true,
+        fontSizeResolver: FontSizeResolvers.radius,
+        builder: (_, _) => GetMaterialApp(
+          theme: AppTheme.light,
+          initialBinding: InitialBinding(),
+          initialRoute: AppRoutes.customerShell,
+          getPages: AppPages.routes,
+          onInit: () {
+            Get.replace<StorageService>(storage);
+            Get.replace<CurrentLocationService>(
+              CurrentLocationService(
+                storageService: storage,
+                skipPlatformChannel: true,
+              ),
+            );
+            Get.put<ApiClient>(apiClient, permanent: true);
+            Get.put<GooglePlacesService>(
+              GooglePlacesService(apiClient: apiClient),
+              permanent: true,
+            );
+          },
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Jaipur'));
+    await tester.pumpAndSettle();
+
+    // Default Indian cities load when search box is empty.
+    expect(find.text('Bengaluru'), findsOneWidget);
+
+    // Typing triggers debounced backend /places/autocomplete.
+    await tester.enterText(find.byType(TextField), 'Koramangala');
+    await tester.pump(const Duration(milliseconds: 350));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Powered by Google'), findsOneWidget);
+    expect(find.text('Koramangala'), findsWidgets);
+    expect(find.text('Bengaluru, Karnataka, India'), findsOneWidget);
+    expect(find.text('1.4 km'), findsOneWidget);
+
+    // Selecting the Google Place resolves its coordinates via /places/details and searches studios by lat/lng.
+    await tester.tap(find.text('Koramangala').last);
+    await tester.pumpAndSettle();
+
+    expect(find.text('Koramangala Grooming'), findsOneWidget);
+    expect(studioSearchBodies.last['action'], 'search');
+    expect(studioSearchBodies.last.containsKey('location'), isFalse);
+    expect(studioSearchBodies.last['latitude'], 12.9352);
+    expect(studioSearchBodies.last['longitude'], 77.6245);
+    expect(studioSearchBodies.last['radius'], 100.0);
+    expect(
+      placesRequests.map((r) => '${r.method} ${r.path}').toList(),
+      [
+        'POST ${ApiEndpoints.placesAutocomplete}',
+        'GET ${ApiEndpoints.placesDetails}',
+      ],
+    );
+    expect(
+      placesRequests.every((r) => r.auth == 'Bearer jwt-consumer'),
+      isTrue,
+    );
+
+    // Selecting a second place from the dropdown updates lat/lng and sends the new coordinates to /studios.
+    await tester.tap(find.text('Koramangala'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField), 'Indiranagar');
+    await tester.pump(const Duration(milliseconds: 350));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Indiranagar').last);
+    await tester.pumpAndSettle();
+
+    expect(studioSearchBodies.last['action'], 'search');
+    expect(studioSearchBodies.last.containsKey('location'), isFalse);
+    expect(studioSearchBodies.last['latitude'], 12.9784);
+    expect(studioSearchBodies.last['longitude'], 77.6408);
+
+    // Re-open when backend Places fails -> surfaces error cleanly without crashing.
+    denyPlaces = true;
+    await tester.tap(find.text('Indiranagar'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField), 'Bandra');
+    await tester.pump(const Duration(milliseconds: 350));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Places quota exceeded'), findsOneWidget);
+    expect(find.text('Search studios near "Bandra"'), findsOneWidget);
   });
 }
 

@@ -21,6 +21,7 @@ class ShopSetupStepLocation extends StatelessWidget {
     required this.isDetectingLocation,
     required this.onStateChanged,
     required this.onDetectLocation,
+    this.onSearchAddress,
   });
 
   final TextEditingController addressLine1Ctrl;
@@ -34,6 +35,7 @@ class ShopSetupStepLocation extends StatelessWidget {
   final bool isDetectingLocation;
   final ValueChanged<String?> onStateChanged;
   final VoidCallback onDetectLocation;
+  final VoidCallback? onSearchAddress;
 
   @override
   Widget build(BuildContext context) {
@@ -57,6 +59,14 @@ class ShopSetupStepLocation extends StatelessWidget {
                 : 'Auto-Fill Using Current GPS',
           ),
         ),
+        if (onSearchAddress != null) ...[
+          SizedBox(height: 10.h),
+          OutlinedButton.icon(
+            onPressed: isDetectingLocation ? null : onSearchAddress,
+            icon: const Icon(Icons.search_rounded),
+            label: const Text('Search Salon Address'),
+          ),
+        ],
         if (latitude != null && longitude != null) ...[
           SizedBox(height: 8.h),
           Text(

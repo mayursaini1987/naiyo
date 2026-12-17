@@ -266,7 +266,7 @@ class AuthController extends GetxController {
             nameController.text.trim().isNotEmpty)) {
       offAll = true;
       nextRoute = AppRoutes.customerShell;
-      routeArgs = {'location': cityController.text.trim()};
+      routeArgs = _customerHomeLocationArgs(cityController.text.trim());
     } else {
       nextRoute = AppRoutes.userDetails;
     }
@@ -946,6 +946,7 @@ class AuthController extends GetxController {
     String location, {
     bool returnResult = false,
     bool preserveGpsCoordinates = false,
+    LocationCoordinates? coordinates,
   }) async {
     if (isLoading.value) return;
     final trimmed = location.trim();
@@ -959,6 +960,7 @@ class AuthController extends GetxController {
       trimmed,
       returnResult: returnResult,
       preserveGpsCoordinates: preserveGpsCoordinates,
+      coordinates: coordinates,
     );
   }
 
@@ -966,9 +968,12 @@ class AuthController extends GetxController {
     String location, {
     required bool returnResult,
     bool preserveGpsCoordinates = false,
+    LocationCoordinates? coordinates,
   }) async {
     cityController.text = location;
-    if (!preserveGpsCoordinates) {
+    if (coordinates != null) {
+      await _currentLocationService.rememberCoordinates(coordinates);
+    } else if (!preserveGpsCoordinates) {
       final resolved =
           await _currentLocationService.resolveCoordinatesForAddress(location);
       if (resolved == null) {
@@ -1017,8 +1022,21 @@ class AuthController extends GetxController {
     }
     Get.offAllNamed(
       AppRoutes.customerShell,
-      arguments: {'location': location},
+      arguments: _customerHomeLocationArgs(location, coordinates: coordinates),
     );
+  }
+
+  Map<String, dynamic> _customerHomeLocationArgs(
+    String location, {
+    LocationCoordinates? coordinates,
+  }) {
+    final resolvedCoords =
+        coordinates ?? _currentLocationService.rememberedCoordinates;
+    return <String, dynamic>{
+      'location': location,
+      if (resolvedCoords != null) 'latitude': resolvedCoords.latitude,
+      if (resolvedCoords != null) 'longitude': resolvedCoords.longitude,
+    };
   }
 
   /// Proceeds to the shared User Details profile step for both Consumer and Merchant.
@@ -1066,7 +1084,9 @@ class AuthController extends GetxController {
     );
 
     isLoading.value = false;
-    final routeArgs = location.isNotEmpty ? {'location': location} : null;
+    final routeArgs = location.isNotEmpty
+        ? _customerHomeLocationArgs(location)
+        : null;
     result.fold(
       onFailure: (failure) {
         errorMessage.value = failure.message;

@@ -1,8 +1,11 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:naiyo/core/constants/app_constants.dart';
 import 'package:naiyo/core/network/api_client.dart';
 import 'package:naiyo/core/services/current_location_service.dart';
+import 'package:naiyo/core/services/google_places_service.dart';
 import 'package:naiyo/core/services/permission_service.dart';
 import 'package:naiyo/core/services/storage_service.dart';
 import 'package:naiyo/features/consumer/home/data/models/home_feed.dart';
@@ -30,9 +33,14 @@ class CustomerHomeController extends GetxController {
 
   final RxList<LocationSuggestion> locationResults = <LocationSuggestion>[].obs;
   final RxString locationQuery = ''.obs;
+  final RxBool isSearchingLocations = false.obs;
+  final RxBool isResolvingLocation = false.obs;
   final RxBool isDetectingLocation = false.obs;
   final RxnString locationErrorMessage = RxnString();
   final RxnString selectedLocation = RxnString();
+
+  Timer? _locationSearchDebounce;
+  int _locationSearchSeq = 0;
 
   final RxBool isLoading = false.obs;
   final RxnString errorMessage = RxnString();
@@ -277,6 +285,9 @@ class CustomerHomeController extends GetxController {
   }
 
   void prepareLocationSearch() {
+    _locationSearchDebounce?.cancel();
+    isSearchingLocations.value = false;
+    isResolvingLocation.value = false;
     locationErrorMessage.value = null;
     locationSearchController.clear();
     onLocationSearchChanged('');
@@ -285,8 +296,33 @@ class CustomerHomeController extends GetxController {
   Future<void> onLocationSearchChanged(String query) async {
     locationQuery.value = query;
     locationErrorMessage.value = null;
+    _locationSearchDebounce?.cancel();
 
+    final trimmed = query.trim();
+    final seq = ++_locationSearchSeq;
+    final usePlacesDebounce =
+        Get.isRegistered<GooglePlacesService>() && trimmed.length >= 2;
+
+    if (!usePlacesDebounce) {
+      isSearchingLocations.value = false;
+      await _executeLocationSearch(query, seq: seq);
+      return;
+    }
+
+    isSearchingLocations.value = true;
+    _locationSearchDebounce = Timer(
+      const Duration(milliseconds: 300),
+      () => _executeLocationSearch(query, seq: seq),
+    );
+  }
+
+  Future<void> _executeLocationSearch(
+    String query, {
+    required int seq,
+  }) async {
     final result = await _repository.searchLocations(query);
+    if (seq != _locationSearchSeq || isClosed) return;
+    isSearchingLocations.value = false;
     result.fold(
       onFailure: (failure) {
         locationResults.clear();
@@ -305,10 +341,16 @@ class CustomerHomeController extends GetxController {
     LocationSuggestion suggestion, {
     bool preserveGpsCoordinates = false,
   }) async {
+    if (isResolvingLocation.value) return;
     locationErrorMessage.value = null;
-    LocationCoordinates? nextCoordinates;
-    if (Get.isRegistered<CurrentLocationService>()) {
-      final locationService = Get.find<CurrentLocationService>();
+    isResolvingLocation.value = true;
+
+    try {
+      LocationCoordinates? nextCoordinates;
+      final locationService = Get.isRegistered<CurrentLocationService>()
+          ? Get.find<CurrentLocationService>()
+          : null;
+
       if (CurrentLocationService.areValidCoordinates(
         suggestion.latitude,
         suggestion.longitude,
@@ -317,43 +359,48 @@ class CustomerHomeController extends GetxController {
           latitude: suggestion.latitude!,
           longitude: suggestion.longitude!,
         );
-        await locationService.rememberCoordinates(nextCoordinates);
+        await locationService?.rememberCoordinates(nextCoordinates);
       } else if (preserveGpsCoordinates &&
-          locationService.rememberedCoordinates != null) {
-        nextCoordinates = locationService.rememberedCoordinates;
+          locationService?.rememberedCoordinates != null) {
+        nextCoordinates = locationService!.rememberedCoordinates;
       } else {
-        nextCoordinates =
-            await locationService.resolveCoordinatesForAddress(
-              suggestion.title,
-            ) ??
-            await locationService.resolveCoordinatesForAddress(
-              suggestion.displayLabel,
-            );
-        if (nextCoordinates == null && Get.isRegistered<ApiClient>()) {
-          locationErrorMessage.value =
-              'Could not determine coordinates for "${suggestion.displayLabel}". Choose another location or use GPS.';
-          return;
-        }
-        if (nextCoordinates == null) {
-          await locationService.clearRememberedCoordinates();
+        final resolved = await _repository.resolveLocationCoordinates(suggestion);
+        String? resolveFailure;
+        resolved.fold(
+          onFailure: (failure) => resolveFailure = failure.message,
+          onSuccess: (coords) => nextCoordinates = coords,
+        );
+
+        if (nextCoordinates != null) {
+          await locationService?.rememberCoordinates(nextCoordinates!);
+        } else {
+          if (Get.isRegistered<ApiClient>() || suggestion.isGooglePlace) {
+            locationErrorMessage.value =
+                resolveFailure ??
+                'Could not determine coordinates for "${suggestion.displayLabel}". Choose another location or use GPS.';
+            return;
+          }
+          await locationService?.clearRememberedCoordinates();
         }
       }
-      await locationService.rememberLocation(suggestion.displayLabel);
-    }
 
-    selectedLocation.value = suggestion.displayLabel;
-    if (Get.isRegistered<StorageService>()) {
-      await Get.find<StorageService>().writeString(
-        AppConstants.keyUserLocation,
-        suggestion.displayLabel,
+      await locationService?.rememberLocation(suggestion.displayLabel);
+      selectedLocation.value = suggestion.displayLabel;
+      if (Get.isRegistered<StorageService>()) {
+        await Get.find<StorageService>().writeString(
+          AppConstants.keyUserLocation,
+          suggestion.displayLabel,
+        );
+      }
+      await loadHomeFeed(
+        location: suggestion.displayLabel,
+        latitude: nextCoordinates?.latitude,
+        longitude: nextCoordinates?.longitude,
       );
+      Get.back<void>();
+    } finally {
+      isResolvingLocation.value = false;
     }
-    await loadHomeFeed(
-      location: suggestion.displayLabel,
-      latitude: nextCoordinates?.latitude,
-      longitude: nextCoordinates?.longitude,
-    );
-    Get.back<void>();
   }
 
   /// Resolves coordinates for a user-typed location string and reloads Home using lat/lng.
@@ -362,6 +409,13 @@ class CustomerHomeController extends GetxController {
     if (trimmed.isEmpty) return;
 
     locationErrorMessage.value = null;
+    if (Get.isRegistered<GooglePlacesService>() &&
+        trimmed.length >= 2 &&
+        isSearchingLocations.value) {
+      _locationSearchDebounce?.cancel();
+      await _executeLocationSearch(trimmed, seq: ++_locationSearchSeq);
+    }
+
     final exactMatch = locationResults.firstWhereOrNull(
       (item) =>
           item.displayLabel.toLowerCase() == trimmed.toLowerCase() ||
@@ -369,6 +423,11 @@ class CustomerHomeController extends GetxController {
     );
     if (exactMatch != null) {
       await selectLocation(exactMatch);
+      return;
+    }
+
+    if (locationResults.isNotEmpty && locationResults.first.isGooglePlace) {
+      await selectLocation(locationResults.first);
       return;
     }
 
@@ -585,6 +644,7 @@ class CustomerHomeController extends GetxController {
 
   @override
   void onClose() {
+    _locationSearchDebounce?.cancel();
     searchController.dispose();
     locationSearchController.dispose();
     super.onClose();
