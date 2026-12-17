@@ -211,6 +211,8 @@ final class CustomerProfileRepositoryImpl implements CustomerProfileRepository {
       await _storage.remove(AppConstants.keyUserName);
       await _storage.remove(AppConstants.keyUserEmail);
       await _storage.remove(AppConstants.keyUserLocation);
+      await _storage.remove(AppConstants.keyUserLatitude);
+      await _storage.remove(AppConstants.keyUserLongitude);
       await _storage.remove(AppConstants.keyUserGender);
       await _storage.remove(AppConstants.keyUserAge);
       await _storage.remove(AppConstants.keyUserPhoto);

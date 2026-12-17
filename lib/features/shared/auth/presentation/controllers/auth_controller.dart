@@ -3,6 +3,7 @@ import 'package:get/get.dart';
 import 'package:naiyo/app/routes/app_routes.dart';
 import 'package:naiyo/core/constants/app_constants.dart';
 import 'package:naiyo/core/errors/failures.dart';
+import 'package:naiyo/core/network/api_client.dart';
 import 'package:naiyo/core/services/current_location_service.dart';
 import 'package:naiyo/core/services/permission_service.dart';
 import 'package:naiyo/core/services/profile_photo_picker_service.dart';
@@ -849,15 +850,33 @@ class AuthController extends GetxController {
     final current = await _repository.checkLocationPermission();
     if (current == AppPermissionStatus.granted) {
       locationGranted.value = true;
+      await _captureGpsCoordinatesSilently();
       return;
     }
     final result = await _repository.requestLocationPermission();
+    var granted = false;
     result.fold(
       onFailure: (failure) => errorMessage.value = failure.message,
       onSuccess: (status) {
-        locationGranted.value = status == AppPermissionStatus.granted;
+        granted = status == AppPermissionStatus.granted;
+        locationGranted.value = granted;
       },
     );
+    if (granted) {
+      await _captureGpsCoordinatesSilently();
+    }
+  }
+
+  Future<void> _captureGpsCoordinatesSilently() async {
+    if (!Get.isRegistered<ApiClient>() &&
+        !_currentLocationService.skipPlatformChannel) {
+      return;
+    }
+    try {
+      await _currentLocationService.getCurrentCoordinates();
+    } catch (_) {
+      // Non-fatal: Home will resolve or prompt for location if GPS is unavailable.
+    }
   }
 
   /// Requests location permission and returns multiple reverse-geocoded choices.
@@ -950,7 +969,11 @@ class AuthController extends GetxController {
   }) async {
     cityController.text = location;
     if (!preserveGpsCoordinates) {
-      await _currentLocationService.clearRememberedCoordinates();
+      final resolved =
+          await _currentLocationService.resolveCoordinatesForAddress(location);
+      if (resolved == null) {
+        await _currentLocationService.clearRememberedCoordinates();
+      }
     }
     await _currentLocationService.rememberLocation(location);
     if (Get.isRegistered<StorageService>()) {
@@ -1027,6 +1050,9 @@ class AuthController extends GetxController {
     final location = cityController.text.trim();
     if (location.isNotEmpty) {
       await _currentLocationService.rememberLocation(location);
+      if (_currentLocationService.rememberedCoordinates == null) {
+        await _currentLocationService.resolveCoordinatesForAddress(location);
+      }
     }
     final result = await _repository.completeProfile(
       name: name,

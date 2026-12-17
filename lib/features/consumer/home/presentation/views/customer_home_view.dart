@@ -42,9 +42,23 @@ class CustomerHomeView extends GetView<CustomerHomeController> {
                       textAlign: TextAlign.center,
                     ),
                     SizedBox(height: 12.h),
-                    ElevatedButton(
-                      onPressed: controller.loadHomeFeed,
-                      child: const Text('Retry'),
+                    Wrap(
+                      spacing: 12.w,
+                      runSpacing: 8.h,
+                      alignment: WrapAlignment.center,
+                      children: [
+                        ElevatedButton(
+                          onPressed: controller.loadHomeFeed,
+                          child: const Text('Retry'),
+                        ),
+                        OutlinedButton(
+                          onPressed: () {
+                            controller.prepareLocationSearch();
+                            Get.toNamed<void>(AppRoutes.customerLocation);
+                          },
+                          child: const Text('Choose Location'),
+                        ),
+                      ],
                     ),
                   ],
                 ),

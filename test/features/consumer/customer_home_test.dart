@@ -1,10 +1,22 @@
+import 'dart:convert';
+
+import 'package:dio/dio.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:geocoding/geocoding.dart' as geo;
 import 'package:get/get.dart';
 import 'package:naiyo/app/bindings/initial_binding.dart';
 import 'package:naiyo/app/routes/app_pages.dart';
 import 'package:naiyo/app/routes/app_routes.dart';
+import 'package:naiyo/core/constants/app_constants.dart';
+import 'package:naiyo/core/network/api_client.dart';
+import 'package:naiyo/core/network/api_endpoints.dart';
+import 'package:naiyo/core/network/dio_api_client.dart';
+import 'package:naiyo/core/services/current_location_service.dart';
+import 'package:naiyo/core/services/permission_service.dart';
+import 'package:naiyo/core/services/storage_service.dart';
 import 'package:naiyo/core/theme/app_theme.dart';
 import 'package:naiyo/features/consumer/home/data/models/studio_category.dart';
 import 'package:naiyo/features/consumer/home/presentation/controllers/customer_home_controller.dart';
@@ -378,4 +390,319 @@ void main() {
     expect(find.text('Book Appointment'), findsOneWidget);
     expect(find.text('Maison Noir Grooming'), findsOneWidget);
   });
+
+  testWidgets(
+      'Consumer login to Home searches studios strictly by lat and lng and updates coordinates on location change',
+      (WidgetTester tester) async {
+    tester.view.physicalSize = const Size(412, 920);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.reset);
+
+    final storage = InMemoryStorageService();
+    await storage.writeBool(AppConstants.keyNotificationPermissionGranted, true);
+    await storage.writeBool(AppConstants.keyLocationPermissionGranted, true);
+    await storage.writeString(AppConstants.keyUserGender, 'Male');
+    await storage.writeString(AppConstants.keyUserAge, '26');
+
+    final studioSearchBodies = <Map<String, dynamic>>[];
+    final dio = Dio()
+      ..httpClientAdapter = _HomeMockDioAdapter((options, requestBody) async {
+        final path = options.uri.path.replaceFirst('/naiyo_backend/api', '');
+        final body = requestBody.isNotEmpty
+            ? jsonDecode(requestBody) as Map<String, dynamic>
+            : <String, dynamic>{};
+
+        switch (path) {
+          case ApiEndpoints.authLogin:
+            return _homeJsonEnvelope({
+              'token': 'tok-consumer',
+              'user': {
+                'id': 'u-consumer',
+                'phoneNumber': '9876543210',
+                'role': 'consumer',
+                'name': 'Aarav',
+                'email': 'consumer@naiyo.app',
+                'city': 'Jaipur',
+                'gender': 'Male',
+                'age': 26,
+                'isOnboardingComplete': true,
+              },
+            });
+          case ApiEndpoints.home:
+            expect(options.uri.queryParameters.containsKey('location'), isFalse);
+            expect(options.uri.queryParameters['latitude'], isNotNull);
+            expect(options.uri.queryParameters['longitude'], isNotNull);
+            return _homeJsonEnvelope({
+              'currentLocation': 'Jaipur',
+              'openStudiosCount': 1,
+              'featuredOffer': {'id': 'o1', 'title': 'Offer'},
+              'studios': const <Map<String, dynamic>>[],
+            });
+          case ApiEndpoints.studios:
+            studioSearchBodies.add(body);
+            final lat = (body['latitude'] as num).toDouble();
+            final studioName = lat > 42
+                ? 'Golden Coast Cuts'
+                : 'Jaipur Royal Blade';
+            return _homeJsonEnvelope([
+              {
+                'id': lat > 42 ? 'st-golden' : 'st-jaipur',
+                'name': studioName,
+                'address': lat > 42 ? 'Golden Avenue' : 'C-Scheme, Jaipur',
+                'city': lat > 42 ? 'Golden Avenue' : 'Jaipur',
+                'rating': '4.9',
+                'is_verified': 1,
+                'is_accepting_bookings': 1,
+                'starting_price': '40',
+              },
+            ]);
+          default:
+            return _homeJsonEnvelope(const <String, dynamic>{});
+        }
+      });
+
+    final apiClient = DioApiClient(
+      storageService: storage,
+      baseUrl: 'http://localhost/naiyo_backend/api',
+      dio: dio,
+    );
+
+    await tester.pumpWidget(
+      ScreenUtilInit(
+        designSize: const Size(412, 920),
+        minTextAdapt: true,
+        splitScreenMode: true,
+        fontSizeResolver: FontSizeResolvers.radius,
+        builder: (_, _) => GetMaterialApp(
+          theme: AppTheme.light,
+          initialBinding: InitialBinding(),
+          initialRoute: AppRoutes.login,
+          getPages: AppPages.routes,
+          onInit: () {
+            Get.replace<StorageService>(storage);
+            Get.replace<PermissionService>(
+              DefaultPermissionService(
+                storageService: storage,
+                skipPlatformChannel: true,
+              ),
+            );
+            Get.replace<CurrentLocationService>(
+              CurrentLocationService(
+                storageService: storage,
+                skipPlatformChannel: true,
+              ),
+            );
+            Get.put<ApiClient>(apiClient, permanent: true);
+          },
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.widgetWithText(ElevatedButton, 'Sign In'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Nearby Studios'), findsOneWidget);
+    expect(studioSearchBodies.length, 1);
+    expect(studioSearchBodies.first['action'], 'search');
+    expect(studioSearchBodies.first.containsKey('location'), isFalse);
+    expect(studioSearchBodies.first['latitude'], 40.7233);
+    expect(studioSearchBodies.first['longitude'], -74.003);
+
+    // Selecting another location updates coordinates and re-queries studios by lat/lng only.
+    await tester.tap(find.text('Jaipur'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Golden Avenue'));
+    await tester.pumpAndSettle();
+
+    expect(studioSearchBodies.length, 2);
+    expect(studioSearchBodies.last.containsKey('location'), isFalse);
+    expect(studioSearchBodies.last['latitude'], 43.9106);
+    expect(studioSearchBodies.last['longitude'], -69.8206);
+    expect(find.text('Golden Coast Cuts'), findsOneWidget);
+  });
+
+  testWidgets(
+      'EnterLocationView geocodes custom typed location to lat/lng and rejects unresolved queries',
+      (WidgetTester tester) async {
+    tester.view.physicalSize = const Size(412, 920);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.reset);
+
+    final storage = InMemoryStorageService();
+    await storage.writeString(AppConstants.keyUserLatitude, '26.9124');
+    await storage.writeString(AppConstants.keyUserLongitude, '75.7873');
+    await storage.writeString(AppConstants.keyUserLocation, 'Jaipur');
+
+    final studioSearchBodies = <Map<String, dynamic>>[];
+    final dio = Dio()
+      ..httpClientAdapter = _HomeMockDioAdapter((options, requestBody) async {
+        final path = options.uri.path.replaceFirst('/naiyo_backend/api', '');
+        final body = requestBody.isNotEmpty
+            ? jsonDecode(requestBody) as Map<String, dynamic>
+            : <String, dynamic>{};
+
+        switch (path) {
+          case ApiEndpoints.home:
+            return _homeJsonEnvelope({
+              'currentLocation': 'Jaipur',
+              'openStudiosCount': 1,
+              'featuredOffer': {'id': 'o1', 'title': 'Offer'},
+              'studios': const <Map<String, dynamic>>[],
+            });
+          case ApiEndpoints.studios:
+            studioSearchBodies.add(body);
+            final lat = (body['latitude'] as num).toDouble();
+            return _homeJsonEnvelope([
+              {
+                'id': lat < 20 ? 'st-blr' : 'st-jpr',
+                'name': lat < 20 ? 'Indiranagar Studio' : 'Jaipur Studio',
+                'address': lat < 20 ? 'Indiranagar, Bengaluru' : 'Jaipur',
+                'rating': '4.8',
+                'is_verified': 1,
+                'is_accepting_bookings': 1,
+                'starting_price': '40',
+              },
+            ]);
+          default:
+            return _homeJsonEnvelope(const <String, dynamic>{});
+        }
+      });
+
+    final apiClient = DioApiClient(
+      storageService: storage,
+      baseUrl: 'http://localhost/naiyo_backend/api',
+      dio: dio,
+    );
+    final fakeGeocoding = _TestGeocodingClient({
+      'Indiranagar, Bengaluru': const [
+        geo.Location(latitude: 12.9784, longitude: 77.6408),
+      ],
+    });
+
+    await tester.pumpWidget(
+      ScreenUtilInit(
+        designSize: const Size(412, 920),
+        minTextAdapt: true,
+        splitScreenMode: true,
+        fontSizeResolver: FontSizeResolvers.radius,
+        builder: (_, _) => GetMaterialApp(
+          theme: AppTheme.light,
+          initialBinding: InitialBinding(),
+          initialRoute: AppRoutes.customerShell,
+          getPages: AppPages.routes,
+          onInit: () {
+            Get.replace<StorageService>(storage);
+            Get.replace<CurrentLocationService>(
+              CurrentLocationService(
+                storageService: storage,
+                geocodingClient: fakeGeocoding,
+                skipPlatformChannel: true,
+              ),
+            );
+            Get.put<ApiClient>(apiClient, permanent: true);
+          },
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('Jaipur Studio'), findsOneWidget);
+    expect(studioSearchBodies.single['latitude'], 26.9124);
+    expect(studioSearchBodies.single['longitude'], 75.7873);
+
+    await tester.tap(find.text('Jaipur'));
+    await tester.pumpAndSettle();
+
+    // Unresolvable custom location shows an error and does NOT trigger a text search.
+    await tester.enterText(find.byType(TextField), 'Nowhere Place 999');
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Search studios near "Nowhere Place 999"'));
+    await tester.pumpAndSettle();
+
+    expect(studioSearchBodies.length, 1);
+    expect(
+      find.textContaining('Could not find coordinates for "Nowhere Place 999"'),
+      findsOneWidget,
+    );
+
+    // Valid custom location resolves lat/lng and searches ONLY using lat/lng.
+    await tester.enterText(find.byType(TextField), 'Indiranagar, Bengaluru');
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Search studios near "Indiranagar, Bengaluru"'));
+    await tester.pumpAndSettle();
+
+    expect(studioSearchBodies.length, 2);
+    expect(studioSearchBodies.last.containsKey('location'), isFalse);
+    expect(studioSearchBodies.last['latitude'], 12.9784);
+    expect(studioSearchBodies.last['longitude'], 77.6408);
+    expect(find.text('Indiranagar Studio'), findsOneWidget);
+  });
+}
+
+class _TestGeocodingClient implements geo.Geocoding {
+  _TestGeocodingClient(this._addresses);
+
+  final Map<String, List<geo.Location>> _addresses;
+
+  @override
+  Future<bool> isPresent() async => true;
+
+  @override
+  Future<List<geo.Location>> locationFromAddress(
+    String address, {
+    dynamic locale,
+  }) async => _addresses[address] ?? const [];
+
+  @override
+  Future<List<geo.Placemark>> placemarkFromAddress(
+    String address, {
+    dynamic locale,
+  }) async => const [];
+
+  @override
+  Future<List<geo.Placemark>> placemarkFromCoordinates(
+    double latitude,
+    double longitude, {
+    dynamic locale,
+  }) async => const [];
+
+  @override
+  void setLocaleIdentifier(String localeIdentifier) {}
+}
+
+typedef _HomeMockFetchHandler = Future<ResponseBody> Function(
+  RequestOptions options,
+  String requestBody,
+);
+
+final class _HomeMockDioAdapter implements HttpClientAdapter {
+  _HomeMockDioAdapter(this._handler);
+
+  final _HomeMockFetchHandler _handler;
+
+  @override
+  Future<ResponseBody> fetch(
+    RequestOptions options,
+    Stream<Uint8List>? requestStream,
+    Future<void>? cancelFuture,
+  ) async {
+    final bytes = requestStream == null
+        ? const <int>[]
+        : await requestStream.expand((chunk) => chunk).toList();
+    return _handler(options, utf8.decode(bytes));
+  }
+
+  @override
+  void close({bool force = false}) {}
+}
+
+ResponseBody _homeJsonEnvelope(Object? data) {
+  return ResponseBody.fromString(
+    jsonEncode({'success': true, 'message': 'OK', 'data': data}),
+    200,
+    headers: {
+      Headers.contentTypeHeader: ['application/json'],
+    },
+  );
 }

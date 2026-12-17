@@ -1,5 +1,6 @@
 import 'package:get/get.dart';
 import 'package:naiyo/app/routes/app_routes.dart';
+import 'package:naiyo/core/services/current_location_service.dart';
 import 'package:naiyo/core/services/profile_photo_picker_service.dart';
 import 'package:naiyo/features/consumer/profile/data/models/customer_profile.dart';
 import 'package:naiyo/features/consumer/profile/data/repository/customer_profile_repository.dart';
@@ -89,6 +90,9 @@ class CustomerProfileController extends GetxController {
 
   Future<void> signOut() async {
     await _repository.signOut();
+    if (Get.isRegistered<CurrentLocationService>()) {
+      Get.find<CurrentLocationService>().clearSessionMemory();
+    }
     Get.offAllNamed<void>(AppRoutes.login);
   }
 }

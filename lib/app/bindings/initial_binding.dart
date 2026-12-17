@@ -31,7 +31,10 @@ class InitialBinding extends Bindings {
     }
     if (!Get.isRegistered<CurrentLocationService>()) {
       Get.put<CurrentLocationService>(
-        CurrentLocationService(storageService: storage),
+        CurrentLocationService(
+          storageService: storage,
+          skipPlatformChannel: _isWidgetTestBinding,
+        ),
         permanent: true,
       );
     }

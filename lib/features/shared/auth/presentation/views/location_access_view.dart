@@ -169,10 +169,14 @@ class LocationAccessView extends GetView<AuthController> {
     );
 
     if (selected != null && selected.trim().isNotEmpty) {
+      final normalized = selected.trim().toLowerCase();
+      final matchesDetected = detectedOptions.any(
+        (option) => option.value.trim().toLowerCase() == normalized,
+      );
       await controller.submitManualLocation(
         selected,
         returnResult: returnResult,
-        preserveGpsCoordinates: detectedOptions.isNotEmpty,
+        preserveGpsCoordinates: matchesDetected,
       );
     }
   }

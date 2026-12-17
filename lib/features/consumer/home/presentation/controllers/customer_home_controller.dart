@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:naiyo/core/constants/app_constants.dart';
+import 'package:naiyo/core/network/api_client.dart';
 import 'package:naiyo/core/services/current_location_service.dart';
 import 'package:naiyo/core/services/permission_service.dart';
 import 'package:naiyo/core/services/storage_service.dart';
@@ -116,13 +117,25 @@ class CustomerHomeController extends GetxController {
 
   String? _resolveInitialLocation() {
     final args = Get.arguments;
-    if (args is Map && args['location'] is String) {
-      final argLocation = (args['location'] as String).trim();
-      if (argLocation.isNotEmpty) {
-        if (Get.isRegistered<CurrentLocationService>()) {
-          Get.find<CurrentLocationService>().rememberLocation(argLocation);
+    if (args is Map) {
+      final rawLat = args['latitude'];
+      final rawLng = args['longitude'];
+      final argLat = rawLat is num ? rawLat.toDouble() : null;
+      final argLng = rawLng is num ? rawLng.toDouble() : null;
+      if (CurrentLocationService.areValidCoordinates(argLat, argLng) &&
+          Get.isRegistered<CurrentLocationService>()) {
+        Get.find<CurrentLocationService>().rememberCoordinates(
+          LocationCoordinates(latitude: argLat!, longitude: argLng!),
+        );
+      }
+      if (args['location'] is String) {
+        final argLocation = (args['location'] as String).trim();
+        if (argLocation.isNotEmpty) {
+          if (Get.isRegistered<CurrentLocationService>()) {
+            Get.find<CurrentLocationService>().rememberLocation(argLocation);
+          }
+          return argLocation;
         }
-        return argLocation;
       }
     }
     if (Get.isRegistered<CurrentLocationService>()) {
@@ -144,14 +157,30 @@ class CustomerHomeController extends GetxController {
     return null;
   }
 
-  Future<void> loadHomeFeed({String? location, double? radiusKm}) async {
+  Future<void> loadHomeFeed({
+    String? location,
+    double? radiusKm,
+    double? latitude,
+    double? longitude,
+  }) async {
     isLoading.value = true;
     errorMessage.value = null;
 
-    final targetLocation = location ?? selectedLocation.value;
+    final resolvedLocation = (location ?? selectedLocation.value)?.trim();
+    final coordinates = await _ensureCoordinatesForSearch(
+      explicitLatitude: latitude,
+      explicitLongitude: longitude,
+      locationLabel: resolvedLocation,
+    );
+    final targetLocation = (resolvedLocation != null && resolvedLocation.isNotEmpty)
+        ? resolvedLocation
+        : selectedLocation.value;
+
     final result = await _repository.getHomeFeed(
       location: targetLocation,
       radiusKm: radiusKm,
+      latitude: coordinates?.latitude,
+      longitude: coordinates?.longitude,
     );
 
     isLoading.value = false;
@@ -167,6 +196,84 @@ class CustomerHomeController extends GetxController {
         _applyFilters();
       },
     );
+  }
+
+  Future<LocationCoordinates?> _ensureCoordinatesForSearch({
+    double? explicitLatitude,
+    double? explicitLongitude,
+    String? locationLabel,
+  }) async {
+    final locationService = Get.isRegistered<CurrentLocationService>()
+        ? Get.find<CurrentLocationService>()
+        : null;
+
+    if (CurrentLocationService.areValidCoordinates(
+      explicitLatitude,
+      explicitLongitude,
+    )) {
+      final explicitCoords = LocationCoordinates(
+        latitude: explicitLatitude!,
+        longitude: explicitLongitude!,
+      );
+      await locationService?.rememberCoordinates(explicitCoords);
+      return explicitCoords;
+    }
+
+    if (locationService == null) {
+      return null;
+    }
+
+    final saved = locationService.rememberedCoordinates;
+    if (saved != null) {
+      return saved;
+    }
+
+    // Try live GPS coordinates first when location permission is granted (or can
+    // be requested on initial home load in live API mode). Skip platform-channel
+    // GPS lookup in offline widget tests unless skipPlatformChannel is enabled.
+    final hasApi = Get.isRegistered<ApiClient>();
+    if (!hasApi && !locationService.skipPlatformChannel) {
+      if (locationLabel != null && locationLabel.isNotEmpty) {
+        return locationService.resolveCoordinatesForAddress(locationLabel);
+      }
+      return null;
+    }
+
+    var canUseGps = !Get.isRegistered<PermissionService>();
+    if (Get.isRegistered<PermissionService>()) {
+      final permissions = Get.find<PermissionService>();
+      var status = await permissions.checkLocationPermission();
+      if (status != AppPermissionStatus.granted &&
+          hasApi &&
+          (locationLabel == null || locationLabel.isEmpty)) {
+        status = await permissions.requestLocationPermission();
+      }
+      canUseGps = status == AppPermissionStatus.granted;
+    }
+
+    if (canUseGps) {
+      try {
+        final gpsCoordinates = await locationService.getCurrentCoordinates();
+        if (selectedLocation.value == null ||
+            selectedLocation.value!.trim().isEmpty) {
+          final options = await locationService.getCurrentLocationOptions();
+          final city = options.firstWhere(
+            (option) => option.category == 'City',
+            orElse: () => options.last,
+          );
+          selectedLocation.value = city.value;
+          await locationService.rememberLocation(city.value);
+        }
+        return gpsCoordinates;
+      } catch (_) {
+        // Fall through to forward-geocoding locationLabel if available.
+      }
+    }
+
+    if (locationLabel != null && locationLabel.isNotEmpty) {
+      return locationService.resolveCoordinatesForAddress(locationLabel);
+    }
+    return null;
   }
 
   void prepareLocationSearch() {
@@ -198,22 +305,94 @@ class CustomerHomeController extends GetxController {
     LocationSuggestion suggestion, {
     bool preserveGpsCoordinates = false,
   }) async {
-    selectedLocation.value = suggestion.displayLabel;
+    locationErrorMessage.value = null;
+    LocationCoordinates? nextCoordinates;
     if (Get.isRegistered<CurrentLocationService>()) {
       final locationService = Get.find<CurrentLocationService>();
-      if (!preserveGpsCoordinates) {
-        await locationService.clearRememberedCoordinates();
+      if (CurrentLocationService.areValidCoordinates(
+        suggestion.latitude,
+        suggestion.longitude,
+      )) {
+        nextCoordinates = LocationCoordinates(
+          latitude: suggestion.latitude!,
+          longitude: suggestion.longitude!,
+        );
+        await locationService.rememberCoordinates(nextCoordinates);
+      } else if (preserveGpsCoordinates &&
+          locationService.rememberedCoordinates != null) {
+        nextCoordinates = locationService.rememberedCoordinates;
+      } else {
+        nextCoordinates =
+            await locationService.resolveCoordinatesForAddress(
+              suggestion.title,
+            ) ??
+            await locationService.resolveCoordinatesForAddress(
+              suggestion.displayLabel,
+            );
+        if (nextCoordinates == null && Get.isRegistered<ApiClient>()) {
+          locationErrorMessage.value =
+              'Could not determine coordinates for "${suggestion.displayLabel}". Choose another location or use GPS.';
+          return;
+        }
+        if (nextCoordinates == null) {
+          await locationService.clearRememberedCoordinates();
+        }
       }
       await locationService.rememberLocation(suggestion.displayLabel);
     }
+
+    selectedLocation.value = suggestion.displayLabel;
     if (Get.isRegistered<StorageService>()) {
       await Get.find<StorageService>().writeString(
         AppConstants.keyUserLocation,
         suggestion.displayLabel,
       );
     }
-    await loadHomeFeed(location: suggestion.displayLabel);
+    await loadHomeFeed(
+      location: suggestion.displayLabel,
+      latitude: nextCoordinates?.latitude,
+      longitude: nextCoordinates?.longitude,
+    );
     Get.back<void>();
+  }
+
+  /// Resolves coordinates for a user-typed location string and reloads Home using lat/lng.
+  Future<void> submitTypedLocation(String rawQuery) async {
+    final trimmed = rawQuery.trim();
+    if (trimmed.isEmpty) return;
+
+    locationErrorMessage.value = null;
+    final exactMatch = locationResults.firstWhereOrNull(
+      (item) =>
+          item.displayLabel.toLowerCase() == trimmed.toLowerCase() ||
+          item.title.toLowerCase() == trimmed.toLowerCase(),
+    );
+    if (exactMatch != null) {
+      await selectLocation(exactMatch);
+      return;
+    }
+
+    LocationCoordinates? coords;
+    if (Get.isRegistered<CurrentLocationService>()) {
+      coords = await Get.find<CurrentLocationService>()
+          .resolveCoordinatesForAddress(trimmed);
+    }
+    if (coords == null && Get.isRegistered<ApiClient>()) {
+      locationErrorMessage.value =
+          'Could not find coordinates for "$trimmed". Try another location or use your current location.';
+      return;
+    }
+
+    await selectLocation(
+      LocationSuggestion(
+        id: 'typed_${trimmed.toLowerCase().replaceAll(RegExp(r'[^a-z0-9]+'), '_')}',
+        title: trimmed,
+        address: trimmed,
+        displayLabel: trimmed,
+        latitude: coords?.latitude,
+        longitude: coords?.longitude,
+      ),
+    );
   }
 
   Future<void> loadStudioDetails(String studioId) async {
@@ -249,9 +428,10 @@ class CustomerHomeController extends GetxController {
       }
 
       final locationService = Get.find<CurrentLocationService>();
-      final options = await locationService.getCurrentLocationOptions(
+      final coordinates = await locationService.getCurrentCoordinates(
         forceRefresh: true,
       );
+      final options = await locationService.getCurrentLocationOptions();
       final city = options.firstWhere(
         (option) => option.category == 'City',
         orElse: () => options.last,
@@ -262,6 +442,8 @@ class CustomerHomeController extends GetxController {
           title: city.value,
           address: city.value,
           displayLabel: city.value,
+          latitude: coordinates.latitude,
+          longitude: coordinates.longitude,
         ),
         preserveGpsCoordinates: true,
       );

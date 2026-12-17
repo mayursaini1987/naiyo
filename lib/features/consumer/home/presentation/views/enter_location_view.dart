@@ -27,6 +27,7 @@ class EnterLocationView extends GetView<CustomerHomeController> {
                   controller: controller.locationSearchController,
                   hasText: controller.locationQuery.value.isNotEmpty,
                   onChanged: controller.onLocationSearchChanged,
+                  onSubmitted: controller.submitTypedLocation,
                   onClear: controller.clearLocationSearch,
                 ),
               ),
@@ -66,7 +67,23 @@ class EnterLocationView extends GetView<CustomerHomeController> {
               Expanded(
                 child: Obx(() {
                   final results = controller.locationResults;
+                  final query = controller.locationQuery.value.trim();
                   if (results.isEmpty) {
+                    if (query.isNotEmpty) {
+                      return ListView(
+                        children: [
+                          _LocationResultTile(
+                            suggestion: LocationSuggestion(
+                              id: 'typed_query',
+                              title: 'Search studios near "$query"',
+                              address: 'Resolve coordinates for this location',
+                              displayLabel: query,
+                            ),
+                            onTap: () => controller.submitTypedLocation(query),
+                          ),
+                        ],
+                      );
+                    }
                     return Center(
                       child: Text(
                         'No matching locations found.',
@@ -152,12 +169,14 @@ class _LocationSearchField extends StatelessWidget {
     required this.controller,
     required this.hasText,
     required this.onChanged,
+    required this.onSubmitted,
     required this.onClear,
   });
 
   final TextEditingController controller;
   final bool hasText;
   final ValueChanged<String> onChanged;
+  final ValueChanged<String> onSubmitted;
   final VoidCallback onClear;
 
   @override
@@ -172,6 +191,7 @@ class _LocationSearchField extends StatelessWidget {
       child: TextField(
         controller: controller,
         onChanged: onChanged,
+        onSubmitted: onSubmitted,
         textInputAction: TextInputAction.search,
         style: TextStyle(
           fontSize: AppFontSizes.body.sp,
@@ -255,12 +275,16 @@ class _CurrentLocationButton extends StatelessWidget {
                 color: AppColorConstants.primary,
               ),
             SizedBox(width: 12.w),
-            Text(
-              'Use my current location',
-              style: TextStyle(
-                fontSize: AppFontSizes.body.sp,
-                fontWeight: FontWeight.w600,
-                color: AppColorConstants.textPrimary,
+            Expanded(
+              child: Text(
+                'Use my current location',
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(
+                  fontSize: AppFontSizes.body.sp,
+                  fontWeight: FontWeight.w600,
+                  color: AppColorConstants.textPrimary,
+                ),
               ),
             ),
           ],

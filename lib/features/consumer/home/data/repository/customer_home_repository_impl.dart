@@ -25,7 +25,6 @@ final class CustomerHomeRepositoryImpl implements CustomerHomeRepository {
 
   final ApiClient? _api;
   final CurrentLocationService? _locationService;
-  List<LocationSuggestion>? _cachedStudioLocations;
 
   /// A broad search radius intended to include studios across the user's city.
   static const double defaultStudioRadiusKm = 100;
@@ -166,30 +165,40 @@ final class CustomerHomeRepositoryImpl implements CustomerHomeRepository {
       title: 'Jaipur, Rajasthan',
       address: 'C-Scheme & Malviya Nagar, Jaipur',
       displayLabel: 'Jaipur',
+      latitude: 26.9124,
+      longitude: 75.7873,
     ),
     LocationSuggestion(
       id: 'loc_golden_avenue',
       title: 'Golden Avenue',
       address: '8502 Preston Rd. Inglewood, Maine 98380',
       displayLabel: 'Golden Avenue',
+      latitude: 43.9106,
+      longitude: -69.8206,
     ),
     LocationSuggestion(
       id: 'loc_soho',
       title: 'SoHo, New York',
       address: '142 Mercer St, New York, NY 10012',
       displayLabel: 'SoHo, New York',
+      latitude: 40.7233,
+      longitude: -74.0030,
     ),
     LocationSuggestion(
       id: 'loc_williamsburg',
       title: 'Williamsburg, Brooklyn',
       address: '214 Bedford Ave, Brooklyn, NY 11249',
       displayLabel: 'Williamsburg, Brooklyn',
+      latitude: 40.7145,
+      longitude: -73.9614,
     ),
     LocationSuggestion(
       id: 'loc_tribeca',
       title: 'Tribeca, New York',
       address: '78 Franklin St, New York, NY 10013',
       displayLabel: 'Tribeca, New York',
+      latitude: 40.7180,
+      longitude: -74.0061,
     ),
   ];
 
@@ -197,66 +206,78 @@ final class CustomerHomeRepositoryImpl implements CustomerHomeRepository {
   Future<Result<HomeFeed>> getHomeFeed({
     String? location,
     double? radiusKm,
+    double? latitude,
+    double? longitude,
   }) async {
+    final trimmedLocation = location?.trim();
     final api = _api;
     if (api != null) {
-      final trimmedLocation = location?.trim();
-      final response = await api.get(
-        ApiEndpoints.home,
-        queryParameters: (trimmedLocation != null && trimmedLocation.isNotEmpty)
-            ? {'location': trimmedLocation}
-            : null,
+      final coordinates = await _resolveSearchCoordinates(
+        latitude: latitude,
+        longitude: longitude,
+        location: trimmedLocation,
       );
-      return response.fold(
+      if (coordinates == null) {
+        return const ResultError(
+          ValidationFailure(
+            'Location coordinates (latitude and longitude) are required to search nearby studios.',
+          ),
+        );
+      }
+
+      final studiosResult = await _fetchStudiosByCoordinates(
+        api,
+        coordinates: coordinates,
+        radiusKm: radiusKm,
+      );
+      return studiosResult.fold(
         onFailure: ResultError.new,
-        onSuccess: (envelope) async {
-          var feed = HomeFeedModel.fromJson(extractApiMap(envelope));
-          // Retry with primary city token when composite label (e.g. "Jaipur, Rajasthan")
-          // does not match `studios.city LIKE ?`.
-          if (feed.studios.isEmpty &&
-              trimmedLocation != null &&
-              trimmedLocation.contains(',')) {
-            final cityToken = trimmedLocation.split(',').first.trim();
-            if (cityToken.isNotEmpty) {
-              final retry = await api.get(
-                ApiEndpoints.home,
-                queryParameters: {'location': cityToken},
-              );
-              retry.fold(
-                onFailure: (_) {},
-                onSuccess: (retryEnvelope) {
-                  final retryFeed = HomeFeedModel.fromJson(
-                    extractApiMap(retryEnvelope),
-                  );
-                  if (retryFeed.studios.isNotEmpty) {
-                    feed = HomeFeedModel(
-                      currentLocation: trimmedLocation,
-                      openStudiosCount: retryFeed.openStudiosCount,
-                      featuredOffer: retryFeed.featuredOffer,
-                      studios: retryFeed.studios,
-                    );
-                  }
-                },
-              );
-            }
-          }
-          final nearbyStudios = await _fetchStudioModels(
-            api,
-            location: trimmedLocation,
-            radiusKm: radiusKm,
+        onSuccess: (studios) async {
+          final effectiveRadius = radiusKm ?? defaultStudioRadiusKm;
+          var resolvedLocation =
+              (trimmedLocation != null && trimmedLocation.isNotEmpty)
+                  ? trimmedLocation
+                  : 'Current Location';
+          var featuredOffer = PromoOfferModel.fromJson(const {});
+
+          final homeResponse = await api.get(
+            ApiEndpoints.home,
+            queryParameters: {
+              'latitude': coordinates.latitude.toString(),
+              'longitude': coordinates.longitude.toString(),
+              'radius': effectiveRadius.toString(),
+            },
           );
-          if (nearbyStudios != null ||
-              _locationService?.rememberedCoordinates != null) {
-            final studios = nearbyStudios ?? const <SalonStudioModel>[];
-            feed = HomeFeedModel(
-              currentLocation: feed.currentLocation,
+          homeResponse.fold(
+            onFailure: (_) {},
+            onSuccess: (envelope) {
+              final homeData = HomeFeedModel.fromJson(extractApiMap(envelope));
+              if ((trimmedLocation == null || trimmedLocation.isEmpty) &&
+                  homeData.currentLocation.trim().isNotEmpty) {
+                resolvedLocation = homeData.currentLocation.trim();
+              }
+              featuredOffer = PromoOfferModel(
+                id: homeData.featuredOffer.id,
+                eyebrow: homeData.featuredOffer.eyebrow,
+                title: homeData.featuredOffer.title,
+                subtitle: homeData.featuredOffer.subtitle,
+                promoCode: homeData.featuredOffer.promoCode,
+                imageUrl: homeData.featuredOffer.imageUrl,
+                categoryImages: homeData.featuredOffer.categoryImages,
+                galleryImages: homeData.featuredOffer.galleryImages,
+              );
+            },
+          );
+
+          return Success(
+            HomeFeedModel(
+              currentLocation: resolvedLocation,
               openStudiosCount:
                   studios.where((studio) => studio.isOpenNow).length,
-              featuredOffer: feed.featuredOffer,
+              featuredOffer: featuredOffer,
               studios: studios,
-            );
-          }
-          return Success(feed);
+            ),
+          );
         },
       );
     }
@@ -264,7 +285,10 @@ final class CustomerHomeRepositoryImpl implements CustomerHomeRepository {
     try {
       return Success(
         HomeFeedModel(
-          currentLocation: location ?? 'SoHo, New York',
+          currentLocation:
+              (trimmedLocation != null && trimmedLocation.isNotEmpty)
+                  ? trimmedLocation
+                  : 'SoHo, New York',
           openStudiosCount: 12,
           featuredOffer: const PromoOfferModel(
             id: 'offer_naiyo15',
@@ -296,108 +320,124 @@ final class CustomerHomeRepositoryImpl implements CustomerHomeRepository {
   Future<Result<List<SalonStudio>>> getStudios({
     String? location,
     double? radiusKm,
+    double? latitude,
+    double? longitude,
   }) async {
     final api = _api;
     if (api != null) {
-      final trimmedLocation = location?.trim();
-      final response = await api.post(
-        ApiEndpoints.studios,
-        body: _buildStudiosSearchBody(
-          location: trimmedLocation,
-          radiusKm: radiusKm,
-        ),
+      final coordinates = await _resolveSearchCoordinates(
+        latitude: latitude,
+        longitude: longitude,
+        location: location?.trim(),
       );
-      return response.fold(
+      if (coordinates == null) {
+        return const ResultError(
+          ValidationFailure(
+            'Location coordinates (latitude and longitude) are required to search studios.',
+          ),
+        );
+      }
+      final result = await _fetchStudiosByCoordinates(
+        api,
+        coordinates: coordinates,
+        radiusKm: radiusKm,
+      );
+      return result.fold(
         onFailure: ResultError.new,
-        onSuccess: (envelope) {
-          final studios = extractApiMapList(envelope)
-              .map(SalonStudioModel.fromJson)
-              .toList();
-          return Success(studios);
-        },
+        onSuccess: Success<List<SalonStudio>>.new,
       );
     }
 
-    final normalized = location?.trim().toLowerCase() ?? '';
-    if (normalized.isEmpty) {
-      return const Success(_studios);
-    }
-    return Success(
-      _studios
-          .where(
-            (s) =>
-                s.address.toLowerCase().contains(normalized) ||
-                s.name.toLowerCase().contains(normalized),
-          )
-          .toList(),
-    );
+    return const Success(_studios);
   }
 
-  Future<List<SalonStudioModel>?> _fetchStudioModels(
-    ApiClient api, {
+  Future<LocationCoordinates?> _resolveSearchCoordinates({
+    double? latitude,
+    double? longitude,
     String? location,
-    double? radiusKm,
   }) async {
-    final requestBody = _buildStudiosSearchBody(
-      location: location,
-      radiusKm: radiusKm,
-    );
-    final response = await api.post(
-      ApiEndpoints.studios,
-      body: requestBody,
-    );
-    List<SalonStudioModel>? studios;
-    response.fold(
-      onFailure: (_) {},
-      onSuccess: (envelope) {
-        studios = extractApiMapList(envelope)
-            .map(SalonStudioModel.fromJson)
-            .toList();
-      },
-    );
+    if (CurrentLocationService.areValidCoordinates(latitude, longitude)) {
+      return LocationCoordinates(latitude: latitude!, longitude: longitude!);
+    }
 
-    final hasGpsCoordinates = _locationService?.rememberedCoordinates != null;
-    final locationText = location?.trim() ?? '';
-    if (studios != null &&
-        studios!.isEmpty &&
-        !hasGpsCoordinates &&
-        locationText.contains(',')) {
-      final cityToken = locationText.split(',').first.trim();
-      if (cityToken.isNotEmpty) {
-        final retry = await api.post(
-          ApiEndpoints.studios,
-          body: {'action': 'search', 'location': cityToken},
-        );
-        retry.fold(
-          onFailure: (_) {},
-          onSuccess: (envelope) {
-            studios = extractApiMapList(envelope)
-                .map(SalonStudioModel.fromJson)
-                .toList();
-          },
+    final locationService = _locationService;
+    if (locationService == null) {
+      return null;
+    }
+
+    final remembered = locationService.rememberedCoordinates;
+    if (remembered != null) {
+      return remembered;
+    }
+
+    final trimmed = location?.trim();
+    if (trimmed != null && trimmed.isNotEmpty) {
+      final geocoded = await locationService.resolveCoordinatesForAddress(
+        trimmed,
+      );
+      if (geocoded != null) {
+        return geocoded;
+      }
+
+      final preset = _presetCoordinatesForLocation(trimmed);
+      if (preset != null) {
+        await locationService.rememberCoordinates(preset);
+        return preset;
+      }
+    }
+
+    return null;
+  }
+
+  LocationCoordinates? _presetCoordinatesForLocation(String query) {
+    final normalized = query.trim().toLowerCase();
+    if (normalized.isEmpty) return null;
+    for (final suggestion in _locationCorpus) {
+      if (!suggestion.hasCoordinates) continue;
+      if (suggestion.displayLabel.toLowerCase() == normalized ||
+          suggestion.title.toLowerCase() == normalized) {
+        return LocationCoordinates(
+          latitude: suggestion.latitude!,
+          longitude: suggestion.longitude!,
         );
       }
     }
-    return studios;
+    return null;
   }
 
-  Map<String, dynamic> _buildStudiosSearchBody({
-    String? location,
+  Future<Result<List<SalonStudioModel>>> _fetchStudiosByCoordinates(
+    ApiClient api, {
+    required LocationCoordinates coordinates,
+    double? radiusKm,
+  }) async {
+    final response = await api.post(
+      ApiEndpoints.studios,
+      body: _buildLatLngSearchBody(
+        coordinates: coordinates,
+        radiusKm: radiusKm,
+      ),
+    );
+    return response.fold(
+      onFailure: ResultError.new,
+      onSuccess: (envelope) {
+        final studios = extractApiMapList(envelope)
+            .map(SalonStudioModel.fromJson)
+            .toList();
+        return Success(studios);
+      },
+    );
+  }
+
+  Map<String, dynamic> _buildLatLngSearchBody({
+    required LocationCoordinates coordinates,
     double? radiusKm,
   }) {
-    final coordinates = _locationService?.rememberedCoordinates;
-    if (coordinates != null) {
-      return {
-        'action': 'search',
-        'latitude': coordinates.latitude,
-        'longitude': coordinates.longitude,
-        'radius': radiusKm ?? defaultStudioRadiusKm,
-      };
-    }
-    if (location != null && location.isNotEmpty) {
-      return {'action': 'search', 'location': location};
-    }
-    return const {'action': 'search'};
+    return {
+      'action': 'search',
+      'latitude': coordinates.latitude,
+      'longitude': coordinates.longitude,
+      'radius': radiusKm ?? defaultStudioRadiusKm,
+    };
   }
 
   @override
@@ -502,40 +542,10 @@ final class CustomerHomeRepositoryImpl implements CustomerHomeRepository {
       final corpus = <LocationSuggestion>[];
       final seenLabels = <String>{};
 
-      void addSuggestion(LocationSuggestion item) {
-        final key = item.displayLabel.trim().toLowerCase();
-        if (key.isEmpty || !seenLabels.add(key)) return;
-        corpus.add(item);
-      }
-
-      final api = _api;
-      if (api != null) {
-        if (_cachedStudioLocations == null) {
-          final studiosResult = await getStudios();
-          studiosResult.fold(
-            onFailure: (_) {},
-            onSuccess: (studios) {
-              _cachedStudioLocations = studios
-                  .where((s) => s.address.trim().isNotEmpty)
-                  .map(
-                    (s) => LocationSuggestion(
-                      id: 'studio_loc_${s.id}',
-                      title: s.address,
-                      address: s.name,
-                      displayLabel: s.address.split(',').last.trim(),
-                    ),
-                  )
-                  .toList();
-            },
-          );
-        }
-        for (final item in _cachedStudioLocations ?? const <LocationSuggestion>[]) {
-          addSuggestion(item);
-        }
-      }
-
       for (final item in _locationCorpus) {
-        addSuggestion(item);
+        final key = item.displayLabel.trim().toLowerCase();
+        if (key.isEmpty || !seenLabels.add(key)) continue;
+        corpus.add(item);
       }
 
       final normalized = query.trim().toLowerCase();
@@ -560,32 +570,40 @@ final class CustomerHomeRepositoryImpl implements CustomerHomeRepository {
   @override
   Future<Result<LocationSuggestion>> getCurrentLocation() async {
     try {
-      final api = _api;
-      if (api != null) {
-        final studiosResult = await getStudios();
-        final resolved = studiosResult.fold(
-          onFailure: (_) => null,
-          onSuccess: (studios) {
-            if (studios.isEmpty) return null;
-            final first = studios.first;
-            final city = first.address.split(',').last.trim();
-            final label = city.isNotEmpty ? city : first.address;
-            if (label.isEmpty) return null;
-            return LocationSuggestion(
-              id: 'current_${first.id}',
-              title: first.address.isNotEmpty ? first.address : label,
-              address: first.name,
-              displayLabel: label,
-            );
-          },
+      final locationService = _locationService;
+      if (locationService != null) {
+        final options = await locationService.getCurrentLocationOptions(
+          forceRefresh: true,
         );
-        if (resolved != null) return Success(resolved);
-        return Success(_locationCorpus.first);
+        final coords = locationService.rememberedCoordinates;
+        final city = options.firstWhere(
+          (option) => option.category == 'City',
+          orElse: () => options.last,
+        );
+        return Success(
+          LocationSuggestion(
+            id: 'current_gps',
+            title: city.value,
+            address: city.value,
+            displayLabel: city.value,
+            latitude: coords?.latitude,
+            longitude: coords?.longitude,
+          ),
+        );
       }
-      return Success(
-        _locationCorpus.firstWhere(
-          (loc) => loc.id == 'loc_soho',
-          orElse: () => _locationCorpus.first,
+
+      if (_api == null) {
+        return Success(
+          _locationCorpus.firstWhere(
+            (loc) => loc.id == 'loc_soho',
+            orElse: () => _locationCorpus.first,
+          ),
+        );
+      }
+
+      return const ResultError(
+        ValidationFailure(
+          'Location coordinates (latitude and longitude) are required.',
         ),
       );
     } catch (e) {

@@ -11,6 +11,21 @@ class LocationCoordinates {
 
   final double latitude;
   final double longitude;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is LocationCoordinates &&
+          runtimeType == other.runtimeType &&
+          latitude == other.latitude &&
+          longitude == other.longitude;
+
+  @override
+  int get hashCode => Object.hash(latitude, longitude);
+
+  @override
+  String toString() =>
+      'LocationCoordinates(latitude: $latitude, longitude: $longitude)';
 }
 
 /// A single reverse-geocoded location option presented to the user.
@@ -32,15 +47,30 @@ class CurrentLocationService {
   CurrentLocationService({
     Geocoding? geocodingClient,
     StorageService? storageService,
+    this.skipPlatformChannel = false,
   }) : _geocoding = geocodingClient,
        _storage = storageService;
 
   final Geocoding? _geocoding;
   final StorageService? _storage;
+  final bool skipPlatformChannel;
+
+  static const LocationCoordinates _testFallbackCoordinates =
+      LocationCoordinates(latitude: 40.7233, longitude: -74.0030);
 
   List<DetectedLocationOption>? _cachedOptions;
   String? _rememberedLocation;
   LocationCoordinates? _rememberedCoordinates;
+
+  /// Validates that [latitude] and [longitude] are finite geographic coordinates.
+  static bool areValidCoordinates(double? latitude, double? longitude) {
+    if (latitude == null || longitude == null) return false;
+    if (!latitude.isFinite || !longitude.isFinite) return false;
+    return latitude >= -90 &&
+        latitude <= 90 &&
+        longitude >= -180 &&
+        longitude <= 180;
+  }
 
   /// Returns the active location currently held in memory or persistent storage.
   String? get rememberedLocation {
@@ -75,17 +105,61 @@ class CurrentLocationService {
     final longitude = double.tryParse(
       _storage?.readString(AppConstants.keyUserLongitude) ?? '',
     );
-    if (latitude == null || longitude == null) return null;
-    if (latitude < -90 ||
-        latitude > 90 ||
-        longitude < -180 ||
-        longitude > 180) {
+    if (!areValidCoordinates(latitude, longitude)) {
       return null;
     }
     return _rememberedCoordinates = LocationCoordinates(
-      latitude: latitude,
-      longitude: longitude,
+      latitude: latitude!,
+      longitude: longitude!,
     );
+  }
+
+  /// Stores [coordinates] in memory and persists them for studio searches.
+  Future<void> rememberCoordinates(LocationCoordinates coordinates) async {
+    if (!areValidCoordinates(coordinates.latitude, coordinates.longitude)) {
+      return;
+    }
+    _rememberedCoordinates = coordinates;
+    _cachedOptions = null;
+    await _storage?.writeString(
+      AppConstants.keyUserLatitude,
+      coordinates.latitude.toString(),
+    );
+    await _storage?.writeString(
+      AppConstants.keyUserLongitude,
+      coordinates.longitude.toString(),
+    );
+  }
+
+  /// Forward-geocodes [address] to coordinates and persists them when found.
+  Future<LocationCoordinates?> resolveCoordinatesForAddress(
+    String address,
+  ) async {
+    final trimmed = address.trim();
+    if (trimmed.isEmpty || trimmed.toLowerCase() == 'current location') {
+      return null;
+    }
+    if (skipPlatformChannel && _geocoding == null) {
+      return null;
+    }
+
+    try {
+      final geocoding = _geocoding ?? Geocoding();
+      final locations = await geocoding.locationFromAddress(trimmed);
+      for (final item in locations) {
+        if (areValidCoordinates(item.latitude, item.longitude)) {
+          final coordinates = LocationCoordinates(
+            latitude: item.latitude,
+            longitude: item.longitude,
+          );
+          await rememberCoordinates(coordinates);
+          return coordinates;
+        }
+      }
+      return null;
+    } catch (_) {
+      return null;
+    }
   }
 
   /// Removes saved GPS coordinates when the user chooses a typed location.
@@ -117,22 +191,33 @@ class CurrentLocationService {
     final coordinates = await getCurrentCoordinates(
       forceRefresh: forceRefresh,
     );
-    final geocoding = _geocoding ?? Geocoding();
-    final placemarks = await geocoding.placemarkFromCoordinates(
-      coordinates.latitude,
-      coordinates.longitude,
-    );
-    if (placemarks.isEmpty) {
-      throw StateError('No address found for the current coordinates.');
+    if (skipPlatformChannel && _geocoding == null) {
+      _cachedOptions = const [
+        DetectedLocationOption(category: 'City', value: 'SoHo, New York'),
+      ];
+      return _cachedOptions!;
     }
 
-    final options = buildOptionsFromPlacemarks(placemarks);
-    if (options.isEmpty) {
-      throw StateError(
-        'No location details found for the current coordinates.',
+    try {
+      final geocoding = _geocoding ?? Geocoding();
+      final placemarks = await geocoding.placemarkFromCoordinates(
+        coordinates.latitude,
+        coordinates.longitude,
       );
+      final options = placemarks.isEmpty
+          ? const <DetectedLocationOption>[]
+          : buildOptionsFromPlacemarks(placemarks);
+      if (options.isNotEmpty) {
+        _cachedOptions = List<DetectedLocationOption>.unmodifiable(options);
+        return _cachedOptions!;
+      }
+    } catch (_) {
+      // Keep the resolved GPS coordinates even when reverse geocoding fails.
     }
-    _cachedOptions = List<DetectedLocationOption>.unmodifiable(options);
+
+    _cachedOptions = const [
+      DetectedLocationOption(category: 'City', value: 'Current Location'),
+    ];
     return _cachedOptions!;
   }
 
@@ -143,6 +228,10 @@ class CurrentLocationService {
     if (!forceRefresh) {
       final saved = rememberedCoordinates;
       if (saved != null) return saved;
+    }
+    if (skipPlatformChannel) {
+      await rememberCoordinates(_testFallbackCoordinates);
+      return _testFallbackCoordinates;
     }
     if (!await Geolocator.isLocationServiceEnabled()) {
       throw LocationServicesDisabledException();
@@ -158,15 +247,7 @@ class CurrentLocationService {
       latitude: position.latitude,
       longitude: position.longitude,
     );
-    _rememberedCoordinates = coordinates;
-    await _storage?.writeString(
-      AppConstants.keyUserLatitude,
-      coordinates.latitude.toString(),
-    );
-    await _storage?.writeString(
-      AppConstants.keyUserLongitude,
-      coordinates.longitude.toString(),
-    );
+    await rememberCoordinates(coordinates);
     return coordinates;
   }
 

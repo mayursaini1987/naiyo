@@ -3,11 +3,13 @@ import 'dart:convert';
 import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:geocoding/geocoding.dart' as geo;
 import 'package:naiyo/core/constants/app_constants.dart';
 import 'package:naiyo/core/errors/failures.dart';
 import 'package:naiyo/core/network/api_config.dart';
 import 'package:naiyo/core/network/api_endpoints.dart';
 import 'package:naiyo/core/network/dio_api_client.dart';
+import 'package:naiyo/core/services/current_location_service.dart';
 import 'package:naiyo/core/services/permission_service.dart';
 import 'package:naiyo/core/services/profile_photo_picker_service.dart';
 import 'package:naiyo/core/services/storage_service.dart';
@@ -402,39 +404,45 @@ void main() {
                 'isOnboardingComplete': true,
               });
             case ApiEndpoints.home:
-              final requestedLoc =
-                  options.uri.queryParameters['location'] ?? '';
-              final hasCommaCityMiss = requestedLoc == 'Jaipur, Rajasthan';
+              final homeQuery = options.uri.queryParameters;
+              expect(homeQuery.containsKey('location'), isFalse);
+              expect(homeQuery['latitude'], isNotNull);
+              expect(homeQuery['longitude'], isNotNull);
               return _jsonEnvelope({
-                'currentLocation': hasCommaCityMiss ? requestedLoc : 'Jaipur',
-                'openStudiosCount': hasCommaCityMiss ? 0 : 2,
+                'currentLocation': 'Jaipur',
+                'openStudiosCount': 2,
                 'featuredOffer': {
                   'id': 'offer-1',
                   'title': 'Flat 20% off',
                   'subtitle': 'On first booking',
                   'promoCode': 'NAIYO15',
                 },
-                'studios': hasCommaCityMiss
-                    ? const <Map<String, dynamic>>[]
-                    : [
-                        {
-                          'id': 'studio-1',
-                          'name': 'The Grooming House',
-                          'address': 'C-Scheme, Jaipur',
-                          'city': 'Jaipur',
-                          'rating': '4.80',
-                          'review_count': 248,
-                          'distance_km': '1.20',
-                          'is_verified': 1,
-                          'is_accepting_bookings': 1,
-                          'starting_price': '40.00',
-                        },
-                      ],
+                'studios': [
+                  {
+                    'id': 'studio-1',
+                    'name': 'The Grooming House',
+                    'address': 'C-Scheme, Jaipur',
+                    'city': 'Jaipur',
+                    'rating': '4.80',
+                    'review_count': 248,
+                    'distance_km': '1.20',
+                    'is_verified': 1,
+                    'is_accepting_bookings': 1,
+                    'starting_price': '40.00',
+                  },
+                ],
               });
             case ApiEndpoints.homeSuggestions:
               return _jsonEnvelope(['The Grooming House']);
             case ApiEndpoints.studios:
               if (!options.uri.queryParameters.containsKey('id')) {
+                if (options.method == 'POST') {
+                  expect(body['action'], 'search');
+                  expect(body.containsKey('location'), isFalse);
+                  expect(body['latitude'], isA<num>());
+                  expect(body['longitude'], isA<num>());
+                  expect(body['radius'], isA<num>());
+                }
                 return _jsonEnvelope([
                   {
                     'id': 'studio-1',
@@ -872,7 +880,27 @@ void main() {
     );
 
     test('Consumer repositories parse PHP payloads including decimal strings and 0/1 flags', () async {
-      final homeRepo = CustomerHomeRepositoryImpl(apiClient: apiClient);
+      final locationService = CurrentLocationService(storageService: storage);
+      final homeRepoWithoutCoords = CustomerHomeRepositoryImpl(
+        apiClient: apiClient,
+      );
+      expect(
+        (await homeRepoWithoutCoords.getHomeFeed(location: 'Jaipur')).isFailure,
+        isTrue,
+      );
+      expect(
+        (await homeRepoWithoutCoords.getStudios(location: 'Jaipur')).isFailure,
+        isTrue,
+      );
+      expect(calledEndpoints, isEmpty);
+
+      await locationService.rememberCoordinates(
+        const LocationCoordinates(latitude: 26.9124, longitude: 75.7873),
+      );
+      final homeRepo = CustomerHomeRepositoryImpl(
+        apiClient: apiClient,
+        locationService: locationService,
+      );
       final feed = await homeRepo.getHomeFeed(location: 'Jaipur');
       feed.fold(
         onFailure: (f) => fail(f.message),
@@ -883,10 +911,11 @@ void main() {
           expect(data.studios.first.startingPrice, 40);
         },
       );
-      final retryFeed = await homeRepo.getHomeFeed(
-        location: 'Jaipur, Rajasthan',
+      final explicitFeed = await homeRepoWithoutCoords.getHomeFeed(
+        latitude: 26.9124,
+        longitude: 75.7873,
       );
-      retryFeed.fold(
+      explicitFeed.fold(
         onFailure: (f) => fail(f.message),
         onSuccess: (data) => expect(data.studios.length, 1),
       );
@@ -1152,5 +1181,180 @@ void main() {
       );
       expect(storage.readString(AppConstants.keyAuthToken), isNull);
     });
+
+    test('CustomerHomeRepositoryImpl searches studios strictly by latitude and longitude', () async {
+      final recordedRequests = <({String method, String path, Map<String, String> query, Map<String, dynamic> body})>[];
+      var failHomeEndpoint = false;
+      var failStudiosEndpoint = false;
+
+      final strictDio = Dio()
+        ..httpClientAdapter = _MockDioAdapter((options, requestBody) async {
+          final path = options.uri.path.replaceFirst('/naiyo_backend/api', '');
+          final body = requestBody.isNotEmpty
+              ? jsonDecode(requestBody) as Map<String, dynamic>
+              : <String, dynamic>{};
+          recordedRequests.add((
+            method: options.method,
+            path: path,
+            query: options.uri.queryParameters,
+            body: body,
+          ));
+
+          if (path == ApiEndpoints.home) {
+            if (failHomeEndpoint) {
+              return _jsonEnvelope(
+                null,
+                status: 400,
+                success: false,
+                message: 'Home error',
+              );
+            }
+            return _jsonEnvelope({
+              'currentLocation': 'Fallback City',
+              'openStudiosCount': 99,
+              'featuredOffer': {'id': 'o1', 'title': 'Offer'},
+              'studios': [
+                {
+                  'id': 'leaked-home-studio',
+                  'name': 'Should Never Leak',
+                },
+              ],
+            });
+          }
+          if (path == ApiEndpoints.studios) {
+            if (failStudiosEndpoint) {
+              return _jsonEnvelope(
+                null,
+                status: 500,
+                success: false,
+                message: 'Studios search failed',
+              );
+            }
+            return _jsonEnvelope([
+              {
+                'id': 'studio-latlng',
+                'name': 'LatLng Grooming Lounge',
+                'address': 'Malviya Nagar, Jaipur',
+                'city': 'Jaipur',
+                'rating': '4.9',
+                'is_verified': 1,
+                'is_accepting_bookings': 1,
+                'starting_price': '45',
+              },
+            ]);
+          }
+          return _jsonEnvelope(null, status: 404, success: false);
+        });
+
+      final strictApi = DioApiClient(
+        storageService: storage,
+        baseUrl: 'http://localhost/naiyo_backend/api',
+        dio: strictDio,
+      );
+      final fakeGeocoding = _FakeGeocodingClient({
+        'Malviya Nagar, Jaipur': const [
+          geo.Location(latitude: 26.8505, longitude: 75.8058),
+        ],
+      });
+      final locationService = CurrentLocationService(
+        storageService: storage,
+        geocodingClient: fakeGeocoding,
+      );
+      final repo = CustomerHomeRepositoryImpl(
+        apiClient: strictApi,
+        locationService: locationService,
+      );
+
+      // searchLocations must not trigger an unlocated /studios search.
+      final suggestions = await repo.searchLocations('');
+      expect(suggestions.isSuccess, isTrue);
+      expect(recordedRequests, isEmpty);
+
+      // Unknown un-geocodable location refuses to search without lat/lng.
+      final missingCoords = await repo.getHomeFeed(location: 'Unknown Place XYZ');
+      missingCoords.fold(
+        onFailure: (f) => expect(f, isA<ValidationFailure>()),
+        onSuccess: (_) => fail('Expected ValidationFailure without coordinates'),
+      );
+      expect(recordedRequests, isEmpty);
+
+      // Geocodable address resolves lat/lng and searches ONLY using latitude & longitude.
+      final feedResult = await repo.getHomeFeed(
+        location: 'Malviya Nagar, Jaipur',
+        radiusKm: 25,
+      );
+      feedResult.fold(
+        onFailure: (f) => fail(f.message),
+        onSuccess: (feed) {
+          expect(feed.currentLocation, 'Malviya Nagar, Jaipur');
+          expect(feed.studios.single.id, 'studio-latlng');
+          expect(feed.openStudiosCount, 1);
+        },
+      );
+      final studiosReq = recordedRequests.firstWhere(
+        (r) => r.path == ApiEndpoints.studios,
+      );
+      expect(studiosReq.body['action'], 'search');
+      expect(studiosReq.body['latitude'], 26.8505);
+      expect(studiosReq.body['longitude'], 75.8058);
+      expect(studiosReq.body['radius'], 25.0);
+      expect(studiosReq.body.containsKey('location'), isFalse);
+
+      final homeReq = recordedRequests.firstWhere(
+        (r) => r.path == ApiEndpoints.home,
+      );
+      expect(homeReq.query['latitude'], '26.8505');
+      expect(homeReq.query['longitude'], '75.8058');
+      expect(homeReq.query.containsKey('location'), isFalse);
+
+      // Even if GET /home fails, POST /studios lat/lng results still load Home.
+      failHomeEndpoint = true;
+      final resilientFeed = await repo.getHomeFeed(
+        location: 'Malviya Nagar, Jaipur',
+      );
+      resilientFeed.fold(
+        onFailure: (f) => fail(f.message),
+        onSuccess: (feed) => expect(feed.studios.single.id, 'studio-latlng'),
+      );
+
+      // If POST /studios fails, GET /home studios are never leaked.
+      failHomeEndpoint = false;
+      failStudiosEndpoint = true;
+      final failedFeed = await repo.getHomeFeed(
+        location: 'Malviya Nagar, Jaipur',
+      );
+      expect(failedFeed.isFailure, isTrue);
+    });
   });
+}
+
+class _FakeGeocodingClient implements geo.Geocoding {
+  _FakeGeocodingClient(this._addresses);
+
+  final Map<String, List<geo.Location>> _addresses;
+
+  @override
+  Future<bool> isPresent() async => true;
+
+  @override
+  Future<List<geo.Location>> locationFromAddress(
+    String address, {
+    dynamic locale,
+  }) async => _addresses[address] ?? const [];
+
+  @override
+  Future<List<geo.Placemark>> placemarkFromAddress(
+    String address, {
+    dynamic locale,
+  }) async => const [];
+
+  @override
+  Future<List<geo.Placemark>> placemarkFromCoordinates(
+    double latitude,
+    double longitude, {
+    dynamic locale,
+  }) async => const [];
+
+  @override
+  void setLocaleIdentifier(String localeIdentifier) {}
 }
