@@ -1,3 +1,4 @@
+import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/widgets.dart';
 import 'package:get/get.dart';
 import 'package:naiyo/core/network/api_client.dart';
@@ -8,6 +9,7 @@ import 'package:naiyo/core/services/permission_service.dart';
 import 'package:naiyo/core/services/profile_photo_picker_service.dart';
 import 'package:naiyo/core/services/storage_service.dart';
 import 'package:naiyo/core/services/studio_media_picker_service.dart';
+import 'package:naiyo/features/shared/auth/data/services/social_auth_service.dart';
 
 /// Registers app-wide singleton dependencies at startup.
 class InitialBinding extends Bindings {
@@ -66,6 +68,14 @@ class InitialBinding extends Bindings {
         !_isWidgetTestBinding) {
       Get.put<GooglePlacesService>(
         GooglePlacesService(apiClient: Get.find<ApiClient>()),
+        permanent: true,
+      );
+    }
+    if (!Get.isRegistered<SocialAuthService>() &&
+        !_isWidgetTestBinding &&
+        Firebase.apps.isNotEmpty) {
+      Get.put<SocialAuthService>(
+        FirebaseSocialAuthService(),
         permanent: true,
       );
     }

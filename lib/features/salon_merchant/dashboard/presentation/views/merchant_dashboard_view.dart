@@ -151,8 +151,10 @@ class MerchantDashboardView extends GetView<MerchantDashboardController> {
                     }
                   },
                   onAddStaff: () => Get.toNamed<void>(AppRoutes.merchantStaff),
-                  onVerification: () =>
-                      Get.toNamed<void>(AppRoutes.merchantRegistration),
+                  onVerification: () => Get.toNamed<void>(
+                    AppRoutes.merchantRegistration,
+                    arguments: const {'fromSettings': true},
+                  ),
                 ),
               ],
             ),

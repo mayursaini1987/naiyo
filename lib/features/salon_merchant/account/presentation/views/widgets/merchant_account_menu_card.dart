@@ -3,7 +3,8 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:naiyo/core/constants/app_color_constants.dart';
 import 'package:naiyo/core/constants/app_font_sizes.dart';
 
-/// Grouped list card for Partner Membership, Refer & Earn, Add Shop, and Help & Policies.
+/// Grouped list card for Partner Membership, Refer & Earn, Studio & KYC Details,
+/// Add Shop, and Help & Policies.
 class MerchantAccountMenuCard extends StatelessWidget {
   const MerchantAccountMenuCard({
     super.key,
@@ -11,12 +12,14 @@ class MerchantAccountMenuCard extends StatelessWidget {
     required this.onReferAndEarn,
     required this.onAddShop,
     required this.onHelpAndPolicies,
+    this.onStudioDetails,
   });
 
   final VoidCallback onPartnerMembership;
   final VoidCallback onReferAndEarn;
   final VoidCallback onAddShop;
   final VoidCallback onHelpAndPolicies;
+  final VoidCallback? onStudioDetails;
 
   @override
   Widget build(BuildContext context) {
@@ -28,6 +31,15 @@ class MerchantAccountMenuCard extends StatelessWidget {
       clipBehavior: Clip.antiAlias,
       child: Column(
         children: [
+          if (onStudioDetails != null) ...[
+            _MenuRow(
+              icon: Icons.fact_check_outlined,
+              title: 'Studio & KYC Details',
+              subtitle: 'View & edit registration & KYC',
+              onTap: onStudioDetails!,
+            ),
+            const Divider(height: 1, color: AppColorConstants.border),
+          ],
           _MenuRow(
             icon: Icons.workspace_premium_outlined,
             title: 'Partner Membership',

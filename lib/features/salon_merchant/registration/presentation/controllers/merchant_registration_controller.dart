@@ -1,3 +1,6 @@
+import 'dart:convert';
+
+import 'package:flutter/widgets.dart';
 import 'package:get/get.dart';
 import 'package:naiyo/app/routes/app_routes.dart';
 import 'package:naiyo/core/constants/app_constants.dart';
@@ -16,17 +19,122 @@ class MerchantRegistrationController extends GetxController {
   final MerchantRegistrationRepository _repository;
 
   final Rxn<StudioVerificationStatus> status = Rxn<StudioVerificationStatus>();
+  final Rxn<StudioOnboardingDetails> localDraftDetails =
+      Rxn<StudioOnboardingDetails>();
   final RxBool isLoading = false.obs;
   final RxBool isUploadingMedia = false.obs;
   final RxnString errorMessage = RxnString();
 
+  bool _allowViewWhenComplete = false;
+  bool _hasReturnedFromSetup = false;
+  bool _hasRedirectedToDashboard = false;
+
+  /// Returns the per-user storage key for saving incomplete Studio & KYC drafts.
+  static String localDraftStorageKey(StorageService storage) {
+    final userId = storage.readString(AppConstants.keyUserId)?.trim();
+    final ownerKey = userId == null || userId.isEmpty ? 'session' : userId;
+    return '${AppConstants.keyMerchantOnboardingDraft}_$ownerKey';
+  }
+
+  /// Parses any locally persisted [StudioOnboardingDetails] draft from storage.
+  static StudioOnboardingDetails? readLocalDraft(StorageService storage) {
+    final rawDraft = storage.readString(localDraftStorageKey(storage));
+    if (rawDraft == null || rawDraft.trim().isEmpty) {
+      return null;
+    }
+    try {
+      final decoded = jsonDecode(rawDraft);
+      if (decoded is Map && decoded['details'] is Map) {
+        return StudioOnboardingDetails.fromJson(
+          Map<String, dynamic>.from(decoded['details'] as Map),
+        );
+      }
+    } catch (_) {
+      // Ignore unreadable local drafts and fall back to server status.
+    }
+    return null;
+  }
+
+  /// Active onboarding details preferring unsaved local drafts over server state.
+  StudioOnboardingDetails? get effectiveOnboardingDetails =>
+      localDraftDetails.value ?? status.value?.onboardingDetails;
+
+  /// Whether this screen was intentionally opened from Settings/Dashboard to view or edit.
+  bool get allowViewWhenComplete => _allowViewWhenComplete;
+
+  /// True when all mandatory studio, banner, tax, bank, and KYC details are complete.
+  bool get areAllDetailsFilled {
+    final details = effectiveOnboardingDetails;
+    if (details != null) {
+      return details.areAllMandatoryDetailsComplete;
+    }
+    final currentStatus = status.value;
+    return currentStatus != null &&
+        currentStatus.currentStep >= currentStatus.totalSteps;
+  }
+
+  /// True when this screen should auto-skip straight to the Dashboard on initial entry.
+  bool get shouldSkipToDashboard {
+    if (_allowViewWhenComplete ||
+        _hasReturnedFromSetup ||
+        _hasRedirectedToDashboard) {
+      return false;
+    }
+    if (areAllDetailsFilled) {
+      return true;
+    }
+    if (Get.isRegistered<StorageService>()) {
+      return Get.find<StorageService>().readBool(
+            AppConstants.keyOnboardingComplete,
+          ) ??
+          false;
+    }
+    return false;
+  }
+
+  /// Friendly header greeting showing the signed-in owner's first name when known.
+  String get ownerWelcomeSubtitle {
+    final storedName = Get.isRegistered<StorageService>()
+        ? Get.find<StorageService>().readString(AppConstants.keyUserName)
+        : null;
+    final rawName = (storedName ?? '').trim().isNotEmpty
+        ? storedName!.trim()
+        : (effectiveOnboardingDetails?.ownerKyc.signatoryName.trim() ?? '');
+    if (rawName.isEmpty) {
+      return 'Welcome · Salon Partner';
+    }
+    final firstName = rawName.split(RegExp(r'\s+')).first;
+    return 'Welcome, $firstName · Salon Partner';
+  }
+
   @override
   void onInit() {
     super.onInit();
+    final args = Get.arguments;
+    _allowViewWhenComplete =
+        args is Map && (args['fromSettings'] == true || args['allowEdit'] == true);
+    refreshLocalDraft();
     loadVerificationStatus();
   }
 
+  /// Marks that the user opened the 5-tab setup flow from this screen so the
+  /// overview stays visible with the Continue CTA upon returning.
+  void markReturnedFromSetup() {
+    _hasReturnedFromSetup = true;
+    refreshLocalDraft();
+  }
+
+  /// Reloads any saved local draft from storage so the overview stays in sync.
+  void refreshLocalDraft() {
+    if (!Get.isRegistered<StorageService>()) {
+      localDraftDetails.value = null;
+      return;
+    }
+    localDraftDetails.value = readLocalDraft(Get.find<StorageService>());
+  }
+
   Future<void> proceedToDashboard() async {
+    _hasRedirectedToDashboard = true;
     if (Get.isRegistered<StorageService>()) {
       await Get.find<StorageService>().writeBool(
         AppConstants.keyOnboardingComplete,
@@ -45,7 +153,16 @@ class MerchantRegistrationController extends GetxController {
 
     result.fold(
       onFailure: (failure) => errorMessage.value = failure.message,
-      onSuccess: (loaded) => status.value = loaded,
+      onSuccess: (loaded) {
+        status.value = loaded;
+        if (shouldSkipToDashboard) {
+          WidgetsBinding.instance.addPostFrameCallback((_) {
+            if (!isClosed && shouldSkipToDashboard) {
+              proceedToDashboard();
+            }
+          });
+        }
+      },
     );
   }
 
@@ -109,8 +226,11 @@ class MerchantRegistrationController extends GetxController {
       onFailure: (failure) => errorMessage.value = failure.message,
       onSuccess: (updated) {
         status.value = updated;
+        localDraftDetails.value = submitForVerification ? null : details;
         ok = true;
-        if (submitForVerification && Get.isRegistered<StorageService>()) {
+        if (submitForVerification &&
+            details.areAllMandatoryDetailsComplete &&
+            Get.isRegistered<StorageService>()) {
           Get.find<StorageService>().writeBool(
             AppConstants.keyOnboardingComplete,
             true,

@@ -480,6 +480,15 @@ class StudioOnboardingDetails {
   final IndianBankSettlementDetails banking;
   final OwnerIdentityKyc ownerKyc;
 
+  /// True once all 5 mandatory onboarding sections (Step 1 + Step 3) are complete.
+  bool get areAllMandatoryDetailsComplete =>
+      businessProfile.isComplete &&
+      location.isComplete &&
+      media.hasMandatoryMedia &&
+      compliance.isComplete &&
+      banking.isComplete &&
+      ownerKyc.isComplete;
+
   factory StudioOnboardingDetails.fromJson(Map<String, dynamic> json) {
     final bp = json['businessProfile'];
     final loc = json['location'];

@@ -47,6 +47,17 @@ class CustomerProfileView extends GetView<CustomerProfileController> {
                       onPressed: controller.loadProfile,
                       child: const Text('Retry'),
                     ),
+                    SizedBox(height: 8.h),
+                    TextButton(
+                      onPressed: controller.signOut,
+                      child: Text(
+                        'Logout',
+                        style: TextStyle(
+                          fontSize: AppFontSizes.body.sp,
+                          color: AppColorConstants.textSecondary,
+                        ),
+                      ),
+                    ),
                   ],
                 ),
               ),
@@ -144,8 +155,8 @@ class CustomerProfileView extends GetView<CustomerProfileController> {
                 icon: Icons.logout_rounded,
                 iconColor: AppColorConstants.primary,
                 iconBg: AppColorConstants.secondaryContainer,
-                title: 'Back to Sign In',
-                subtitle: 'Sign out and return to login',
+                title: 'Logout',
+                subtitle: 'Clear session and return to login',
                 onTap: controller.signOut,
               ),
             ],

@@ -1,3 +1,5 @@
+import java.util.Locale
+
 plugins {
     id("com.android.application")
     // The Flutter Gradle Plugin must be applied after the Android and Kotlin Gradle plugins.
@@ -35,6 +37,41 @@ android {
             // TODO: Add your own signing config for the release build.
             // Signing with the debug keys for now, so `flutter run --release` works.
             signingConfig = signingConfigs.getByName("debug")
+        }
+    }
+
+    // Rename release APKs directly in Gradle and mirror the renamed file into
+    // outputs/flutter-apk alongside app-release.apk (which Flutter CLI expects).
+    @Suppress("DEPRECATION")
+    applicationVariants.configureEach {
+        if (buildType.name != "release") return@configureEach
+
+        val resolvedVersionName = (versionName ?: flutter.versionName).trim()
+        val flavorPrefix =
+            if (flavorName.isNotEmpty()) "_${flavorName.lowercase(Locale.ROOT)}" else ""
+        val assembleTask = assembleProvider
+        val packageTask = packageApplicationProvider
+        val flutterApkDir = layout.buildDirectory.dir("outputs/flutter-apk")
+
+        outputs.configureEach {
+            val apkOutput = this as com.android.build.gradle.api.ApkVariantOutput
+            val abi = apkOutput.getFilter(com.android.build.VariantOutput.FilterType.ABI)
+            val abiSuffix = if (!abi.isNullOrEmpty()) "_$abi" else ""
+            val renamedApkName = "naiyyo${flavorPrefix}_${resolvedVersionName}${abiSuffix}.apk"
+
+            apkOutput.outputFileName = renamedApkName
+
+            val sourceDir = packageTask.flatMap { it.outputDirectory }
+            assembleTask.configure {
+                doLast {
+                    val sourceApk = sourceDir.get().file(renamedApkName).asFile
+                    if (sourceApk.exists()) {
+                        val targetDir = flutterApkDir.get().asFile
+                        targetDir.mkdirs()
+                        sourceApk.copyTo(targetDir.resolve(renamedApkName), overwrite = true)
+                    }
+                }
+            }
         }
     }
 }

@@ -29,9 +29,11 @@ class MerchantShopSetupView extends StatefulWidget {
   const MerchantShopSetupView({
     super.key,
     this.mediaPickerService,
+    this.initialStep,
   });
 
   final StudioMediaPickerService? mediaPickerService;
+  final int? initialStep;
 
   @override
   State<MerchantShopSetupView> createState() => _MerchantShopSetupViewState();
@@ -136,6 +138,14 @@ class _MerchantShopSetupViewState extends State<MerchantShopSetupView>
         ? Get.find<StorageService>()
         : null;
     _draftStorageKey = storage == null ? null : _localDraftStorageKey(storage);
+    final routeArg = Get.arguments;
+    final int? requestedStep =
+        widget.initialStep ??
+        (routeArg is int
+            ? routeArg
+            : (routeArg is Map && routeArg['initialStep'] is int
+                  ? routeArg['initialStep'] as int
+                  : null));
     StudioOnboardingDetails? localDraft;
     var isResumingLocalDraft = false;
     String? localConfirmAccountNumber;
@@ -169,6 +179,9 @@ class _MerchantShopSetupViewState extends State<MerchantShopSetupView>
           // Ignore an unreadable draft and fall back to the server profile.
         }
       }
+    }
+    if (requestedStep != null) {
+      _currentStep = requestedStep.clamp(0, _stepTitles.length - 1).toInt();
     }
     final existing = localDraft ?? status?.onboardingDetails;
 
@@ -337,11 +350,8 @@ class _MerchantShopSetupViewState extends State<MerchantShopSetupView>
     _kycIdNumberCtrl,
   ];
 
-  String _localDraftStorageKey(StorageService storage) {
-    final userId = storage.readString(AppConstants.keyUserId)?.trim();
-    final ownerKey = userId == null || userId.isEmpty ? 'session' : userId;
-    return '${AppConstants.keyMerchantOnboardingDraft}_$ownerKey';
-  }
+  String _localDraftStorageKey(StorageService storage) =>
+      MerchantRegistrationController.localDraftStorageKey(storage);
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {

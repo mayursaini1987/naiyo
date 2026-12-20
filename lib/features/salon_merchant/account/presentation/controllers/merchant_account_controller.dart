@@ -1,6 +1,6 @@
 import 'package:get/get.dart';
-import 'package:naiyo/app/routes/app_routes.dart';
 import 'package:naiyo/core/services/profile_photo_picker_service.dart';
+import 'package:naiyo/core/services/session_cleanup_service.dart';
 import 'package:naiyo/features/salon_merchant/account/data/models/merchant_account.dart';
 import 'package:naiyo/features/salon_merchant/account/data/models/merchant_payout_record.dart';
 import 'package:naiyo/features/salon_merchant/account/data/repository/merchant_account_repository.dart';
@@ -15,6 +15,7 @@ class MerchantAccountController extends GetxController {
   final RxList<MerchantPayoutRecord> payoutHistory = <MerchantPayoutRecord>[].obs;
   final RxBool isLoading = false.obs;
   final RxnString errorMessage = RxnString();
+  bool _isSigningOut = false;
 
   @override
   void onInit() {
@@ -107,7 +108,12 @@ class MerchantAccountController extends GetxController {
   }
 
   Future<void> signOut() async {
-    await _repository.signOut();
-    Get.offAllNamed<void>(AppRoutes.login);
+    if (_isSigningOut) return;
+    _isSigningOut = true;
+    try {
+      await performLogoutAndResetSession(signOutAction: _repository.signOut);
+    } finally {
+      _isSigningOut = false;
+    }
   }
 }

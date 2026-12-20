@@ -16,7 +16,10 @@ class AuthBinding extends Bindings {
   void dependencies() {
     final firebaseAppsCount = Firebase.apps.length;
     if (!Get.isRegistered<SocialAuthService>() && firebaseAppsCount > 0) {
-      Get.lazyPut<SocialAuthService>(FirebaseSocialAuthService.new);
+      Get.put<SocialAuthService>(
+        FirebaseSocialAuthService(),
+        permanent: true,
+      );
     }
     final hasApiClient = Get.isRegistered<ApiClient>();
     final hasSocialAuth = Get.isRegistered<SocialAuthService>();

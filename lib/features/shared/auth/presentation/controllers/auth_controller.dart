@@ -10,6 +10,7 @@ import 'package:naiyo/core/services/profile_photo_picker_service.dart';
 import 'package:naiyo/core/services/storage_service.dart';
 import 'package:naiyo/core/utils/auth_logger.dart';
 import 'package:naiyo/core/utils/profile_validators.dart';
+import 'package:naiyo/features/salon_merchant/registration/presentation/controllers/merchant_registration_controller.dart';
 import 'package:naiyo/features/shared/auth/data/models/auth_user.dart';
 import 'package:naiyo/features/shared/auth/data/models/user_role.dart';
 import 'package:naiyo/features/shared/auth/data/repository/auth_repository.dart';
@@ -25,8 +26,8 @@ class AuthController extends GetxController {
   }) : _currentLocationService =
            currentLocationService ?? CurrentLocationService();
 
-  static const String dummyLoginEmail = 'test@naiyo.app';
-  static const String dummyLoginPassword = 'password123';
+  static const String dummyLoginEmail = 'shashi.saini1948@gmail.com';
+  static const String dummyLoginPassword = 'Welcome!123';
 
   final AuthRepository _repository;
   final CurrentLocationService _currentLocationService;
@@ -116,6 +117,18 @@ class AuthController extends GetxController {
   bool get shouldSkipUserDetailsForConsumer =>
       selectedRole.value == UserRole.consumer &&
       hasCompleteMandatoryUserDetails;
+
+  bool get _shouldSkipMerchantRegistration {
+    if (_isOnboardingComplete) return true;
+    if (!Get.isRegistered<StorageService>()) return false;
+    final storage = Get.find<StorageService>();
+    if (storage.readBool(AppConstants.keyOnboardingComplete) ?? false) {
+      return true;
+    }
+    return MerchantRegistrationController.readLocalDraft(storage)
+            ?.areAllMandatoryDetailsComplete ??
+        false;
+  }
 
   void clearError() {
     if (errorMessage.value != null) {
@@ -283,7 +296,7 @@ class AuthController extends GetxController {
       nextRoute = AppRoutes.userDetails;
     } else if (user.role == UserRole.merchant) {
       offAll = true;
-      nextRoute = user.isOnboardingComplete
+      nextRoute = _shouldSkipMerchantRegistration
           ? AppRoutes.merchantShell
           : AppRoutes.merchantRegistration;
     } else {
@@ -762,13 +775,23 @@ class AuthController extends GetxController {
         logAuth('Logout', 'Sign-out failed | ${formatFailureForLog(failure)}');
       },
       onSuccess: (_) {
+        phoneController.clear();
+        clearOtpFields();
         nameController.clear();
+        signUpEmailController.clear();
+        signUpPasswordController.clear();
+        newPasswordController.clear();
+        confirmPasswordController.clear();
         cityController.clear();
         ageController.clear();
+        selectedRole.value = UserRole.consumer;
         selectedGender.value = null;
         selectedProfilePhoto.value = null;
         profilePhotoUrl.value = null;
         removeProfilePhotoRequested.value = false;
+        verificationEmail.value = '';
+        agreeToTerms.value = false;
+        otpSent.value = false;
         _isOnboardingComplete = false;
         detectedLocations.clear();
         _currentLocationService.clearSessionMemory();
@@ -1019,7 +1042,7 @@ class AuthController extends GetxController {
     if (selectedRole.value == UserRole.merchant) {
       if (hasCompleteMandatoryUserDetails) {
         Get.offAllNamed(
-          _isOnboardingComplete
+          _shouldSkipMerchantRegistration
               ? AppRoutes.merchantShell
               : AppRoutes.merchantRegistration,
         );
@@ -1064,7 +1087,7 @@ class AuthController extends GetxController {
     }
     if (selectedRole.value == UserRole.merchant) {
       Get.offAllNamed(
-        _isOnboardingComplete
+        _shouldSkipMerchantRegistration
             ? AppRoutes.merchantShell
             : AppRoutes.merchantRegistration,
       );
@@ -1190,7 +1213,11 @@ class AuthController extends GetxController {
         selectedProfilePhoto.value = null;
         removeProfilePhotoRequested.value = false;
         if (user.role == UserRole.merchant) {
-          Get.offAllNamed(AppRoutes.merchantRegistration);
+          Get.offAllNamed(
+            _shouldSkipMerchantRegistration
+                ? AppRoutes.merchantShell
+                : AppRoutes.merchantRegistration,
+          );
         } else {
           Get.offAllNamed(AppRoutes.customerShell, arguments: routeArgs);
         }

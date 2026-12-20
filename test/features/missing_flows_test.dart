@@ -204,23 +204,14 @@ void main() {
     await tester.pumpWidget(buildApp(AppRoutes.merchantRegistration));
     await tester.pumpAndSettle();
 
-    await tester.scrollUntilVisible(
-      find.text('Edit Studio & KYC Details'),
-      200,
-      scrollable: find.byWidgetPredicate(
-        (w) => w is Scrollable && w.axisDirection == AxisDirection.down,
-      ),
-    );
-    await tester.ensureVisible(find.text('Edit Studio & KYC Details'));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Edit Studio & KYC Details'));
+    await tester.tap(find.text('Start Business Setup (Tab 1)'));
     await tester.pumpAndSettle();
 
     expect(find.text('Studio & KYC Setup'), findsOneWidget);
     expect(find.text('Salon Business Profile'), findsOneWidget);
     expect(find.text('3. Banners *'), findsOneWidget);
-    expect(find.text('4. Tax & Licenses'), findsOneWidget);
-    expect(find.text('5. Bank & KYC'), findsOneWidget);
+    expect(find.text('4. Tax & Licenses (Optional)'), findsOneWidget);
+    expect(find.text('5. Bank & KYC (Optional)'), findsOneWidget);
 
     await tester.enterText(
       find.widgetWithText(TextFormField, 'Salon / Brand Name *'),
@@ -235,7 +226,7 @@ void main() {
 
     await tester.pageBack();
     await tester.pumpAndSettle();
-    expect(find.text('Studio Verification'), findsOneWidget);
+    expect(find.text('Launch Your Studio'), findsOneWidget);
   });
 
   testWidgets('Login screen opens Phone OTP Login flow',

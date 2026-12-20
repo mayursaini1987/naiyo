@@ -2,11 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
 import 'package:naiyo/core/constants/app_font_sizes.dart';
+import 'package:naiyo/features/shared/auth/data/models/user_role.dart';
 import 'package:naiyo/features/shared/auth/presentation/controllers/auth_controller.dart';
 import 'package:naiyo/features/shared/auth/presentation/views/widgets/auth_widgets.dart';
-import 'package:naiyo/features/shared/auth/presentation/views/widgets/role_selector_tile.dart';
 
-/// Email/password and social sign-in view supporting Consumer and Salon Merchant roles.
+/// Email/password and social sign-in view supporting Customer and Salon Partner roles.
 class LoginView extends GetView<AuthController> {
   const LoginView({super.key});
 
@@ -20,38 +20,37 @@ class LoginView extends GetView<AuthController> {
           child: Form(
             key: controller.formKey,
             child: Obx(
-              () => Column(
+                  () => Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  SizedBox(height: 44.h),
-                  // Header
+                  SizedBox(height: 36.h),
+
+                  // Header Title & Subtitle
                   Text(
                     'Sign In',
-                    textAlign: TextAlign.center,
+                    textAlign: TextAlign.left,
                     style: TextStyle(
                       fontSize: AppFontSizes.heading.sp,
                       fontWeight: FontWeight.w700,
                       color: AuthViewPalette.textDark,
                     ),
                   ),
-                  SizedBox(height: 12.h),
+                  SizedBox(height: 8.h),
                   Text(
                     "Hi! Welcome back, you've been missed",
-                    textAlign: TextAlign.center,
+                    textAlign: TextAlign.left,
                     style: TextStyle(
                       fontSize: AppFontSizes.body.sp,
                       color: AuthViewPalette.textGrey,
                       height: 1.45,
                     ),
                   ),
-                  SizedBox(height: 28.h),
+                  SizedBox(height: 24.h),
 
-                  // User Role Selector (Consumer / Salon Merchant)
-                  const AuthFieldLabel('Continue as'),
-                  SizedBox(height: 8.h),
-                  RoleSelectorTile(
+                  // Side-by-Side Role Selector Cards
+                  _RoleSelectionRow(
                     selectedRole: controller.selectedRole.value,
-                    onSelect: controller.selectRole,
+                    onSelectRole: controller.selectRole,
                   ),
                   SizedBox(height: 24.h),
 
@@ -63,7 +62,13 @@ class LoginView extends GetView<AuthController> {
                     keyboardType: TextInputType.emailAddress,
                     style: authInputTextStyle,
                     decoration: authInputDecoration(
-                      hintText: 'example@gmail.com',
+                      hintText: 'Enter your email',
+                    ).copyWith(
+                      prefixIcon: Icon(
+                        Icons.mail_outline_rounded,
+                        color: AuthViewPalette.textGrey,
+                        size: 20.r,
+                      ),
                     ),
                     validator: (value) {
                       if (value == null || !GetUtils.isEmail(value.trim())) {
@@ -72,7 +77,7 @@ class LoginView extends GetView<AuthController> {
                       return null;
                     },
                   ),
-                  SizedBox(height: 20.h),
+                  SizedBox(height: 18.h),
 
                   // Password Label & Field
                   const AuthFieldLabel('Password'),
@@ -83,16 +88,22 @@ class LoginView extends GetView<AuthController> {
                     obscuringCharacter: '•',
                     style: authInputTextStyle,
                     decoration: authInputDecoration(
-                      hintText: '••••••••••••••••',
+                      hintText: 'Enter your password',
                       suffixIcon: IconButton(
                         icon: Icon(
                           controller.isPasswordHidden.value
                               ? Icons.visibility_off_outlined
                               : Icons.visibility_outlined,
-                          color: AuthViewPalette.textDark,
+                          color: AuthViewPalette.textGrey,
                           size: 20.r,
                         ),
                         onPressed: controller.togglePasswordVisibility,
+                      ),
+                    ).copyWith(
+                      prefixIcon: Icon(
+                        Icons.lock_outline_rounded,
+                        color: AuthViewPalette.textGrey,
+                        size: 20.r,
                       ),
                     ),
                     validator: (value) {
@@ -128,6 +139,7 @@ class LoginView extends GetView<AuthController> {
                       ),
                     ),
                   ),
+
                   if (controller.errorMessage.value != null) ...[
                     SizedBox(height: 12.h),
                     Text(
@@ -149,7 +161,7 @@ class LoginView extends GetView<AuthController> {
                       ),
                     ),
                   ],
-                  SizedBox(height: 28.h),
+                  SizedBox(height: 24.h),
 
                   // Sign In Button
                   AuthPrimaryButton(
@@ -157,11 +169,11 @@ class LoginView extends GetView<AuthController> {
                     isLoading: controller.isLoading.value,
                     onPressed: controller.signIn,
                   ),
-                  SizedBox(height: 34.h),
+                  SizedBox(height: 28.h),
 
                   // Divider "Or sign in with"
                   const AuthSocialDivider(label: 'Or sign in with'),
-                  SizedBox(height: 26.h),
+                  SizedBox(height: 20.h),
 
                   // Social Sign In Buttons
                   AuthSocialButtonsRow(
@@ -203,6 +215,147 @@ class LoginView extends GetView<AuthController> {
                 ],
               ),
             ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _RoleSelectionRow extends StatelessWidget {
+  const _RoleSelectionRow({
+    required this.selectedRole,
+    required this.onSelectRole,
+  });
+
+  final UserRole selectedRole;
+  final ValueChanged<UserRole> onSelectRole;
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      children: [
+        Expanded(
+          child: _RoleOptionCard(
+            title: 'Customer',
+            subtitle: 'Book services',
+            icon: Icons.person_outline_rounded,
+            isSelected: selectedRole.name == UserRole.consumer.name,
+            onTap: () => onSelectRole(UserRole.consumer),
+          ),
+        ),
+        SizedBox(width: 14.w),
+        Expanded(
+          child: _RoleOptionCard(
+            title: 'Salon Partner',
+            subtitle: 'Manage business',
+            icon: Icons.content_cut_rounded,
+            isSelected: selectedRole.name == UserRole.merchant.name,
+            onTap: () => onSelectRole(UserRole.merchant),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class _RoleOptionCard extends StatelessWidget {
+  const _RoleOptionCard({
+    required this.title,
+    required this.subtitle,
+    required this.icon,
+    required this.isSelected,
+    required this.onTap,
+  });
+
+  final String title;
+  final String subtitle;
+  final IconData icon;
+  final bool isSelected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Semantics(
+      button: true,
+      selected: isSelected,
+      label: '$title, $subtitle',
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(14.r),
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 180),
+          curve: Curves.easeOut,
+          padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 16.h),
+          decoration: BoxDecoration(
+            color: isSelected
+                ? AuthViewPalette.primaryCoral.withValues(alpha: 0.08)
+                : Colors.white,
+            borderRadius: BorderRadius.circular(14.r),
+            border: Border.all(
+              color: isSelected
+                  ? AuthViewPalette.primaryCoral
+                  : AuthViewPalette.borderGrey,
+              width: isSelected ? 1.5.r : 1.0.r,
+            ),
+          ),
+          child: Stack(
+            clipBehavior: Clip.none,
+            children: [
+              Center(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    SizedBox(height: 6.h),
+                    Icon(
+                      icon,
+                      size: 30.r,
+                      color: isSelected
+                          ? AuthViewPalette.primaryCoral
+                          : AuthViewPalette.textGrey,
+                    ),
+                    SizedBox(height: 10.h),
+                    Text(
+                      title,
+                      textAlign: TextAlign.center,
+                      style: TextStyle(
+                        fontSize: (AppFontSizes.body + 1).sp,
+                        fontWeight: FontWeight.w700,
+                        color: AuthViewPalette.textDark,
+                      ),
+                    ),
+                    SizedBox(height: 4.h),
+                    Text(
+                      subtitle,
+                      textAlign: TextAlign.center,
+                      style: TextStyle(
+                        fontSize: (AppFontSizes.body - 2).sp,
+                        color: AuthViewPalette.textGrey,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              if (isSelected)
+                Positioned(
+                  top: -6.h,
+                  right: -2.w,
+                  child: Container(
+                    width: 22.r,
+                    height: 22.r,
+                    decoration: const BoxDecoration(
+                      color: AuthViewPalette.primaryCoral,
+                      shape: BoxShape.circle,
+                    ),
+                    alignment: Alignment.center,
+                    child: Icon(
+                      Icons.check_rounded,
+                      size: 14.r,
+                      color: Colors.white,
+                    ),
+                  ),
+                ),
+            ],
           ),
         ),
       ),

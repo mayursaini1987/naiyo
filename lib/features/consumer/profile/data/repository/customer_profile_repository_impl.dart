@@ -3,19 +3,28 @@ import 'package:naiyo/core/errors/failures.dart';
 import 'package:naiyo/core/network/api_client.dart';
 import 'package:naiyo/core/network/api_endpoints.dart';
 import 'package:naiyo/core/services/profile_photo_picker_service.dart';
+import 'package:naiyo/core/services/session_cleanup_service.dart';
 import 'package:naiyo/core/services/storage_service.dart';
 import 'package:naiyo/core/utils/profile_validators.dart';
 import 'package:naiyo/core/utils/result.dart';
 import 'package:naiyo/features/consumer/profile/data/models/customer_profile.dart';
 import 'package:naiyo/features/consumer/profile/data/repository/customer_profile_repository.dart';
+import 'package:naiyo/features/shared/auth/data/services/social_auth_service.dart';
 
 final class CustomerProfileRepositoryImpl implements CustomerProfileRepository {
-  CustomerProfileRepositoryImpl(this._storage, {ApiClient? apiClient})
-    : _api = apiClient;
+  CustomerProfileRepositoryImpl(
+    this._storage, {
+    ApiClient? apiClient,
+    SocialAuthService? socialAuthService,
+  }) : _api = apiClient,
+       _socialAuth = socialAuthService;
+
+  static const String _defaultPaymentMethod = 'Apple Pay · Default';
 
   final StorageService _storage;
   final ApiClient? _api;
-  String _savedPaymentMethod = 'Apple Pay · Default';
+  final SocialAuthService? _socialAuth;
+  String _savedPaymentMethod = _defaultPaymentMethod;
 
   @override
   Future<Result<CustomerProfile>> getProfile() async {
@@ -199,24 +208,13 @@ final class CustomerProfileRepositoryImpl implements CustomerProfileRepository {
   @override
   Future<Result<void>> signOut() async {
     try {
-      final api = _api;
-      final token = _storage.readString(AppConstants.keyAuthToken);
-      if (api != null && token != null && token.isNotEmpty) {
-        await api.post(ApiEndpoints.authLogout);
-      }
-      await _storage.remove(AppConstants.keyAuthToken);
-      await _storage.remove(AppConstants.keyUserId);
-      await _storage.remove(AppConstants.keyUserPhone);
-      await _storage.remove(AppConstants.keyUserRole);
-      await _storage.remove(AppConstants.keyUserName);
-      await _storage.remove(AppConstants.keyUserEmail);
-      await _storage.remove(AppConstants.keyUserLocation);
-      await _storage.remove(AppConstants.keyUserLatitude);
-      await _storage.remove(AppConstants.keyUserLongitude);
-      await _storage.remove(AppConstants.keyUserGender);
-      await _storage.remove(AppConstants.keyUserAge);
-      await _storage.remove(AppConstants.keyUserPhoto);
-      await _storage.remove(AppConstants.keyOnboardingComplete);
+      await flushSessionAndLocalData(
+        storage: _storage,
+        apiClient: _api,
+        socialAuth: _socialAuth,
+        clearAllLocalStorage: true,
+      );
+      _savedPaymentMethod = _defaultPaymentMethod;
       return const Success(null);
     } catch (e) {
       return ResultError(ServerFailure('Sign out failed: $e'));

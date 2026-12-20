@@ -1,7 +1,7 @@
 import 'package:get/get.dart';
-import 'package:naiyo/app/routes/app_routes.dart';
 import 'package:naiyo/core/services/current_location_service.dart';
 import 'package:naiyo/core/services/profile_photo_picker_service.dart';
+import 'package:naiyo/core/services/session_cleanup_service.dart';
 import 'package:naiyo/features/consumer/home/presentation/controllers/customer_home_controller.dart';
 import 'package:naiyo/features/consumer/profile/data/models/customer_profile.dart';
 import 'package:naiyo/features/consumer/profile/data/repository/customer_profile_repository.dart';
@@ -15,6 +15,7 @@ class CustomerProfileController extends GetxController {
   final Rxn<CustomerProfile> profile = Rxn<CustomerProfile>();
   final RxBool isLoading = false.obs;
   final RxnString errorMessage = RxnString();
+  bool _isSigningOut = false;
 
   static const List<String> paymentMethodOptions = [
     'Apple Pay · Default',
@@ -134,10 +135,12 @@ class CustomerProfileController extends GetxController {
   }
 
   Future<void> signOut() async {
-    await _repository.signOut();
-    if (Get.isRegistered<CurrentLocationService>()) {
-      Get.find<CurrentLocationService>().clearSessionMemory();
+    if (_isSigningOut) return;
+    _isSigningOut = true;
+    try {
+      await performLogoutAndResetSession(signOutAction: _repository.signOut);
+    } finally {
+      _isSigningOut = false;
     }
-    Get.offAllNamed<void>(AppRoutes.login);
   }
 }

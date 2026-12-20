@@ -1,0 +1,127 @@
+{
+  "_sampleOnly": true,
+  "_notice": "Fictional demo profile. All identifiers and document URLs are placeholders; do not use for verification, payments, or real identity checks.",
+  "userProfile": {
+    "role": "merchant",
+    "fullName": "Meera Rathore",
+    "email": "meera.rathore@example.com",
+    "phoneNumber": "+91 99999 00000",
+    "gender": "Female",
+    "age": 36,
+    "city": "Jaipur",
+    "profilePhotoUrl": "https://example.com/mock-media/meera-rathore-profile.jpg"
+  },
+  "currentStep": 4,
+  "details": {
+    "studioName": "The Saffron Chair Studio",
+    "name": "The Saffron Chair Studio",
+    "address": "Shop 12, Gulmohar Arcade, C-Scheme, Jaipur, Rajasthan, 302001",
+    "city": "Jaipur",
+    "phoneNumber": "+91 99999 00000",
+    "gstNumber": "08ZZZZZ0000Z1Z0",
+    "panNumber": "ZZZZZ0000Z",
+    "bankAccountMask": "Example Cooperative Bank ••2345",
+    "photosUploaded": true,
+    "hygieneSigned": true,
+    "submitForVerification": false,
+    "businessProfile": {
+      "studioName": "The Saffron Chair Studio",
+      "salonCategory": "Unisex Studio",
+      "openingDate": "2021-06-15",
+      "phoneNumber": "+91 99999 00000",
+      "totalChairs": 6,
+      "openingTime": "10:00 AM",
+      "closingTime": "08:30 PM",
+      "weeklyOffDays": ["Mon"],
+      "amenities": ["AC", "UPI/Card", "Parking", "Wi-Fi"],
+      "about": "A fictional Jaipur studio for haircuts, styling, beard care, and occasion-ready grooming."
+    },
+    "location": {
+      "address": "Shop 12, Gulmohar Arcade, C-Scheme, Jaipur, Rajasthan, 302001",
+      "addressLine1": "Shop 12, Gulmohar Arcade, 1st Floor",
+      "locality": "C-Scheme",
+      "landmark": "Near Central Park Gate 2",
+      "city": "Jaipur",
+      "state": "Rajasthan",
+      "pincode": "302001",
+      "latitude": 26.9124,
+      "longitude": 75.7873
+    },
+    "media": {
+      "primaryBannerUrl": "https://example.com/mock-media/saffron-chair-cover.jpg",
+      "storefrontPhotoUrl": "https://example.com/mock-media/saffron-chair-storefront.jpg",
+      "sliderImages": [
+        {
+          "id": "sample-slider-1",
+          "imageUrl": "https://example.com/mock-media/saffron-chair-interior.jpg",
+          "categoryTag": "interior",
+          "sortOrder": 0
+        },
+        {
+          "id": "sample-slider-2",
+          "imageUrl": "https://example.com/mock-media/saffron-chair-styling.jpg",
+          "categoryTag": "styling",
+          "sortOrder": 1
+        },
+        {
+          "id": "sample-slider-3",
+          "imageUrl": "https://example.com/mock-media/saffron-chair-wash-station.jpg",
+          "categoryTag": "amenities",
+          "sortOrder": 2
+        }
+      ],
+      "photosUploaded": true
+    },
+    "compliance": {
+      "entityType": "private_limited",
+      "legalBusinessName": "The Saffron Chair Studios Private Limited",
+      "panNumber": "ZZZZZ0000Z",
+      "panDocUrl": "https://example.com/mock-documents/saffron-chair/pan-card.pdf",
+      "isGstRegistered": true,
+      "gstNumber": "08ZZZZZ0000Z1Z0",
+      "gstDocUrl": "https://example.com/mock-documents/saffron-chair/gst-registration-certificate.pdf",
+      "udyamNumber": "UDYAM-RJ-17-0012345",
+      "cinLlpin": "U12345RJ2024PTC012345",
+      "entityDeedDocUrl": "https://example.com/mock-documents/saffron-chair/certificate-of-incorporation.pdf",
+      "shopActNumber": "RJ/JPR/SHOP/2026/004812",
+      "shopActState": "Rajasthan",
+      "shopActDocUrl": "https://example.com/mock-documents/saffron-chair/shop-establishment-certificate.pdf",
+      "tradeLicenseNumber": "JMC/TRD/2026/009912",
+      "tradeLicenseExpiry": "2027-12-31",
+      "tradeLicenseDocUrl": "https://example.com/mock-documents/saffron-chair/municipal-trade-health-license.pdf",
+      "hygieneSigned": true
+    },
+    "banking": {
+      "accountHolderName": "The Saffron Chair Studios Private Limited",
+      "accountType": "current",
+      "accountNumber": "000000012345",
+      "accountNumberMasked": "Example Cooperative Bank ••2345",
+      "accountLast4": "2345",
+      "bankName": "Example Cooperative Bank",
+      "ifscCode": "EXAM0000001",
+      "upiId": "saffronchair@demo",
+      "bankProofDocUrl": "https://example.com/mock-documents/saffron-chair/cancelled-cheque.pdf"
+    },
+    "ownerKyc": {
+      "signatoryName": "Meera Rathore",
+      "signatoryDesignation": "Director",
+      "kycIdType": "aadhaar_masked",
+      "kycIdNumber": "4821",
+      "kycIdNumberMasked": "XXXX-XXXX-4821",
+      "kycIdFrontUrl": "https://example.com/mock-documents/saffron-chair/owner-id-front.jpg",
+      "kycIdBackUrl": "https://example.com/mock-documents/saffron-chair/owner-id-back.jpg",
+      "ownerSelfieUrl": "https://example.com/mock-documents/saffron-chair/owner-selfie.jpg"
+    }
+  },
+  "form": {
+    "confirmAccountNumber": "000000012345"
+  },
+  "additionalSampleDocuments": [
+    {
+      "label": "Udyam / MSME Registration Certificate",
+      "documentUrl": "https://example.com/mock-documents/saffron-chair/udyam-msme-certificate.pdf",
+      "appField": null,
+      "note": "The current onboarding form captures the Udyam number but has no upload field for its certificate."
+    }
+  ]
+}

@@ -5,6 +5,8 @@ import 'package:get/get.dart';
 import 'package:naiyo/app/bindings/initial_binding.dart';
 import 'package:naiyo/app/routes/app_pages.dart';
 import 'package:naiyo/app/routes/app_routes.dart';
+import 'package:naiyo/core/constants/app_constants.dart';
+import 'package:naiyo/core/services/storage_service.dart';
 import 'package:naiyo/core/theme/app_theme.dart';
 
 void main() {
@@ -50,6 +52,8 @@ void main() {
     expect(find.text('Instant payout to HDFC ••4821'), findsOneWidget);
     expect(find.text('Withdraw'), findsOneWidget);
 
+    expect(find.text('Studio & KYC Details'), findsOneWidget);
+    expect(find.text('View & edit registration & KYC'), findsOneWidget);
     expect(find.text('Partner Membership'), findsOneWidget);
     expect(find.text('Boost ranking & studio ads'), findsOneWidget);
     expect(find.text('Refer & Earn'), findsOneWidget);
@@ -80,5 +84,27 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('\$0.00'), findsOneWidget);
     expect(find.text('Settled'), findsOneWidget);
+  });
+
+  testWidgets('Settings allows viewing and editing Studio & KYC Details even after completion',
+      (WidgetTester tester) async {
+    setMobileViewport(tester);
+    final storage = InMemoryStorageService();
+    await storage.writeBool(AppConstants.keyOnboardingComplete, true);
+    Get.put<StorageService>(storage);
+    await tester.pumpWidget(buildMerchantApp());
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('More'));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Studio & KYC Details'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Launch Your Studio'), findsOneWidget);
+    await tester.tap(find.text('Business Name & Hours'));
+    await tester.pumpAndSettle();
+    expect(find.text('Studio & KYC Setup'), findsOneWidget);
+    expect(find.text('Salon Business Profile'), findsOneWidget);
   });
 }

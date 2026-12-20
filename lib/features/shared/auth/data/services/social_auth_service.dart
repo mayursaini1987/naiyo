@@ -374,14 +374,25 @@ final class FirebaseSocialAuthService implements SocialAuthService {
   @override
   Future<void> signOut() async {
     logAuth('Social', 'Signing out from social providers');
-    if (!kIsWeb && _googleInitialized) {
+    final hasFirebaseApp =
+        _firebaseAuthOverride != null || Firebase.apps.isNotEmpty;
+    final hasGoogleSession =
+        _googleInitialized ||
+        (hasFirebaseApp &&
+            (_firebaseAuth.currentUser?.providerData.any(
+                  (info) => info.providerId == GoogleAuthProvider.PROVIDER_ID,
+                ) ??
+                false));
+
+    if (!kIsWeb && hasGoogleSession) {
       try {
+        await _ensureGoogleInitialized();
         await _googleSignIn.signOut();
       } catch (e) {
         logAuth('Social', 'Google signOut warning: $e');
       }
     }
-    if (_firebaseAuthOverride != null || Firebase.apps.isNotEmpty) {
+    if (hasFirebaseApp) {
       try {
         await _firebaseAuth.signOut();
       } catch (e) {

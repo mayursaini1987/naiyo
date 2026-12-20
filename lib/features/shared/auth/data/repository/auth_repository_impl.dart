@@ -4,6 +4,7 @@ import 'package:naiyo/core/network/api_client.dart';
 import 'package:naiyo/core/network/api_endpoints.dart';
 import 'package:naiyo/core/services/permission_service.dart';
 import 'package:naiyo/core/services/profile_photo_picker_service.dart';
+import 'package:naiyo/core/services/session_cleanup_service.dart';
 import 'package:naiyo/core/services/storage_service.dart';
 import 'package:naiyo/core/utils/auth_logger.dart';
 import 'package:naiyo/core/utils/profile_validators.dart';
@@ -724,29 +725,17 @@ final class AuthRepositoryImpl implements AuthRepository {
   @override
   Future<Result<void>> signOut() async {
     try {
-      final api = _api;
       final token = _storage.readString(AppConstants.keyAuthToken);
       logAuth(
         'Repo',
-        'Signing out | hasApi=${api != null}, hasToken=${token != null && token.isNotEmpty}',
+        'Signing out | hasApi=${_api != null}, hasToken=${token != null && token.isNotEmpty}',
       );
-      if (api != null && token != null && token.isNotEmpty) {
-        await api.post(ApiEndpoints.authLogout);
-      }
-      await _socialAuth?.signOut();
-      await _storage.remove(AppConstants.keyAuthToken);
-      await _storage.remove(AppConstants.keyUserId);
-      await _storage.remove(AppConstants.keyUserPhone);
-      await _storage.remove(AppConstants.keyUserRole);
-      await _storage.remove(AppConstants.keyUserName);
-      await _storage.remove(AppConstants.keyUserEmail);
-      await _storage.remove(AppConstants.keyUserLocation);
-      await _storage.remove(AppConstants.keyUserLatitude);
-      await _storage.remove(AppConstants.keyUserLongitude);
-      await _storage.remove(AppConstants.keyUserGender);
-      await _storage.remove(AppConstants.keyUserAge);
-      await _storage.remove(AppConstants.keyUserPhoto);
-      await _storage.remove(AppConstants.keyOnboardingComplete);
+      await flushSessionAndLocalData(
+        storage: _storage,
+        apiClient: _api,
+        socialAuth: _socialAuth,
+        clearAllLocalStorage: false,
+      );
       logAuth('Repo', 'Local session cleared');
       return const Success(null);
     } catch (e) {

@@ -65,20 +65,14 @@ if errorlevel 1 (
 )
 
 set "APK_DIR=build\app\outputs\flutter-apk"
-if not exist "%APK_DIR%\app-release.apk" (
-    echo Build completed, but app-release.apk was not found in "%APK_DIR%".
+set "OUTPUT_APK=%APK_DIR%\naiyyo_%NEXT_VERSION%.apk"
+if not exist "%OUTPUT_APK%" (
+    echo Build completed, but "%OUTPUT_APK%" was not found.
     popd
     exit /b 1
 )
 
-move /y "%APK_DIR%\app-release.apk" "%APK_DIR%\naiyyo_%NEXT_VERSION%.apk" >nul
-if errorlevel 1 (
-    echo Could not rename the release APK.
-    popd
-    exit /b 1
-)
-
-echo Created %APK_DIR%\naiyyo_%NEXT_VERSION%.apk
+echo Created %OUTPUT_APK%
 popd
 exit /b 0
 

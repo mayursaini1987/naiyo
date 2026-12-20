@@ -3,6 +3,7 @@ import 'package:naiyo/core/errors/failures.dart';
 import 'package:naiyo/core/network/api_client.dart';
 import 'package:naiyo/core/network/api_endpoints.dart';
 import 'package:naiyo/core/services/profile_photo_picker_service.dart';
+import 'package:naiyo/core/services/session_cleanup_service.dart';
 import 'package:naiyo/core/services/storage_service.dart';
 import 'package:naiyo/core/utils/profile_validators.dart';
 import 'package:naiyo/core/utils/result.dart';
@@ -10,18 +11,22 @@ import 'package:naiyo/features/salon_merchant/account/data/models/merchant_accou
 import 'package:naiyo/features/salon_merchant/account/data/models/merchant_account_model.dart';
 import 'package:naiyo/features/salon_merchant/account/data/models/merchant_payout_record.dart';
 import 'package:naiyo/features/salon_merchant/account/data/repository/merchant_account_repository.dart';
+import 'package:naiyo/features/shared/auth/data/services/social_auth_service.dart';
 
 final class MerchantAccountRepositoryImpl implements MerchantAccountRepository {
   MerchantAccountRepositoryImpl({
     ApiClient? apiClient,
     StorageService? storageService,
+    SocialAuthService? socialAuthService,
   }) : _api = apiClient,
-       _storage = storageService;
+       _storage = storageService,
+       _socialAuth = socialAuthService;
 
   final ApiClient? _api;
   final StorageService? _storage;
+  final SocialAuthService? _socialAuth;
 
-  MerchantAccountModel _account = const MerchantAccountModel(
+  static const MerchantAccountModel _defaultAccount = MerchantAccountModel(
     id: 'merchant_pranav',
     merchantName: 'Pranav Sharma',
     phoneNumber: '+1 (212) 555-0194',
@@ -32,15 +37,15 @@ final class MerchantAccountRepositoryImpl implements MerchantAccountRepository {
     age: 31,
   );
 
-  final List<MerchantPayoutRecord> _payoutHistory = [
-    const MerchantPayoutRecord(
+  static const List<MerchantPayoutRecord> _defaultPayoutHistory = [
+    MerchantPayoutRecord(
       id: 'pay_902',
       amount: 1860.00,
       bankAccountMask: 'HDFC ••4821',
       dateLabel: 'Dec 1, 2026',
       statusLabel: 'Settled',
     ),
-    const MerchantPayoutRecord(
+    MerchantPayoutRecord(
       id: 'pay_879',
       amount: 1420.00,
       bankAccountMask: 'HDFC ••4821',
@@ -48,6 +53,11 @@ final class MerchantAccountRepositoryImpl implements MerchantAccountRepository {
       statusLabel: 'Settled',
     ),
   ];
+
+  MerchantAccountModel _account = _defaultAccount;
+
+  final List<MerchantPayoutRecord> _payoutHistory =
+      List<MerchantPayoutRecord>.from(_defaultPayoutHistory);
 
   @override
   Future<Result<MerchantAccount>> getAccount() async {
@@ -314,26 +324,16 @@ final class MerchantAccountRepositoryImpl implements MerchantAccountRepository {
   @override
   Future<Result<void>> signOut() async {
     try {
-      final api = _api;
-      final token = _storage?.readString(AppConstants.keyAuthToken);
-      if (api != null &&
-          (_storage == null || (token != null && token.isNotEmpty))) {
-        await api.post(ApiEndpoints.authLogout);
-      }
-      final storage = _storage;
-      if (storage != null) {
-        await storage.remove(AppConstants.keyAuthToken);
-        await storage.remove(AppConstants.keyUserId);
-        await storage.remove(AppConstants.keyUserPhone);
-        await storage.remove(AppConstants.keyUserRole);
-        await storage.remove(AppConstants.keyUserName);
-        await storage.remove(AppConstants.keyUserEmail);
-        await storage.remove(AppConstants.keyUserLocation);
-        await storage.remove(AppConstants.keyUserGender);
-        await storage.remove(AppConstants.keyUserAge);
-        await storage.remove(AppConstants.keyUserPhoto);
-        await storage.remove(AppConstants.keyOnboardingComplete);
-      }
+      await flushSessionAndLocalData(
+        storage: _storage,
+        apiClient: _api,
+        socialAuth: _socialAuth,
+        clearAllLocalStorage: true,
+      );
+      _account = _defaultAccount;
+      _payoutHistory
+        ..clear()
+        ..addAll(_defaultPayoutHistory);
       return const Success(null);
     } catch (e) {
       return ResultError(ServerFailure('Sign out failed: $e'));

@@ -123,24 +123,28 @@ class AuthPrimaryButton extends StatelessWidget {
     required this.label,
     required this.isLoading,
     required this.onPressed,
+    this.height,
   });
 
   final String label;
   final bool isLoading;
   final VoidCallback? onPressed;
+  final double? height;
 
   @override
   Widget build(BuildContext context) {
+    final resolvedHeight = height ?? 52.h;
     return SizedBox(
-      height: 52.h,
+      height: resolvedHeight,
       child: ElevatedButton(
         onPressed: isLoading ? null : onPressed,
         style: ElevatedButton.styleFrom(
           backgroundColor: AuthViewPalette.primaryCoral,
           foregroundColor: Colors.white,
           elevation: 0,
+          minimumSize: Size.fromHeight(resolvedHeight),
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(26.r),
+            borderRadius: BorderRadius.circular(resolvedHeight / 2),
           ),
         ),
         child: isLoading
@@ -211,35 +215,40 @@ class AuthSocialButtonsRow extends StatelessWidget {
     this.useMulticolorGoogle = true,
     this.activeProvider,
     this.isDisabled = false,
+    this.buttonSize,
   });
 
   final ValueChanged<String> onSocialTap;
   final bool useMulticolorGoogle;
   final String? activeProvider;
   final bool isDisabled;
+  final double? buttonSize;
 
   @override
   Widget build(BuildContext context) {
+    final resolvedSize = buttonSize ?? 56.r;
     return Row(
       mainAxisAlignment: MainAxisAlignment.center,
       children: [
         _SocialCircleButton(
           semanticLabel: 'Continue with Apple',
+          size: resolvedSize,
           isLoading: activeProvider == 'apple',
           onTap: isDisabled ? null : () => onSocialTap('apple'),
           child: Icon(
             Icons.apple,
-            size: 28.r,
+            size: resolvedSize * 0.5,
             color: Colors.black,
           ),
         ),
         SizedBox(width: 18.w),
         _SocialCircleButton(
           semanticLabel: 'Continue with Google',
+          size: resolvedSize,
           isLoading: activeProvider == 'google',
           onTap: isDisabled ? null : () => onSocialTap('google'),
           child: useMulticolorGoogle
-              ? _GoogleLogoMark(size: 23.r)
+              ? _GoogleLogoMark(size: resolvedSize * 0.41)
               : Text(
                   'G',
                   style: TextStyle(
@@ -303,12 +312,14 @@ class AuthFooterLink extends StatelessWidget {
 class _SocialCircleButton extends StatelessWidget {
   const _SocialCircleButton({
     required this.semanticLabel,
+    required this.size,
     required this.onTap,
     required this.child,
     this.isLoading = false,
   });
 
   final String semanticLabel;
+  final double size;
   final VoidCallback? onTap;
   final Widget child;
   final bool isLoading;
@@ -326,8 +337,8 @@ class _SocialCircleButton extends StatelessWidget {
           onTap: onTap,
           customBorder: const CircleBorder(),
           child: Container(
-            width: 56.r,
-            height: 56.r,
+            width: size,
+            height: size,
             decoration: BoxDecoration(
               shape: BoxShape.circle,
               border: Border.all(color: AuthViewPalette.borderGrey, width: 1.r),

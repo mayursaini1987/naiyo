@@ -48,6 +48,17 @@ class MerchantAccountView extends GetView<MerchantAccountController> {
                       onPressed: controller.loadAccount,
                       child: const Text('Retry'),
                     ),
+                    SizedBox(height: 8.h),
+                    TextButton(
+                      onPressed: controller.signOut,
+                      child: Text(
+                        'Logout',
+                        style: TextStyle(
+                          fontSize: AppFontSizes.body.sp,
+                          color: AppColorConstants.textSecondary,
+                        ),
+                      ),
+                    ),
                   ],
                 ),
               ),
@@ -71,6 +82,10 @@ class MerchantAccountView extends GetView<MerchantAccountController> {
               ),
               SizedBox(height: 18.h),
               MerchantAccountMenuCard(
+                onStudioDetails: () => Get.toNamed<void>(
+                  AppRoutes.merchantRegistration,
+                  arguments: const {'fromSettings': true},
+                ),
                 onPartnerMembership: () =>
                     Get.toNamed<void>(AppRoutes.merchantPartnerMembership),
                 onReferAndEarn: () =>
@@ -96,7 +111,7 @@ class MerchantAccountView extends GetView<MerchantAccountController> {
               TextButton(
                 onPressed: controller.signOut,
                 child: Text(
-                  'Back to Sign In',
+                  'Logout',
                   style: TextStyle(
                     fontSize: AppFontSizes.body.sp,
                     color: AppColorConstants.textSecondary,

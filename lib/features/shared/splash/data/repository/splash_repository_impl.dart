@@ -2,6 +2,7 @@ import 'package:naiyo/core/constants/app_constants.dart';
 import 'package:naiyo/core/errors/failures.dart';
 import 'package:naiyo/core/services/storage_service.dart';
 import 'package:naiyo/core/utils/result.dart';
+import 'package:naiyo/features/salon_merchant/registration/presentation/controllers/merchant_registration_controller.dart';
 import 'package:naiyo/features/shared/splash/data/models/session_destination.dart';
 import 'package:naiyo/features/shared/splash/data/repository/splash_repository.dart';
 
@@ -21,7 +22,10 @@ final class SplashRepositoryImpl implements SplashRepository {
 
       final role = _storage.readString(AppConstants.keyUserRole);
       final onboardingDone =
-          _storage.readBool(AppConstants.keyOnboardingComplete) ?? false;
+          (_storage.readBool(AppConstants.keyOnboardingComplete) ?? false) ||
+          (MerchantRegistrationController.readLocalDraft(_storage)
+                  ?.areAllMandatoryDetailsComplete ??
+              false);
 
       if (role == 'merchant') {
         return Success(
