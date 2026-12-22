@@ -326,7 +326,11 @@ class MerchantRegistrationView extends GetView<MerchantRegistrationController> {
     controller.markReturnedFromSetup();
   }
 
-  void _openEditServices(BuildContext context, List<String> currentServices) {
+  void _openEditServices(
+    BuildContext context,
+    List<String> currentServices,
+  ) {
+    final serviceCatalog = controller.loadServiceCatalog();
     showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
@@ -335,6 +339,7 @@ class MerchantRegistrationView extends GetView<MerchantRegistrationController> {
         borderRadius: BorderRadius.vertical(top: Radius.circular(24.r)),
       ),
       builder: (_) => EditServicesSheet(
+        serviceCatalog: serviceCatalog,
         initialSelected: currentServices,
         onSave: controller.saveSelectedServices,
       ),

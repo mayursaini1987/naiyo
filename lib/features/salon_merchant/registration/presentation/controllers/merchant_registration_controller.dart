@@ -12,6 +12,8 @@ import 'package:naiyo/features/salon_merchant/dashboard/presentation/controllers
 import 'package:naiyo/features/salon_merchant/registration/data/models/studio_onboarding_details.dart';
 import 'package:naiyo/features/salon_merchant/registration/data/models/studio_verification_status.dart';
 import 'package:naiyo/features/salon_merchant/registration/data/repository/merchant_registration_repository.dart';
+import 'package:naiyo/features/shared/service_catalog/data/models/service_catalog.dart';
+import 'package:naiyo/features/shared/service_catalog/data/service_catalog_provider.dart';
 
 /// GetX Controller managing the 24-hour Studio Verification tracker,
 /// mandatory banner slider media uploads, Indian compliance KYC, and offered services.
@@ -243,6 +245,19 @@ class MerchantRegistrationController extends GetxController {
           });
         }
       },
+    );
+  }
+
+  Future<List<ServiceCatalogCategory>> loadServiceCatalog() async {
+    final repository = _repository;
+    if (repository is! ServiceCatalogProvider) {
+      return <ServiceCatalogCategory>[];
+    }
+    final result =
+        await (repository as ServiceCatalogProvider).getServiceCatalog();
+    return result.fold(
+      onFailure: (_) => <ServiceCatalogCategory>[],
+      onSuccess: (catalog) => catalog.categories,
     );
   }
 

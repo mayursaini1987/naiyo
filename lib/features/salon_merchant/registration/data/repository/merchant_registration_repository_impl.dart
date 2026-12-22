@@ -7,10 +7,12 @@ import 'package:naiyo/features/salon_merchant/registration/data/models/studio_on
 import 'package:naiyo/features/salon_merchant/registration/data/models/studio_verification_model.dart';
 import 'package:naiyo/features/salon_merchant/registration/data/models/studio_verification_status.dart';
 import 'package:naiyo/features/salon_merchant/registration/data/models/verification_step.dart';
+import 'package:naiyo/features/shared/service_catalog/data/models/service_catalog.dart';
+import 'package:naiyo/features/shared/service_catalog/data/service_catalog_provider.dart';
 import 'package:naiyo/features/salon_merchant/registration/data/repository/merchant_registration_repository.dart';
 
 final class MerchantRegistrationRepositoryImpl
-    implements MerchantRegistrationRepository {
+    implements MerchantRegistrationRepository, ServiceCatalogProvider {
   MerchantRegistrationRepositoryImpl({ApiClient? apiClient}) : _api = apiClient;
 
   final ApiClient? _api;
@@ -40,6 +42,20 @@ final class MerchantRegistrationRepositoryImpl
       'Shop name, opening date, Indian PIN code & 3+ banner photos';
   String _docSubtitle = 'PAN, GST/exemption, licenses & bank IFSC';
   StudioOnboardingDetails? _onboardingDetails;
+
+  @override
+  Future<Result<ServiceCatalog>> getServiceCatalog() async {
+    final api = _api;
+    if (api == null) {
+      return Success(ServiceCatalog.fromNames(availableCatalog));
+    }
+    final response = await api.get(ApiEndpoints.serviceCatalog);
+    return response.fold(
+      onFailure: ResultError.new,
+      onSuccess: (envelope) =>
+          Success(ServiceCatalog.fromJson(extractApiMap(envelope))),
+    );
+  }
 
   @override
   Future<Result<StudioVerificationStatus>> getVerificationStatus() async {
