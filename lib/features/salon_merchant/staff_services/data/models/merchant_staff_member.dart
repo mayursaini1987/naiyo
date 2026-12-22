@@ -5,6 +5,7 @@ class MerchantStaffMember {
   const MerchantStaffMember({
     required this.id,
     required this.name,
+    this.roleDesignation = '',
     required this.specialty,
     required this.experienceYears,
     required this.rating,
@@ -16,6 +17,7 @@ class MerchantStaffMember {
 
   final String id;
   final String name;
+  final String roleDesignation;
   final String specialty;
   final int experienceYears;
   final double rating;
@@ -30,6 +32,13 @@ class MerchantStaffMember {
     return MerchantStaffMember(
       id: parseJsonString(json['id']),
       name: parseJsonString(json['name']),
+      roleDesignation:
+          parseJsonFirstNonEmptyString([
+            json['roleDesignation'],
+            json['role_designation'],
+            json['designation'],
+          ]) ??
+          '',
       specialty: parseJsonString(json['specialty'], 'Senior Stylist'),
       experienceYears: parseJsonInt(
         json['experienceYears'] ?? json['experience_years'],
@@ -51,6 +60,7 @@ class MerchantStaffMember {
 
   MerchantStaffMember copyWith({
     String? name,
+    String? roleDesignation,
     String? specialty,
     int? experienceYears,
     double? rating,
@@ -62,6 +72,7 @@ class MerchantStaffMember {
     return MerchantStaffMember(
       id: id,
       name: name ?? this.name,
+      roleDesignation: roleDesignation ?? this.roleDesignation,
       specialty: specialty ?? this.specialty,
       experienceYears: experienceYears ?? this.experienceYears,
       rating: rating ?? this.rating,

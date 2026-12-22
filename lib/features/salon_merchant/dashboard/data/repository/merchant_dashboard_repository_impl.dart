@@ -17,16 +17,19 @@ final class MerchantDashboardRepositoryImpl implements MerchantDashboardReposito
     const StaffMemberStatusModel(
       id: 'staff_julien',
       name: 'Julien',
+      roleDesignation: 'Master Barber',
       isOnFloor: true,
     ),
     const StaffMemberStatusModel(
       id: 'staff_elena',
       name: 'Elena',
+      roleDesignation: 'Senior Stylist',
       isOnFloor: true,
     ),
     const StaffMemberStatusModel(
       id: 'staff_marcus',
       name: 'Marcus',
+      roleDesignation: 'Beard Specialist',
       isOnFloor: true,
     ),
   ];
@@ -122,6 +125,7 @@ final class MerchantDashboardRepositoryImpl implements MerchantDashboardReposito
         id: current.id,
         name: current.name,
         isOnFloor: !current.isOnFloor,
+        roleDesignation: current.roleDesignation,
         avatarUrl: current.avatarUrl,
       );
       _staff[index] = updated;

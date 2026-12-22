@@ -6,7 +6,9 @@ import 'package:naiyo/features/salon_merchant/staff_services/data/models/merchan
 abstract interface class MerchantStaffServicesRepository {
   Future<Result<List<MerchantStaffMember>>> getStaff();
   Future<Result<MerchantStaffMember>> addStaff({
+    String? id,
     required String name,
+    String roleDesignation = '',
     required String specialty,
     required int experienceYears,
     required String shiftLabel,

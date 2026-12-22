@@ -16,6 +16,7 @@ final class MerchantStaffServicesRepositoryImpl
     const MerchantStaffMember(
       id: 'staff_julien',
       name: 'Julien M.',
+      roleDesignation: 'Master Barber',
       specialty: 'Master Fade & Scissor Cut',
       experienceYears: 7,
       rating: 4.9,
@@ -27,6 +28,7 @@ final class MerchantStaffServicesRepositoryImpl
     const MerchantStaffMember(
       id: 'staff_elena',
       name: 'Elena V.',
+      roleDesignation: 'Senior Stylist',
       specialty: 'Editorial Styling & Skin Fade',
       experienceYears: 5,
       rating: 4.8,
@@ -38,6 +40,7 @@ final class MerchantStaffServicesRepositoryImpl
     const MerchantStaffMember(
       id: 'staff_marcus',
       name: 'Marcus C.',
+      roleDesignation: 'Beard Specialist',
       specialty: 'Beard Sculpt & Hot Towel',
       experienceYears: 4,
       rating: 4.9,
@@ -121,7 +124,9 @@ final class MerchantStaffServicesRepositoryImpl
 
   @override
   Future<Result<MerchantStaffMember>> addStaff({
+    String? id,
     required String name,
+    String roleDesignation = '',
     required String specialty,
     required int experienceYears,
     required String shiftLabel,
@@ -132,20 +137,26 @@ final class MerchantStaffServicesRepositoryImpl
       return const ResultError(ValidationFailure('Staff name is required.'));
     }
 
+    final cleanRoleDesignation = roleDesignation.trim();
+    final cleanSpecialty = specialty.trim().isEmpty
+        ? 'Senior Stylist'
+        : specialty.trim();
+    final cleanShiftLabel = shiftLabel.trim().isEmpty
+        ? '10:00 AM – 7:00 PM'
+        : shiftLabel.trim();
+
     final api = _api;
     if (api != null) {
       final response = await api.post(
         ApiEndpoints.staff,
         body: {
+          if (id != null && id.isNotEmpty) 'id': id,
           'name': name.trim(),
-          'specialty': specialty.trim().isEmpty
-              ? 'Senior Stylist'
-              : specialty.trim(),
+          'roleDesignation': cleanRoleDesignation,
+          'specialty': cleanSpecialty,
           'experienceYears': experienceYears,
-          'shiftLabel': shiftLabel.trim().isEmpty
-              ? '10:00 AM – 7:00 PM'
-              : shiftLabel.trim(),
-          'isOnFloor': true,
+          'shiftLabel': cleanShiftLabel,
+          if (id == null || id.isEmpty) 'isOnFloor': true,
           'isIdVerified': isIdVerified,
           'isSelfieVerified': isSelfieVerified,
         },
@@ -158,17 +169,31 @@ final class MerchantStaffServicesRepositoryImpl
     }
 
     try {
+      if (id != null && id.isNotEmpty) {
+        final idx = _staff.indexWhere((s) => s.id == id);
+        if (idx != -1) {
+          final updated = _staff[idx].copyWith(
+            name: name.trim(),
+            roleDesignation: cleanRoleDesignation,
+            specialty: cleanSpecialty,
+            experienceYears: experienceYears,
+            shiftLabel: cleanShiftLabel,
+            isIdVerified: isIdVerified,
+            isSelfieVerified: isSelfieVerified,
+          );
+          _staff[idx] = updated;
+          return Success(updated);
+        }
+      }
+
       final member = MerchantStaffMember(
         id: 'staff_${DateTime.now().millisecondsSinceEpoch}',
         name: name.trim(),
-        specialty: specialty.trim().isEmpty
-            ? 'Senior Stylist'
-            : specialty.trim(),
+        roleDesignation: cleanRoleDesignation,
+        specialty: cleanSpecialty,
         experienceYears: experienceYears,
         rating: 4.8,
-        shiftLabel: shiftLabel.trim().isEmpty
-            ? '10:00 AM – 7:00 PM'
-            : shiftLabel.trim(),
+        shiftLabel: cleanShiftLabel,
         isOnFloor: true,
         isIdVerified: isIdVerified,
         isSelfieVerified: isSelfieVerified,

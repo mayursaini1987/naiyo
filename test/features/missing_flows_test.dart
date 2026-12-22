@@ -151,11 +151,71 @@ void main() {
     await tester.pageBack();
     await tester.pumpAndSettle();
 
-    // Add Staff opens MerchantStaffView
+    // Add Staff opens MerchantStaffView and supports Role/Designation create & edit
     await tester.tap(find.text('Add Staff'));
     await tester.pumpAndSettle();
     expect(find.text('Staff & Barbers'), findsOneWidget);
     expect(find.text('Julien M.'), findsOneWidget);
+    expect(find.text('Master Barber'), findsOneWidget);
+
+    await tester.tap(find.widgetWithText(FloatingActionButton, 'Add Staff'));
+    await tester.pumpAndSettle();
+    await tester.enterText(
+      find.widgetWithText(TextField, 'Full Name'),
+      'Riya Kapoor',
+    );
+    await tester.enterText(
+      find.widgetWithText(
+        TextField,
+        'Role / Designation (e.g. Senior Stylist, Manager)',
+      ),
+      'Hair Colorist',
+    );
+    await tester.enterText(
+      find.widgetWithText(TextField, 'Specialty (e.g. Skin Fade, Beard)'),
+      'Balayage & Gloss',
+    );
+    await tester.ensureVisible(find.text('Save Staff Member'));
+    await tester.tap(find.text('Save Staff Member'));
+    await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(
+      find.text('Riya Kapoor'),
+      200,
+      scrollable: find.byWidgetPredicate(
+        (w) => w is Scrollable && w.axisDirection == AxisDirection.down,
+      ),
+    );
+    expect(find.text('Riya Kapoor'), findsOneWidget);
+    expect(find.text('Hair Colorist'), findsOneWidget);
+
+    await tester.drag(
+      find.byWidgetPredicate(
+        (w) => w is Scrollable && w.axisDirection == AxisDirection.down,
+      ),
+      const Offset(0, -180),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip('Edit staff').last);
+    await tester.pumpAndSettle();
+    await tester.enterText(
+      find.widgetWithText(
+        TextField,
+        'Role / Designation (e.g. Senior Stylist, Manager)',
+      ),
+      'Lead Colorist',
+    );
+    await tester.ensureVisible(find.text('Save Staff Member'));
+    await tester.tap(find.text('Save Staff Member'));
+    await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(
+      find.text('Lead Colorist'),
+      200,
+      scrollable: find.byWidgetPredicate(
+        (w) => w is Scrollable && w.axisDirection == AxisDirection.down,
+      ),
+    );
+    expect(find.text('Lead Colorist'), findsOneWidget);
+
     await tester.pageBack();
     await tester.pumpAndSettle();
 

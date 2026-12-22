@@ -19,7 +19,7 @@ class MerchantStaffView extends GetView<MerchantStaffServicesController> {
         title: const Text('Staff & Barbers'),
       ),
       floatingActionButton: FloatingActionButton.extended(
-        onPressed: () => _openAddStaffSheet(context),
+        onPressed: () => _openStaffSheet(context),
         backgroundColor: AppColorConstants.primary,
         foregroundColor: AppColorConstants.white,
         icon: const Icon(Icons.person_add_alt_1_rounded),
@@ -128,6 +128,7 @@ class MerchantStaffView extends GetView<MerchantStaffServicesController> {
                           );
                       }
                     },
+                    onEdit: () => _openStaffSheet(context, existing: member),
                     onRemove: () async {
                       final ok = await controller.removeStaff(member.id);
                       if (!ok && context.mounted) {
@@ -153,15 +154,7 @@ class MerchantStaffView extends GetView<MerchantStaffServicesController> {
     );
   }
 
-  void _openAddStaffSheet(BuildContext context) {
-    final nameCtrl = TextEditingController();
-    final specialtyCtrl = TextEditingController();
-    final shiftCtrl = TextEditingController(text: '10:00 AM – 7:00 PM');
-    var expYears = 3;
-    var idChecked = true;
-    var selfieChecked = true;
-    String? errorText;
-
+  void _openStaffSheet(BuildContext context, {MerchantStaffMember? existing}) {
     showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
@@ -169,145 +162,246 @@ class MerchantStaffView extends GetView<MerchantStaffServicesController> {
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(24.r)),
       ),
-      builder: (sheetCtx) => StatefulBuilder(
-        builder: (ctx, setModalState) => SafeArea(
-          child: Padding(
-            padding: EdgeInsets.fromLTRB(
-              22.w,
-              20.h,
-              22.w,
-              24.h + MediaQuery.of(sheetCtx).viewInsets.bottom,
+      builder: (_) => _StaffEditorSheet(
+        existing: existing,
+        onSave:
+            ({
+              required String name,
+              required String roleDesignation,
+              required String specialty,
+              required int experienceYears,
+              required String shiftLabel,
+              required bool isIdVerified,
+              required bool isSelfieVerified,
+            }) => controller.addStaff(
+              id: existing?.id,
+              name: name,
+              roleDesignation: roleDesignation,
+              specialty: specialty,
+              experienceYears: experienceYears,
+              shiftLabel: shiftLabel,
+              isIdVerified: isIdVerified,
+              isSelfieVerified: isSelfieVerified,
             ),
-            child: SingleChildScrollView(
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.stretch,
+        getErrorMessage: () => controller.errorMessage.value,
+      ),
+    );
+  }
+}
+
+class _StaffEditorSheet extends StatefulWidget {
+  const _StaffEditorSheet({
+    required this.existing,
+    required this.onSave,
+    required this.getErrorMessage,
+  });
+
+  final MerchantStaffMember? existing;
+  final Future<bool> Function({
+    required String name,
+    required String roleDesignation,
+    required String specialty,
+    required int experienceYears,
+    required String shiftLabel,
+    required bool isIdVerified,
+    required bool isSelfieVerified,
+  })
+  onSave;
+  final String? Function() getErrorMessage;
+
+  @override
+  State<_StaffEditorSheet> createState() => _StaffEditorSheetState();
+}
+
+class _StaffEditorSheetState extends State<_StaffEditorSheet> {
+  late final TextEditingController _nameCtrl;
+  late final TextEditingController _roleCtrl;
+  late final TextEditingController _specialtyCtrl;
+  late final TextEditingController _shiftCtrl;
+  late int _expYears;
+  late bool _idChecked;
+  late bool _selfieChecked;
+  String? _errorText;
+
+  @override
+  void initState() {
+    super.initState();
+    final existing = widget.existing;
+    _nameCtrl = TextEditingController(text: existing?.name ?? '');
+    _roleCtrl = TextEditingController(text: existing?.roleDesignation ?? '');
+    _specialtyCtrl = TextEditingController(text: existing?.specialty ?? '');
+    _shiftCtrl = TextEditingController(
+      text: existing?.shiftLabel ?? '10:00 AM – 7:00 PM',
+    );
+    _expYears = existing?.experienceYears ?? 3;
+    _idChecked = existing?.isIdVerified ?? true;
+    _selfieChecked = existing?.isSelfieVerified ?? true;
+  }
+
+  @override
+  void dispose() {
+    _nameCtrl.dispose();
+    _roleCtrl.dispose();
+    _specialtyCtrl.dispose();
+    _shiftCtrl.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return SafeArea(
+      child: Padding(
+        padding: EdgeInsets.fromLTRB(
+          22.w,
+          20.h,
+          22.w,
+          24.h + MediaQuery.viewInsetsOf(context).bottom,
+        ),
+        child: SingleChildScrollView(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Text(
+                widget.existing == null
+                    ? 'Add Barber / Stylist'
+                    : 'Edit Staff Member',
+                style: TextStyle(
+                  fontSize: AppFontSizes.heading.sp,
+                  fontWeight: FontWeight.w700,
+                  color: AppColorConstants.textPrimary,
+                ),
+              ),
+              SizedBox(height: 14.h),
+              TextField(
+                controller: _nameCtrl,
+                decoration: const InputDecoration(labelText: 'Full Name'),
+              ),
+              SizedBox(height: 12.h),
+              TextField(
+                controller: _roleCtrl,
+                decoration: const InputDecoration(
+                  labelText:
+                      'Role / Designation (e.g. Senior Stylist, Manager)',
+                ),
+              ),
+              SizedBox(height: 12.h),
+              TextField(
+                controller: _specialtyCtrl,
+                decoration: const InputDecoration(
+                  labelText: 'Specialty (e.g. Skin Fade, Beard)',
+                ),
+              ),
+              SizedBox(height: 12.h),
+              TextField(
+                controller: _shiftCtrl,
+                decoration: const InputDecoration(labelText: 'Shift Hours'),
+              ),
+              SizedBox(height: 12.h),
+              Row(
                 children: [
-                  Text(
-                    'Add Barber / Stylist',
-                    style: TextStyle(
-                      fontSize: AppFontSizes.heading.sp,
-                      fontWeight: FontWeight.w700,
-                      color: AppColorConstants.textPrimary,
-                    ),
-                  ),
-                  SizedBox(height: 14.h),
-                  TextField(
-                    controller: nameCtrl,
-                    decoration: const InputDecoration(labelText: 'Full Name'),
-                  ),
-                  SizedBox(height: 12.h),
-                  TextField(
-                    controller: specialtyCtrl,
-                    decoration: const InputDecoration(
-                      labelText: 'Specialty (e.g. Skin Fade, Beard)',
-                    ),
-                  ),
-                  SizedBox(height: 12.h),
-                  TextField(
-                    controller: shiftCtrl,
-                    decoration: const InputDecoration(labelText: 'Shift Hours'),
-                  ),
-                  SizedBox(height: 12.h),
-                  Row(
-                    children: [
-                      Text(
-                        'Experience (years):',
-                        style: TextStyle(
-                          fontSize: AppFontSizes.body.sp,
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
-                      const Spacer(),
-                      IconButton(
-                        onPressed: expYears > 1
-                            ? () => setModalState(() => expYears--)
-                            : null,
-                        icon: const Icon(Icons.remove_circle_outline_rounded),
-                      ),
-                      Text(
-                        '$expYears yrs',
-                        style: TextStyle(
-                          fontSize: AppFontSizes.body.sp,
-                          fontWeight: FontWeight.w700,
-                        ),
-                      ),
-                      IconButton(
-                        onPressed: () => setModalState(() => expYears++),
-                        icon: const Icon(Icons.add_circle_outline_rounded),
-                      ),
-                    ],
-                  ),
-                  CheckboxListTile(
-                    contentPadding: EdgeInsets.zero,
-                    value: idChecked,
-                    activeColor: AppColorConstants.primary,
-                    onChanged: (v) => setModalState(() => idChecked = v ?? false),
-                    title: const Text('Government ID Uploaded'),
-                  ),
-                  CheckboxListTile(
-                    contentPadding: EdgeInsets.zero,
-                    value: selfieChecked,
-                    activeColor: AppColorConstants.primary,
-                    onChanged: (v) =>
-                        setModalState(() => selfieChecked = v ?? false),
-                    title: const Text('Live Selfie Verified'),
-                  ),
-                  if (errorText != null) ...[
-                    SizedBox(height: 8.h),
-                    Text(
-                      errorText!,
+                  Expanded(
+                    child: Text(
+                      'Experience (years):',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
                       style: TextStyle(
-                        fontSize: AppFontSizes.caption.sp,
-                        color: Theme.of(context).colorScheme.error,
+                        fontSize: AppFontSizes.body.sp,
                         fontWeight: FontWeight.w600,
                       ),
                     ),
-                  ],
-                  SizedBox(height: 12.h),
-                  ElevatedButton(
-                    onPressed: () async {
-                      setModalState(() => errorText = null);
-                      final ok = await controller.addStaff(
-                        name: nameCtrl.text,
-                        specialty: specialtyCtrl.text,
-                        experienceYears: expYears,
-                        shiftLabel: shiftCtrl.text,
-                        isIdVerified: idChecked,
-                        isSelfieVerified: selfieChecked,
-                      );
-                      if (!sheetCtx.mounted) return;
-                      if (ok) {
-                        Navigator.of(sheetCtx).pop();
-                      } else {
-                        setModalState(() {
-                          errorText =
-                              controller.errorMessage.value ??
-                              'Unable to add staff member.';
-                        });
-                      }
-                    },
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: AppColorConstants.primary,
-                      foregroundColor: AppColorConstants.white,
-                      minimumSize: Size.fromHeight(48.h),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(24.r),
+                  ),
+                  IconButton(
+                    constraints: const BoxConstraints(),
+                    padding: EdgeInsets.all(6.r),
+                    onPressed: _expYears > 0
+                        ? () => setState(() => _expYears--)
+                        : null,
+                    icon: const Icon(Icons.remove_circle_outline_rounded),
+                  ),
+                  Padding(
+                    padding: EdgeInsets.symmetric(horizontal: 6.w),
+                    child: Text(
+                      '$_expYears yrs',
+                      style: TextStyle(
+                        fontSize: AppFontSizes.body.sp,
+                        fontWeight: FontWeight.w700,
                       ),
                     ),
-                    child: const Text('Save Staff Member'),
+                  ),
+                  IconButton(
+                    constraints: const BoxConstraints(),
+                    padding: EdgeInsets.all(6.r),
+                    onPressed: () => setState(() => _expYears++),
+                    icon: const Icon(Icons.add_circle_outline_rounded),
                   ),
                 ],
               ),
-            ),
+              CheckboxListTile(
+                contentPadding: EdgeInsets.zero,
+                value: _idChecked,
+                activeColor: AppColorConstants.primary,
+                onChanged: (v) => setState(() => _idChecked = v ?? false),
+                title: const Text('Government ID Uploaded'),
+              ),
+              CheckboxListTile(
+                contentPadding: EdgeInsets.zero,
+                value: _selfieChecked,
+                activeColor: AppColorConstants.primary,
+                onChanged: (v) => setState(() => _selfieChecked = v ?? false),
+                title: const Text('Live Selfie Verified'),
+              ),
+              if (_errorText != null) ...[
+                SizedBox(height: 8.h),
+                Text(
+                  _errorText!,
+                  style: TextStyle(
+                    fontSize: AppFontSizes.caption.sp,
+                    color: Theme.of(context).colorScheme.error,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ],
+              SizedBox(height: 12.h),
+              ElevatedButton(
+                onPressed: () async {
+                  final navigator = Navigator.of(context);
+                  setState(() => _errorText = null);
+                  final ok = await widget.onSave(
+                    name: _nameCtrl.text,
+                    roleDesignation: _roleCtrl.text,
+                    specialty: _specialtyCtrl.text,
+                    experienceYears: _expYears,
+                    shiftLabel: _shiftCtrl.text,
+                    isIdVerified: _idChecked,
+                    isSelfieVerified: _selfieChecked,
+                  );
+                  if (!mounted) return;
+                  if (ok) {
+                    navigator.pop();
+                  } else {
+                    setState(() {
+                      _errorText =
+                          widget.getErrorMessage() ??
+                          'Unable to save staff member.';
+                    });
+                  }
+                },
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: AppColorConstants.primary,
+                  foregroundColor: AppColorConstants.white,
+                  minimumSize: Size.fromHeight(48.h),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(24.r),
+                  ),
+                ),
+                child: const Text('Save Staff Member'),
+              ),
+            ],
           ),
         ),
       ),
-    ).whenComplete(() {
-      nameCtrl.dispose();
-      specialtyCtrl.dispose();
-      shiftCtrl.dispose();
-    });
+    );
   }
 }
 
@@ -315,15 +409,21 @@ class _StaffRosterCard extends StatelessWidget {
   const _StaffRosterCard({
     required this.member,
     required this.onToggleFloor,
+    required this.onEdit,
     required this.onRemove,
   });
 
   final MerchantStaffMember member;
   final VoidCallback onToggleFloor;
+  final VoidCallback onEdit;
   final VoidCallback onRemove;
 
   @override
   Widget build(BuildContext context) {
+    final roleText = member.roleDesignation.trim();
+    final initial = member.name.trim().isNotEmpty
+        ? member.name.trim()[0].toUpperCase()
+        : 'S';
     return Container(
       padding: EdgeInsets.all(16.r),
       decoration: BoxDecoration(
@@ -339,7 +439,7 @@ class _StaffRosterCard extends StatelessWidget {
                 radius: 22.r,
                 backgroundColor: AppColorConstants.secondaryContainer,
                 child: Text(
-                  member.name[0].toUpperCase(),
+                  initial,
                   style: TextStyle(
                     fontSize: AppFontSizes.heading.sp,
                     fontWeight: FontWeight.w700,
@@ -354,12 +454,16 @@ class _StaffRosterCard extends StatelessWidget {
                   children: [
                     Row(
                       children: [
-                        Text(
-                          member.name,
-                          style: TextStyle(
-                            fontSize: AppFontSizes.body.sp,
-                            fontWeight: FontWeight.w700,
-                            color: AppColorConstants.textPrimary,
+                        Flexible(
+                          child: Text(
+                            member.name,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                              fontSize: AppFontSizes.body.sp,
+                              fontWeight: FontWeight.w700,
+                              color: AppColorConstants.textPrimary,
+                            ),
                           ),
                         ),
                         if (member.isFullyVerified) ...[
@@ -372,6 +476,19 @@ class _StaffRosterCard extends StatelessWidget {
                         ],
                       ],
                     ),
+                    if (roleText.isNotEmpty) ...[
+                      SizedBox(height: 2.h),
+                      Text(
+                        roleText,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          fontSize: AppFontSizes.caption.sp,
+                          fontWeight: FontWeight.w600,
+                          color: AppColorConstants.primary,
+                        ),
+                      ),
+                    ],
                     Text(
                       '${member.specialty} · ${member.experienceYears} yrs exp',
                       style: TextStyle(
@@ -434,8 +551,22 @@ class _StaffRosterCard extends StatelessWidget {
                   ),
                 ),
               ),
+              SizedBox(width: 4.w),
+              IconButton(
+                tooltip: 'Edit staff',
+                constraints: const BoxConstraints(),
+                padding: EdgeInsets.all(6.r),
+                onPressed: onEdit,
+                icon: Icon(
+                  Icons.edit_outlined,
+                  size: 18.r,
+                  color: AppColorConstants.primary,
+                ),
+              ),
               IconButton(
                 tooltip: 'Remove staff',
+                constraints: const BoxConstraints(),
+                padding: EdgeInsets.all(6.r),
                 onPressed: onRemove,
                 icon: Icon(
                   Icons.delete_outline_rounded,

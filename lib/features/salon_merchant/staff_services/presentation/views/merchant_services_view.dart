@@ -155,19 +155,6 @@ class MerchantServicesView extends GetView<MerchantStaffServicesController> {
   }
 
   void _openServiceSheet(BuildContext context, {MerchantServiceItem? existing}) {
-    final nameCtrl = TextEditingController(text: existing?.name ?? '');
-    final categoryCtrl = TextEditingController(
-      text: existing?.category ?? 'Haircut',
-    );
-    final durationCtrl = TextEditingController(
-      text: (existing?.durationMinutes ?? 35).toString(),
-    );
-    final priceCtrl = TextEditingController(
-      text: (existing?.price ?? 40).toStringAsFixed(0),
-    );
-    final descCtrl = TextEditingController(text: existing?.description ?? '');
-    String? errorText;
-
     showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
@@ -175,126 +162,193 @@ class MerchantServicesView extends GetView<MerchantStaffServicesController> {
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(24.r)),
       ),
-      builder: (sheetCtx) => StatefulBuilder(
-        builder: (ctx, setModalState) => SafeArea(
-          child: Padding(
-          padding: EdgeInsets.fromLTRB(
-            22.w,
-            20.h,
-            22.w,
-            24.h + MediaQuery.of(sheetCtx).viewInsets.bottom,
-          ),
-          child: SingleChildScrollView(
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Text(
-                  existing == null ? 'Add Studio Service' : 'Edit Service',
-                  style: TextStyle(
-                    fontSize: AppFontSizes.heading.sp,
-                    fontWeight: FontWeight.w700,
-                    color: AppColorConstants.textPrimary,
+      builder: (_) => _ServiceEditorSheet(
+        existing: existing,
+        onSave: ({
+          required String name,
+          required String category,
+          required int durationMinutes,
+          required double price,
+          required String description,
+        }) => controller.upsertService(
+          id: existing?.id,
+          name: name,
+          category: category,
+          durationMinutes: durationMinutes,
+          price: price,
+          description: description,
+        ),
+        getErrorMessage: () => controller.errorMessage.value,
+      ),
+    );
+  }
+}
+
+class _ServiceEditorSheet extends StatefulWidget {
+  const _ServiceEditorSheet({
+    required this.existing,
+    required this.onSave,
+    required this.getErrorMessage,
+  });
+
+  final MerchantServiceItem? existing;
+  final Future<bool> Function({
+    required String name,
+    required String category,
+    required int durationMinutes,
+    required double price,
+    required String description,
+  })
+  onSave;
+  final String? Function() getErrorMessage;
+
+  @override
+  State<_ServiceEditorSheet> createState() => _ServiceEditorSheetState();
+}
+
+class _ServiceEditorSheetState extends State<_ServiceEditorSheet> {
+  late final TextEditingController _nameCtrl;
+  late final TextEditingController _categoryCtrl;
+  late final TextEditingController _durationCtrl;
+  late final TextEditingController _priceCtrl;
+  late final TextEditingController _descCtrl;
+  String? _errorText;
+
+  @override
+  void initState() {
+    super.initState();
+    final existing = widget.existing;
+    _nameCtrl = TextEditingController(text: existing?.name ?? '');
+    _categoryCtrl = TextEditingController(text: existing?.category ?? 'Haircut');
+    _durationCtrl = TextEditingController(
+      text: (existing?.durationMinutes ?? 35).toString(),
+    );
+    _priceCtrl = TextEditingController(
+      text: (existing?.price ?? 40).toStringAsFixed(0),
+    );
+    _descCtrl = TextEditingController(text: existing?.description ?? '');
+  }
+
+  @override
+  void dispose() {
+    _nameCtrl.dispose();
+    _categoryCtrl.dispose();
+    _durationCtrl.dispose();
+    _priceCtrl.dispose();
+    _descCtrl.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return SafeArea(
+      child: Padding(
+        padding: EdgeInsets.fromLTRB(
+          22.w,
+          20.h,
+          22.w,
+          24.h + MediaQuery.viewInsetsOf(context).bottom,
+        ),
+        child: SingleChildScrollView(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Text(
+                widget.existing == null ? 'Add Studio Service' : 'Edit Service',
+                style: TextStyle(
+                  fontSize: AppFontSizes.heading.sp,
+                  fontWeight: FontWeight.w700,
+                  color: AppColorConstants.textPrimary,
+                ),
+              ),
+              SizedBox(height: 14.h),
+              TextField(
+                controller: _nameCtrl,
+                decoration: const InputDecoration(labelText: 'Service Name'),
+              ),
+              SizedBox(height: 12.h),
+              TextField(
+                controller: _categoryCtrl,
+                decoration: const InputDecoration(labelText: 'Category'),
+              ),
+              SizedBox(height: 12.h),
+              Row(
+                children: [
+                  Expanded(
+                    child: TextField(
+                      controller: _durationCtrl,
+                      keyboardType: TextInputType.number,
+                      decoration: const InputDecoration(
+                        labelText: 'Duration (min)',
+                      ),
+                    ),
                   ),
-                ),
-                SizedBox(height: 14.h),
-                TextField(
-                  controller: nameCtrl,
-                  decoration: const InputDecoration(labelText: 'Service Name'),
-                ),
-                SizedBox(height: 12.h),
-                TextField(
-                  controller: categoryCtrl,
-                  decoration: const InputDecoration(labelText: 'Category'),
-                ),
-                SizedBox(height: 12.h),
-                Row(
-                  children: [
-                    Expanded(
-                      child: TextField(
-                        controller: durationCtrl,
-                        keyboardType: TextInputType.number,
-                        decoration: const InputDecoration(
-                          labelText: 'Duration (min)',
-                        ),
-                      ),
-                    ),
-                    SizedBox(width: 12.w),
-                    Expanded(
-                      child: TextField(
-                        controller: priceCtrl,
-                        keyboardType: TextInputType.number,
-                        decoration: const InputDecoration(
-                          labelText: 'Price (₹)',
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-                SizedBox(height: 12.h),
-                TextField(
-                  controller: descCtrl,
-                  maxLines: 2,
-                  decoration: const InputDecoration(labelText: 'Description'),
-                ),
-                if (errorText != null) ...[
-                  SizedBox(height: 12.h),
-                  Text(
-                    errorText!,
-                    style: TextStyle(
-                      fontSize: AppFontSizes.caption.sp,
-                      color: Theme.of(context).colorScheme.error,
-                      fontWeight: FontWeight.w600,
+                  SizedBox(width: 12.w),
+                  Expanded(
+                    child: TextField(
+                      controller: _priceCtrl,
+                      keyboardType: TextInputType.number,
+                      decoration: const InputDecoration(labelText: 'Price (₹)'),
                     ),
                   ),
                 ],
-                SizedBox(height: 18.h),
-                ElevatedButton(
-                  onPressed: () async {
-                    setModalState(() => errorText = null);
-                    final ok = await controller.upsertService(
-                      id: existing?.id,
-                      name: nameCtrl.text,
-                      category: categoryCtrl.text,
-                      durationMinutes:
-                          int.tryParse(durationCtrl.text.trim()) ?? 30,
-                      price: double.tryParse(priceCtrl.text.trim()) ?? 35,
-                      description: descCtrl.text,
-                    );
-                    if (!sheetCtx.mounted) return;
-                    if (ok) {
-                      Navigator.of(sheetCtx).pop();
-                    } else {
-                      setModalState(() {
-                        errorText =
-                            controller.errorMessage.value ??
-                            'Unable to save service.';
-                      });
-                    }
-                  },
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: AppColorConstants.primary,
-                    foregroundColor: AppColorConstants.white,
-                    minimumSize: Size.fromHeight(48.h),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(24.r),
-                    ),
+              ),
+              SizedBox(height: 12.h),
+              TextField(
+                controller: _descCtrl,
+                maxLines: 2,
+                decoration: const InputDecoration(labelText: 'Description'),
+              ),
+              if (_errorText != null) ...[
+                SizedBox(height: 12.h),
+                Text(
+                  _errorText!,
+                  style: TextStyle(
+                    fontSize: AppFontSizes.caption.sp,
+                    color: Theme.of(context).colorScheme.error,
+                    fontWeight: FontWeight.w600,
                   ),
-                  child: const Text('Save Service'),
                 ),
               ],
-            ),
+              SizedBox(height: 18.h),
+              ElevatedButton(
+                onPressed: () async {
+                  final navigator = Navigator.of(context);
+                  setState(() => _errorText = null);
+                  final ok = await widget.onSave(
+                    name: _nameCtrl.text,
+                    category: _categoryCtrl.text,
+                    durationMinutes:
+                        int.tryParse(_durationCtrl.text.trim()) ?? 30,
+                    price: double.tryParse(_priceCtrl.text.trim()) ?? 35,
+                    description: _descCtrl.text,
+                  );
+                  if (!mounted) return;
+                  if (ok) {
+                    navigator.pop();
+                  } else {
+                    setState(() {
+                      _errorText =
+                          widget.getErrorMessage() ?? 'Unable to save service.';
+                    });
+                  }
+                },
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: AppColorConstants.primary,
+                  foregroundColor: AppColorConstants.white,
+                  minimumSize: Size.fromHeight(48.h),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(24.r),
+                  ),
+                ),
+                child: const Text('Save Service'),
+              ),
+            ],
           ),
         ),
       ),
-    ),
-    ).whenComplete(() {
-      nameCtrl.dispose();
-      categoryCtrl.dispose();
-      durationCtrl.dispose();
-      priceCtrl.dispose();
-      descCtrl.dispose();
-    });
+    );
   }
 }
 

@@ -235,6 +235,9 @@ void main() {
     expect(find.text('Hot Towel'), findsOneWidget);
     expect(find.text('Scalp Detox'), findsOneWidget);
     expect(find.text('About Salon'), findsOneWidget);
+    expect(find.text('Meet Our Barbers'), findsOneWidget);
+    expect(find.text('Master Barber'), findsOneWidget);
+    expect(find.text('Senior Stylist'), findsOneWidget);
     expect(find.text('\$38'), findsOneWidget);
     expect(find.widgetWithText(ElevatedButton, 'Book Now'), findsOneWidget);
 

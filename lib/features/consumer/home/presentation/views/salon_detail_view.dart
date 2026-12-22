@@ -165,6 +165,7 @@ class _SalonDetailViewState extends State<SalonDetailView> {
             name: 'Julien M.',
             rating: 4.9,
             availableSlot: '10:00 AM',
+            roleDesignation: 'Master Barber',
             specialty: 'Master Fade',
           ),
           BarberProfile(
@@ -172,6 +173,7 @@ class _SalonDetailViewState extends State<SalonDetailView> {
             name: 'Elena V.',
             rating: 4.8,
             availableSlot: '11:30 AM',
+            roleDesignation: 'Senior Stylist',
             specialty: 'Editorial Cut',
           ),
         ];
@@ -480,6 +482,7 @@ class _SalonDetailViewState extends State<SalonDetailView> {
                               ),
                               child: _BarberMiniCard(
                                 name: barber.name,
+                                roleDesignation: barber.roleDesignation,
                                 specialty: barber.specialty ?? 'Studio Stylist',
                                 rating: barber.rating.toStringAsFixed(1),
                               ),
@@ -842,9 +845,6 @@ class _SalonDetailViewState extends State<SalonDetailView> {
   }
 
   void _openWriteReviewSheet(BuildContext context) {
-    final commentCtrl = TextEditingController();
-    var rating = 5;
-
     showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
@@ -852,86 +852,120 @@ class _SalonDetailViewState extends State<SalonDetailView> {
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(24.r)),
       ),
-      builder: (sheetCtx) => StatefulBuilder(
-        builder: (ctx, setModalState) => SafeArea(
-          child: Padding(
-            padding: EdgeInsets.fromLTRB(
-              22.w,
-              20.h,
-              22.w,
-              24.h + MediaQuery.of(sheetCtx).viewInsets.bottom,
+      builder: (_) => _WriteReviewSheet(
+        onSubmit: (int rating, String comment) {
+          if (!mounted) return;
+          setState(() {
+            _reviews.insert(
+              0,
+              _SalonReview(
+                author: 'You',
+                rating: rating,
+                comment: comment,
+                dateLabel: 'Just now',
+              ),
+            );
+          });
+        },
+      ),
+    );
+  }
+}
+
+class _WriteReviewSheet extends StatefulWidget {
+  const _WriteReviewSheet({required this.onSubmit});
+
+  final void Function(int rating, String comment) onSubmit;
+
+  @override
+  State<_WriteReviewSheet> createState() => _WriteReviewSheetState();
+}
+
+class _WriteReviewSheetState extends State<_WriteReviewSheet> {
+  late final TextEditingController _commentCtrl;
+  int _rating = 5;
+
+  @override
+  void initState() {
+    super.initState();
+    _commentCtrl = TextEditingController();
+  }
+
+  @override
+  void dispose() {
+    _commentCtrl.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return SafeArea(
+      child: Padding(
+        padding: EdgeInsets.fromLTRB(
+          22.w,
+          20.h,
+          22.w,
+          24.h + MediaQuery.viewInsetsOf(context).bottom,
+        ),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text(
+              'Share Your Review',
+              style: TextStyle(
+                fontSize: AppFontSizes.heading.sp,
+                fontWeight: FontWeight.w700,
+                color: AppColorConstants.textPrimary,
+              ),
             ),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Text(
-                  'Share Your Review',
-                  style: TextStyle(
-                    fontSize: AppFontSizes.heading.sp,
-                    fontWeight: FontWeight.w700,
-                    color: AppColorConstants.textPrimary,
+            SizedBox(height: 10.h),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: List.generate(5, (i) {
+                final stars = i + 1;
+                return IconButton(
+                  onPressed: () => setState(() => _rating = stars),
+                  icon: Icon(
+                    stars <= _rating
+                        ? Icons.star_rounded
+                        : Icons.star_border_rounded,
+                    color: AppColorConstants.accent,
+                    size: 30.r,
                   ),
-                ),
-                SizedBox(height: 10.h),
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: List.generate(5, (i) {
-                    final stars = i + 1;
-                    return IconButton(
-                      onPressed: () => setModalState(() => rating = stars),
-                      icon: Icon(
-                        stars <= rating
-                            ? Icons.star_rounded
-                            : Icons.star_border_rounded,
-                        color: AppColorConstants.accent,
-                        size: 30.r,
-                      ),
-                    );
-                  }),
-                ),
-                TextField(
-                  controller: commentCtrl,
-                  maxLines: 3,
-                  decoration: const InputDecoration(
-                    hintText: 'How was your haircut or beard experience?',
-                  ),
-                ),
-                SizedBox(height: 16.h),
-                ElevatedButton(
-                  onPressed: () {
-                    final text = commentCtrl.text.trim();
-                    if (text.isNotEmpty) {
-                      setState(() {
-                        _reviews.insert(
-                          0,
-                          _SalonReview(
-                            author: 'You',
-                            rating: rating,
-                            comment: text,
-                            dateLabel: 'Just now',
-                          ),
-                        );
-                      });
-                    }
-                    Navigator.of(sheetCtx).pop();
-                  },
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: AppColorConstants.primary,
-                    foregroundColor: AppColorConstants.white,
-                    minimumSize: Size.fromHeight(48.h),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(24.r),
-                    ),
-                  ),
-                  child: const Text('Submit Review'),
-                ),
-              ],
+                );
+              }),
             ),
-          ),
+            TextField(
+              controller: _commentCtrl,
+              maxLines: 3,
+              decoration: const InputDecoration(
+                hintText: 'How was your haircut or beard experience?',
+              ),
+            ),
+            SizedBox(height: 16.h),
+            ElevatedButton(
+              onPressed: () {
+                final text = _commentCtrl.text.trim();
+                if (text.isNotEmpty) {
+                  widget.onSubmit(_rating, text);
+                }
+                Navigator.of(context).pop();
+              },
+              style: ElevatedButton.styleFrom(
+                backgroundColor: AppColorConstants.primary,
+                foregroundColor: AppColorConstants.white,
+                minimumSize: Size.fromHeight(48.h),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(24.r),
+                ),
+              ),
+              child: const Text('Submit Review'),
+            ),
+          ],
         ),
       ),
-    ).whenComplete(commentCtrl.dispose);
+    );
   }
 }
 
@@ -1018,16 +1052,19 @@ class _MenuServiceTile extends StatelessWidget {
 class _BarberMiniCard extends StatelessWidget {
   const _BarberMiniCard({
     required this.name,
+    this.roleDesignation,
     required this.specialty,
     required this.rating,
   });
 
   final String name;
+  final String? roleDesignation;
   final String specialty;
   final String rating;
 
   @override
   Widget build(BuildContext context) {
+    final cleanRole = roleDesignation?.trim() ?? '';
     return Container(
       padding: EdgeInsets.all(12.r),
       decoration: BoxDecoration(
@@ -1063,6 +1100,17 @@ class _BarberMiniCard extends StatelessWidget {
                     color: AppColorConstants.textPrimary,
                   ),
                 ),
+                if (cleanRole.isNotEmpty)
+                  Text(
+                    cleanRole,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      fontSize: AppFontSizes.caption.sp,
+                      fontWeight: FontWeight.w600,
+                      color: AppColorConstants.primary,
+                    ),
+                  ),
                 Text(
                   '$specialty · $rating★',
                   maxLines: 1,

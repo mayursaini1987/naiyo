@@ -627,6 +627,7 @@ final class CustomerHomeRepositoryImpl implements CustomerHomeRepository {
             name: 'Julien M.',
             rating: 4.9,
             availableSlot: '10:00 AM',
+            roleDesignation: 'Master Barber',
             specialty: 'Master Fade',
           ),
           BarberProfile(
@@ -634,6 +635,7 @@ final class CustomerHomeRepositoryImpl implements CustomerHomeRepository {
             name: 'Elena V.',
             rating: 4.8,
             availableSlot: '11:30 AM',
+            roleDesignation: 'Senior Stylist',
             specialty: 'Editorial Cut',
           ),
         ],

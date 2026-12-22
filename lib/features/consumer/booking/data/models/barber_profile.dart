@@ -6,6 +6,7 @@ class BarberProfile {
     required this.rating,
     required this.availableSlot,
     this.reviewCount = 42,
+    this.roleDesignation,
     this.specialty,
     this.avatarUrl,
   });
@@ -15,6 +16,7 @@ class BarberProfile {
   final double rating;
   final String availableSlot;
   final int reviewCount;
+  final String? roleDesignation;
   final String? specialty;
   final String? avatarUrl;
 }

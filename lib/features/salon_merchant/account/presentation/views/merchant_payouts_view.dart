@@ -229,7 +229,6 @@ class MerchantPayoutsView extends GetView<MerchantAccountController> {
   }
 
   void _openBankSheet(BuildContext context, String currentMask) {
-    final bankCtrl = TextEditingController(text: currentMask);
     showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
@@ -237,67 +236,107 @@ class MerchantPayoutsView extends GetView<MerchantAccountController> {
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(24.r)),
       ),
-      builder: (sheetCtx) => SafeArea(
-        child: Padding(
-          padding: EdgeInsets.fromLTRB(
-            22.w,
-            20.h,
-            22.w,
-            24.h + MediaQuery.of(sheetCtx).viewInsets.bottom,
-          ),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Text(
-                'Update Bank Account',
-                style: TextStyle(
-                  fontSize: AppFontSizes.heading.sp,
-                  fontWeight: FontWeight.w700,
-                ),
+      builder: (_) => _BankAccountSheet(
+        currentMask: currentMask,
+        onSave: controller.updateBankAccount,
+        getErrorMessage: () => controller.errorMessage.value,
+      ),
+    );
+  }
+}
+
+class _BankAccountSheet extends StatefulWidget {
+  const _BankAccountSheet({
+    required this.currentMask,
+    required this.onSave,
+    required this.getErrorMessage,
+  });
+
+  final String currentMask;
+  final Future<bool> Function(String bankMask) onSave;
+  final String? Function() getErrorMessage;
+
+  @override
+  State<_BankAccountSheet> createState() => _BankAccountSheetState();
+}
+
+class _BankAccountSheetState extends State<_BankAccountSheet> {
+  late final TextEditingController _bankCtrl;
+
+  @override
+  void initState() {
+    super.initState();
+    _bankCtrl = TextEditingController(text: widget.currentMask);
+  }
+
+  @override
+  void dispose() {
+    _bankCtrl.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return SafeArea(
+      child: Padding(
+        padding: EdgeInsets.fromLTRB(
+          22.w,
+          20.h,
+          22.w,
+          24.h + MediaQuery.viewInsetsOf(context).bottom,
+        ),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text(
+              'Update Bank Account',
+              style: TextStyle(
+                fontSize: AppFontSizes.heading.sp,
+                fontWeight: FontWeight.w700,
               ),
-              SizedBox(height: 12.h),
-              TextField(
-                controller: bankCtrl,
-                decoration: const InputDecoration(
-                  labelText: 'Bank Name & Account Mask',
-                ),
+            ),
+            SizedBox(height: 12.h),
+            TextField(
+              controller: _bankCtrl,
+              decoration: const InputDecoration(
+                labelText: 'Bank Name & Account Mask',
               ),
-              SizedBox(height: 16.h),
-              ElevatedButton(
-                onPressed: () async {
-                  final ok = await controller.updateBankAccount(bankCtrl.text);
-                  if (!sheetCtx.mounted) return;
-                  if (ok) {
-                    Navigator.of(sheetCtx).pop();
-                  } else if (context.mounted) {
-                    Navigator.of(sheetCtx).pop();
-                    ScaffoldMessenger.of(context)
-                      ..hideCurrentSnackBar()
-                      ..showSnackBar(
-                        SnackBar(
-                          content: Text(
-                            controller.errorMessage.value ??
-                                'Unable to update bank account.',
-                          ),
+            ),
+            SizedBox(height: 16.h),
+            ElevatedButton(
+              onPressed: () async {
+                final navigator = Navigator.of(context);
+                final messenger = ScaffoldMessenger.maybeOf(context);
+                final ok = await widget.onSave(_bankCtrl.text);
+                if (!mounted) return;
+                navigator.pop();
+                if (!ok && messenger != null && messenger.mounted) {
+                  messenger
+                    ..hideCurrentSnackBar()
+                    ..showSnackBar(
+                      SnackBar(
+                        content: Text(
+                          widget.getErrorMessage() ??
+                              'Unable to update bank account.',
                         ),
-                      );
-                  }
-                },
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: AppColorConstants.primary,
-                  foregroundColor: AppColorConstants.white,
-                  minimumSize: Size.fromHeight(48.h),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(24.r),
-                  ),
+                      ),
+                    );
+                }
+              },
+              style: ElevatedButton.styleFrom(
+                backgroundColor: AppColorConstants.primary,
+                foregroundColor: AppColorConstants.white,
+                minimumSize: Size.fromHeight(48.h),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(24.r),
                 ),
-                child: const Text('Save Bank Account'),
               ),
-            ],
-          ),
+              child: const Text('Save Bank Account'),
+            ),
+          ],
         ),
       ),
-    ).whenComplete(bankCtrl.dispose);
+    );
   }
 }

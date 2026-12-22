@@ -479,6 +479,7 @@ void main() {
                   {
                     'id': 'st-1',
                     'name': 'Julien M.',
+                    'role_designation': 'Master Barber',
                     'specialty': 'Fade',
                     'rating': '4.90',
                     'shift_label': '10:00 AM',
@@ -680,7 +681,12 @@ void main() {
                 'activeChairsCount': 1,
                 'nextSlot': 'Today, 12:30 PM',
                 'staff': [
-                  {'id': 'st-1', 'name': 'Julien', 'isOnFloor': true},
+                  {
+                    'id': 'st-1',
+                    'name': 'Julien',
+                    'roleDesignation': 'Master Barber',
+                    'isOnFloor': true,
+                  },
                 ],
                 'activeServicesCount': 4,
                 'serviceScorePercent': 92,
@@ -702,6 +708,7 @@ void main() {
                       {
                         'id': 'st-1',
                         'name': 'Julien M.',
+                        'roleDesignation': 'Master Barber',
                         'specialty': 'Fade',
                         'experienceYears': 5,
                         'rating': 4.9,
@@ -712,8 +719,10 @@ void main() {
                       },
                     ])
                   : _jsonEnvelope({
-                      'id': body['staffId'] ?? 'st-2',
+                      'id': body['id'] ?? body['staffId'] ?? 'st-2',
                       'name': body['name'] ?? 'Julien M.',
+                      'roleDesignation':
+                          body['roleDesignation'] ?? 'Master Barber',
                       'specialty': body['specialty'] ?? 'Fade',
                       'experienceYears': 5,
                       'rating': 4.8,
@@ -933,6 +942,7 @@ void main() {
         onSuccess: (details) {
           expect(details.services.single.name, 'Haircut');
           expect(details.barbers.single.name, 'Julien M.');
+          expect(details.barbers.single.roleDesignation, 'Master Barber');
         },
       );
       expect(
@@ -952,6 +962,7 @@ void main() {
         onSuccess: (opts) {
           expect(opts.services.single.price, 45.0);
           expect(opts.barbers.single.name, 'Julien M.');
+          expect(opts.barbers.single.roleDesignation, 'Master Barber');
         },
       );
       expect(
@@ -1061,7 +1072,13 @@ void main() {
 
     test('Merchant repositories execute all dashboard, bookings, staff/services, insights, registration, and account endpoints', () async {
       final dashRepo = MerchantDashboardRepositoryImpl(apiClient: apiClient);
-      expect((await dashRepo.getDashboard()).isSuccess, isTrue);
+      final dashResult = await dashRepo.getDashboard();
+      expect(dashResult.isSuccess, isTrue);
+      dashResult.fold(
+        onFailure: (f) => fail(f.message),
+        onSuccess: (dash) =>
+            expect(dash.staff.single.roleDesignation, 'Master Barber'),
+      );
       expect(
         (await dashRepo.toggleStudioAvailability(false)).isSuccess,
         isTrue,
@@ -1105,17 +1122,45 @@ void main() {
       );
 
       final staffRepo = MerchantStaffServicesRepositoryImpl(apiClient: apiClient);
-      expect((await staffRepo.getStaff()).isSuccess, isTrue);
-      expect(
-        (await staffRepo.addStaff(
-          name: 'Sam',
-          specialty: 'Cut',
-          experienceYears: 3,
-          shiftLabel: '10-6',
-          isIdVerified: true,
-          isSelfieVerified: true,
-        )).isSuccess,
-        isTrue,
+      final staffList = await staffRepo.getStaff();
+      expect(staffList.isSuccess, isTrue);
+      staffList.fold(
+        onFailure: (f) => fail(f.message),
+        onSuccess: (items) =>
+            expect(items.single.roleDesignation, 'Master Barber'),
+      );
+      final addedStaff = await staffRepo.addStaff(
+        name: 'Sam',
+        roleDesignation: 'Senior Barber',
+        specialty: 'Cut',
+        experienceYears: 3,
+        shiftLabel: '10-6',
+        isIdVerified: true,
+        isSelfieVerified: true,
+      );
+      expect(addedStaff.isSuccess, isTrue);
+      addedStaff.fold(
+        onFailure: (f) => fail(f.message),
+        onSuccess: (member) =>
+            expect(member.roleDesignation, 'Senior Barber'),
+      );
+      final updatedStaff = await staffRepo.addStaff(
+        id: 'st-1',
+        name: 'Sam',
+        roleDesignation: 'Salon Manager',
+        specialty: 'Cut',
+        experienceYears: 4,
+        shiftLabel: '10-6',
+        isIdVerified: true,
+        isSelfieVerified: true,
+      );
+      expect(updatedStaff.isSuccess, isTrue);
+      updatedStaff.fold(
+        onFailure: (f) => fail(f.message),
+        onSuccess: (member) {
+          expect(member.id, 'st-1');
+          expect(member.roleDesignation, 'Salon Manager');
+        },
       );
       expect((await staffRepo.toggleStaffFloor('st-1')).isSuccess, isTrue);
       expect((await staffRepo.removeStaff('st-1')).isSuccess, isTrue);

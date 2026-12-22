@@ -21,11 +21,14 @@ class BarberOptionCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final avatarPath = barber.avatarUrl?.trim() ?? '';
+    final roleText = barber.roleDesignation?.trim() ?? '';
 
     return Semantics(
       selected: isSelected,
       button: true,
-      label: '${barber.name}, ${barber.rating.toStringAsFixed(1)} stars',
+      label: roleText.isNotEmpty
+          ? '${barber.name}, $roleText, ${barber.rating.toStringAsFixed(1)} stars'
+          : '${barber.name}, ${barber.rating.toStringAsFixed(1)} stars',
       child: InkWell(
         borderRadius: BorderRadius.circular(18.r),
         onTap: onTap,
@@ -99,6 +102,20 @@ class BarberOptionCard extends StatelessWidget {
                   color: AppColorConstants.textPrimary,
                 ),
               ),
+              if (roleText.isNotEmpty) ...[
+                SizedBox(height: 2.h),
+                Text(
+                  roleText,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                    fontSize: AppFontSizes.caption.sp,
+                    fontWeight: FontWeight.w600,
+                    color: AppColorConstants.primary,
+                  ),
+                ),
+              ],
               SizedBox(height: 3.h),
               FittedBox(
                 fit: BoxFit.scaleDown,

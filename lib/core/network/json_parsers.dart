@@ -5,6 +5,20 @@ String parseJsonString(Object? value, [String fallback = '']) {
   return text.isEmpty ? fallback : text;
 }
 
+String? parseJsonNullableString(Object? value) {
+  if (value == null) return null;
+  final text = value.toString().trim();
+  return text.isEmpty ? null : text;
+}
+
+String? parseJsonFirstNonEmptyString(Iterable<Object?> values) {
+  for (final value in values) {
+    final text = parseJsonNullableString(value);
+    if (text != null) return text;
+  }
+  return null;
+}
+
 bool parseJsonBool(Object? value, [bool fallback = false]) {
   return switch (value) {
     bool b => b,

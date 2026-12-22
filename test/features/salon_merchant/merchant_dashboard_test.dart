@@ -48,8 +48,11 @@ void main() {
     expect(find.text('Staff Availability'), findsOneWidget);
     expect(find.text('3 of 3 on floor'), findsOneWidget);
     expect(find.text('Julien'), findsOneWidget);
+    expect(find.text('Master Barber'), findsOneWidget);
     expect(find.text('Elena'), findsOneWidget);
+    expect(find.text('Senior Stylist'), findsOneWidget);
     expect(find.text('Marcus'), findsOneWidget);
+    expect(find.text('Beard Specialist'), findsOneWidget);
     expect(find.text('Add'), findsOneWidget);
 
     expect(find.text('Studio Controls'), findsOneWidget);

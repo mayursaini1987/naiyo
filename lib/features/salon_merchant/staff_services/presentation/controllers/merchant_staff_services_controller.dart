@@ -43,15 +43,20 @@ class MerchantStaffServicesController extends GetxController {
   }
 
   Future<bool> addStaff({
+    String? id,
     required String name,
+    String roleDesignation = '',
     required String specialty,
     required int experienceYears,
     required String shiftLabel,
     required bool isIdVerified,
     required bool isSelfieVerified,
   }) async {
+    errorMessage.value = null;
     final result = await _repository.addStaff(
+      id: id,
       name: name,
+      roleDesignation: roleDesignation,
       specialty: specialty,
       experienceYears: experienceYears,
       shiftLabel: shiftLabel,
@@ -61,8 +66,15 @@ class MerchantStaffServicesController extends GetxController {
     var ok = false;
     result.fold(
       onFailure: (failure) => errorMessage.value = failure.message,
-      onSuccess: (created) {
-        staff.add(created);
+      onSuccess: (saved) {
+        final exists = staff.any((s) => s.id == saved.id);
+        if (exists) {
+          staff.assignAll(
+            staff.map((s) => s.id == saved.id ? saved : s).toList(),
+          );
+        } else {
+          staff.add(saved);
+        }
         ok = true;
         _refreshDashboard();
       },

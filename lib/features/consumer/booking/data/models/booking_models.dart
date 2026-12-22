@@ -43,6 +43,7 @@ class BarberProfileModel extends BarberProfile {
     required super.rating,
     required super.availableSlot,
     super.reviewCount,
+    super.roleDesignation,
     super.specialty,
     super.avatarUrl,
   });
@@ -57,6 +58,11 @@ class BarberProfileModel extends BarberProfile {
         '10:00 AM',
       ),
       reviewCount: parseJsonInt(json['reviewCount'], 32),
+      roleDesignation: parseJsonFirstNonEmptyString([
+        json['roleDesignation'],
+        json['role_designation'],
+        json['designation'],
+      ]),
       specialty: json['specialty'] as String?,
       avatarUrl: 'assets/images/booking/stylist_julien.jpg',
     );

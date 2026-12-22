@@ -29,6 +29,7 @@ class StaffAvailabilityCard extends StatelessWidget {
       ),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           ...staff.map(
             (member) => Expanded(
@@ -86,6 +87,17 @@ class StaffAvailabilityCard extends StatelessWidget {
                         color: AppColorConstants.textPrimary,
                       ),
                     ),
+                    if ((member.roleDesignation ?? '').trim().isNotEmpty)
+                      Text(
+                        member.roleDesignation!.trim(),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        textAlign: TextAlign.center,
+                        style: TextStyle(
+                          fontSize: AppFontSizes.caption.sp,
+                          color: AppColorConstants.textSecondary,
+                        ),
+                      ),
                   ],
                 ),
               ),

@@ -304,12 +304,6 @@ class _MerchantBookingsViewState extends State<MerchantBookingsView> {
   }
 
   void _openEditHistorySheet(BuildContext context, MerchantBooking booking) {
-    final serviceCtrl = TextEditingController(text: booking.serviceName);
-    final barberCtrl = TextEditingController(text: booking.barberName);
-    final priceCtrl = TextEditingController(
-      text: booking.price.toStringAsFixed(0),
-    );
-
     showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
@@ -317,86 +311,24 @@ class _MerchantBookingsViewState extends State<MerchantBookingsView> {
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(24.r)),
       ),
-      builder: (sheetCtx) => SafeArea(
-        child: Padding(
-          padding: EdgeInsets.fromLTRB(
-            24.w,
-            24.h,
-            24.w,
-            24.h + MediaQuery.of(sheetCtx).viewInsets.bottom,
-          ),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Text(
-                'Edit ${booking.bookingCode}',
-                style: TextStyle(
-                  fontSize: AppFontSizes.heading.sp,
-                  fontWeight: FontWeight.w700,
-                  color: AppColorConstants.textPrimary,
-                ),
-              ),
-              SizedBox(height: 14.h),
-              TextField(
-                controller: serviceCtrl,
-                decoration: const InputDecoration(labelText: 'Service'),
-              ),
-              SizedBox(height: 12.h),
-              TextField(
-                controller: barberCtrl,
-                decoration: const InputDecoration(labelText: 'Barber'),
-              ),
-              SizedBox(height: 12.h),
-              TextField(
-                controller: priceCtrl,
-                keyboardType: TextInputType.number,
-                decoration: const InputDecoration(labelText: 'Price (\$)'),
-              ),
-              SizedBox(height: 18.h),
-              ElevatedButton(
-                onPressed: () async {
-                  final parsed =
-                      double.tryParse(priceCtrl.text.trim()) ?? booking.price;
-                  final ok = await _controller.updateHistoryBooking(
-                    bookingId: booking.id,
-                    serviceName: serviceCtrl.text,
-                    barberName: barberCtrl.text,
-                    price: parsed,
-                  );
-                  if (sheetCtx.mounted) Navigator.of(sheetCtx).pop();
-                  if (!ok && context.mounted) {
-                    final message =
-                        _controller.errorMessage.value ??
-                        'Unable to update booking.';
-                    ScaffoldMessenger.of(context)
-                      ..hideCurrentSnackBar()
-                      ..showSnackBar(SnackBar(content: Text(message)));
-                  }
-                },
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: AppColorConstants.primary,
-                  foregroundColor: AppColorConstants.white,
-                ),
-                child: const Text('Save Changes'),
-              ),
-            ],
-          ),
+      builder: (_) => _EditHistoryBookingSheet(
+        booking: booking,
+        onSave: ({
+          required String serviceName,
+          required String barberName,
+          required double price,
+        }) => _controller.updateHistoryBooking(
+          bookingId: booking.id,
+          serviceName: serviceName,
+          barberName: barberName,
+          price: price,
         ),
+        getErrorMessage: () => _controller.errorMessage.value,
       ),
-    ).whenComplete(() {
-      serviceCtrl.dispose();
-      barberCtrl.dispose();
-      priceCtrl.dispose();
-    });
+    );
   }
 
   void _openWalkInSheet(BuildContext context) {
-    final nameCtrl = TextEditingController();
-    final serviceCtrl = TextEditingController(text: 'Atelier Cut & Beard');
-    final barberCtrl = TextEditingController(text: 'Julien M.');
-    final priceCtrl = TextEditingController(text: '48');
-
     showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
@@ -404,87 +336,21 @@ class _MerchantBookingsViewState extends State<MerchantBookingsView> {
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(24.r)),
       ),
-      builder: (sheetCtx) => SafeArea(
-        child: Padding(
-          padding: EdgeInsets.fromLTRB(
-            24.w,
-            24.h,
-            24.w,
-            24.h + MediaQuery.of(sheetCtx).viewInsets.bottom,
-          ),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Text(
-                'Add Walk-In Client',
-                style: TextStyle(
-                  fontSize: AppFontSizes.heading.sp,
-                  fontWeight: FontWeight.w700,
-                  color: AppColorConstants.textPrimary,
-                ),
-              ),
-              SizedBox(height: 14.h),
-              TextField(
-                controller: nameCtrl,
-                decoration: const InputDecoration(labelText: 'Client Name'),
-              ),
-              SizedBox(height: 12.h),
-              TextField(
-                controller: serviceCtrl,
-                decoration: const InputDecoration(labelText: 'Service'),
-              ),
-              SizedBox(height: 12.h),
-              TextField(
-                controller: barberCtrl,
-                decoration: const InputDecoration(labelText: 'Assigned Barber'),
-              ),
-              SizedBox(height: 12.h),
-              TextField(
-                controller: priceCtrl,
-                keyboardType: TextInputType.number,
-                decoration: const InputDecoration(labelText: 'Price (\$)'),
-              ),
-              SizedBox(height: 18.h),
-              ElevatedButton(
-                onPressed: () async {
-                  final ok = await _controller.createWalkInBooking(
-                    customerName: nameCtrl.text,
-                    serviceName: serviceCtrl.text,
-                    barberName: barberCtrl.text,
-                    price: double.tryParse(priceCtrl.text.trim()) ?? 48,
-                  );
-                  if (!sheetCtx.mounted) return;
-                  Navigator.of(sheetCtx).pop();
-                  if (!ok && context.mounted) {
-                    final message =
-                        _controller.errorMessage.value ??
-                        'Unable to add walk-in booking.';
-                    ScaffoldMessenger.of(context)
-                      ..hideCurrentSnackBar()
-                      ..showSnackBar(SnackBar(content: Text(message)));
-                  }
-                },
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: AppColorConstants.primary,
-                  foregroundColor: AppColorConstants.white,
-                  minimumSize: Size.fromHeight(48.h),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(24.r),
-                  ),
-                ),
-                child: const Text('Add to Upcoming'),
-              ),
-            ],
-          ),
+      builder: (_) => _WalkInBookingSheet(
+        onSave: ({
+          required String customerName,
+          required String serviceName,
+          required String barberName,
+          required double price,
+        }) => _controller.createWalkInBooking(
+          customerName: customerName,
+          serviceName: serviceName,
+          barberName: barberName,
+          price: price,
         ),
+        getErrorMessage: () => _controller.errorMessage.value,
       ),
-    ).whenComplete(() {
-      nameCtrl.dispose();
-      serviceCtrl.dispose();
-      barberCtrl.dispose();
-      priceCtrl.dispose();
-    });
+    );
   }
 
   Future<void> _confirmCancelBooking(
@@ -542,6 +408,266 @@ class _EmptyBookingsCard extends StatelessWidget {
         style: TextStyle(
           fontSize: AppFontSizes.body.sp,
           color: AppColorConstants.textSecondary,
+        ),
+      ),
+    );
+  }
+}
+
+Future<void> _submitBookingSheet({
+  required NavigatorState navigator,
+  required ScaffoldMessengerState? messenger,
+  required bool Function() isMounted,
+  required Future<bool> Function() onSave,
+  required String? Function() getErrorMessage,
+  required String fallbackError,
+}) async {
+  final ok = await onSave();
+  if (isMounted()) {
+    navigator.pop();
+  }
+  if (!ok && messenger != null && messenger.mounted) {
+    messenger
+      ..hideCurrentSnackBar()
+      ..showSnackBar(
+        SnackBar(content: Text(getErrorMessage() ?? fallbackError)),
+      );
+  }
+}
+
+class _EditHistoryBookingSheet extends StatefulWidget {
+  const _EditHistoryBookingSheet({
+    required this.booking,
+    required this.onSave,
+    required this.getErrorMessage,
+  });
+
+  final MerchantBooking booking;
+  final Future<bool> Function({
+    required String serviceName,
+    required String barberName,
+    required double price,
+  })
+  onSave;
+  final String? Function() getErrorMessage;
+
+  @override
+  State<_EditHistoryBookingSheet> createState() =>
+      _EditHistoryBookingSheetState();
+}
+
+class _EditHistoryBookingSheetState extends State<_EditHistoryBookingSheet> {
+  late final TextEditingController _serviceCtrl;
+  late final TextEditingController _barberCtrl;
+  late final TextEditingController _priceCtrl;
+
+  @override
+  void initState() {
+    super.initState();
+    _serviceCtrl = TextEditingController(text: widget.booking.serviceName);
+    _barberCtrl = TextEditingController(text: widget.booking.barberName);
+    _priceCtrl = TextEditingController(
+      text: widget.booking.price.toStringAsFixed(0),
+    );
+  }
+
+  @override
+  void dispose() {
+    _serviceCtrl.dispose();
+    _barberCtrl.dispose();
+    _priceCtrl.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return SafeArea(
+      child: Padding(
+        padding: EdgeInsets.fromLTRB(
+          24.w,
+          24.h,
+          24.w,
+          24.h + MediaQuery.viewInsetsOf(context).bottom,
+        ),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text(
+              'Edit ${widget.booking.bookingCode}',
+              style: TextStyle(
+                fontSize: AppFontSizes.heading.sp,
+                fontWeight: FontWeight.w700,
+                color: AppColorConstants.textPrimary,
+              ),
+            ),
+            SizedBox(height: 14.h),
+            TextField(
+              controller: _serviceCtrl,
+              decoration: const InputDecoration(labelText: 'Service'),
+            ),
+            SizedBox(height: 12.h),
+            TextField(
+              controller: _barberCtrl,
+              decoration: const InputDecoration(labelText: 'Barber'),
+            ),
+            SizedBox(height: 12.h),
+            TextField(
+              controller: _priceCtrl,
+              keyboardType: TextInputType.number,
+              decoration: const InputDecoration(labelText: 'Price (\$)'),
+            ),
+            SizedBox(height: 18.h),
+            ElevatedButton(
+              onPressed: () {
+                final navigator = Navigator.of(context);
+                final messenger = ScaffoldMessenger.maybeOf(context);
+                final parsed =
+                    double.tryParse(_priceCtrl.text.trim()) ??
+                    widget.booking.price;
+                _submitBookingSheet(
+                  navigator: navigator,
+                  messenger: messenger,
+                  isMounted: () => mounted,
+                  onSave: () => widget.onSave(
+                    serviceName: _serviceCtrl.text,
+                    barberName: _barberCtrl.text,
+                    price: parsed,
+                  ),
+                  getErrorMessage: widget.getErrorMessage,
+                  fallbackError: 'Unable to update booking.',
+                );
+              },
+              style: ElevatedButton.styleFrom(
+                backgroundColor: AppColorConstants.primary,
+                foregroundColor: AppColorConstants.white,
+              ),
+              child: const Text('Save Changes'),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _WalkInBookingSheet extends StatefulWidget {
+  const _WalkInBookingSheet({
+    required this.onSave,
+    required this.getErrorMessage,
+  });
+
+  final Future<bool> Function({
+    required String customerName,
+    required String serviceName,
+    required String barberName,
+    required double price,
+  })
+  onSave;
+  final String? Function() getErrorMessage;
+
+  @override
+  State<_WalkInBookingSheet> createState() => _WalkInBookingSheetState();
+}
+
+class _WalkInBookingSheetState extends State<_WalkInBookingSheet> {
+  late final TextEditingController _nameCtrl;
+  late final TextEditingController _serviceCtrl;
+  late final TextEditingController _barberCtrl;
+  late final TextEditingController _priceCtrl;
+
+  @override
+  void initState() {
+    super.initState();
+    _nameCtrl = TextEditingController();
+    _serviceCtrl = TextEditingController(text: 'Atelier Cut & Beard');
+    _barberCtrl = TextEditingController(text: 'Julien M.');
+    _priceCtrl = TextEditingController(text: '48');
+  }
+
+  @override
+  void dispose() {
+    _nameCtrl.dispose();
+    _serviceCtrl.dispose();
+    _barberCtrl.dispose();
+    _priceCtrl.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return SafeArea(
+      child: Padding(
+        padding: EdgeInsets.fromLTRB(
+          24.w,
+          24.h,
+          24.w,
+          24.h + MediaQuery.viewInsetsOf(context).bottom,
+        ),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text(
+              'Add Walk-In Client',
+              style: TextStyle(
+                fontSize: AppFontSizes.heading.sp,
+                fontWeight: FontWeight.w700,
+                color: AppColorConstants.textPrimary,
+              ),
+            ),
+            SizedBox(height: 14.h),
+            TextField(
+              controller: _nameCtrl,
+              decoration: const InputDecoration(labelText: 'Client Name'),
+            ),
+            SizedBox(height: 12.h),
+            TextField(
+              controller: _serviceCtrl,
+              decoration: const InputDecoration(labelText: 'Service'),
+            ),
+            SizedBox(height: 12.h),
+            TextField(
+              controller: _barberCtrl,
+              decoration: const InputDecoration(labelText: 'Assigned Barber'),
+            ),
+            SizedBox(height: 12.h),
+            TextField(
+              controller: _priceCtrl,
+              keyboardType: TextInputType.number,
+              decoration: const InputDecoration(labelText: 'Price (\$)'),
+            ),
+            SizedBox(height: 18.h),
+            ElevatedButton(
+              onPressed: () {
+                final navigator = Navigator.of(context);
+                final messenger = ScaffoldMessenger.maybeOf(context);
+                final parsed = double.tryParse(_priceCtrl.text.trim()) ?? 48;
+                _submitBookingSheet(
+                  navigator: navigator,
+                  messenger: messenger,
+                  isMounted: () => mounted,
+                  onSave: () => widget.onSave(
+                    customerName: _nameCtrl.text,
+                    serviceName: _serviceCtrl.text,
+                    barberName: _barberCtrl.text,
+                    price: parsed,
+                  ),
+                  getErrorMessage: widget.getErrorMessage,
+                  fallbackError: 'Unable to add walk-in booking.',
+                );
+              },
+              style: ElevatedButton.styleFrom(
+                backgroundColor: AppColorConstants.primary,
+                foregroundColor: AppColorConstants.white,
+                minimumSize: Size.fromHeight(48.h),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(24.r),
+                ),
+              ),
+              child: const Text('Add to Upcoming'),
+            ),
+          ],
         ),
       ),
     );

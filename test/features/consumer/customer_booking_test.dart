@@ -62,8 +62,11 @@ void main() {
 
     expect(find.text('Choose Stylist'), findsOneWidget);
     expect(find.text('Julien M.'), findsOneWidget);
+    expect(find.text('Master Barber'), findsOneWidget);
     expect(find.text('Elena V.'), findsOneWidget);
+    expect(find.text('Senior Stylist'), findsOneWidget);
     expect(find.text('Marcus C.'), findsOneWidget);
+    expect(find.text('Beard Specialist'), findsOneWidget);
     expect(find.text('4.9 (42 reviews)'), findsOneWidget);
     expect(find.text('4.8 (36 reviews)'), findsOneWidget);
     expect(find.text('4.9 (29 reviews)'), findsOneWidget);

@@ -7,6 +7,7 @@ class StaffMemberStatusModel extends StaffMemberStatus {
     required super.id,
     required super.name,
     required super.isOnFloor,
+    super.roleDesignation,
     super.avatarUrl,
   });
 
@@ -15,6 +16,11 @@ class StaffMemberStatusModel extends StaffMemberStatus {
       id: parseJsonString(json['id']),
       name: parseJsonString(json['name']),
       isOnFloor: parseJsonBool(json['isOnFloor'] ?? json['is_on_floor']),
+      roleDesignation: parseJsonFirstNonEmptyString([
+        json['roleDesignation'],
+        json['role_designation'],
+        json['designation'],
+      ]),
       avatarUrl: json['avatarUrl'] as String?,
     );
   }
