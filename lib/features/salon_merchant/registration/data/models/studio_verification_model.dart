@@ -11,6 +11,11 @@ class StudioVerificationModel extends StudioVerificationStatus {
     required super.estimatedRemaining,
     required super.steps,
     required super.selectedServices,
+    super.verificationStatus,
+    super.isVerified,
+    super.isUnderReview,
+    super.isRejected,
+    super.rejectionReason,
     super.onboardingDetails,
   });
 
@@ -19,14 +24,34 @@ class StudioVerificationModel extends StudioVerificationStatus {
     final studio = studioRaw is Map
         ? Map<String, dynamic>.from(studioRaw)
         : const <String, dynamic>{};
+    final reviewRaw = json['merchantProfileReview'];
+    final review = reviewRaw is Map
+        ? Map<String, dynamic>.from(reviewRaw)
+        : const <String, dynamic>{};
 
     final studioName = parseJsonString(
       json['studioName'] ?? studio['name'] ?? json['name'],
       'New Studio',
     );
+    final statusValue = parseJsonString(
+      review['status'] ?? json['status'] ?? json['verificationStatus'],
+    ).toLowerCase();
     final isVerified =
+        parseJsonBool(review['isVerified']) ||
         parseJsonBool(studio['isVerified']) ||
-        parseJsonString(json['status']).toLowerCase() == 'verified';
+        statusValue == 'verified';
+    final isUnderReview =
+        parseJsonBool(review['isUnderReview']) ||
+        (!isVerified &&
+            (statusValue == 'under_review' || statusValue == 'submitted'));
+    final isRejected =
+        !isVerified &&
+        (parseJsonBool(review['isRejected']) ||
+            parseJsonBool(review['hasDeclinedDocuments']) ||
+            statusValue == 'rejected');
+    final verificationStatus = statusValue.isNotEmpty
+        ? statusValue
+        : (isVerified ? 'verified' : 'pending');
     final hasStudio = studio.isNotEmpty || studioName != 'New Studio';
     final currentStep = parseJsonInt(
       json['currentStep'],
@@ -39,7 +64,10 @@ class StudioVerificationModel extends StudioVerificationStatus {
     );
     final address = parseJsonString(studio['address']);
     final city = parseJsonString(studio['city']);
-    final locationSummary = [address, city].where((s) => s.isNotEmpty).join(', ');
+    final locationSummary = [
+      address,
+      city,
+    ].where((s) => s.isNotEmpty).join(', ');
     final rawServices =
         json['selectedServices'] ??
         json['selected_services'] ??
@@ -54,10 +82,14 @@ class StudioVerificationModel extends StudioVerificationStatus {
         json['media'] != null ||
         json['compliance'] != null ||
         json['banking'] != null ||
-        json['ownerKyc'] != null;
+        json['ownerKyc'] != null ||
+        json['documentReviews'] != null;
     final onboardingDetails = hasStructuredDetails
         ? StudioOnboardingDetails.fromJson(json)
         : null;
+    final rejectionReasonText = parseJsonString(
+      review['rejectionReason'] ?? onboardingDetails?.compliance.rejectionReason,
+    );
 
     final rawSteps = json['steps'] as List<dynamic>? ?? const [];
     final parsedSteps = rawSteps
@@ -85,6 +117,11 @@ class StudioVerificationModel extends StudioVerificationStatus {
       currentStep: currentStep,
       totalSteps: totalSteps,
       estimatedRemaining: estimatedRemaining,
+      verificationStatus: verificationStatus,
+      isVerified: isVerified,
+      isUnderReview: isUnderReview,
+      isRejected: isRejected,
+      rejectionReason: rejectionReasonText.isNotEmpty ? rejectionReasonText : null,
       steps: parsedSteps.isNotEmpty
           ? parsedSteps
           : [

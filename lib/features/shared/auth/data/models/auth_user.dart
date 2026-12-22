@@ -13,6 +13,8 @@ class AuthUser {
     this.age,
     this.profilePhotoUrl,
     this.isOnboardingComplete = false,
+    this.isMerchantProfileUnderReview = false,
+    this.isMerchantProfileRejected = false,
   });
 
   final String id;
@@ -25,6 +27,8 @@ class AuthUser {
   final int? age;
   final String? profilePhotoUrl;
   final bool isOnboardingComplete;
+  final bool isMerchantProfileUnderReview;
+  final bool isMerchantProfileRejected;
 
   AuthUser copyWith({
     String? id,
@@ -37,6 +41,8 @@ class AuthUser {
     int? age,
     String? profilePhotoUrl,
     bool? isOnboardingComplete,
+    bool? isMerchantProfileUnderReview,
+    bool? isMerchantProfileRejected,
   }) {
     return AuthUser(
       id: id ?? this.id,
@@ -49,6 +55,10 @@ class AuthUser {
       age: age ?? this.age,
       profilePhotoUrl: profilePhotoUrl ?? this.profilePhotoUrl,
       isOnboardingComplete: isOnboardingComplete ?? this.isOnboardingComplete,
+      isMerchantProfileUnderReview:
+          isMerchantProfileUnderReview ?? this.isMerchantProfileUnderReview,
+      isMerchantProfileRejected:
+          isMerchantProfileRejected ?? this.isMerchantProfileRejected,
     );
   }
 }

@@ -16,6 +16,17 @@ class MerchantShellView extends GetView<MerchantShellController> {
   @override
   Widget build(BuildContext context) {
     return Obx(() {
+      if (controller.isRedirectingToRegistration.value) {
+        return const Scaffold(
+          backgroundColor: AppColorConstants.surface,
+          body: Center(
+            child: CircularProgressIndicator(
+              color: AppColorConstants.primary,
+            ),
+          ),
+        );
+      }
+
       final index = controller.currentIndex.value;
       return Scaffold(
         backgroundColor: AppColorConstants.surface,

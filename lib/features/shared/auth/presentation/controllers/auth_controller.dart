@@ -14,6 +14,7 @@ import 'package:naiyo/features/salon_merchant/registration/presentation/controll
 import 'package:naiyo/features/shared/auth/data/models/auth_user.dart';
 import 'package:naiyo/features/shared/auth/data/models/user_role.dart';
 import 'package:naiyo/features/shared/auth/data/repository/auth_repository.dart';
+import 'package:naiyo/features/shared/auth/data/services/remembered_credentials_storage.dart';
 
 /// Purpose of the email verification code flow.
 enum VerifyCodePurpose { signUp, forgotPassword }
@@ -23,6 +24,7 @@ class AuthController extends GetxController {
   AuthController({
     required this._repository,
     CurrentLocationService? currentLocationService,
+    this._storageService,
   }) : _currentLocationService =
            currentLocationService ?? CurrentLocationService();
 
@@ -31,6 +33,11 @@ class AuthController extends GetxController {
 
   final AuthRepository _repository;
   final CurrentLocationService _currentLocationService;
+  final StorageService? _storageService;
+
+  StorageService? get _storage =>
+      _storageService ??
+      (Get.isRegistered<StorageService>() ? Get.find<StorageService>() : null);
 
   final formKey = GlobalKey<FormState>();
   final signUpFormKey = GlobalKey<FormState>();
@@ -64,6 +71,7 @@ class AuthController extends GetxController {
   final RxBool isNewPasswordHidden = true.obs;
   final RxBool isConfirmPasswordHidden = true.obs;
   final RxBool agreeToTerms = false.obs;
+  final RxBool rememberMe = false.obs;
   final RxBool otpSent = false.obs;
   final RxBool isLoading = false.obs;
   final RxnString activeSocialProvider = RxnString();
@@ -119,16 +127,18 @@ class AuthController extends GetxController {
       hasCompleteMandatoryUserDetails;
 
   bool get _shouldSkipMerchantRegistration {
-    if (_isOnboardingComplete) return true;
     if (!Get.isRegistered<StorageService>()) return false;
     final storage = Get.find<StorageService>();
-    if (storage.readBool(AppConstants.keyOnboardingComplete) ?? false) {
-      return true;
+    if ((storage.readBool(AppConstants.keyMerchantUnderReview) ?? false) ||
+        (storage.readBool(AppConstants.keyMerchantRejected) ?? false)) {
+      return false;
     }
-    return MerchantRegistrationController.readLocalDraft(storage)
-            ?.areAllMandatoryDetailsComplete ??
-        false;
+    return MerchantRegistrationController.hasCompletedMandatoryDetails(storage);
   }
+
+  String get _merchantLandingRoute => _shouldSkipMerchantRegistration
+      ? AppRoutes.merchantShell
+      : AppRoutes.merchantRegistration;
 
   void clearError() {
     if (errorMessage.value != null) {
@@ -162,20 +172,40 @@ class AuthController extends GetxController {
     } else if (arg is UserRole) {
       selectedRole.value = arg;
     }
-    if (Get.isRegistered<StorageService>()) {
-      _isOnboardingComplete =
-          Get.find<StorageService>().readBool(
-            AppConstants.keyOnboardingComplete,
-          ) ??
-          false;
-    }
+    _isOnboardingComplete =
+        _storage?.readBool(AppConstants.keyOnboardingComplete) ?? false;
+    _restoreRememberedCredentials(routeArgs: arg);
     _restoreRememberedLocation();
     _restoreRememberedDemographics();
     _syncRememberedPermissions();
     logAuth(
       'Login',
-      'AuthController initialized | role=${selectedRole.value.storageValue}, args=$arg',
+      'AuthController initialized | role=${selectedRole.value.storageValue}, rememberMe=${rememberMe.value}, args=$arg',
     );
+  }
+
+  void _restoreRememberedCredentials({
+    Object? routeArgs,
+    bool resetToDefaultsWhenEmpty = false,
+  }) {
+    final remembered = RememberedCredentialsStorage.read(_storage);
+    if (remembered != null) {
+      rememberMe.value = true;
+      emailController.text = remembered.email;
+      passwordController.text = remembered.password;
+      if (routeArgs is! String &&
+          routeArgs is! UserRole &&
+          remembered.role != null) {
+        selectedRole.value = remembered.role!;
+      }
+      return;
+    }
+
+    rememberMe.value = false;
+    if (resetToDefaultsWhenEmpty) {
+      emailController.text = dummyLoginEmail;
+      passwordController.text = dummyLoginPassword;
+    }
   }
 
   void _restoreRememberedDemographics() {
@@ -239,6 +269,7 @@ class AuthController extends GetxController {
     required String logTag,
     required String actionLabel,
     bool clearDummyEmailWhenMissing = false,
+    bool clearRememberedEmailWhenMissing = false,
   }) async {
     selectedRole.value = user.role;
     _isOnboardingComplete = user.isOnboardingComplete;
@@ -256,9 +287,19 @@ class AuthController extends GetxController {
     }
     if (user.email != null && user.email!.trim().isNotEmpty) {
       emailController.text = user.email!.trim();
-    } else if (clearDummyEmailWhenMissing &&
-        emailController.text.trim() == dummyLoginEmail) {
-      emailController.clear();
+    } else if (clearDummyEmailWhenMissing || clearRememberedEmailWhenMissing) {
+      final currentEmail = emailController.text.trim();
+      final rememberedEmail =
+          RememberedCredentialsStorage.read(_storage)?.email;
+      final matchesDummy =
+          clearDummyEmailWhenMissing && currentEmail == dummyLoginEmail;
+      final matchesRemembered =
+          clearRememberedEmailWhenMissing &&
+          rememberedEmail != null &&
+          currentEmail == rememberedEmail;
+      if (matchesDummy || matchesRemembered) {
+        emailController.clear();
+      }
     }
 
     final userCity = user.city?.trim();
@@ -282,6 +323,12 @@ class AuthController extends GetxController {
     }
     _restoreRememberedDemographics();
 
+    if (user.role == UserRole.merchant &&
+        (user.isMerchantProfileUnderReview || user.isMerchantProfileRejected)) {
+      Get.offAllNamed(AppRoutes.merchantRegistration);
+      return;
+    }
+
     await _syncRememberedPermissions();
     final hasAllPermissions =
         notificationsGranted.value && locationGranted.value;
@@ -296,9 +343,7 @@ class AuthController extends GetxController {
       nextRoute = AppRoutes.userDetails;
     } else if (user.role == UserRole.merchant) {
       offAll = true;
-      nextRoute = _shouldSkipMerchantRegistration
-          ? AppRoutes.merchantShell
-          : AppRoutes.merchantRegistration;
+      nextRoute = _merchantLandingRoute;
     } else {
       await _syncCompletedConsumerProfileIfNeeded();
       offAll = true;
@@ -355,6 +400,15 @@ class AuthController extends GetxController {
     }
   }
 
+  /// Updates the Remember Me preference and clears stored credentials when disabled.
+  Future<void> toggleRememberMe([bool? value]) async {
+    final next = value ?? !rememberMe.value;
+    rememberMe.value = next;
+    if (!next) {
+      await RememberedCredentialsStorage.clear(_storage);
+    }
+  }
+
   void onSignUp() {
     errorMessage.value = null;
     statusMessage.value = null;
@@ -391,7 +445,10 @@ class AuthController extends GetxController {
 
   Future<String?> onForgotPassword() async {
     if (isLoading.value) {
-      logAuth('ForgotPassword', 'Ignored tap: auth request already in progress');
+      logAuth(
+        'ForgotPassword',
+        'Ignored tap: auth request already in progress',
+      );
       return null;
     }
     errorMessage.value = null;
@@ -451,7 +508,7 @@ class AuthController extends GetxController {
 
     logAuth(
       'Login',
-      'Email sign-in started | email=$email, role=${selectedRole.value.storageValue}',
+      'Email sign-in started | email=$email, role=${selectedRole.value.storageValue}, rememberMe=${rememberMe.value}',
     );
     isLoading.value = true;
     final result = await _repository.signInWithEmail(
@@ -466,11 +523,24 @@ class AuthController extends GetxController {
     result.fold(
       onFailure: (failure) {
         errorMessage.value = failure.message;
-        logAuth('Login', 'Email sign-in failed | ${formatFailureForLog(failure)}');
+        logAuth(
+          'Login',
+          'Email sign-in failed | ${formatFailureForLog(failure)}',
+        );
       },
       onSuccess: (user) => signedInUser = user,
     );
     if (signedInUser != null) {
+      if (rememberMe.value) {
+        await RememberedCredentialsStorage.save(
+          _storage,
+          email: email,
+          password: passwordController.text,
+          role: signedInUser!.role,
+        );
+      } else {
+        await RememberedCredentialsStorage.clear(_storage);
+      }
       await _navigateAfterAuthSuccess(
         signedInUser!,
         logTag: 'Login',
@@ -512,7 +582,10 @@ class AuthController extends GetxController {
     result.fold(
       onFailure: (failure) {
         errorMessage.value = failure.message;
-        logAuth('SignUp', 'Verification code failed | ${formatFailureForLog(failure)}');
+        logAuth(
+          'SignUp',
+          'Verification code failed | ${formatFailureForLog(failure)}',
+        );
       },
       onSuccess: (demoCode) {
         verificationEmail.value = email;
@@ -548,7 +621,10 @@ class AuthController extends GetxController {
     result.fold(
       onFailure: (failure) {
         errorMessage.value = failure.message;
-        logAuth('VerifyCode', 'Resend failed | ${formatFailureForLog(failure)}');
+        logAuth(
+          'VerifyCode',
+          'Resend failed | ${formatFailureForLog(failure)}',
+        );
       },
       onSuccess: (demoCode) {
         statusMessage.value = demoCode == null
@@ -593,7 +669,10 @@ class AuthController extends GetxController {
       verifyResult.fold(
         onFailure: (failure) {
           errorMessage.value = failure.message;
-          logAuth('VerifyCode', 'Code verification failed | ${formatFailureForLog(failure)}');
+          logAuth(
+            'VerifyCode',
+            'Code verification failed | ${formatFailureForLog(failure)}',
+          );
         },
         onSuccess: (_) {},
       );
@@ -629,7 +708,10 @@ class AuthController extends GetxController {
     signUpResult.fold(
       onFailure: (failure) {
         errorMessage.value = failure.message;
-        logAuth('SignUp', 'Account creation failed | ${formatFailureForLog(failure)}');
+        logAuth(
+          'SignUp',
+          'Account creation failed | ${formatFailureForLog(failure)}',
+        );
       },
       onSuccess: (user) {
         emailController.text = targetEmail;
@@ -682,7 +764,10 @@ class AuthController extends GetxController {
     result.fold(
       onFailure: (failure) {
         errorMessage.value = failure.message;
-        logAuth('ResetPassword', 'Reset failed | ${formatFailureForLog(failure)}');
+        logAuth(
+          'ResetPassword',
+          'Reset failed | ${formatFailureForLog(failure)}',
+        );
       },
       onSuccess: (_) {
         passwordController.clear();
@@ -795,6 +880,7 @@ class AuthController extends GetxController {
         _isOnboardingComplete = false;
         detectedLocations.clear();
         _currentLocationService.clearSessionMemory();
+        _restoreRememberedCredentials(resetToDefaultsWhenEmpty: true);
         logAuth('Logout', 'Sign-out succeeded -> ${AppRoutes.login}');
         Get.offAllNamed(AppRoutes.login);
       },
@@ -872,6 +958,7 @@ class AuthController extends GetxController {
         logTag: 'PhoneLogin',
         actionLabel: 'Verify OTP succeeded',
         clearDummyEmailWhenMissing: true,
+        clearRememberedEmailWhenMissing: true,
       );
     }
   }
@@ -956,8 +1043,8 @@ class AuthController extends GetxController {
 
       locationGranted.value = true;
       try {
-        final options =
-            await _currentLocationService.getCurrentLocationOptions();
+        final options = await _currentLocationService
+            .getCurrentLocationOptions();
         detectedLocations.assignAll(options);
         return options;
       } on LocationServicesDisabledException {
@@ -965,8 +1052,7 @@ class AuthController extends GetxController {
             'Turn on Location Services on your device and try again.';
         return null;
       } catch (_) {
-        errorMessage.value =
-            'Could not detect your location. Check location settings and try again.';
+        errorMessage.value = 'Could not detect your location. Check location settings and try again.';
         return null;
       }
     } finally {
@@ -1021,8 +1107,8 @@ class AuthController extends GetxController {
     if (coordinates != null) {
       await _currentLocationService.rememberCoordinates(coordinates);
     } else if (!preserveGpsCoordinates) {
-      final resolved =
-          await _currentLocationService.resolveCoordinatesForAddress(location);
+      final resolved = await _currentLocationService
+          .resolveCoordinatesForAddress(location);
       if (resolved == null) {
         await _currentLocationService.clearRememberedCoordinates();
       }
@@ -1041,11 +1127,7 @@ class AuthController extends GetxController {
 
     if (selectedRole.value == UserRole.merchant) {
       if (hasCompleteMandatoryUserDetails) {
-        Get.offAllNamed(
-          _shouldSkipMerchantRegistration
-              ? AppRoutes.merchantShell
-              : AppRoutes.merchantRegistration,
-        );
+        Get.offAllNamed(_merchantLandingRoute);
       } else {
         Get.toNamed(AppRoutes.userDetails);
       }
@@ -1086,11 +1168,7 @@ class AuthController extends GetxController {
       return;
     }
     if (selectedRole.value == UserRole.merchant) {
-      Get.offAllNamed(
-        _shouldSkipMerchantRegistration
-            ? AppRoutes.merchantShell
-            : AppRoutes.merchantRegistration,
-      );
+      Get.offAllNamed(_merchantLandingRoute);
       return;
     }
     await _navigateCompletedConsumerToHome();
@@ -1119,7 +1197,9 @@ class AuthController extends GetxController {
         !hasCompleteMandatoryUserDetails) {
       return;
     }
-    final validGender = ProfileValidators.normalizeGender(selectedGender.value)!;
+    final validGender = ProfileValidators.normalizeGender(
+      selectedGender.value,
+    )!;
     final validAge = ProfileValidators.parseValidAge(ageController.text)!;
     final location = cityController.text.trim();
     if (location.isNotEmpty) {
@@ -1170,7 +1250,9 @@ class AuthController extends GetxController {
       return;
     }
 
-    final validGender = ProfileValidators.normalizeGender(selectedGender.value)!;
+    final validGender = ProfileValidators.normalizeGender(
+      selectedGender.value,
+    )!;
     final validAge = ProfileValidators.parseValidAge(ageController.text)!;
 
     isLoading.value = true;
@@ -1213,11 +1295,7 @@ class AuthController extends GetxController {
         selectedProfilePhoto.value = null;
         removeProfilePhotoRequested.value = false;
         if (user.role == UserRole.merchant) {
-          Get.offAllNamed(
-            _shouldSkipMerchantRegistration
-                ? AppRoutes.merchantShell
-                : AppRoutes.merchantRegistration,
-          );
+          Get.offAllNamed(_merchantLandingRoute);
         } else {
           Get.offAllNamed(AppRoutes.customerShell, arguments: routeArgs);
         }

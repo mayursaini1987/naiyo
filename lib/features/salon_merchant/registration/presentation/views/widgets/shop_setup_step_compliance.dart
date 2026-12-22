@@ -4,6 +4,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:naiyo/core/constants/app_color_constants.dart';
 import 'package:naiyo/core/constants/app_font_sizes.dart';
 import 'package:naiyo/core/utils/indian_business_validators.dart';
+import 'package:naiyo/features/salon_merchant/registration/data/models/studio_onboarding_details.dart';
 import 'package:naiyo/features/salon_merchant/registration/presentation/views/widgets/onboarding_form_section_card.dart';
 
 /// Optional step 4: Indian tax registrations, local licenses, and hygiene pledge.
@@ -35,6 +36,8 @@ class ShopSetupStepCompliance extends StatelessWidget {
     required this.onHygieneChanged,
     required this.onUploadDoc,
     required this.onClearDoc,
+    this.documentReviews = const {},
+    this.restrictToDeclinedOnly = false,
   });
 
   final String entityType;
@@ -62,6 +65,8 @@ class ShopSetupStepCompliance extends StatelessWidget {
   final ValueChanged<bool> onHygieneChanged;
   final ValueChanged<String> onUploadDoc;
   final ValueChanged<String> onClearDoc;
+  final Map<String, DocumentReviewState> documentReviews;
+  final bool restrictToDeclinedOnly;
 
   bool get _needsCinOrLlpin =>
       entityType == 'llp' ||
@@ -135,6 +140,8 @@ class ShopSetupStepCompliance extends StatelessWidget {
               label: 'PAN Card Copy',
               uploadedUrl: panDocUrl,
               isUploading: isUploading,
+              reviewState: documentReviews['pan_doc'],
+              restrictToDeclinedOnly: restrictToDeclinedOnly,
               onUploadPressed: () => onUploadDoc('pan_doc'),
               onClearPressed: () => onClearDoc('pan_doc'),
             ),
@@ -143,7 +150,9 @@ class ShopSetupStepCompliance extends StatelessWidget {
               contentPadding: EdgeInsets.zero,
               value: isGstRegistered,
               activeTrackColor: AppColorConstants.primary,
-              onChanged: onGstRegisteredChanged,
+              onChanged: documentReviews['gst_doc']?.isApproved == true
+                  ? null
+                  : onGstRegisteredChanged,
               title: Text(
                 'GST Registered Business',
                 style: TextStyle(
@@ -184,6 +193,8 @@ class ShopSetupStepCompliance extends StatelessWidget {
                 label: 'GST Registration Certificate',
                 uploadedUrl: gstDocUrl,
                 isUploading: isUploading,
+                reviewState: documentReviews['gst_doc'],
+                restrictToDeclinedOnly: restrictToDeclinedOnly,
                 onUploadPressed: () => onUploadDoc('gst_doc'),
                 onClearPressed: () => onClearDoc('gst_doc'),
               ),
@@ -223,6 +234,8 @@ class ShopSetupStepCompliance extends StatelessWidget {
                     : 'Incorporation Certificate (COI)',
                 uploadedUrl: entityDeedDocUrl,
                 isUploading: isUploading,
+                reviewState: documentReviews['entity_deed_doc'],
+                restrictToDeclinedOnly: restrictToDeclinedOnly,
                 onUploadPressed: () => onUploadDoc('entity_deed_doc'),
                 onClearPressed: () => onClearDoc('entity_deed_doc'),
               ),
@@ -280,6 +293,8 @@ class ShopSetupStepCompliance extends StatelessWidget {
               label: 'Shop & Establishment Certificate',
               uploadedUrl: shopActDocUrl,
               isUploading: isUploading,
+              reviewState: documentReviews['shop_act_doc'],
+              restrictToDeclinedOnly: restrictToDeclinedOnly,
               onUploadPressed: () => onUploadDoc('shop_act_doc'),
               onClearPressed: () => onClearDoc('shop_act_doc'),
             ),
@@ -310,6 +325,8 @@ class ShopSetupStepCompliance extends StatelessWidget {
               label: 'Municipal Trade License Copy',
               uploadedUrl: tradeLicenseDocUrl,
               isUploading: isUploading,
+              reviewState: documentReviews['trade_license_doc'],
+              restrictToDeclinedOnly: restrictToDeclinedOnly,
               onUploadPressed: () => onUploadDoc('trade_license_doc'),
               onClearPressed: () => onClearDoc('trade_license_doc'),
             ),

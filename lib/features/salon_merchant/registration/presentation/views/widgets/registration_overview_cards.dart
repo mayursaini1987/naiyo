@@ -21,15 +21,12 @@ class MandatoryStepSpec {
   final bool isDone;
   final bool isNextAction;
   final String actionLabel;
-  final VoidCallback onTap;
+  final VoidCallback? onTap;
 }
 
 /// Segmented multi-bar progress indicator for mandatory studio & KYC launch steps.
 class SegmentedLaunchProgressBar extends StatelessWidget {
-  const SegmentedLaunchProgressBar({
-    super.key,
-    required this.completedSteps,
-  });
+  const SegmentedLaunchProgressBar({super.key, required this.completedSteps});
 
   final List<bool> completedSteps;
 
@@ -139,10 +136,7 @@ class OverviewSectionHeader extends StatelessWidget {
 
 /// Highlighted card housing mandatory steps required for studio review submission.
 class MandatoryStepsCard extends StatelessWidget {
-  const MandatoryStepsCard({
-    super.key,
-    required this.steps,
-  });
+  const MandatoryStepsCard({super.key, required this.steps});
 
   final List<MandatoryStepSpec> steps;
 
@@ -169,7 +163,9 @@ class MandatoryStepsCard extends StatelessWidget {
         children: List.generate(steps.length, (index) {
           final step = steps[index];
           return Padding(
-            padding: EdgeInsets.only(bottom: index < steps.length - 1 ? 8.h : 0),
+            padding: EdgeInsets.only(
+              bottom: index < steps.length - 1 ? 8.h : 0,
+            ),
             child: _MandatoryStepRow(step: step),
           );
         }),
@@ -276,7 +272,7 @@ class _MandatoryStepRow extends StatelessWidget {
                     ),
                   ),
                 )
-              else
+              else if (step.actionLabel.isNotEmpty)
                 Padding(
                   padding: EdgeInsets.symmetric(horizontal: 6.w, vertical: 4.h),
                   child: Text(
@@ -312,7 +308,7 @@ class QuickFloorActionTile extends StatelessWidget {
   final IconData icon;
   final String title;
   final String subtitle;
-  final VoidCallback onTap;
+  final VoidCallback? onTap;
   final bool highlightSubtitle;
 
   @override
@@ -337,11 +333,7 @@ class QuickFloorActionTile extends StatelessWidget {
                   color: AppColorConstants.secondaryContainer,
                   borderRadius: BorderRadius.circular(11.r),
                 ),
-                child: Icon(
-                  icon,
-                  size: 19.r,
-                  color: AppColorConstants.primary,
-                ),
+                child: Icon(icon, size: 19.r, color: AppColorConstants.primary),
               ),
               SizedBox(width: 10.w),
               Expanded(
@@ -387,10 +379,7 @@ class QuickFloorActionTile extends StatelessWidget {
 
 /// Reassurance strip summarizing automatic draft persistence and 24-hour verification SLA.
 class VerificationSlaStrip extends StatelessWidget {
-  const VerificationSlaStrip({
-    super.key,
-    required this.message,
-  });
+  const VerificationSlaStrip({super.key, required this.message});
 
   final String message;
 

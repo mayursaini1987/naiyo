@@ -125,6 +125,10 @@ class _MerchantShopSetupViewState extends State<MerchantShopSetupView>
   String _kycIdFrontUrl = '';
   String _kycIdBackUrl = '';
   String _ownerSelfieUrl = '';
+  Map<String, DocumentReviewState> _documentReviews = const {};
+  bool _isReuploadMode = false;
+  bool _isVerifiedLocked = false;
+  bool get _restrictToDeclinedOnly => _isReuploadMode || _isVerifiedLocked;
 
   @override
   void initState() {
@@ -180,10 +184,19 @@ class _MerchantShopSetupViewState extends State<MerchantShopSetupView>
         }
       }
     }
+    final serverDetails = status?.onboardingDetails;
+    _documentReviews = serverDetails?.documentReviews ?? const {};
+    _isVerifiedLocked = status?.isVerified == true;
+    _isReuploadMode =
+        (status?.hasDeclinedDocuments ?? false) ||
+        _documentReviews.values.any((r) => r.isDeclined);
+
     if (requestedStep != null) {
       _currentStep = requestedStep.clamp(0, _stepTitles.length - 1).toInt();
+    } else if (_isReuploadMode) {
+      _currentStep = _firstDeclinedStep() ?? _currentStep;
     }
-    final existing = localDraft ?? status?.onboardingDetails;
+    final existing = localDraft ?? serverDetails;
 
     final bp = existing?.businessProfile;
     final loc = existing?.location;
@@ -246,9 +259,31 @@ class _MerchantShopSetupViewState extends State<MerchantShopSetupView>
     _longitude = loc?.longitude;
 
     if (media != null) {
-      _primaryBannerUrl = media.primaryBannerUrl;
-      _storefrontPhotoUrl = media.storefrontPhotoUrl;
-      _sliderImages = List<StudioSliderImage>.from(media.sliderImages);
+      final serverMedia = serverDetails?.media;
+      _primaryBannerUrl =
+          _documentReviews['studio_cover']?.isApproved == true &&
+                  (serverMedia?.primaryBannerUrl.isNotEmpty ?? false)
+              ? serverMedia!.primaryBannerUrl
+              : media.primaryBannerUrl;
+      _storefrontPhotoUrl =
+          _documentReviews['studio_storefront']?.isApproved == true &&
+                  (serverMedia?.storefrontPhotoUrl.isNotEmpty ?? false)
+              ? serverMedia!.storefrontPhotoUrl
+              : media.storefrontPhotoUrl;
+      _sliderImages = List<StudioSliderImage>.from(
+        _restrictToDeclinedOnly && (serverMedia?.sliderImages.isNotEmpty ?? false)
+            ? serverMedia!.sliderImages.map((serverSlide) {
+                final draftMatch = media.sliderImages.where(
+                  (d) => d.id.isNotEmpty && d.id == serverSlide.id,
+                );
+                if (draftMatch.isNotEmpty &&
+                    _documentReviews['slider:${serverSlide.id}']?.isDeclined == true) {
+                  return serverSlide.copyWith(imageUrl: draftMatch.first.imageUrl);
+                }
+                return serverSlide;
+              })
+            : media.sliderImages,
+      );
     }
 
     _entityType = comp?.entityType ?? 'sole_proprietorship';
@@ -256,25 +291,45 @@ class _MerchantShopSetupViewState extends State<MerchantShopSetupView>
       text: comp?.legalBusinessName ?? '',
     );
     _panCtrl = TextEditingController(text: comp?.panNumber ?? '');
-    _panDocUrl = comp?.panDocUrl ?? '';
+    _panDocUrl =
+        _documentReviews['pan_doc']?.isApproved == true &&
+                (serverDetails?.compliance.panDocUrl.isNotEmpty ?? false)
+            ? serverDetails!.compliance.panDocUrl
+            : (comp?.panDocUrl ?? '');
     _isGstRegistered = comp?.isGstRegistered ?? false;
     _gstCtrl = TextEditingController(text: comp?.gstNumber ?? '');
-    _gstDocUrl = comp?.gstDocUrl ?? '';
+    _gstDocUrl =
+        _documentReviews['gst_doc']?.isApproved == true &&
+                (serverDetails?.compliance.gstDocUrl.isNotEmpty ?? false)
+            ? serverDetails!.compliance.gstDocUrl
+            : (comp?.gstDocUrl ?? '');
     _udyamCtrl = TextEditingController(text: comp?.udyamNumber ?? '');
     _cinLlpinCtrl = TextEditingController(text: comp?.cinLlpin ?? '');
-    _entityDeedDocUrl = comp?.entityDeedDocUrl ?? '';
+    _entityDeedDocUrl =
+        _documentReviews['entity_deed_doc']?.isApproved == true &&
+                (serverDetails?.compliance.entityDeedDocUrl.isNotEmpty ?? false)
+            ? serverDetails!.compliance.entityDeedDocUrl
+            : (comp?.entityDeedDocUrl ?? '');
     _shopActCtrl = TextEditingController(text: comp?.shopActNumber ?? '');
     _shopActState = (comp != null && comp.shopActState.isNotEmpty)
         ? comp.shopActState
         : _selectedState;
-    _shopActDocUrl = comp?.shopActDocUrl ?? '';
+    _shopActDocUrl =
+        _documentReviews['shop_act_doc']?.isApproved == true &&
+                (serverDetails?.compliance.shopActDocUrl.isNotEmpty ?? false)
+            ? serverDetails!.compliance.shopActDocUrl
+            : (comp?.shopActDocUrl ?? '');
     _tradeLicenseCtrl = TextEditingController(
       text: comp?.tradeLicenseNumber ?? '',
     );
     _tradeLicenseExpiryCtrl = TextEditingController(
       text: comp?.tradeLicenseExpiry ?? '',
     );
-    _tradeLicenseDocUrl = comp?.tradeLicenseDocUrl ?? '';
+    _tradeLicenseDocUrl =
+        _documentReviews['trade_license_doc']?.isApproved == true &&
+                (serverDetails?.compliance.tradeLicenseDocUrl.isNotEmpty ?? false)
+            ? serverDetails!.compliance.tradeLicenseDocUrl
+            : (comp?.tradeLicenseDocUrl ?? '');
     _hygieneSigned = comp?.hygieneSigned ?? false;
 
     final ownerName = storage?.readString(AppConstants.keyUserName) ?? '';
@@ -296,7 +351,11 @@ class _MerchantShopSetupViewState extends State<MerchantShopSetupView>
     );
     _ifscCodeCtrl = TextEditingController(text: bank?.ifscCode ?? '');
     _upiIdCtrl = TextEditingController(text: bank?.upiId ?? '');
-    _bankProofDocUrl = bank?.bankProofDocUrl ?? '';
+    _bankProofDocUrl =
+        _documentReviews['bank_proof_doc']?.isApproved == true &&
+                (serverDetails?.banking.bankProofDocUrl.isNotEmpty ?? false)
+            ? serverDetails!.banking.bankProofDocUrl
+            : (bank?.bankProofDocUrl ?? '');
     _existingAccountLast4 = bank?.accountLast4 ?? '';
     _existingAccountMasked = bank?.accountNumberMasked ?? '';
 
@@ -312,9 +371,21 @@ class _MerchantShopSetupViewState extends State<MerchantShopSetupView>
     _kycIdType = kyc?.kycIdType ?? 'aadhaar_masked';
     _kycIdNumberCtrl = TextEditingController(text: kyc?.kycIdNumber ?? '');
     _existingKycMasked = kyc?.kycIdNumberMasked ?? '';
-    _kycIdFrontUrl = kyc?.kycIdFrontUrl ?? '';
-    _kycIdBackUrl = kyc?.kycIdBackUrl ?? '';
-    _ownerSelfieUrl = kyc?.ownerSelfieUrl ?? '';
+    _kycIdFrontUrl =
+        _documentReviews['kyc_id_front']?.isApproved == true &&
+                (serverDetails?.ownerKyc.kycIdFrontUrl.isNotEmpty ?? false)
+            ? serverDetails!.ownerKyc.kycIdFrontUrl
+            : (kyc?.kycIdFrontUrl ?? '');
+    _kycIdBackUrl =
+        _documentReviews['kyc_id_back']?.isApproved == true &&
+                (serverDetails?.ownerKyc.kycIdBackUrl.isNotEmpty ?? false)
+            ? serverDetails!.ownerKyc.kycIdBackUrl
+            : (kyc?.kycIdBackUrl ?? '');
+    _ownerSelfieUrl =
+        _documentReviews['owner_selfie']?.isApproved == true &&
+                (serverDetails?.ownerKyc.ownerSelfieUrl.isNotEmpty ?? false)
+            ? serverDetails!.ownerKyc.ownerSelfieUrl
+            : (kyc?.ownerSelfieUrl ?? '');
 
     for (final textController in _draftTextControllers) {
       textController.addListener(_scheduleDraftSave);
@@ -744,7 +815,78 @@ class _MerchantShopSetupViewState extends State<MerchantShopSetupView>
     return null;
   }
 
+  bool _isDocKeyLocked(String docKey) {
+    final review = _documentReviews[docKey];
+    if (review?.isApproved == true) return true;
+    if (_restrictToDeclinedOnly && review?.isDeclined != true) return true;
+    return false;
+  }
+
+  int _stepForDocKey(String docKey) {
+    if (docKey == 'studio_cover' ||
+        docKey == 'studio_storefront' ||
+        docKey.startsWith('slider:')) {
+      return 2;
+    }
+    if (const [
+      'bank_proof_doc',
+      'kyc_id_front',
+      'kyc_id_back',
+      'owner_selfie',
+    ].contains(docKey)) {
+      return 4;
+    }
+    return 3;
+  }
+
+  int? _firstDeclinedStep() {
+    final declined = _documentReviews.values.where((r) => r.isDeclined);
+    if (declined.isEmpty) return null;
+    var minStep = 4;
+    for (final item in declined) {
+      final step = _stepForDocKey(item.documentKey);
+      if (step < minStep) minStep = step;
+    }
+    return minStep;
+  }
+
+  String _currentUrlForDocKey(String docKey) {
+    if (docKey == 'studio_cover') return _primaryBannerUrl;
+    if (docKey == 'studio_storefront') return _storefrontPhotoUrl;
+    if (docKey.startsWith('slider:')) {
+      final targetId = docKey.substring(7);
+      final hit = _sliderImages.where((s) => s.id == targetId);
+      return hit.isNotEmpty ? hit.first.imageUrl : '';
+    }
+    return switch (docKey) {
+      'pan_doc' => _panDocUrl,
+      'gst_doc' => _gstDocUrl,
+      'entity_deed_doc' => _entityDeedDocUrl,
+      'shop_act_doc' => _shopActDocUrl,
+      'trade_license_doc' => _tradeLicenseDocUrl,
+      'bank_proof_doc' => _bankProofDocUrl,
+      'kyc_id_front' => _kycIdFrontUrl,
+      'kyc_id_back' => _kycIdBackUrl,
+      'owner_selfie' => _ownerSelfieUrl,
+      _ => '',
+    };
+  }
+
+  Future<void> _replaceDeclinedSliderAt(int index) async {
+    if (index < 0 || index >= _sliderImages.length) return;
+    final slide = _sliderImages[index];
+    final key = slide.id.isNotEmpty ? 'slider:${slide.id}' : '';
+    if (key.isNotEmpty && _isDocKeyLocked(key)) return;
+    await _pickSingleAndAssign(
+      mediaRole: 'slider',
+      onUploaded: (url) {
+        _sliderImages[index] = _sliderImages[index].copyWith(imageUrl: url);
+      },
+    );
+  }
+
   void _assignDocUrl(String docType, String url) {
+    if (_isDocKeyLocked(docType)) return;
     switch (docType) {
       case 'pan_doc':
         _panDocUrl = url;
@@ -934,6 +1076,24 @@ class _MerchantShopSetupViewState extends State<MerchantShopSetupView>
         _scheduleDraftSave();
         return;
       }
+      if (_isReuploadMode) {
+        for (final review in _documentReviews.values.where((r) => r.isDeclined)) {
+          final currentUrl = _currentUrlForDocKey(review.documentKey).trim();
+          if (currentUrl.isEmpty || currentUrl == review.currentUrl.trim()) {
+            final targetStep = _stepForDocKey(review.documentKey);
+            final label = review.label.isNotEmpty
+                ? review.label
+                : review.documentKey;
+            setState(() {
+              _currentStep = targetStep;
+              _stepError =
+                  'Please re-upload the declined item "$label" before submitting.';
+            });
+            _scheduleDraftSave();
+            return;
+          }
+        }
+      }
     } else if (_studioNameCtrl.text.trim().isEmpty) {
       setState(() {
         _currentStep = 0;
@@ -1061,32 +1221,58 @@ class _MerchantShopSetupViewState extends State<MerchantShopSetupView>
         storefrontPhotoUrl: _storefrontPhotoUrl,
         sliderImages: _sliderImages,
         isUploading: _isUploadingLocal,
-        onPickPrimaryBanner: () => _pickSingleAndAssign(
-          mediaRole: 'cover',
-          onUploaded: (url) => _primaryBannerUrl = url,
-        ),
-        onPickStorefrontPhoto: () => _pickSingleAndAssign(
-          mediaRole: 'storefront',
-          onUploaded: (url) => _storefrontPhotoUrl = url,
-        ),
+        primaryBannerReview: _documentReviews['studio_cover'],
+        storefrontReview: _documentReviews['studio_storefront'],
+        documentReviews: _documentReviews,
+        restrictToDeclinedOnly: _restrictToDeclinedOnly,
+        onPickPrimaryBanner: () {
+          if (_isDocKeyLocked('studio_cover')) return;
+          _pickSingleAndAssign(
+            mediaRole: 'cover',
+            onUploaded: (url) => _primaryBannerUrl = url,
+          );
+        },
+        onPickStorefrontPhoto: () {
+          if (_isDocKeyLocked('studio_storefront')) return;
+          _pickSingleAndAssign(
+            mediaRole: 'storefront',
+            onUploaded: (url) => _storefrontPhotoUrl = url,
+          );
+        },
         onAddSliderFromGallery: _addSliderPhotosFromGallery,
         onAddSliderFromCamera: _addSliderPhotoFromCamera,
+        onReplaceSliderAt: _replaceDeclinedSliderAt,
         onRemoveSliderAt: (index) {
+          final slide = _sliderImages[index];
+          final key = slide.id.isNotEmpty ? 'slider:${slide.id}' : '';
+          if (_restrictToDeclinedOnly || (key.isNotEmpty && _isDocKeyLocked(key))) {
+            return;
+          }
           setState(() => _sliderImages.removeAt(index));
           _scheduleDraftSave();
         },
-        onMoveSlider: (oldIndex, newIndex) => setState(() {
-          final item = _sliderImages.removeAt(oldIndex);
-          _sliderImages.insert(newIndex, item);
-          _scheduleDraftSave();
-        }),
-        onSliderCategoryChanged: (index, tag) => setState(() {
-          _sliderImages[index] = _sliderImages[index].copyWith(
-            categoryTag: tag,
-            clearCategoryTag: tag == null,
-          );
-          _scheduleDraftSave();
-        }),
+        onMoveSlider: (oldIndex, newIndex) {
+          if (_restrictToDeclinedOnly) return;
+          setState(() {
+            final item = _sliderImages.removeAt(oldIndex);
+            _sliderImages.insert(newIndex, item);
+            _scheduleDraftSave();
+          });
+        },
+        onSliderCategoryChanged: (index, tag) {
+          final slide = _sliderImages[index];
+          final key = slide.id.isNotEmpty ? 'slider:${slide.id}' : '';
+          if (_restrictToDeclinedOnly || (key.isNotEmpty && _isDocKeyLocked(key))) {
+            return;
+          }
+          setState(() {
+            _sliderImages[index] = _sliderImages[index].copyWith(
+              categoryTag: tag,
+              clearCategoryTag: tag == null,
+            );
+            _scheduleDraftSave();
+          });
+        },
       ),
       3 => ShopSetupStepCompliance(
         entityType: _entityType,
@@ -1107,6 +1293,8 @@ class _MerchantShopSetupViewState extends State<MerchantShopSetupView>
         tradeLicenseDocUrl: _tradeLicenseDocUrl,
         hygieneSigned: _hygieneSigned,
         isUploading: _isUploadingLocal,
+        documentReviews: _documentReviews,
+        restrictToDeclinedOnly: _restrictToDeclinedOnly,
         onEntityTypeChanged: (val) {
           if (val != null) {
             setState(() => _entityType = val);
@@ -1133,11 +1321,17 @@ class _MerchantShopSetupViewState extends State<MerchantShopSetupView>
           setState(() => _hygieneSigned = val);
           _scheduleDraftSave();
         },
-        onUploadDoc: (docType) => _pickSingleAndAssign(
-          mediaRole: 'kyc_doc',
-          onUploaded: (url) => _assignDocUrl(docType, url),
-        ),
-        onClearDoc: (docType) => setState(() => _assignDocUrl(docType, '')),
+        onUploadDoc: (docType) {
+          if (_isDocKeyLocked(docType)) return;
+          _pickSingleAndAssign(
+            mediaRole: 'kyc_doc',
+            onUploaded: (url) => _assignDocUrl(docType, url),
+          );
+        },
+        onClearDoc: (docType) {
+          if (_isDocKeyLocked(docType)) return;
+          setState(() => _assignDocUrl(docType, ''));
+        },
       ),
       _ => ShopSetupStepBankingKyc(
         accountHolderNameCtrl: _accountHolderNameCtrl,
@@ -1158,6 +1352,8 @@ class _MerchantShopSetupViewState extends State<MerchantShopSetupView>
         kycIdBackUrl: _kycIdBackUrl,
         ownerSelfieUrl: _ownerSelfieUrl,
         isUploading: _isUploadingLocal,
+        documentReviews: _documentReviews,
+        restrictToDeclinedOnly: _restrictToDeclinedOnly,
         onAccountTypeChanged: (val) {
           setState(() => _bankAccountType = val);
           _scheduleDraftSave();
@@ -1168,12 +1364,18 @@ class _MerchantShopSetupViewState extends State<MerchantShopSetupView>
             _scheduleDraftSave();
           }
         },
-        onUploadDoc: (docType) => _pickSingleAndAssign(
-          mediaRole: 'kyc_doc',
-          useCamera: docType == 'owner_selfie',
-          onUploaded: (url) => _assignDocUrl(docType, url),
-        ),
-        onClearDoc: (docType) => setState(() => _assignDocUrl(docType, '')),
+        onUploadDoc: (docType) {
+          if (_isDocKeyLocked(docType)) return;
+          _pickSingleAndAssign(
+            mediaRole: 'kyc_doc',
+            useCamera: docType == 'owner_selfie',
+            onUploaded: (url) => _assignDocUrl(docType, url),
+          );
+        },
+        onClearDoc: (docType) {
+          if (_isDocKeyLocked(docType)) return;
+          setState(() => _assignDocUrl(docType, ''));
+        },
       ),
     };
   }
@@ -1323,7 +1525,9 @@ class _MerchantShopSetupViewState extends State<MerchantShopSetupView>
                               ),
                               child: Text(
                                 isLast
-                                    ? 'Complete Registration'
+                                    ? (_isReuploadMode
+                                          ? 'Submit Re-uploads'
+                                          : 'Complete Registration')
                                     : 'Continue',
                               ),
                             );
@@ -1344,7 +1548,9 @@ class _MerchantShopSetupViewState extends State<MerchantShopSetupView>
                             ),
                             child: Text(
                               _currentStep == _stepTitles.length - 1
-                                  ? 'Complete Registration'
+                                  ? (_isReuploadMode
+                                        ? 'Submit Re-uploads'
+                                        : 'Complete Registration')
                                   : 'Continue',
                             ),
                           ),

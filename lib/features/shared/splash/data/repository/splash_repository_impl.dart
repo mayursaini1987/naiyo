@@ -22,12 +22,13 @@ final class SplashRepositoryImpl implements SplashRepository {
 
       final role = _storage.readString(AppConstants.keyUserRole);
       final onboardingDone =
-          (_storage.readBool(AppConstants.keyOnboardingComplete) ?? false) ||
-          (MerchantRegistrationController.readLocalDraft(_storage)
-                  ?.areAllMandatoryDetailsComplete ??
-              false);
+          MerchantRegistrationController.hasCompletedMandatoryDetails(_storage);
 
       if (role == 'merchant') {
+        if ((_storage.readBool(AppConstants.keyMerchantUnderReview) ?? false) ||
+            (_storage.readBool(AppConstants.keyMerchantRejected) ?? false)) {
+          return const Success(SessionDestination.merchantRegistration);
+        }
         return Success(
           onboardingDone
               ? SessionDestination.merchantDashboard
@@ -37,9 +38,7 @@ final class SplashRepositoryImpl implements SplashRepository {
 
       return const Success(SessionDestination.customerHome);
     } catch (e) {
-      return ResultError(
-        CacheFailure('Failed to resolve startup session: $e'),
-      );
+      return ResultError(CacheFailure('Failed to resolve startup session: $e'));
     }
   }
 }

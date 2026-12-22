@@ -1,9 +1,11 @@
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:flutter/widgets.dart';
 import 'package:get/get.dart';
 import 'package:naiyo/app/routes/app_routes.dart';
 import 'package:naiyo/core/constants/app_constants.dart';
+import 'package:naiyo/core/services/session_cleanup_service.dart';
 import 'package:naiyo/core/services/storage_service.dart';
 import 'package:naiyo/core/services/studio_media_picker_service.dart';
 import 'package:naiyo/features/salon_merchant/dashboard/presentation/controllers/merchant_dashboard_controller.dart';
@@ -28,12 +30,28 @@ class MerchantRegistrationController extends GetxController {
   bool _allowViewWhenComplete = false;
   bool _hasReturnedFromSetup = false;
   bool _hasRedirectedToDashboard = false;
+  bool _isSigningOut = false;
 
   /// Returns the per-user storage key for saving incomplete Studio & KYC drafts.
   static String localDraftStorageKey(StorageService storage) {
     final userId = storage.readString(AppConstants.keyUserId)?.trim();
     final ownerKey = userId == null || userId.isEmpty ? 'session' : userId;
     return '${AppConstants.keyMerchantOnboardingDraft}_$ownerKey';
+  }
+
+  /// Returns the per-user key for the completion state validated by this flow.
+  static String mandatoryDetailsCompleteStorageKey(StorageService storage) {
+    final userId = storage.readString(AppConstants.keyUserId)?.trim();
+    final ownerKey = userId == null || userId.isEmpty ? 'session' : userId;
+    return '${AppConstants.keyMerchantMandatoryDetailsComplete}_$ownerKey';
+  }
+
+  /// Checks merchant completion without trusting the generic profile flag.
+  static bool hasCompletedMandatoryDetails(StorageService storage) {
+    final localDraft = readLocalDraft(storage);
+    if (localDraft != null) return localDraft.areAllMandatoryDetailsComplete;
+    return storage.readBool(mandatoryDetailsCompleteStorageKey(storage)) ??
+        false;
   }
 
   /// Parses any locally persisted [StudioOnboardingDetails] draft from storage.
@@ -55,12 +73,40 @@ class MerchantRegistrationController extends GetxController {
     return null;
   }
 
-  /// Active onboarding details preferring unsaved local drafts over server state.
-  StudioOnboardingDetails? get effectiveOnboardingDetails =>
-      localDraftDetails.value ?? status.value?.onboardingDetails;
+  /// Active onboarding details preferring unsaved local drafts over server state
+  /// while preserving authoritative server-side document review locks.
+  StudioOnboardingDetails? get effectiveOnboardingDetails {
+    final draft = localDraftDetails.value;
+    final server = status.value?.onboardingDetails;
+    if (draft == null) return server;
+    if (server == null || server.documentReviews.isEmpty) return draft;
+    return draft.copyWith(documentReviews: server.documentReviews);
+  }
 
   /// Whether this screen was intentionally opened from Settings/Dashboard to view or edit.
   bool get allowViewWhenComplete => _allowViewWhenComplete;
+
+  /// True while the studio is awaiting admin verification.
+  bool get isUnderReview {
+    final currentStatus = status.value;
+    if (currentStatus != null) return currentStatus.isUnderReview;
+    if (!Get.isRegistered<StorageService>()) return false;
+    return Get.find<StorageService>().readBool(
+          AppConstants.keyMerchantUnderReview,
+        ) ??
+        false;
+  }
+
+  /// True when admin requested re-upload of one or more declined documents.
+  bool get isRejected {
+    final currentStatus = status.value;
+    if (currentStatus != null) return currentStatus.hasDeclinedDocuments;
+    if (!Get.isRegistered<StorageService>()) return false;
+    return Get.find<StorageService>().readBool(
+          AppConstants.keyMerchantRejected,
+        ) ??
+        false;
+  }
 
   /// True when all mandatory studio, banner, tax, bank, and KYC details are complete.
   bool get areAllDetailsFilled {
@@ -69,27 +115,24 @@ class MerchantRegistrationController extends GetxController {
       return details.areAllMandatoryDetailsComplete;
     }
     final currentStatus = status.value;
-    return currentStatus != null &&
-        currentStatus.currentStep >= currentStatus.totalSteps;
+    if (currentStatus != null &&
+        currentStatus.currentStep >= currentStatus.totalSteps) {
+      return true;
+    }
+    return Get.isRegistered<StorageService>() &&
+        hasCompletedMandatoryDetails(Get.find<StorageService>());
   }
 
   /// True when this screen should auto-skip straight to the Dashboard on initial entry.
   bool get shouldSkipToDashboard {
     if (_allowViewWhenComplete ||
         _hasReturnedFromSetup ||
-        _hasRedirectedToDashboard) {
+        _hasRedirectedToDashboard ||
+        isUnderReview ||
+        isRejected) {
       return false;
     }
-    if (areAllDetailsFilled) {
-      return true;
-    }
-    if (Get.isRegistered<StorageService>()) {
-      return Get.find<StorageService>().readBool(
-            AppConstants.keyOnboardingComplete,
-          ) ??
-          false;
-    }
-    return false;
+    return areAllDetailsFilled;
   }
 
   /// Friendly header greeting showing the signed-in owner's first name when known.
@@ -112,7 +155,8 @@ class MerchantRegistrationController extends GetxController {
     super.onInit();
     final args = Get.arguments;
     _allowViewWhenComplete =
-        args is Map && (args['fromSettings'] == true || args['allowEdit'] == true);
+        args is Map &&
+        (args['fromSettings'] == true || args['allowEdit'] == true);
     refreshLocalDraft();
     loadVerificationStatus();
   }
@@ -134,14 +178,35 @@ class MerchantRegistrationController extends GetxController {
   }
 
   Future<void> proceedToDashboard() async {
+    if (isUnderReview || isRejected || !areAllDetailsFilled) {
+      if (Get.isRegistered<StorageService>()) {
+        await Get.find<StorageService>().writeBool(
+          AppConstants.keyOnboardingComplete,
+          false,
+        );
+      }
+      return;
+    }
     _hasRedirectedToDashboard = true;
     if (Get.isRegistered<StorageService>()) {
-      await Get.find<StorageService>().writeBool(
-        AppConstants.keyOnboardingComplete,
+      final storage = Get.find<StorageService>();
+      await storage.writeBool(AppConstants.keyOnboardingComplete, true);
+      await storage.writeBool(
+        mandatoryDetailsCompleteStorageKey(storage),
         true,
       );
     }
     Get.offAllNamed(AppRoutes.merchantShell);
+  }
+
+  Future<void> signOut() async {
+    if (_isSigningOut) return;
+    _isSigningOut = true;
+    try {
+      await performLogoutAndResetSession();
+    } finally {
+      _isSigningOut = false;
+    }
   }
 
   Future<void> loadVerificationStatus() async {
@@ -155,6 +220,21 @@ class MerchantRegistrationController extends GetxController {
       onFailure: (failure) => errorMessage.value = failure.message,
       onSuccess: (loaded) {
         status.value = loaded;
+        if (Get.isRegistered<StorageService>()) {
+          final storage = Get.find<StorageService>();
+          unawaited(
+            storage.writeBool(
+              AppConstants.keyMerchantUnderReview,
+              loaded.isUnderReview,
+            ),
+          );
+          unawaited(
+            storage.writeBool(
+              AppConstants.keyMerchantRejected,
+              loaded.hasDeclinedDocuments,
+            ),
+          );
+        }
         if (shouldSkipToDashboard) {
           WidgetsBinding.instance.addPostFrameCallback((_) {
             if (!isClosed && shouldSkipToDashboard) {
@@ -226,21 +306,32 @@ class MerchantRegistrationController extends GetxController {
       onFailure: (failure) => errorMessage.value = failure.message,
       onSuccess: (updated) {
         status.value = updated;
-        localDraftDetails.value = submitForVerification ? null : details;
+        localDraftDetails.value = details;
         ok = true;
-        if (submitForVerification &&
-            details.areAllMandatoryDetailsComplete &&
-            Get.isRegistered<StorageService>()) {
-          Get.find<StorageService>().writeBool(
-            AppConstants.keyOnboardingComplete,
-            true,
-          );
-        }
         if (Get.isRegistered<MerchantDashboardController>()) {
           Get.find<MerchantDashboardController>().loadDashboard();
         }
       },
     );
+    if (ok &&
+        submitForVerification &&
+        details.areAllMandatoryDetailsComplete &&
+        Get.isRegistered<StorageService>()) {
+      final storage = Get.find<StorageService>();
+      await storage.writeBool(
+        AppConstants.keyMerchantUnderReview,
+        status.value?.isUnderReview ?? true,
+      );
+      await storage.writeBool(
+        AppConstants.keyMerchantRejected,
+        status.value?.hasDeclinedDocuments ?? false,
+      );
+      await storage.writeBool(AppConstants.keyOnboardingComplete, true);
+      await storage.writeBool(
+        mandatoryDetailsCompleteStorageKey(storage),
+        true,
+      );
+    }
     return ok;
   }
 
@@ -280,6 +371,12 @@ class MerchantRegistrationController extends GetxController {
         }
       },
     );
+    if (ok && Get.isRegistered<StorageService>()) {
+      await Get.find<StorageService>().writeBool(
+        AppConstants.keyMerchantUnderReview,
+        status.value?.isUnderReview ?? false,
+      );
+    }
     return ok;
   }
 }

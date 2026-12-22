@@ -49,6 +49,7 @@ class AuthBinding extends Bindings {
         AuthController(
           repository: Get.find<AuthRepository>(),
           currentLocationService: Get.find<CurrentLocationService>(),
+          storageService: Get.find<StorageService>(),
         ),
       );
     }

@@ -10,6 +10,11 @@ class StudioVerificationStatus {
     required this.estimatedRemaining,
     required this.steps,
     required this.selectedServices,
+    this.verificationStatus = 'pending',
+    this.isVerified = false,
+    this.isUnderReview = false,
+    this.isRejected = false,
+    this.rejectionReason,
     this.onboardingDetails,
   });
 
@@ -19,6 +24,16 @@ class StudioVerificationStatus {
   final String estimatedRemaining;
   final List<VerificationStep> steps;
   final List<String> selectedServices;
+  final String verificationStatus;
+  final bool isVerified;
+  final bool isUnderReview;
+  final bool isRejected;
+  final String? rejectionReason;
+  bool get hasDeclinedDocuments =>
+      isRejected ||
+      verificationStatus == 'rejected' ||
+      (onboardingDetails?.declinedReviews.isNotEmpty ?? false);
+  bool get canContinue => !isUnderReview;
   final StudioOnboardingDetails? onboardingDetails;
 
   String get servicesPreview {
@@ -38,6 +53,11 @@ class StudioVerificationStatus {
       estimatedRemaining: estimatedRemaining,
       steps: steps,
       selectedServices: selectedServices ?? this.selectedServices,
+      verificationStatus: verificationStatus,
+      isVerified: isVerified,
+      isUnderReview: isUnderReview,
+      isRejected: isRejected,
+      rejectionReason: rejectionReason,
       onboardingDetails: onboardingDetails ?? this.onboardingDetails,
     );
   }

@@ -8,6 +8,7 @@ import 'package:naiyo/core/services/storage_service.dart';
 import 'package:naiyo/core/utils/auth_logger.dart';
 import 'package:naiyo/core/utils/result.dart';
 import 'package:naiyo/features/shared/auth/data/repository/auth_repository.dart';
+import 'package:naiyo/features/shared/auth/data/services/remembered_credentials_storage.dart';
 import 'package:naiyo/features/shared/auth/data/services/social_auth_service.dart';
 import 'package:naiyo/features/shared/auth/presentation/controllers/auth_controller.dart';
 
@@ -48,7 +49,9 @@ Future<void> flushSessionAndLocalData({
   if (storage == null) return;
 
   if (clearAllLocalStorage) {
-    await storage.clear();
+    await RememberedCredentialsStorage.clearStoragePreservingRemembered(
+      storage,
+    );
     return;
   }
 
@@ -66,25 +69,48 @@ Future<void> flushSessionAndLocalData({
   await storage.remove(AppConstants.keyUserAge);
   await storage.remove(AppConstants.keyUserPhoto);
   await storage.remove(AppConstants.keyOnboardingComplete);
+  await storage.remove(AppConstants.keyMerchantUnderReview);
+  await storage.remove(AppConstants.keyMerchantRejected);
+  await storage.remove(AppConstants.keyMerchantMandatoryDetailsComplete);
+  await storage.remove(
+    '${AppConstants.keyMerchantMandatoryDetailsComplete}_session',
+  );
   await storage.remove(AppConstants.keyMerchantOnboardingDraft);
   await storage.remove('${AppConstants.keyMerchantOnboardingDraft}_session');
   if (userId != null && userId.isNotEmpty) {
+    await storage.remove(
+      '${AppConstants.keyMerchantMandatoryDetailsComplete}_$userId',
+    );
     await storage.remove('${AppConstants.keyMerchantOnboardingDraft}_$userId');
   }
 }
 
 /// Executes [signOutAction], flushes local storage/session state, and routes to Login.
 Future<void> performLogoutAndResetSession({
-  required Future<Result<void>> Function() signOutAction,
+  Future<Result<void>> Function()? signOutAction,
 }) async {
   try {
-    await signOutAction();
+    if (signOutAction != null) {
+      await signOutAction();
+    } else {
+      await flushSessionAndLocalData(
+        storage: Get.isRegistered<StorageService>()
+            ? Get.find<StorageService>()
+            : null,
+        apiClient: Get.isRegistered<ApiClient>() ? Get.find<ApiClient>() : null,
+        socialAuth: Get.isRegistered<SocialAuthService>()
+            ? Get.find<SocialAuthService>()
+            : null,
+      );
+    }
   } catch (error) {
     logAuth('Logout', 'Sign-out action warning (continuing flush): $error');
   }
 
   if (Get.isRegistered<StorageService>()) {
-    await Get.find<StorageService>().clear();
+    await RememberedCredentialsStorage.clearStoragePreservingRemembered(
+      Get.find<StorageService>(),
+    );
   }
   if (Get.isRegistered<CurrentLocationService>()) {
     Get.find<CurrentLocationService>().clearSessionMemory();

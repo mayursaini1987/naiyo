@@ -4,6 +4,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:naiyo/core/constants/app_color_constants.dart';
 import 'package:naiyo/core/constants/app_font_sizes.dart';
 import 'package:naiyo/core/utils/indian_business_validators.dart';
+import 'package:naiyo/features/salon_merchant/registration/data/models/studio_onboarding_details.dart';
 import 'package:naiyo/features/salon_merchant/registration/presentation/views/widgets/onboarding_form_section_card.dart';
 
 /// Optional step 5: Indian bank settlement and owner/signatory identity KYC.
@@ -32,6 +33,8 @@ class ShopSetupStepBankingKyc extends StatelessWidget {
     required this.onKycIdTypeChanged,
     required this.onUploadDoc,
     required this.onClearDoc,
+    this.documentReviews = const {},
+    this.restrictToDeclinedOnly = false,
   });
 
   final TextEditingController accountHolderNameCtrl;
@@ -56,6 +59,8 @@ class ShopSetupStepBankingKyc extends StatelessWidget {
   final ValueChanged<String?> onKycIdTypeChanged;
   final ValueChanged<String> onUploadDoc;
   final ValueChanged<String> onClearDoc;
+  final Map<String, DocumentReviewState> documentReviews;
+  final bool restrictToDeclinedOnly;
 
   @override
   Widget build(BuildContext context) {
@@ -197,6 +202,8 @@ class ShopSetupStepBankingKyc extends StatelessWidget {
               label: 'Cancelled Cheque / Passbook Front',
               uploadedUrl: bankProofDocUrl,
               isUploading: isUploading,
+              reviewState: documentReviews['bank_proof_doc'],
+              restrictToDeclinedOnly: restrictToDeclinedOnly,
               onUploadPressed: () => onUploadDoc('bank_proof_doc'),
               onClearPressed: () => onClearDoc('bank_proof_doc'),
             ),
@@ -285,6 +292,8 @@ class ShopSetupStepBankingKyc extends StatelessWidget {
               label: 'Govt ID Front Side',
               uploadedUrl: kycIdFrontUrl,
               isUploading: isUploading,
+              reviewState: documentReviews['kyc_id_front'],
+              restrictToDeclinedOnly: restrictToDeclinedOnly,
               onUploadPressed: () => onUploadDoc('kyc_id_front'),
               onClearPressed: () => onClearDoc('kyc_id_front'),
             ),
@@ -293,6 +302,8 @@ class ShopSetupStepBankingKyc extends StatelessWidget {
               label: 'Govt ID Back Side (Optional)',
               uploadedUrl: kycIdBackUrl,
               isUploading: isUploading,
+              reviewState: documentReviews['kyc_id_back'],
+              restrictToDeclinedOnly: restrictToDeclinedOnly,
               onUploadPressed: () => onUploadDoc('kyc_id_back'),
               onClearPressed: () => onClearDoc('kyc_id_back'),
             ),
@@ -301,6 +312,8 @@ class ShopSetupStepBankingKyc extends StatelessWidget {
               label: 'Owner Live Selfie',
               uploadedUrl: ownerSelfieUrl,
               isUploading: isUploading,
+              reviewState: documentReviews['owner_selfie'],
+              restrictToDeclinedOnly: restrictToDeclinedOnly,
               onUploadPressed: () => onUploadDoc('owner_selfie'),
               onClearPressed: () => onClearDoc('owner_selfie'),
             ),

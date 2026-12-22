@@ -13,6 +13,7 @@ import 'package:naiyo/features/shared/auth/data/models/auth_user.dart';
 import 'package:naiyo/features/shared/auth/data/models/auth_user_model.dart';
 import 'package:naiyo/features/shared/auth/data/models/user_role.dart';
 import 'package:naiyo/features/shared/auth/data/repository/auth_repository.dart';
+import 'package:naiyo/features/shared/auth/data/services/remembered_credentials_storage.dart';
 import 'package:naiyo/features/shared/auth/data/services/social_auth_service.dart';
 
 /// Repository handling email/social/OTP auth, local session persistence, and OS permissions.
@@ -56,8 +57,9 @@ final class AuthRepositoryImpl implements AuthRepository {
 
     final api = _api;
     if (api != null) {
-      final endpoint =
-          isSignUp ? ApiEndpoints.authRegister : ApiEndpoints.authLogin;
+      final endpoint = isSignUp
+          ? ApiEndpoints.authRegister
+          : ApiEndpoints.authLogin;
       final trimmedName = name?.trim();
       final body = <String, dynamic>{
         'email': trimmedEmail,
@@ -241,7 +243,10 @@ final class AuthRepositoryImpl implements AuthRepository {
   }) async {
     final trimmed = email.trim();
     if (trimmed.isEmpty || !trimmed.contains('@')) {
-      logAuth('Repo', 'sendEmailVerificationCode validation failed: invalid email');
+      logAuth(
+        'Repo',
+        'sendEmailVerificationCode validation failed: invalid email',
+      );
       return const ResultError(
         ValidationFailure('Please enter a valid email.'),
       );
@@ -255,11 +260,7 @@ final class AuthRepositoryImpl implements AuthRepository {
       );
       final response = await api.post(
         ApiEndpoints.authSendOtp,
-        body: {
-          'email': trimmed,
-          'purpose': 'email',
-          'digits': 4,
-        },
+        body: {'email': trimmed, 'purpose': 'email', 'digits': 4},
       );
       return response.fold(
         onFailure: (failure) {
@@ -316,11 +317,7 @@ final class AuthRepositoryImpl implements AuthRepository {
       );
       final response = await api.post(
         ApiEndpoints.authVerifyOtp,
-        body: {
-          'email': trimmedEmail,
-          'otp': trimmedCode,
-          'verifyOnly': true,
-        },
+        body: {'email': trimmedEmail, 'otp': trimmedCode, 'verifyOnly': true},
       );
       return response.fold(
         onFailure: (failure) {
@@ -372,12 +369,9 @@ final class AuthRepositoryImpl implements AuthRepository {
       );
       final response = await api.post(
         ApiEndpoints.authResetPassword,
-        body: {
-          'email': trimmedEmail,
-          'newPassword': newPassword,
-        },
+        body: {'email': trimmedEmail, 'newPassword': newPassword},
       );
-      return response.fold(
+      final resetResult = response.fold<Result<void>>(
         onFailure: (failure) {
           logAuth(
             'Repo',
@@ -393,6 +387,13 @@ final class AuthRepositoryImpl implements AuthRepository {
           return const Success(null);
         },
       );
+      if (resetResult.isSuccess) {
+        await RememberedCredentialsStorage.clearPasswordForEmail(
+          _storage,
+          email: trimmedEmail,
+        );
+      }
+      return resetResult;
     }
 
     logAuth('Repo', 'Using mock resetPassword | email=$trimmedEmail');
@@ -407,6 +408,10 @@ final class AuthRepositoryImpl implements AuthRepository {
       );
     }
     await _storage.writeString(_passwordKey(trimmedEmail), newPassword);
+    await RememberedCredentialsStorage.clearPasswordForEmail(
+      _storage,
+      email: trimmedEmail,
+    );
     return const Success(null);
   }
 
@@ -416,7 +421,10 @@ final class AuthRepositoryImpl implements AuthRepository {
   Future<Result<String?>> sendOtp({required String phoneNumber}) async {
     final trimmed = phoneNumber.trim();
     if (trimmed.length < 10) {
-      logAuth('Repo', 'sendOtp validation failed: phone length < 10 ($trimmed)');
+      logAuth(
+        'Repo',
+        'sendOtp validation failed: phone length < 10 ($trimmed)',
+      );
       return const ResultError(ValidationFailure('Invalid mobile number.'));
     }
 
@@ -428,11 +436,7 @@ final class AuthRepositoryImpl implements AuthRepository {
       );
       final response = await api.post(
         ApiEndpoints.authSendOtp,
-        body: {
-          'phoneNumber': trimmed,
-          'purpose': 'phone',
-          'digits': 4,
-        },
+        body: {'phoneNumber': trimmed, 'purpose': 'phone', 'digits': 4},
       );
       return response.fold(
         onFailure: (failure) {
@@ -567,10 +571,7 @@ final class AuthRepositoryImpl implements AuthRepository {
   Future<AppPermissionStatus> checkLocationPermission() async {
     final status = await _permissions.checkLocationPermission();
     if (status == AppPermissionStatus.granted) {
-      await _storage.writeBool(
-        AppConstants.keyLocationPermissionGranted,
-        true,
-      );
+      await _storage.writeBool(AppConstants.keyLocationPermissionGranted, true);
     }
     return status;
   }
@@ -703,10 +704,9 @@ final class AuthRepositoryImpl implements AuthRepository {
         city: city?.trim(),
         gender: normalizedGender,
         age: validAge,
-        profilePhotoUrl:
-            (effectivePhoto != null && effectivePhoto.isNotEmpty)
-                ? effectivePhoto
-                : null,
+        profilePhotoUrl: (effectivePhoto != null && effectivePhoto.isNotEmpty)
+            ? effectivePhoto
+            : null,
         isOnboardingComplete: sessionUser.role == UserRole.consumer,
       );
       final existingToken = _storage.readString(AppConstants.keyAuthToken);
@@ -769,7 +769,10 @@ final class AuthRepositoryImpl implements AuthRepository {
     await _storage.writeString(AppConstants.keyAuthToken, token);
     await _storage.writeString(AppConstants.keyUserId, user.id);
     await _storage.writeString(AppConstants.keyUserPhone, user.phoneNumber);
-    await _storage.writeString(AppConstants.keyUserRole, user.role.storageValue);
+    await _storage.writeString(
+      AppConstants.keyUserRole,
+      user.role.storageValue,
+    );
     if (user.name != null) {
       await _storage.writeString(AppConstants.keyUserName, user.name!);
     }
@@ -789,10 +792,7 @@ final class AuthRepositoryImpl implements AuthRepository {
       );
     }
     if (user.age != null) {
-      await _storage.writeString(
-        AppConstants.keyUserAge,
-        user.age!.toString(),
-      );
+      await _storage.writeString(AppConstants.keyUserAge, user.age!.toString());
     }
     final photo = user.profilePhotoUrl?.trim();
     if (photo != null && photo.isNotEmpty) {
@@ -803,6 +803,14 @@ final class AuthRepositoryImpl implements AuthRepository {
     await _storage.writeBool(
       AppConstants.keyOnboardingComplete,
       user.isOnboardingComplete,
+    );
+    await _storage.writeBool(
+      AppConstants.keyMerchantUnderReview,
+      user.isMerchantProfileUnderReview,
+    );
+    await _storage.writeBool(
+      AppConstants.keyMerchantRejected,
+      user.isMerchantProfileRejected,
     );
     logAuth(
       'Repo',
@@ -831,6 +839,10 @@ final class AuthRepositoryImpl implements AuthRepository {
       profilePhotoUrl: _storage.readString(AppConstants.keyUserPhoto),
       isOnboardingComplete:
           _storage.readBool(AppConstants.keyOnboardingComplete) ?? false,
+      isMerchantProfileUnderReview:
+          _storage.readBool(AppConstants.keyMerchantUnderReview) ?? false,
+      isMerchantProfileRejected:
+          _storage.readBool(AppConstants.keyMerchantRejected) ?? false,
     );
   }
 }

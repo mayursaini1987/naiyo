@@ -1,5 +1,77 @@
 import 'package:naiyo/core/network/json_parsers.dart';
 
+/// Per-document or per-photo review outcome returned by the backend verification workflow.
+class DocumentReviewState {
+  const DocumentReviewState({
+    required this.documentKey,
+    this.label = '',
+    this.status = 'pending',
+    this.reasonCode = '',
+    this.reason = '',
+    this.note = '',
+    this.locked = false,
+    this.currentUrl = '',
+    this.versionNumber = 1,
+  });
+
+  final String documentKey;
+  final String label;
+  final String status;
+  final String reasonCode;
+  final String reason;
+  final String note;
+  final bool locked;
+  final String currentUrl;
+  final int versionNumber;
+
+  bool get isApproved => status == 'approved' || locked;
+  bool get isDeclined => status == 'declined';
+  bool get isPending => !isApproved && !isDeclined;
+
+  String get reasonSummary {
+    final base = reason.trim().isNotEmpty ? reason.trim() : 'Re-upload requested';
+    final extra = note.trim();
+    return extra.isNotEmpty ? '$base — $extra' : base;
+  }
+
+  factory DocumentReviewState.fromJson(
+    Map<String, dynamic> json, {
+    String fallbackKey = '',
+  }) {
+    final status = parseJsonString(
+      json['status'] ?? json['reviewStatus'],
+      'pending',
+    ).toLowerCase();
+    final key = parseJsonString(
+      json['documentKey'] ?? json['key'],
+      fallbackKey,
+    );
+    return DocumentReviewState(
+      documentKey: key,
+      label: parseJsonString(json['label'] ?? json['documentLabel'], key),
+      status: status,
+      reasonCode: parseJsonString(json['reasonCode']),
+      reason: parseJsonString(json['reason'] ?? json['reasonLabel']),
+      note: parseJsonString(json['note'] ?? json['reviewNote']),
+      locked: parseJsonBool(json['locked']) || status == 'approved',
+      currentUrl: parseJsonString(json['currentUrl'] ?? json['documentUrl']),
+      versionNumber: parseJsonInt(json['versionNumber'], 1),
+    );
+  }
+
+  Map<String, dynamic> toJson() => {
+    'documentKey': documentKey,
+    'label': label,
+    'status': status,
+    'reasonCode': reasonCode,
+    'reason': reason,
+    'note': note,
+    'locked': locked,
+    'currentUrl': currentUrl,
+    'versionNumber': versionNumber,
+  };
+}
+
 /// Single slide in the mandatory salon banner carousel.
 class StudioSliderImage {
   const StudioSliderImage({
@@ -7,20 +79,43 @@ class StudioSliderImage {
     required this.imageUrl,
     this.categoryTag,
     this.sortOrder = 0,
+    this.documentKey = '',
+    this.reviewStatus = 'pending',
+    this.rejectionReason = '',
+    this.reviewNote = '',
+    this.locked = false,
   });
 
   final String id;
   final String imageUrl;
   final String? categoryTag;
   final int sortOrder;
+  final String documentKey;
+  final String reviewStatus;
+  final String rejectionReason;
+  final String reviewNote;
+  final bool locked;
 
   factory StudioSliderImage.fromJson(Map<String, dynamic> json) {
     final tag = parseJsonString(json['categoryTag'] ?? json['category_tag']);
+    final id = parseJsonString(json['id']);
+    final reviewStatus = parseJsonString(
+      json['reviewStatus'] ?? json['review_status'],
+      'pending',
+    ).toLowerCase();
     return StudioSliderImage(
-      id: parseJsonString(json['id']),
+      id: id,
       imageUrl: parseJsonString(json['imageUrl'] ?? json['image_url']),
       categoryTag: tag.isNotEmpty ? tag : null,
       sortOrder: parseJsonInt(json['sortOrder'] ?? json['sort_order']),
+      documentKey: parseJsonString(
+        json['documentKey'],
+        id.isNotEmpty ? 'slider:$id' : '',
+      ),
+      reviewStatus: reviewStatus,
+      rejectionReason: parseJsonString(json['rejectionReason']),
+      reviewNote: parseJsonString(json['reviewNote']),
+      locked: parseJsonBool(json['locked']) || reviewStatus == 'approved',
     );
   }
 
@@ -38,12 +133,22 @@ class StudioSliderImage {
     String? categoryTag,
     bool clearCategoryTag = false,
     int? sortOrder,
+    String? documentKey,
+    String? reviewStatus,
+    String? rejectionReason,
+    String? reviewNote,
+    bool? locked,
   }) {
     return StudioSliderImage(
       id: id ?? this.id,
       imageUrl: imageUrl ?? this.imageUrl,
       categoryTag: clearCategoryTag ? null : (categoryTag ?? this.categoryTag),
       sortOrder: sortOrder ?? this.sortOrder,
+      documentKey: documentKey ?? this.documentKey,
+      reviewStatus: reviewStatus ?? this.reviewStatus,
+      rejectionReason: rejectionReason ?? this.rejectionReason,
+      reviewNote: reviewNote ?? this.reviewNote,
+      locked: locked ?? this.locked,
     );
   }
 }
@@ -471,6 +576,7 @@ class StudioOnboardingDetails {
     this.compliance = const IndianBusinessCompliance(),
     this.banking = const IndianBankSettlementDetails(),
     this.ownerKyc = const OwnerIdentityKyc(),
+    this.documentReviews = const {},
   });
 
   final StudioBusinessProfile businessProfile;
@@ -479,6 +585,39 @@ class StudioOnboardingDetails {
   final IndianBusinessCompliance compliance;
   final IndianBankSettlementDetails banking;
   final OwnerIdentityKyc ownerKyc;
+  final Map<String, DocumentReviewState> documentReviews;
+
+  DocumentReviewState? reviewFor(String documentKey) =>
+      documentReviews[documentKey];
+
+  List<DocumentReviewState> get declinedReviews =>
+      documentReviews.values.where((r) => r.isDeclined).toList();
+
+  int get approvedReviewCount =>
+      documentReviews.values.where((r) => r.isApproved).length;
+
+  bool get hasReviewedDocuments =>
+      documentReviews.values.any((r) => r.isApproved || r.isDeclined);
+
+  StudioOnboardingDetails copyWith({
+    StudioBusinessProfile? businessProfile,
+    StudioLocationDetails? location,
+    StudioBannerMedia? media,
+    IndianBusinessCompliance? compliance,
+    IndianBankSettlementDetails? banking,
+    OwnerIdentityKyc? ownerKyc,
+    Map<String, DocumentReviewState>? documentReviews,
+  }) {
+    return StudioOnboardingDetails(
+      businessProfile: businessProfile ?? this.businessProfile,
+      location: location ?? this.location,
+      media: media ?? this.media,
+      compliance: compliance ?? this.compliance,
+      banking: banking ?? this.banking,
+      ownerKyc: ownerKyc ?? this.ownerKyc,
+      documentReviews: documentReviews ?? this.documentReviews,
+    );
+  }
 
   /// True once all 5 mandatory onboarding sections (Step 1 + Step 3) are complete.
   bool get areAllMandatoryDetailsComplete =>
@@ -496,6 +635,32 @@ class StudioOnboardingDetails {
     final comp = json['compliance'];
     final bank = json['banking'];
     final kyc = json['ownerKyc'];
+    final rawReviews = json['documentReviews'];
+    final parsedReviews = <String, DocumentReviewState>{};
+    if (rawReviews is Map) {
+      rawReviews.forEach((key, value) {
+        if (value is Map) {
+          final parsed = DocumentReviewState.fromJson(
+            Map<String, dynamic>.from(value),
+            fallbackKey: key.toString(),
+          );
+          if (parsed.documentKey.isNotEmpty) {
+            parsedReviews[parsed.documentKey] = parsed;
+          }
+        }
+      });
+    } else if (rawReviews is List) {
+      for (final item in rawReviews) {
+        if (item is Map) {
+          final parsed = DocumentReviewState.fromJson(
+            Map<String, dynamic>.from(item),
+          );
+          if (parsed.documentKey.isNotEmpty) {
+            parsedReviews[parsed.documentKey] = parsed;
+          }
+        }
+      }
+    }
 
     return StudioOnboardingDetails(
       businessProfile: bp is Map
@@ -516,6 +681,9 @@ class StudioOnboardingDetails {
       ownerKyc: kyc is Map
           ? OwnerIdentityKyc.fromJson(Map<String, dynamic>.from(kyc))
           : const OwnerIdentityKyc(),
+      documentReviews: Map<String, DocumentReviewState>.unmodifiable(
+        parsedReviews,
+      ),
     );
   }
 

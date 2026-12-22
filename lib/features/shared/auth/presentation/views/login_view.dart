@@ -115,29 +115,42 @@ class LoginView extends GetView<AuthController> {
                   ),
                   SizedBox(height: 10.h),
 
-                  // Forgot Password
-                  Align(
-                    alignment: Alignment.centerRight,
-                    child: GestureDetector(
-                      onTap: () async {
-                        final msg = await controller.onForgotPassword();
-                        if (msg != null && context.mounted) {
-                          ScaffoldMessenger.of(context)
-                            ..hideCurrentSnackBar()
-                            ..showSnackBar(SnackBar(content: Text(msg)));
-                        }
-                      },
-                      child: Text(
-                        'Forgot Password?',
-                        style: TextStyle(
-                          fontSize: AppFontSizes.body.sp,
-                          color: AuthViewPalette.primaryCoral,
-                          fontWeight: FontWeight.w500,
-                          decoration: TextDecoration.underline,
-                          decorationColor: AuthViewPalette.primaryCoral,
+                  // Remember Me & Forgot Password
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    crossAxisAlignment: CrossAxisAlignment.center,
+                    children: [
+                      Expanded(
+                        child: _RememberMeCheckbox(
+                          checked: controller.rememberMe.value,
+                          onToggle: () => controller.toggleRememberMe(),
                         ),
                       ),
-                    ),
+                      SizedBox(width: 12.w),
+                      GestureDetector(
+                        onTap: () async {
+                          final msg = await controller.onForgotPassword();
+                          if (msg != null && context.mounted) {
+                            ScaffoldMessenger.of(context)
+                              ..hideCurrentSnackBar()
+                              ..showSnackBar(SnackBar(content: Text(msg)));
+                          }
+                        },
+                        child: Padding(
+                          padding: EdgeInsets.symmetric(vertical: 4.h),
+                          child: Text(
+                            'Forgot Password?',
+                            style: TextStyle(
+                              fontSize: AppFontSizes.body.sp,
+                              color: AuthViewPalette.primaryCoral,
+                              fontWeight: FontWeight.w500,
+                              decoration: TextDecoration.underline,
+                              decorationColor: AuthViewPalette.primaryCoral,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ],
                   ),
 
                   if (controller.errorMessage.value != null) ...[
@@ -355,6 +368,72 @@ class _RoleOptionCard extends StatelessWidget {
                     ),
                   ),
                 ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _RememberMeCheckbox extends StatelessWidget {
+  const _RememberMeCheckbox({
+    required this.checked,
+    required this.onToggle,
+  });
+
+  final bool checked;
+  final VoidCallback onToggle;
+
+  @override
+  Widget build(BuildContext context) {
+    return Semantics(
+      checked: checked,
+      button: true,
+      label: 'Remember me',
+      child: InkWell(
+        onTap: onToggle,
+        borderRadius: BorderRadius.circular(6.r),
+        child: Padding(
+          padding: EdgeInsets.symmetric(vertical: 4.h),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              AnimatedContainer(
+                duration: const Duration(milliseconds: 160),
+                width: 20.r,
+                height: 20.r,
+                decoration: BoxDecoration(
+                  color: checked ? AuthViewPalette.primaryCoral : Colors.white,
+                  borderRadius: BorderRadius.circular(5.r),
+                  border: Border.all(
+                    color: checked
+                        ? AuthViewPalette.primaryCoral
+                        : AuthViewPalette.borderGrey,
+                    width: 1.4.r,
+                  ),
+                ),
+                alignment: Alignment.center,
+                child: checked
+                    ? Icon(
+                        Icons.check,
+                        size: 14.r,
+                        color: Colors.white,
+                      )
+                    : null,
+              ),
+              SizedBox(width: 8.w),
+              Flexible(
+                child: Text(
+                  'Remember me',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    fontSize: AppFontSizes.body.sp,
+                    color: AuthViewPalette.textDark,
+                  ),
+                ),
+              ),
             ],
           ),
         ),

@@ -34,6 +34,8 @@ final class MerchantRegistrationRepositoryImpl
   String _studioName = 'Maison Noir Grooming';
   int _currentStep = 3;
   String _estimatedRemaining = '6h remaining';
+  String _verificationStatus = 'pending';
+  bool _isVerified = false;
   String _registrationSubtitle =
       'Shop name, opening date, Indian PIN code & 3+ banner photos';
   String _docSubtitle = 'PAN, GST/exemption, licenses & bank IFSC';
@@ -58,6 +60,12 @@ final class MerchantRegistrationRepositoryImpl
           currentStep: _currentStep,
           totalSteps: 4,
           estimatedRemaining: _estimatedRemaining,
+          verificationStatus: _verificationStatus,
+          isVerified: _isVerified,
+          isUnderReview:
+              !_isVerified &&
+              (_verificationStatus == 'under_review' ||
+                  _verificationStatus == 'submitted'),
           onboardingDetails: _onboardingDetails,
           steps: [
             VerificationStep(
@@ -113,8 +121,7 @@ final class MerchantRegistrationRepositoryImpl
         onFailure: ResultError.new,
         onSuccess: (envelope) {
           final data = extractApiMap(envelope);
-          final raw =
-              data['selectedServices'] ?? data['selected_services'];
+          final raw = data['selectedServices'] ?? data['selected_services'];
           if (raw is List) {
             final saved = raw.map((e) => e.toString()).toList();
             // Some successful responses omit the persisted list or return a
@@ -185,10 +192,7 @@ final class MerchantRegistrationRepositoryImpl
     }
 
     try {
-      final last4 = details.banking.accountNumber.replaceAll(
-        RegExp(r'\D'),
-        '',
-      );
+      final last4 = details.banking.accountNumber.replaceAll(RegExp(r'\D'), '');
       final computedLast4 = last4.length >= 4
           ? last4.substring(last4.length - 4)
           : details.banking.accountLast4;
@@ -235,6 +239,8 @@ final class MerchantRegistrationRepositoryImpl
       );
 
       _studioName = details.businessProfile.studioName.trim();
+      _verificationStatus = submitForVerification ? 'under_review' : 'pending';
+      _isVerified = false;
       final locSummary = details.location.formattedSummary;
       _registrationSubtitle =
           '$locSummary · ${details.media.sliderImages.length} slider banners';
@@ -305,6 +311,8 @@ final class MerchantRegistrationRepositoryImpl
       if (photosUploaded && hygieneSigned) {
         _currentStep = 4;
         _estimatedRemaining = 'Verified & Live';
+        _verificationStatus = 'verified';
+        _isVerified = true;
       }
       return await getVerificationStatus();
     } catch (e) {
