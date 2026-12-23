@@ -8,7 +8,9 @@ import 'package:naiyo/core/services/current_location_service.dart';
 import 'package:naiyo/core/services/google_places_service.dart';
 import 'package:naiyo/core/services/permission_service.dart';
 import 'package:naiyo/core/services/storage_service.dart';
+import 'package:naiyo/core/utils/profile_validators.dart';
 import 'package:naiyo/features/consumer/home/data/models/home_feed.dart';
+import 'package:naiyo/features/consumer/home/data/models/haircut_price.dart';
 import 'package:naiyo/features/consumer/home/data/models/location_suggestion.dart';
 import 'package:naiyo/features/consumer/home/data/models/salon_studio.dart';
 import 'package:naiyo/features/consumer/home/data/models/studio_category.dart';
@@ -44,6 +46,7 @@ class CustomerHomeController extends GetxController {
   int _loadFeedSeq = 0;
 
   final RxBool isLoading = false.obs;
+  final RxnString userGender = RxnString();
   final RxnString errorMessage = RxnString();
   final RxMap<String, StudioDetails> studioDetailsCache =
       <String, StudioDetails>{}.obs;
@@ -116,6 +119,11 @@ class CustomerHomeController extends GetxController {
   @override
   void onInit() {
     super.onInit();
+    updateUserGender(
+      Get.isRegistered<StorageService>()
+          ? Get.find<StorageService>().readString(AppConstants.keyUserGender)
+          : null,
+    );
     final initialLocation = _resolveInitialLocation();
     if (initialLocation != null) {
       selectedLocation.value = initialLocation;
@@ -205,10 +213,45 @@ class CustomerHomeController extends GetxController {
         } else {
           _hasLoadedOnce = true;
         }
+        studioDetailsCache.clear();
         feed.value = loadedFeed;
         _applyFilters();
+        unawaited(_loadCardPrices(loadedFeed.studios, seq));
       },
     );
+  }
+
+  void updateUserGender(String? gender) {
+    userGender.value = ProfileValidators.normalizeGender(gender);
+  }
+
+  double? haircutPriceFor(SalonStudio studio) {
+    final prices = studio.haircutPrices.isNotEmpty
+        ? studio.haircutPrices
+        : studioDetailsCache[studio.id]?.studio.haircutPrices ?? const [];
+    return HaircutPrice.forGender(prices, userGender.value);
+  }
+
+  Future<void> _loadCardPrices(List<SalonStudio> studios, int seq) async {
+    final pending = studios.where((studio) =>
+        studio.id.isNotEmpty && studio.haircutPrices.isEmpty &&
+        !studioDetailsCache.containsKey(studio.id)).toList();
+    // Limit concurrent detail requests when search results omit services.
+    for (var i = 0; i < pending.length; i += 4) {
+      if (isClosed || seq != _loadFeedSeq) return;
+      await Future.wait(pending.skip(i).take(4).map((studio) async {
+        try {
+          final result = await _repository.getStudioDetails(studio.id);
+          if (isClosed || seq != _loadFeedSeq) return;
+          result.fold(
+            onFailure: (_) {},
+            onSuccess: (details) => studioDetailsCache[studio.id] = details,
+          );
+        } catch (_) {
+          // A failed price lookup should not prevent other cards from loading.
+        }
+      }));
+    }
   }
 
   Future<LocationCoordinates?> _ensureCoordinatesForSearch({
@@ -491,6 +534,7 @@ class CustomerHomeController extends GetxController {
 
   Future<void> loadStudioDetails(String studioId) async {
     if (studioId.trim().isEmpty) return;
+    if (studioDetailsCache.containsKey(studioId)) return;
     isLoadingStudioDetails.value = true;
     studioDetailsError.value = null;
 

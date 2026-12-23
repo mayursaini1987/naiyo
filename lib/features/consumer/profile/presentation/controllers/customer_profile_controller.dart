@@ -72,6 +72,9 @@ class CustomerProfileController extends GetxController {
       onFailure: (failure) => errorMessage.value = failure.message,
       onSuccess: (updated) {
         profile.value = updated;
+        if (Get.isRegistered<CustomerHomeController>()) {
+          Get.find<CustomerHomeController>().updateUserGender(updated.gender);
+        }
         nextLocation = updated.location.trim();
         ok = true;
       },

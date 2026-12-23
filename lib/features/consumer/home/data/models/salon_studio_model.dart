@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:flutter/material.dart';
 import 'package:naiyo/core/network/json_parsers.dart';
+import 'package:naiyo/features/consumer/home/data/models/haircut_price.dart';
 import 'package:naiyo/features/consumer/home/data/models/salon_studio.dart';
 import 'package:naiyo/features/consumer/home/data/models/studio_category.dart';
 
@@ -11,10 +12,14 @@ class SalonStudioModel extends SalonStudio {
     required super.name,
     required super.isVerified,
     required super.rating,
-    required super.distanceMiles,
+    required super.distanceKm,
     required super.nextSlot,
     required super.startingPrice,
     required super.categories,
+    super.availableSeats,
+    super.availableStaff,
+    super.avgHaircutPrice,
+    super.haircutPrices,
     super.isOpenNow,
     super.imageUrl,
     super.galleryImages,
@@ -93,8 +98,7 @@ class SalonStudioModel extends SalonStudio {
       json['galleryImages'] ?? json['gallery_images'],
     );
 
-    final rawCategoryImages =
-        json['categoryImages'] ?? json['category_images'];
+    final rawCategoryImages = json['categoryImages'] ?? json['category_images'];
     final parsedCategoryImages = <StudioCategory, String>{};
     if (rawCategoryImages is Map) {
       for (final entry in rawCategoryImages.entries) {
@@ -123,6 +127,29 @@ class SalonStudioModel extends SalonStudio {
       json['openingDate'] ?? json['opening_date'],
     );
 
+    final rawDistanceKm = json['distanceKm'] ?? json['distance_km'];
+    final rawDistanceMiles = json['distanceMiles'] ?? json['distance_miles'];
+    final distanceKm = rawDistanceKm != null
+        ? parseJsonDouble(rawDistanceKm)
+        : parseJsonDouble(rawDistanceMiles) * 1.609344;
+    final rawAvgHaircut =
+        json['avgHaircutPrice'] ??
+        json['avg_haircut_price'] ??
+        json['average_haircut_price'] ??
+        json['avg_haircut_cost'];
+    final rawAvailableSeats = json['availableSeats'] ?? json['available_seats'];
+    final rawAvailableStaff = json['availableStaff'] ?? json['available_staff'];
+    final rawServices = json['services'];
+    final haircutPrices = <HaircutPrice>[];
+    if (rawServices is List) {
+      for (final service in rawServices.whereType<Map>()) {
+        final price = HaircutPrice.fromService(
+          Map<String, dynamic>.from(service),
+        );
+        if (price != null) haircutPrices.add(price);
+      }
+    }
+
     return SalonStudioModel(
       id: parseJsonString(json['id'] ?? json['studio_id'] ?? json['salon_id']),
       name: parseJsonString(
@@ -130,9 +157,7 @@ class SalonStudioModel extends SalonStudio {
       ),
       isVerified: parseJsonBool(json['isVerified'] ?? json['is_verified']),
       rating: parseJsonDouble(json['rating']),
-      distanceMiles: parseJsonDouble(
-        json['distanceMiles'] ?? json['distance_miles'] ?? json['distance_km'],
-      ),
+      distanceKm: distanceKm,
       nextSlot: parseJsonString(
         json['nextSlot'] ?? json['next_slot'],
         '4:30 PM',
@@ -143,10 +168,17 @@ class SalonStudioModel extends SalonStudio {
       ),
       categories: rawCategories.isNotEmpty
           ? rawCategories
-          : const [
-              StudioCategory.haircutAndFade,
-              StudioCategory.beardRitual,
-            ],
+          : const [StudioCategory.haircutAndFade, StudioCategory.beardRitual],
+      availableSeats: rawAvailableSeats == null
+          ? null
+          : parseJsonInt(rawAvailableSeats),
+      availableStaff: rawAvailableStaff == null
+          ? null
+          : parseJsonInt(rawAvailableStaff),
+      avgHaircutPrice: rawAvgHaircut == null
+          ? null
+          : parseJsonInt(rawAvgHaircut),
+      haircutPrices: haircutPrices,
       isOpenNow: parseJsonBool(
         json['isOpenNow'] ??
             json['is_open_now'] ??
@@ -176,12 +208,8 @@ class SalonStudioModel extends SalonStudio {
       openingDate: rawOpeningDate.isNotEmpty ? rawOpeningDate : null,
       pincode: parseJsonString(json['pincode']),
       totalChairs: parseJsonInt(json['totalChairs'] ?? json['total_chairs'], 1),
-      openingTime: parseJsonString(
-        json['openingTime'] ?? json['opening_time'],
-      ),
-      closingTime: parseJsonString(
-        json['closingTime'] ?? json['closing_time'],
-      ),
+      openingTime: parseJsonString(json['openingTime'] ?? json['opening_time']),
+      closingTime: parseJsonString(json['closingTime'] ?? json['closing_time']),
       amenities: rawAmenities,
     );
   }

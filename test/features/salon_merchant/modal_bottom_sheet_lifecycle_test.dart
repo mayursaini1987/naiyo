@@ -80,7 +80,9 @@ void main() {
     'MerchantServicesView editor sheet survives viewInsets changes during pop',
     (WidgetTester tester) async {
       setMobileViewport(tester);
-      await tester.pumpWidget(buildApp(initialRoute: AppRoutes.merchantServices));
+      await tester.pumpWidget(
+        buildApp(initialRoute: AppRoutes.merchantServices),
+      );
       await tester.pumpAndSettle();
 
       await tester.tap(find.text('Add Service'));
@@ -130,7 +132,9 @@ void main() {
     'MerchantPayoutsView bank sheet survives viewInsets changes during pop',
     (WidgetTester tester) async {
       setMobileViewport(tester);
-      await tester.pumpWidget(buildApp(initialRoute: AppRoutes.merchantPayouts));
+      await tester.pumpWidget(
+        buildApp(initialRoute: AppRoutes.merchantPayouts),
+      );
       await tester.pumpAndSettle();
 
       await tester.tap(find.text('Change'));
@@ -155,7 +159,7 @@ void main() {
         name: 'Maison Noir Grooming',
         isVerified: true,
         rating: 4.9,
-        distanceMiles: 0.4,
+        distanceKm: 0.6,
         nextSlot: 'Today 4:30 PM',
         startingPrice: 38,
         categories: [StudioCategory.haircutAndFade],

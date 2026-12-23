@@ -6,19 +6,21 @@ import 'package:naiyo/features/consumer/home/data/models/salon_studio.dart';
 import 'package:naiyo/features/consumer/home/data/models/studio_category.dart';
 import 'package:naiyo/features/consumer/home/presentation/views/widgets/home_banner_image.dart';
 
-/// Card displaying a nearby salon studio with dynamic swipeable imagery, rating,
-/// distance, next slot, price, and Book Now CTA.
+/// Card displaying a nearby salon studio with swipeable imagery, rating,
+/// distance in km, the matching haircut base price, and a booking action.
 class StudioCard extends StatefulWidget {
   const StudioCard({
     super.key,
     required this.studio,
     required this.onBookNow,
+    this.haircutPrice,
     this.onTap,
     this.activeCategory = StudioCategory.all,
   });
 
   final SalonStudio studio;
   final VoidCallback onBookNow;
+  final double? haircutPrice;
   final VoidCallback? onTap;
   final StudioCategory activeCategory;
 
@@ -72,163 +74,145 @@ class _StudioCardState extends State<StudioCard> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             _buildHeroGallery(studio, images),
-          SizedBox(height: 16.h),
-          Padding(
-            padding: EdgeInsets.fromLTRB(20.w, 0, 20.w, 20.h),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    if (studio.isVerified)
-                      Flexible(
-                        child: Container(
-                          padding: EdgeInsets.symmetric(
-                            horizontal: 10.w,
-                            vertical: 5.h,
-                          ),
-                          decoration: BoxDecoration(
-                            color: AppColorConstants.verifiedBg,
-                            borderRadius: BorderRadius.circular(16.r),
-                          ),
-                          child: Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              Icon(
-                                Icons.check_circle_outline_rounded,
-                                size: 14.r,
-                                color: AppColorConstants.verifiedGreen,
-                              ),
-                              SizedBox(width: 5.w),
-                              Flexible(
-                                child: Text(
-                                  'Verified Studio',
-                                  overflow: TextOverflow.ellipsis,
-                                  style: TextStyle(
-                                    fontSize: AppFontSizes.caption.sp,
-                                    fontWeight: FontWeight.w600,
-                                    color: AppColorConstants.verifiedGreen,
-                                  ),
-                                ),
-                              ),
-                            ],
+            SizedBox(height: 16.h),
+            Padding(
+              padding: EdgeInsets.fromLTRB(20.w, 0, 20.w, 20.h),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    crossAxisAlignment: CrossAxisAlignment.center,
+                    children: [
+                      Expanded(
+                        child: Text(
+                          studio.name,
+                          style: TextStyle(
+                            fontSize: AppFontSizes.heading.sp,
+                            fontWeight: FontWeight.w700,
+                            color: AppColorConstants.textPrimary,
                           ),
                         ),
-                      )
-                    else
-                      const SizedBox.shrink(),
-                    SizedBox(width: 8.w),
-                    Container(
-                      padding: EdgeInsets.symmetric(
-                        horizontal: 11.w,
-                        vertical: 5.h,
                       ),
-                      decoration: BoxDecoration(
-                        color: AppColorConstants.secondaryContainer,
-                        borderRadius: BorderRadius.circular(16.r),
-                      ),
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Icon(
-                            Icons.star_rounded,
-                            size: 15.r,
-                            color: AppColorConstants.primary,
-                          ),
-                          SizedBox(width: 4.w),
-                          Text(
-                            studio.rating.toStringAsFixed(1),
-                            style: TextStyle(
-                              fontSize: AppFontSizes.caption.sp,
-                              fontWeight: FontWeight.w700,
-                              color: AppColorConstants.textPrimary,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ],
-                ),
-                SizedBox(height: 10.h),
-                Text(
-                  studio.name,
-                  style: TextStyle(
-                    fontSize: AppFontSizes.heading.sp,
-                    fontWeight: FontWeight.w700,
-                    color: AppColorConstants.textPrimary,
-                  ),
-                ),
-                SizedBox(height: 4.h),
-                Text(
-                  '${studio.distanceMiles.toStringAsFixed(1)} mi · Next slot ${studio.nextSlot}',
-                  style: TextStyle(
-                    fontSize: AppFontSizes.body.sp,
-                    color: AppColorConstants.textSecondary,
-                  ),
-                ),
-                SizedBox(height: 14.h),
-                const Divider(height: 1, color: AppColorConstants.border),
-                SizedBox(height: 14.h),
-                Row(
-                  children: [
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            'Cuts from',
-                            style: TextStyle(
-                              fontSize: AppFontSizes.caption.sp,
-                              color: AppColorConstants.textSecondary,
-                            ),
-                          ),
-                          SizedBox(height: 2.h),
-                          Text(
-                            '₹${studio.startingPrice}',
-                            style: TextStyle(
-                              fontSize: AppFontSizes.heading.sp,
-                              fontWeight: FontWeight.w800,
-                              color: AppColorConstants.textPrimary,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                    SizedBox(width: 12.w),
-                    ElevatedButton(
-                      onPressed: widget.onBookNow,
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: AppColorConstants.primary,
-                        foregroundColor: AppColorConstants.white,
-                        minimumSize: Size(0, 44.h),
+                      SizedBox(width: 10.w),
+                      Container(
                         padding: EdgeInsets.symmetric(
-                          horizontal: 22.w,
-                          vertical: 12.h,
+                          horizontal: 11.w,
+                          vertical: 5.h,
                         ),
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(24.r),
+                        decoration: BoxDecoration(
+                          color: AppColorConstants.secondaryContainer,
+                          borderRadius: BorderRadius.circular(16.r),
                         ),
-                        elevation: 0,
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Icon(
+                              Icons.star_rounded,
+                              size: 15.r,
+                              color: AppColorConstants.primary,
+                            ),
+                            SizedBox(width: 4.w),
+                            Text(
+                              studio.rating.toStringAsFixed(1),
+                              style: TextStyle(
+                                fontSize: AppFontSizes.caption.sp,
+                                fontWeight: FontWeight.w700,
+                                color: AppColorConstants.textPrimary,
+                              ),
+                            ),
+                          ],
+                        ),
                       ),
-                      child: Text(
-                        'Book Now',
-                        style: TextStyle(
-                          fontSize: AppFontSizes.body.sp,
-                          fontWeight: FontWeight.w600,
+                    ],
+                  ),
+                  SizedBox(height: 4.h),
+                  Row(
+                    children: [
+                      Icon(
+                        Icons.location_on_outlined,
+                        size: 16.r,
+                        color: AppColorConstants.textSecondary,
+                      ),
+                      SizedBox(width: 4.w),
+                      Flexible(
+                        child: Text(
+                          '${studio.distanceKm.toStringAsFixed(1)} km away',
+                          style: TextStyle(
+                            fontSize: AppFontSizes.body.sp,
+                            color: AppColorConstants.textSecondary,
+                          ),
                         ),
                       ),
-                    ),
-                  ],
-                ),
-              ],
+                    ],
+                  ),
+                  SizedBox(height: 14.h),
+                  const Divider(height: 1, color: AppColorConstants.border),
+                  SizedBox(height: 14.h),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              'Haircut base price',
+                              style: TextStyle(
+                                fontSize: AppFontSizes.caption.sp,
+                                color: AppColorConstants.textSecondary,
+                              ),
+                            ),
+                            SizedBox(height: 2.h),
+                            Text(
+                              widget.haircutPrice == null
+                                  ? 'Unavailable'
+                                  : '₹${_formatPrice(widget.haircutPrice!)}',
+                              style: TextStyle(
+                                fontSize: AppFontSizes.heading.sp,
+                                fontWeight: FontWeight.w800,
+                                color: AppColorConstants.textPrimary,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                      SizedBox(width: 12.w),
+                      ElevatedButton(
+                        onPressed: widget.onBookNow,
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: AppColorConstants.primary,
+                          foregroundColor: AppColorConstants.white,
+                          minimumSize: Size(0, 44.h),
+                          padding: EdgeInsets.symmetric(
+                            horizontal: 22.w,
+                            vertical: 12.h,
+                          ),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(24.r),
+                          ),
+                          elevation: 0,
+                        ),
+                        child: Text(
+                          'Book Now',
+                          style: TextStyle(
+                            fontSize: AppFontSizes.body.sp,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ],
+              ),
             ),
-          ),
-        ],
-      ),
+          ],
+        ),
       ),
     );
   }
+
+  String _formatPrice(double price) => price == price.truncateToDouble()
+      ? price.toInt().toString()
+      : price.toStringAsFixed(2);
 
   Widget _buildHeroGallery(SalonStudio studio, List<String> images) {
     final galleryHeight = 156.h;
@@ -276,7 +260,9 @@ class _StudioCardState extends State<StudioCard> {
                       vertical: 5.h,
                     ),
                     decoration: BoxDecoration(
-                      color: AppColorConstants.textPrimary.withValues(alpha: 0.78),
+                      color: AppColorConstants.textPrimary.withValues(
+                        alpha: 0.78,
+                      ),
                       borderRadius: BorderRadius.circular(14.r),
                     ),
                     child: Text(
@@ -301,7 +287,9 @@ class _StudioCardState extends State<StudioCard> {
                       vertical: 4.h,
                     ),
                     decoration: BoxDecoration(
-                      color: AppColorConstants.textPrimary.withValues(alpha: 0.68),
+                      color: AppColorConstants.textPrimary.withValues(
+                        alpha: 0.68,
+                      ),
                       borderRadius: BorderRadius.circular(12.r),
                     ),
                     child: Text(

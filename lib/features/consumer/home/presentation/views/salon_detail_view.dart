@@ -124,14 +124,17 @@ class _SalonDetailViewState extends State<SalonDetailView> {
       _scheduleStudioDetailsLoad();
     }
     if (baseStudio == null) {
-      final isLoadingFeed = Get.isRegistered<CustomerHomeController>() &&
+      final isLoadingFeed =
+          Get.isRegistered<CustomerHomeController>() &&
           Get.find<CustomerHomeController>().isLoading.value;
       return Scaffold(
         backgroundColor: AppColorConstants.cardSurface,
         appBar: AppBar(title: const Text('Details')),
         body: Center(
           child: isLoadingFeed
-              ? const CircularProgressIndicator(color: AppColorConstants.primary)
+              ? const CircularProgressIndicator(
+                  color: AppColorConstants.primary,
+                )
               : const Text('Salon details are unavailable.'),
         ),
       );
@@ -139,7 +142,8 @@ class _SalonDetailViewState extends State<SalonDetailView> {
 
     final details = _resolveStudioDetails(baseStudio);
     final studio = baseStudio;
-    final services = details?.services ??
+    final services =
+        details?.services ??
         const [
           SalonServiceItem(
             id: 'srv_atelier_cut_beard',
@@ -158,7 +162,8 @@ class _SalonDetailViewState extends State<SalonDetailView> {
             price: 38,
           ),
         ];
-    final barbers = details?.barbers ??
+    final barbers =
+        details?.barbers ??
         const [
           BarberProfile(
             id: 'barber_julien',
@@ -177,7 +182,8 @@ class _SalonDetailViewState extends State<SalonDetailView> {
             specialty: 'Editorial Cut',
           ),
         ];
-    final isLoadingDetails = Get.isRegistered<CustomerHomeController>() &&
+    final isLoadingDetails =
+        Get.isRegistered<CustomerHomeController>() &&
         Get.find<CustomerHomeController>().isLoadingStudioDetails.value &&
         details == null;
     final images = studio.imagesForCategory(_activeCategory());
@@ -185,19 +191,19 @@ class _SalonDetailViewState extends State<SalonDetailView> {
     final subtitle = studio.subtitle.isNotEmpty
         ? studio.subtitle
         : studio.categories
-            .where((c) => c != StudioCategory.all)
-            .map((c) => c.label)
-            .join(' & ');
+              .where((c) => c != StudioCategory.all)
+              .map((c) => c.label)
+              .join(' & ');
     final reviewLabel = studio.reviewCount > 0
         ? '(${studio.reviewCount} reviews)'
-        : '(${studio.distanceMiles.toStringAsFixed(1)} mi away)';
+        : '(${studio.distanceKm.toStringAsFixed(1)} km away)';
     final locationLabel = studio.address.isNotEmpty
         ? studio.address
-        : '${studio.distanceMiles.toStringAsFixed(1)} mi away · Next slot ${studio.nextSlot}';
+        : '${studio.distanceKm.toStringAsFixed(1)} km away · Next slot ${studio.nextSlot}';
     final aboutText = studio.about.isNotEmpty
         ? studio.about
         : '${studio.name} offers tailored grooming, clean fades, and relaxing '
-            'studio care with transparent pricing and live chair availability.';
+              'studio care with transparent pricing and live chair availability.';
 
     return Scaffold(
       backgroundColor: AppColorConstants.cardSurface,
@@ -211,7 +217,9 @@ class _SalonDetailViewState extends State<SalonDetailView> {
               child: Container(
                 decoration: BoxDecoration(
                   color: AppColorConstants.cardSurface,
-                  borderRadius: BorderRadius.vertical(top: Radius.circular(28.r)),
+                  borderRadius: BorderRadius.vertical(
+                    top: Radius.circular(28.r),
+                  ),
                 ),
                 padding: EdgeInsets.fromLTRB(22.w, 12.h, 22.w, 8.h),
                 child: Column(
@@ -314,10 +322,8 @@ class _SalonDetailViewState extends State<SalonDetailView> {
                       children: [
                         Expanded(
                           child: OutlinedButton.icon(
-                            onPressed: () => _showDirectionsSheet(
-                              context,
-                              locationLabel,
-                            ),
+                            onPressed: () =>
+                                _showDirectionsSheet(context, locationLabel),
                             icon: Icon(Icons.directions_outlined, size: 17.r),
                             label: const Text('Directions'),
                             style: OutlinedButton.styleFrom(
@@ -692,8 +698,9 @@ class _SalonDetailViewState extends State<SalonDetailView> {
         final isFav = _isFavorite(studioId);
         return _OverlayCircleButton(
           icon: isFav ? Icons.favorite_rounded : Icons.favorite_border_rounded,
-          iconColor:
-              isFav ? AppColorConstants.primary : AppColorConstants.textPrimary,
+          iconColor: isFav
+              ? AppColorConstants.primary
+              : AppColorConstants.textPrimary,
           tooltip: 'Favorite salon',
           onTap: () => _toggleFavorite(studioId),
         );
@@ -703,8 +710,9 @@ class _SalonDetailViewState extends State<SalonDetailView> {
     final isFav = _isFavorite(studioId);
     return _OverlayCircleButton(
       icon: isFav ? Icons.favorite_rounded : Icons.favorite_border_rounded,
-      iconColor:
-          isFav ? AppColorConstants.primary : AppColorConstants.textPrimary,
+      iconColor: isFav
+          ? AppColorConstants.primary
+          : AppColorConstants.textPrimary,
       tooltip: 'Favorite salon',
       onTap: () => _toggleFavorite(studioId),
     );
@@ -714,9 +722,7 @@ class _SalonDetailViewState extends State<SalonDetailView> {
     return Container(
       decoration: BoxDecoration(
         color: AppColorConstants.cardSurface,
-        border: const Border(
-          top: BorderSide(color: AppColorConstants.border),
-        ),
+        border: const Border(top: BorderSide(color: AppColorConstants.border)),
         boxShadow: [
           BoxShadow(
             color: AppColorConstants.shadowLight,
@@ -742,10 +748,8 @@ class _SalonDetailViewState extends State<SalonDetailView> {
               SizedBox(width: 24.w),
               Expanded(
                 child: ElevatedButton(
-                  onPressed: () => Get.toNamed(
-                    AppRoutes.customerBooking,
-                    arguments: studio,
-                  ),
+                  onPressed: () =>
+                      Get.toNamed(AppRoutes.customerBooking, arguments: studio),
                   style: ElevatedButton.styleFrom(
                     backgroundColor: AppColorConstants.primary,
                     foregroundColor: AppColorConstants.white,
@@ -822,7 +826,9 @@ class _SalonDetailViewState extends State<SalonDetailView> {
                     ScaffoldMessenger.of(context)
                       ..hideCurrentSnackBar()
                       ..showSnackBar(
-                        const SnackBar(content: Text('Address copied for maps')),
+                        const SnackBar(
+                          content: Text('Address copied for maps'),
+                        ),
                       );
                   }
                 },
@@ -1039,10 +1045,7 @@ class _MenuServiceTile extends StatelessWidget {
             ),
           ),
           SizedBox(width: 10.w),
-          TextButton(
-            onPressed: onBook,
-            child: const Text('Select'),
-          ),
+          TextButton(onPressed: onBook, child: const Text('Select')),
         ],
       ),
     );
@@ -1157,11 +1160,7 @@ class _OverlayCircleButton extends StatelessWidget {
           child: SizedBox(
             width: 42.r,
             height: 42.r,
-            child: Icon(
-              icon,
-              size: 22.r,
-              color: iconColor,
-            ),
+            child: Icon(icon, size: 22.r, color: iconColor),
           ),
         ),
       ),

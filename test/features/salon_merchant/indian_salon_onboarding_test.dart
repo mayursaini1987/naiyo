@@ -337,9 +337,14 @@ void main() {
         'id': 'studio-1',
         'name': 'The Grooming House',
         'salon_category': 'Unisex Studio',
+        'rating': '4.6',
+        'distance_km': '1.25',
         'opening_date': '2022-04-15',
         'pincode': '302001',
         'total_chairs': 5,
+        'available_seats': 3,
+        'available_staff': 2,
+        'avg_haircut_price': '399.5',
         'opening_time': '09:30 AM',
         'closing_time': '09:30 PM',
         'amenities': ['AC', 'UPI/Card'],
@@ -352,9 +357,14 @@ void main() {
       });
 
       expect(studio.salonCategory, 'Unisex Studio');
+      expect(studio.rating, 4.6);
+      expect(studio.distanceKm, 1.25);
       expect(studio.openingDate, '2022-04-15');
       expect(studio.pincode, '302001');
       expect(studio.totalChairs, 5);
+      expect(studio.availableSeats, 3);
+      expect(studio.availableStaff, 2);
+      expect(studio.avgHaircutPrice, 399);
       expect(studio.galleryImages.length, 4);
       expect(studio.amenities, ['AC', 'UPI/Card']);
     });

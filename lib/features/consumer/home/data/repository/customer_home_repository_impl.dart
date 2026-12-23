@@ -8,6 +8,7 @@ import 'package:naiyo/core/utils/result.dart';
 import 'package:naiyo/features/consumer/booking/data/models/barber_profile.dart';
 import 'package:naiyo/features/consumer/booking/data/models/salon_service_item.dart';
 import 'package:naiyo/features/consumer/home/data/models/home_feed.dart';
+import 'package:naiyo/features/consumer/home/data/models/haircut_price.dart';
 import 'package:naiyo/features/consumer/home/data/models/home_feed_model.dart';
 import 'package:naiyo/features/consumer/home/data/models/location_suggestion.dart';
 import 'package:naiyo/features/consumer/home/data/models/promo_offer_model.dart';
@@ -50,13 +51,17 @@ final class CustomerHomeRepositoryImpl implements CustomerHomeRepository {
       isVerified: true,
       rating: 4.9,
       reviewCount: 128,
-      distanceMiles: 0.4,
+      distanceKm: 0.6,
       nextSlot: '4:30 PM',
       startingPrice: 38,
+      totalChairs: 4,
+      availableSeats: 3,
+      availableStaff: 3,
+      avgHaircutPrice: 38,
+      haircutPrices: [HaircutPrice(amount: 38)],
       subtitle: 'Precision Cuts & Signature Grooming',
       address: '142 Mercer St, SoHo, New York',
-      about:
-          'Maison Noir Grooming blends classic barbering craft with modern skin fades, steamed towel rituals, and tailored beard sculpting in an unhurried SoHo studio.',
+      about: 'Maison Noir Grooming blends classic barbering craft with modern skin fades, steamed towel rituals, and tailored beard sculpting in an unhurried SoHo studio.',
       imageUrl: _imgMaisonNoir,
       galleryImages: [
         _imgMaisonNoir,
@@ -76,7 +81,10 @@ final class CustomerHomeRepositoryImpl implements CustomerHomeRepository {
       ],
       offerings: [
         SalonOffering(label: 'Haircut & Fade', icon: Icons.content_cut_rounded),
-        SalonOffering(label: 'Beard Sculpt', icon: Icons.face_retouching_natural),
+        SalonOffering(
+          label: 'Beard Sculpt',
+          icon: Icons.face_retouching_natural,
+        ),
         SalonOffering(label: 'Hot Towel', icon: Icons.water_drop_outlined),
         SalonOffering(label: 'Scalp Detox', icon: Icons.auto_awesome_outlined),
       ],
@@ -87,27 +95,24 @@ final class CustomerHomeRepositoryImpl implements CustomerHomeRepository {
       isVerified: false,
       rating: 4.8,
       reviewCount: 94,
-      distanceMiles: 0.7,
+      distanceKm: 1.2,
       nextSlot: '5:15 PM',
       startingPrice: 45,
+      totalChairs: 3,
+      availableSeats: 2,
+      availableStaff: 2,
+      avgHaircutPrice: 45,
+      haircutPrices: [HaircutPrice(amount: 45)],
       subtitle: 'Editorial Styling & Botanical Care',
       address: '78 Franklin St, Tribeca, New York',
-      about:
-          'Atelier Lumière delivers precision scissor work, textured styling, and restorative hot-towel rituals crafted by senior stylists in a sunlit Tribeca space.',
+      about: 'Atelier Lumière delivers precision scissor work, textured styling, and restorative hot-towel rituals crafted by senior stylists in a sunlit Tribeca space.',
       imageUrl: _imgAtelierLumiere,
-      galleryImages: [
-        _imgAtelierLumiere,
-        _imgHaircutFade,
-        _imgHotTowel,
-      ],
+      galleryImages: [_imgAtelierLumiere, _imgHaircutFade, _imgHotTowel],
       categoryImages: {
         StudioCategory.haircutAndFade: _imgHaircutFade,
         StudioCategory.hotTowel: _imgHotTowel,
       },
-      categories: [
-        StudioCategory.haircutAndFade,
-        StudioCategory.hotTowel,
-      ],
+      categories: [StudioCategory.haircutAndFade, StudioCategory.hotTowel],
       offerings: [
         SalonOffering(label: 'Scissor Cut', icon: Icons.content_cut_rounded),
         SalonOffering(label: 'Hair Styling', icon: Icons.brush_outlined),
@@ -121,30 +126,30 @@ final class CustomerHomeRepositoryImpl implements CustomerHomeRepository {
       isVerified: true,
       rating: 4.7,
       reviewCount: 112,
-      distanceMiles: 1.1,
+      distanceKm: 1.8,
       nextSlot: '5:45 PM',
       startingPrice: 32,
+      totalChairs: 2,
+      availableSeats: 2,
+      availableStaff: 1,
+      avgHaircutPrice: 32,
+      haircutPrices: [HaircutPrice(amount: 32)],
       subtitle: 'Traditional Shaves & Beard Craft',
       address: '214 Bedford Ave, Williamsburg, Brooklyn',
-      about:
-          'Kronos Beard & Blade specializes in straight-razor shaves, sharp beard architecture, and soothing botanical facial finishes for effortless everyday sharpness.',
+      about: 'Kronos Beard & Blade specializes in straight-razor shaves, sharp beard architecture, and soothing botanical facial finishes for effortless everyday sharpness.',
       imageUrl: _imgKronosBlade,
-      galleryImages: [
-        _imgKronosBlade,
-        _imgBeardRitual,
-        _imgHotTowel,
-      ],
+      galleryImages: [_imgKronosBlade, _imgBeardRitual, _imgHotTowel],
       categoryImages: {
         StudioCategory.beardRitual: _imgBeardRitual,
         StudioCategory.hotTowel: _imgHotTowel,
       },
-      categories: [
-        StudioCategory.beardRitual,
-        StudioCategory.hotTowel,
-      ],
+      categories: [StudioCategory.beardRitual, StudioCategory.hotTowel],
       offerings: [
         SalonOffering(label: 'Beard Trim', icon: Icons.face_retouching_natural),
-        SalonOffering(label: 'Straight Razor', icon: Icons.electric_bolt_rounded),
+        SalonOffering(
+          label: 'Straight Razor',
+          icon: Icons.electric_bolt_rounded,
+        ),
         SalonOffering(label: 'Hot Towel', icon: Icons.water_drop_outlined),
         SalonOffering(label: 'Skin Refresh', icon: Icons.auto_awesome_outlined),
       ],
@@ -290,8 +295,8 @@ final class CustomerHomeRepositoryImpl implements CustomerHomeRepository {
           final effectiveRadius = radiusKm ?? defaultStudioRadiusKm;
           var resolvedLocation =
               (trimmedLocation != null && trimmedLocation.isNotEmpty)
-                  ? trimmedLocation
-                  : 'Current Location';
+              ? trimmedLocation
+              : 'Current Location';
           var featuredOffer = PromoOfferModel.fromJson(const {});
 
           final homeResponse = await api.get(
@@ -341,8 +346,9 @@ final class CustomerHomeRepositoryImpl implements CustomerHomeRepository {
           return Success(
             HomeFeedModel(
               currentLocation: resolvedLocation,
-              openStudiosCount:
-                  studios.where((studio) => studio.isOpenNow).length,
+              openStudiosCount: studios
+                  .where((studio) => studio.isOpenNow)
+                  .length,
               featuredOffer: featuredOffer,
               studios: studios,
             ),
@@ -356,8 +362,8 @@ final class CustomerHomeRepositoryImpl implements CustomerHomeRepository {
         HomeFeedModel(
           currentLocation:
               (trimmedLocation != null && trimmedLocation.isNotEmpty)
-                  ? trimmedLocation
-                  : 'SoHo, New York',
+              ? trimmedLocation
+              : 'SoHo, New York',
           openStudiosCount: 12,
           featuredOffer: const PromoOfferModel(
             id: 'offer_naiyo15',
@@ -366,11 +372,7 @@ final class CustomerHomeRepositoryImpl implements CustomerHomeRepository {
             subtitle: 'Upfront pricing ·\nZero hidden fees',
             promoCode: 'NAIYO15',
             imageUrl: _imgHotTowel,
-            galleryImages: [
-              _imgHotTowel,
-              _imgHaircutFade,
-              _imgBeardRitual,
-            ],
+            galleryImages: [_imgHotTowel, _imgHaircutFade, _imgBeardRitual],
             categoryImages: {
               StudioCategory.haircutAndFade: _imgHaircutFade,
               StudioCategory.beardRitual: _imgBeardRitual,

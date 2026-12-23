@@ -543,7 +543,9 @@ class _MockupTreatmentShowcase extends StatelessWidget {
                         _categories[i],
                         style: TextStyle(
                           fontSize: AppFontSizes.caption.sp,
-                          fontWeight: i == 0 ? FontWeight.w600 : FontWeight.w500,
+                          fontWeight: i == 0
+                              ? FontWeight.w600
+                              : FontWeight.w500,
                           color: i == 0
                               ? AppColorConstants.white
                               : AppColorConstants.espresso,
@@ -566,9 +568,7 @@ class _MockupTreatmentShowcase extends StatelessWidget {
                 fit: StackFit.expand,
                 children: [
                   const DecoratedBox(
-                    decoration: BoxDecoration(
-                      color: AppColorConstants.primary,
-                    ),
+                    decoration: BoxDecoration(color: AppColorConstants.primary),
                   ),
                   Image.asset(
                     'assets/images/home/treatment_acne.jpg',
@@ -623,8 +623,9 @@ class _MockupTreatmentShowcase extends StatelessWidget {
                             fontSize: AppFontSizes.body.sp,
                             fontWeight: FontWeight.w400,
                             height: 1.32,
-                            color:
-                                AppColorConstants.white.withValues(alpha: 0.92),
+                            color: AppColorConstants.white.withValues(
+                              alpha: 0.92,
+                            ),
                           ),
                         ),
                         const Spacer(),
@@ -654,12 +655,14 @@ class _MockupTreatmentShowcase extends StatelessWidget {
                               width: 38.r,
                               height: 38.r,
                               decoration: BoxDecoration(
-                                color: AppColorConstants.white
-                                    .withValues(alpha: 0.22),
+                                color: AppColorConstants.white.withValues(
+                                  alpha: 0.22,
+                                ),
                                 borderRadius: BorderRadius.circular(13.r),
                                 border: Border.all(
-                                  color: AppColorConstants.white
-                                      .withValues(alpha: 0.28),
+                                  color: AppColorConstants.white.withValues(
+                                    alpha: 0.28,
+                                  ),
                                 ),
                               ),
                               child: Icon(
@@ -780,8 +783,9 @@ class _MockupStudioCard extends StatelessWidget {
                         vertical: 4.r,
                       ),
                       decoration: BoxDecoration(
-                        color: AppColorConstants.textPrimary
-                            .withValues(alpha: 0.68),
+                        color: AppColorConstants.textPrimary.withValues(
+                          alpha: 0.68,
+                        ),
                         borderRadius: BorderRadius.circular(12.r),
                       ),
                       child: Text(
@@ -809,8 +813,9 @@ class _MockupStudioCard extends StatelessWidget {
                           decoration: BoxDecoration(
                             color: isActive
                                 ? AppColorConstants.white
-                                : AppColorConstants.white
-                                    .withValues(alpha: 0.55),
+                                : AppColorConstants.white.withValues(
+                                    alpha: 0.55,
+                                  ),
                             borderRadius: BorderRadius.circular(4.r),
                           ),
                         );
@@ -900,7 +905,7 @@ class _MockupStudioCard extends StatelessWidget {
                 ),
                 SizedBox(height: 3.r),
                 Text(
-                  '0.4 mi · Next slot 4:30 PM',
+                  '0.6 km away · 3 seats · 2 staff',
                   style: TextStyle(
                     fontSize: AppFontSizes.body.sp,
                     color: AppColorConstants.textSecondary,
@@ -916,7 +921,7 @@ class _MockupStudioCard extends StatelessWidget {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            'Cuts from',
+                            'Avg haircut',
                             style: TextStyle(
                               fontSize: AppFontSizes.caption.sp,
                               color: AppColorConstants.textSecondary,
@@ -975,8 +980,7 @@ class _EditorialSalonBackdropPainter extends CustomPainter {
     canvas.drawCircle(
       const Offset(logicalWidth * 0.22, logicalHeight * 0.34),
       92,
-      Paint()
-        ..color = AppColorConstants.sandBackground.withValues(alpha: 0.65),
+      Paint()..color = AppColorConstants.sandBackground.withValues(alpha: 0.65),
     );
     canvas.drawCircle(
       const Offset(logicalWidth * 0.80, logicalHeight * 0.42),

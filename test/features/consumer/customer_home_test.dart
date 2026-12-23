@@ -73,6 +73,25 @@ void main() {
     expect(find.text('Nearby Studios'), findsOneWidget);
     expect(find.text('12 open now'), findsOneWidget);
     expect(find.text('Maison Noir Grooming'), findsOneWidget);
+    expect(find.text('Verified Studio'), findsNothing);
+    expect(find.text('Cuts from'), findsNothing);
+    final firstCard = find.byType(StudioCard).first;
+    expect(
+      find.descendant(of: firstCard, matching: find.text('0.6 km away')),
+      findsOneWidget,
+    );
+    expect(
+      find.descendant(of: firstCard, matching: find.text('Available seats')),
+      findsNothing,
+    );
+    expect(
+      find.descendant(of: firstCard, matching: find.text('Available staff')),
+      findsNothing,
+    );
+    expect(
+      find.descendant(of: firstCard, matching: find.text('Haircut base price')),
+      findsOneWidget,
+    );
     expect(find.text('₹38'), findsOneWidget);
     expect(find.text('Book Now'), findsWidgets);
 
@@ -335,6 +354,8 @@ void main() {
     );
 
     // Switch to Hair Care tab
+    await tester.ensureVisible(find.text('Hair Care'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Hair Care'));
     await tester.pumpAndSettle();
     expect(
@@ -443,6 +464,15 @@ void main() {
               'studios': const <Map<String, dynamic>>[],
             });
           case ApiEndpoints.studios:
+            if (options.method == 'GET') {
+              return _homeJsonEnvelope({
+                'id': options.uri.queryParameters['id'],
+                'services': [
+                  {'name': 'Haircut', 'gender': 'male', 'base_price': 275},
+                  {'name': 'Haircut', 'gender': 'female', 'base_price': 425},
+                ],
+              });
+            }
             studioSearchBodies.add(body);
             final lat = (body['latitude'] as num).toDouble();
             final studioName = lat > 42
@@ -508,6 +538,8 @@ void main() {
 
     expect(find.text('Nearby Studios'), findsOneWidget);
     expect(studioSearchBodies.length, 1);
+    expect(find.text('₹275'), findsOneWidget);
+    expect(find.text('₹425'), findsNothing);
     expect(studioSearchBodies.first['action'], 'search');
     expect(studioSearchBodies.first.containsKey('location'), isFalse);
     expect(studioSearchBodies.first['latitude'], 40.7233);
@@ -555,6 +587,12 @@ void main() {
               'studios': const <Map<String, dynamic>>[],
             });
           case ApiEndpoints.studios:
+            if (options.method == 'GET') {
+              return _homeJsonEnvelope({
+                'id': options.uri.queryParameters['id'],
+                'services': const [],
+              });
+            }
             studioSearchBodies.add(body);
             final lat = (body['latitude'] as num).toDouble();
             return _homeJsonEnvelope([
@@ -675,6 +713,12 @@ void main() {
               'studios': const <Map<String, dynamic>>[],
             });
           case ApiEndpoints.studios:
+            if (options.method == 'GET') {
+              return _homeJsonEnvelope({
+                'id': options.uri.queryParameters['id'],
+                'services': const [],
+              });
+            }
             studioSearchBodies.add(body);
             final lat = (body['latitude'] as num).toDouble();
             return _homeJsonEnvelope([
@@ -822,7 +866,7 @@ void main() {
     expect(studioSearchBodies.last.containsKey('location'), isFalse);
     expect(studioSearchBodies.last['latitude'], 12.9352);
     expect(studioSearchBodies.last['longitude'], 77.6245);
-    expect(studioSearchBodies.last['radius'], 100.0);
+    expect(studioSearchBodies.last['radius'], 10.0);
     expect(
       placesRequests.map((r) => '${r.method} ${r.path}').toList(),
       [

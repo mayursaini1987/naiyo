@@ -197,6 +197,7 @@ class CustomerHomeView extends GetView<CustomerHomeController> {
                       child: StudioCard(
                         key: ValueKey(studio.id),
                         studio: studio,
+                          haircutPrice: controller.haircutPriceFor(studio),
                         activeCategory: controller.filter.value.category,
                         onTap: () => Get.toNamed(
                           AppRoutes.customerSalonDetail,

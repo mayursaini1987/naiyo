@@ -1,12 +1,10 @@
 import 'package:flutter/material.dart';
+import 'package:naiyo/features/consumer/home/data/models/haircut_price.dart';
 import 'package:naiyo/features/consumer/home/data/models/studio_category.dart';
 
 /// Highlighted service/amenity offering shown on the Saloon Detail screen.
 class SalonOffering {
-  const SalonOffering({
-    required this.label,
-    required this.icon,
-  });
+  const SalonOffering({required this.label, required this.icon});
 
   final String label;
   final IconData icon;
@@ -19,10 +17,14 @@ class SalonStudio {
     required this.name,
     required this.isVerified,
     required this.rating,
-    required this.distanceMiles,
+    required this.distanceKm,
     required this.nextSlot,
     required this.startingPrice,
     required this.categories,
+    this.availableSeats,
+    this.availableStaff,
+    this.avgHaircutPrice,
+    this.haircutPrices = const [],
     this.isOpenNow = true,
     this.imageUrl,
     this.galleryImages = const [],
@@ -45,10 +47,14 @@ class SalonStudio {
   final String name;
   final bool isVerified;
   final double rating;
-  final double distanceMiles;
+  final double distanceKm;
   final String nextSlot;
   final int startingPrice;
   final List<StudioCategory> categories;
+  final int? availableSeats;
+  final int? availableStaff;
+  final int? avgHaircutPrice;
+  final List<HaircutPrice> haircutPrices;
   final bool isOpenNow;
   final String? imageUrl;
   final List<String> galleryImages;
