@@ -43,7 +43,7 @@ final class CustomerRewardsRepositoryImpl implements CustomerRewardsRepository {
           referralCode: 'NAIYO-AARAV',
           referralTitle: 'Refer & Earn 100 Coins',
           referralDescription:
-              'Friends get \$10 off their first haircut; you earn 100 wallet coins after their QR check-in.',
+              'Friends get ₹10 off their first haircut; you earn 100 wallet coins after their QR check-in.',
         ),
       );
     } catch (e) {

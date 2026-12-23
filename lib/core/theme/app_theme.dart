@@ -169,6 +169,20 @@ abstract final class AppTheme {
             width: 1.5.r,
           ),
         ),
+        errorBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(14.r),
+          borderSide: BorderSide(
+            color: AppColorConstants.error,
+            width: 1.2.r,
+          ),
+        ),
+        focusedErrorBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(14.r),
+          borderSide: BorderSide(
+            color: AppColorConstants.error,
+            width: 1.5.r,
+          ),
+        ),
         contentPadding: EdgeInsets.symmetric(
           horizontal: 16.w,
           vertical: 14.h,

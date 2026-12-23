@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
 import 'package:naiyo/core/constants/app_color_constants.dart';
+import 'package:naiyo/core/navigation/home_back_scope.dart';
 import 'package:naiyo/features/salon_merchant/account/presentation/views/merchant_account_view.dart';
 import 'package:naiyo/features/salon_merchant/bookings/presentation/views/merchant_bookings_view.dart';
 import 'package:naiyo/features/salon_merchant/dashboard/presentation/views/merchant_dashboard_view.dart';
@@ -28,7 +29,7 @@ class MerchantShellView extends GetView<MerchantShellController> {
       }
 
       final index = controller.currentIndex.value;
-      return Scaffold(
+      final scaffold = Scaffold(
         backgroundColor: AppColorConstants.surface,
         body: IndexedStack(
           index: index,
@@ -86,6 +87,11 @@ class MerchantShellView extends GetView<MerchantShellController> {
             ],
           ),
         ),
+      );
+      return HomeBackScope(
+        isHome: index == 0,
+        onGoHome: () => controller.changeTab(0),
+        child: scaffold,
       );
     });
   }

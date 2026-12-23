@@ -20,9 +20,9 @@ class PriceBreakdownCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final formattedPrice = '\$${price.toStringAsFixed(2)}';
+    final formattedPrice = '₹${price.toStringAsFixed(2)}';
     final resolvedTotal = totalAmount ?? (price - discountAmount).clamp(0.0, price);
-    final formattedTotal = '\$${resolvedTotal.toStringAsFixed(2)}';
+    final formattedTotal = '₹${resolvedTotal.toStringAsFixed(2)}';
 
     return Container(
       padding: EdgeInsets.all(18.r),
@@ -89,7 +89,7 @@ class PriceBreakdownCard extends StatelessWidget {
                   ),
                 ),
                 Text(
-                  '-\$${discountAmount.toStringAsFixed(2)}',
+                  '-₹${discountAmount.toStringAsFixed(2)}',
                   style: TextStyle(
                     fontSize: AppFontSizes.body.sp,
                     fontWeight: FontWeight.w700,

@@ -200,7 +200,7 @@ class MerchantPayoutsView extends GetView<MerchantAccountController> {
                         crossAxisAlignment: CrossAxisAlignment.end,
                         children: [
                           Text(
-                            '\$${record.amount.toStringAsFixed(2)}',
+                            '₹${record.amount.toStringAsFixed(2)}',
                             style: TextStyle(
                               fontSize: AppFontSizes.body.sp,
                               fontWeight: FontWeight.w700,

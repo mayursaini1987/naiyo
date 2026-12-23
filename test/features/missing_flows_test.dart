@@ -120,14 +120,14 @@ void main() {
     await tester.tap(find.text('Apply'));
     await tester.pumpAndSettle();
 
-    expect(find.text('NAIYO10 applied (- \$5.00)'), findsOneWidget);
-    expect(find.text('Pay \$43.00 & Get QR Ticket'), findsOneWidget);
+    expect(find.text('NAIYO10 applied (- ₹5.00)'), findsOneWidget);
+    expect(find.text('Pay ₹43.00 & Get QR Ticket'), findsOneWidget);
 
     await tester.ensureVisible(find.text('Redeem 100 Naiyo Coins'));
     await tester.tap(find.text('Redeem 100 Naiyo Coins'));
     await tester.pumpAndSettle();
 
-    expect(find.text('Pay \$38.00 & Get QR Ticket'), findsOneWidget);
+    expect(find.text('Pay ₹38.00 & Get QR Ticket'), findsOneWidget);
   });
 
   testWidgets('Salon Merchant Staff, Services, KYC Setup, Insights Ads, and Account screens work',

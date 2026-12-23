@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:naiyo/core/constants/app_color_constants.dart';
@@ -15,6 +17,40 @@ class BookingServiceSummaryCard extends StatelessWidget {
 
   final SalonServiceItem service;
   final VoidCallback onSummaryTap;
+
+  Widget _buildThumbnail(String imagePath) {
+    if (imagePath.isEmpty) {
+      return const _ServiceThumbnailFallback();
+    }
+    if (imagePath.startsWith('http://') || imagePath.startsWith('https://')) {
+      return Image.network(
+        imagePath,
+        fit: BoxFit.cover,
+        errorBuilder: (_, _, _) => const _ServiceThumbnailFallback(),
+      );
+    }
+    if (imagePath.startsWith('data:image/')) {
+      final commaIndex = imagePath.indexOf(',');
+      if (commaIndex > 0 && commaIndex + 1 < imagePath.length) {
+        try {
+          final bytes = base64Decode(imagePath.substring(commaIndex + 1));
+          if (bytes.isNotEmpty) {
+            return Image.memory(
+              bytes,
+              fit: BoxFit.cover,
+              errorBuilder: (_, _, _) => const _ServiceThumbnailFallback(),
+            );
+          }
+        } catch (_) {}
+      }
+      return const _ServiceThumbnailFallback();
+    }
+    return Image.asset(
+      imagePath,
+      fit: BoxFit.cover,
+      errorBuilder: (_, _, _) => const _ServiceThumbnailFallback(),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -51,14 +87,7 @@ class BookingServiceSummaryCard extends StatelessWidget {
                   child: SizedBox(
                     width: 88.r,
                     height: 88.r,
-                    child: imagePath.isEmpty
-                        ? const _ServiceThumbnailFallback()
-                        : Image.asset(
-                            imagePath,
-                            fit: BoxFit.cover,
-                            errorBuilder: (_, _, _) =>
-                                const _ServiceThumbnailFallback(),
-                          ),
+                    child: _buildThumbnail(imagePath),
                   ),
                 ),
                 SizedBox(width: 16.w),
@@ -82,7 +111,7 @@ class BookingServiceSummaryCard extends StatelessWidget {
                       Row(
                         children: [
                           Text(
-                            '\$${service.price.toStringAsFixed(0)}',
+                            '₹${service.price.toStringAsFixed(0)}',
                             style: TextStyle(
                               fontSize: AppFontSizes.body.sp,
                               fontWeight: FontWeight.w700,
@@ -234,7 +263,7 @@ class ServiceOptionCard extends StatelessWidget {
                 ),
                 SizedBox(width: 12.w),
                 Text(
-                  '\$${service.price.toStringAsFixed(0)}',
+                  '₹${service.price.toStringAsFixed(0)}',
                   style: TextStyle(
                     fontSize: AppFontSizes.body.sp,
                     fontWeight: FontWeight.w700,

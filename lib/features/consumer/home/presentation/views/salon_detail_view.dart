@@ -42,7 +42,7 @@ class _SalonDetailViewState extends State<SalonDetailView> {
     const _SalonReview(
       author: 'Daniel B.',
       rating: 5,
-      comment: 'Hot towel beard ritual was super relaxing. Worth every dollar.',
+      comment: 'Hot towel beard ritual was super relaxing. Worth every rupee.',
       dateLabel: 'Last week',
     ),
   ];
@@ -438,7 +438,7 @@ class _SalonDetailViewState extends State<SalonDetailView> {
                             title: service.name,
                             subtitle:
                                 '${service.durationMinutes} min · ${service.shortTagline}',
-                            priceLabel: '\$${service.price.toStringAsFixed(2)}',
+                            priceLabel: '₹${service.price.toStringAsFixed(2)}',
                             onBook: () => Get.toNamed<void>(
                               AppRoutes.customerBooking,
                               arguments: {
@@ -732,7 +732,7 @@ class _SalonDetailViewState extends State<SalonDetailView> {
           child: Row(
             children: [
               Text(
-                '\$${studio.startingPrice}',
+                '₹${studio.startingPrice}',
                 style: TextStyle(
                   fontSize: AppFontSizes.heading.sp,
                   fontWeight: FontWeight.w700,

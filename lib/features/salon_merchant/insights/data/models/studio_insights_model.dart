@@ -60,7 +60,7 @@ class StudioInsightsModel extends StudioInsights {
       ),
       formattedRevenue: parseJsonString(
         json['formattedRevenue'],
-        '\$${revenue.toStringAsFixed(0)}',
+        '₹${revenue.toStringAsFixed(0)}',
       ),
       revenueDelta: parseJsonString(json['revenueDelta'], '+0% vs prior'),
       completedCuts: parseJsonInt(

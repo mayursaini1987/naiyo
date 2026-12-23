@@ -29,7 +29,7 @@ final class CustomerHomeRepositoryImpl implements CustomerHomeRepository {
   final GooglePlacesService? _placesService;
 
   /// A broad search radius intended to include studios across the user's city.
-  static const double defaultStudioRadiusKm = 100;
+  static const double defaultStudioRadiusKm = 10;
 
   static const String _imgHotTowel = 'assets/images/home/offer_hot_towel.jpg';
   static const String _imgHaircutFade =

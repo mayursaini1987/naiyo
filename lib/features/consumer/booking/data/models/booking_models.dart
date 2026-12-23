@@ -16,9 +16,22 @@ class SalonServiceItemModel extends SalonServiceItem {
     super.imageAsset,
   });
 
-  factory SalonServiceItemModel.fromJson(Map<String, dynamic> json) {
+  factory SalonServiceItemModel.fromJson(
+    Map<String, dynamic> json, {
+    String? fallbackImageUrl,
+  }) {
     final desc = parseJsonString(json['description']);
     final category = parseJsonString(json['category']);
+    final resolvedImage = parseJsonFirstNonEmptyString([
+      json['imageUrl'],
+      json['image_url'],
+      json['imageAsset'],
+      json['image_asset'],
+      json['thumbnail'],
+      json['photoUrl'],
+      json['photo_url'],
+      fallbackImageUrl,
+    ]);
     return SalonServiceItemModel(
       id: parseJsonString(json['id']),
       name: parseJsonString(json['name']),
@@ -31,7 +44,7 @@ class SalonServiceItemModel extends SalonServiceItem {
           ? desc
           : 'Precision grooming service by verified stylists.',
       price: parseJsonDouble(json['price']),
-      imageAsset: 'assets/images/home/service_haircut_fade.jpg',
+      imageAsset: resolvedImage,
     );
   }
 }
@@ -49,22 +62,44 @@ class BarberProfileModel extends BarberProfile {
   });
 
   factory BarberProfileModel.fromJson(Map<String, dynamic> json) {
+    final avatarUrl = parseJsonFirstNonEmptyString([
+      json['avatarUrl'],
+      json['avatar_url'],
+      json['photoUrl'],
+      json['photo_url'],
+      json['profilePhotoUrl'],
+      json['profile_photo_url'],
+      json['imageUrl'],
+      json['image_url'],
+    ]);
     return BarberProfileModel(
       id: parseJsonString(json['id']),
       name: parseJsonString(json['name']),
-      rating: parseJsonDouble(json['rating'], 4.8),
+      rating: parseJsonDouble(json['rating'], 0.0),
       availableSlot: parseJsonString(
-        json['availableSlot'] ?? json['shift_label'],
-        '10:00 AM',
+        json['availableSlot'] ??
+            json['available_slot'] ??
+            json['shiftLabel'] ??
+            json['shift_label'],
       ),
-      reviewCount: parseJsonInt(json['reviewCount'], 32),
+      reviewCount: parseJsonInt(
+        json['reviewCount'] ??
+            json['review_count'] ??
+            json['reviewsCount'] ??
+            json['reviews_count'],
+        0,
+      ),
       roleDesignation: parseJsonFirstNonEmptyString([
         json['roleDesignation'],
         json['role_designation'],
         json['designation'],
+        json['role'],
       ]),
-      specialty: json['specialty'] as String?,
-      avatarUrl: 'assets/images/booking/stylist_julien.jpg',
+      specialty: parseJsonFirstNonEmptyString([
+        json['specialty'],
+        json['speciality'],
+      ]),
+      avatarUrl: avatarUrl,
     );
   }
 }

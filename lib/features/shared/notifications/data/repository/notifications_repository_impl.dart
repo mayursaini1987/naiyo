@@ -66,7 +66,7 @@ final class NotificationsRepositoryImpl implements NotificationsRepository {
     const AppNotification(
       id: 'notif_merchant_3',
       title: 'Instant Payout Ready',
-      message: '\$1,240.00 is cleared in your Naiyo Wallet for HDFC ••4821.',
+      message: '₹1,240.00 is cleared in your Naiyo Wallet for HDFC ••4821.',
       timeAgo: 'Yesterday',
       type: AppNotificationType.payout,
       role: UserRole.merchant,

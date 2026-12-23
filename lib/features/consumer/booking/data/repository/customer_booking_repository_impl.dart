@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:naiyo/core/errors/failures.dart';
 import 'package:naiyo/core/network/api_client.dart';
 import 'package:naiyo/core/network/api_endpoints.dart';
@@ -106,7 +108,124 @@ final class CustomerBookingRepositoryImpl implements CustomerBookingRepository {
     '5:30 PM',
   ];
 
-  static List<BookingDateOptionModel> _upcomingDates() {
+  static List<String> _parseStringList(Object? raw) {
+    if (raw is List) {
+      return raw
+          .map((e) => e?.toString().trim() ?? '')
+          .where((e) => e.isNotEmpty)
+          .toList();
+    }
+    if (raw is String) {
+      final trimmed = raw.trim();
+      if (trimmed.isEmpty) return const [];
+      if (trimmed.startsWith('[')) {
+        try {
+          final decoded = jsonDecode(trimmed);
+          if (decoded is List) {
+            return _parseStringList(decoded);
+          }
+        } catch (_) {}
+      }
+      return trimmed
+          .split(',')
+          .map((e) => e.trim())
+          .where((e) => e.isNotEmpty)
+          .toList();
+    }
+    return const [];
+  }
+
+  static int? _parseTimeToMinutes(String raw) {
+    final trimmed = raw.trim().toUpperCase();
+    if (trimmed.isEmpty) return null;
+
+    final twelveHour = RegExp(
+      r'^(\d{1,2})(?::(\d{2}))?\s*(AM|PM)$',
+    ).firstMatch(trimmed);
+    if (twelveHour != null) {
+      var hour = int.tryParse(twelveHour.group(1)!) ?? -1;
+      final minute = int.tryParse(twelveHour.group(2) ?? '0') ?? 0;
+      final period = twelveHour.group(3)!;
+      if (hour < 1 || hour > 12 || minute < 0 || minute > 59) return null;
+      if (period == 'AM') {
+        hour = hour == 12 ? 0 : hour;
+      } else {
+        hour = hour == 12 ? 12 : hour + 12;
+      }
+      return hour * 60 + minute;
+    }
+
+    final twentyFourHour = RegExp(
+      r'^(\d{1,2}):(\d{2})(?::\d{2})?$',
+    ).firstMatch(trimmed);
+    if (twentyFourHour != null) {
+      final hour = int.tryParse(twentyFourHour.group(1)!) ?? -1;
+      final minute = int.tryParse(twentyFourHour.group(2)!) ?? -1;
+      if (hour < 0 || hour > 23 || minute < 0 || minute > 59) return null;
+      return hour * 60 + minute;
+    }
+
+    return null;
+  }
+
+  static String _formatMinutesToSlot(int totalMinutes) {
+    final hour24 = (totalMinutes ~/ 60) % 24;
+    final minute = totalMinutes % 60;
+    final period = hour24 >= 12 ? 'PM' : 'AM';
+    final hour12 = hour24 % 12 == 0 ? 12 : hour24 % 12;
+    return '$hour12:${minute.toString().padLeft(2, '0')} $period';
+  }
+
+  static List<String> _resolveTimeSlots(Map<String, dynamic> data) {
+    final explicitSlots = _parseStringList(
+      data['timeSlots'] ?? data['time_slots'],
+    );
+    if (explicitSlots.isNotEmpty) {
+      return explicitSlots;
+    }
+
+    final openRaw = parseJsonString(data['openingTime'] ?? data['opening_time']);
+    final closeRaw = parseJsonString(data['closingTime'] ?? data['closing_time']);
+    final openMinutes = _parseTimeToMinutes(openRaw);
+    final closeMinutes = _parseTimeToMinutes(closeRaw);
+
+    if (openMinutes != null &&
+        closeMinutes != null &&
+        closeMinutes > openMinutes) {
+      final slots = <String>[];
+      const stepMinutes = 90;
+      for (var t = openMinutes; t < closeMinutes && slots.length < 12; t += stepMinutes) {
+        slots.add(_formatMinutesToSlot(t));
+      }
+      if (slots.isNotEmpty) {
+        return slots;
+      }
+    }
+
+    return _defaultTimeSlots;
+  }
+
+  static Set<int> _parseWeeklyOffWeekdays(Map<String, dynamic> data) {
+    final rawOff = _parseStringList(
+      data['weeklyOffDays'] ?? data['weekly_off_days'] ?? data['weeklyOff'],
+    );
+    final offDays = <int>{};
+    for (final entry in rawOff) {
+      final lower = entry.toLowerCase();
+      if (lower.startsWith('mon')) offDays.add(DateTime.monday);
+      if (lower.startsWith('tue')) offDays.add(DateTime.tuesday);
+      if (lower.startsWith('wed')) offDays.add(DateTime.wednesday);
+      if (lower.startsWith('thu')) offDays.add(DateTime.thursday);
+      if (lower.startsWith('fri')) offDays.add(DateTime.friday);
+      if (lower.startsWith('sat')) offDays.add(DateTime.saturday);
+      if (lower.startsWith('sun')) offDays.add(DateTime.sunday);
+    }
+    return offDays;
+  }
+
+  static List<BookingDateOptionModel> _upcomingDates({
+    Set<int> weeklyOffWeekdays = const {},
+  }) {
     const weekdays = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
     const months = [
       'Jan',
@@ -123,6 +242,22 @@ final class CustomerBookingRepositoryImpl implements CustomerBookingRepository {
       'Dec',
     ];
     final today = DateTime.now();
+    final results = <BookingDateOptionModel>[];
+    for (var offset = 0; offset < 14 && results.length < 5; offset++) {
+      final dt = today.add(Duration(days: offset));
+      if (weeklyOffWeekdays.contains(dt.weekday)) continue;
+      final dayLabel = weekdays[dt.weekday - 1];
+      final monthLabel = months[dt.month - 1];
+      results.add(
+        BookingDateOptionModel(
+          id: 'date_${dt.year}_${dt.month}_${dt.day}',
+          topLabel: dayLabel,
+          dateLabel: '${dt.day}',
+          fullDateLabel: '$dayLabel, $monthLabel ${dt.day}',
+        ),
+      );
+    }
+    if (results.isNotEmpty) return results;
     return List.generate(5, (offset) {
       final dt = today.add(Duration(days: offset));
       final dayLabel = weekdays[dt.weekday - 1];
@@ -174,12 +309,18 @@ final class CustomerBookingRepositoryImpl implements CustomerBookingRepository {
         onFailure: ResultError.new,
         onSuccess: (envelope) {
           final data = extractApiMap(envelope);
+          final studioImageUrl = parseJsonFirstNonEmptyString([
+            data['imageUrl'],
+            data['image_url'],
+            data['image_asset'],
+          ]);
           final rawServices = data['services'] as List<dynamic>? ?? const [];
           final services = rawServices
               .whereType<Map<dynamic, dynamic>>()
               .map(
                 (item) => SalonServiceItemModel.fromJson(
                   Map<String, dynamic>.from(item),
+                  fallbackImageUrl: studioImageUrl,
                 ),
               )
               .toList();
@@ -194,6 +335,9 @@ final class CustomerBookingRepositoryImpl implements CustomerBookingRepository {
               )
               .toList();
 
+          final weeklyOffWeekdays = _parseWeeklyOffWeekdays(data);
+          final timeSlots = _resolveTimeSlots(data);
+
           return Success(
             BookingOptionsModel(
               studioId: parseJsonString(data['id'], targetStudioId),
@@ -203,21 +347,21 @@ final class CustomerBookingRepositoryImpl implements CustomerBookingRepository {
               ),
               isVerified: parseJsonBool(
                 data['is_verified'] ?? data['isVerified'],
-                isVerified ?? true,
+                isVerified ?? false,
               ),
               services: services,
-              dates: _upcomingDates(),
-              timeSlots: _defaultTimeSlots,
+              dates: _upcomingDates(weeklyOffWeekdays: weeklyOffWeekdays),
+              timeSlots: timeSlots,
               barbers: barbers.isNotEmpty
                   ? barbers
                   : const [
                       BarberProfileModel(
                         id: '',
                         name: 'Any Available Stylist',
-                        rating: 4.8,
-                        availableSlot: '10:00 AM',
+                        rating: 0.0,
+                        reviewCount: 0,
+                        availableSlot: '',
                         roleDesignation: 'Studio Stylist',
-                        specialty: 'Studio Specialist',
                       ),
                     ],
             ),

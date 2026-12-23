@@ -385,7 +385,7 @@ class _BookingCheckoutSheet extends StatelessWidget {
                     ),
                   ),
                   subtitle: Text(
-                    'Save \$5.00 instantly on this booking',
+                    'Save ₹5.00 instantly on this booking',
                     style: TextStyle(
                       fontSize: AppFontSizes.caption.sp,
                       color: AppColorConstants.textSecondary,
@@ -436,7 +436,7 @@ class _BookingCheckoutSheet extends StatelessWidget {
                           ),
                         )
                       : Text(
-                          'Pay \$${controller.totalUpfront.toStringAsFixed(2)} & Get QR Ticket',
+                          'Pay ₹${controller.totalUpfront.toStringAsFixed(2)} & Get QR Ticket',
                           style: TextStyle(
                             fontSize: AppFontSizes.body.sp,
                             fontWeight: FontWeight.w600,

@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:naiyo/core/constants/app_color_constants.dart';
@@ -5,7 +7,7 @@ import 'package:naiyo/core/constants/app_font_sizes.dart';
 import 'package:naiyo/features/consumer/booking/data/models/barber_profile.dart';
 
 /// Circular stylist selector tile showing portrait avatar, selection checkmark,
-/// name, star rating, and review count.
+/// name, role/specialty, star rating, and review count.
 class BarberOptionCard extends StatelessWidget {
   const BarberOptionCard({
     super.key,
@@ -18,17 +20,66 @@ class BarberOptionCard extends StatelessWidget {
   final bool isSelected;
   final VoidCallback onTap;
 
+  Widget _buildAvatar(String avatarPath) {
+    if (avatarPath.isEmpty) {
+      return _StylistAvatarFallback(name: barber.name);
+    }
+    if (avatarPath.startsWith('http://') || avatarPath.startsWith('https://')) {
+      return Image.network(
+        avatarPath,
+        fit: BoxFit.cover,
+        errorBuilder: (_, _, _) => _StylistAvatarFallback(name: barber.name),
+      );
+    }
+    if (avatarPath.startsWith('data:image/')) {
+      final commaIndex = avatarPath.indexOf(',');
+      if (commaIndex > 0 && commaIndex + 1 < avatarPath.length) {
+        try {
+          final bytes = base64Decode(avatarPath.substring(commaIndex + 1));
+          if (bytes.isNotEmpty) {
+            return Image.memory(
+              bytes,
+              fit: BoxFit.cover,
+              errorBuilder: (_, _, _) =>
+                  _StylistAvatarFallback(name: barber.name),
+            );
+          }
+        } catch (_) {}
+      }
+      return _StylistAvatarFallback(name: barber.name);
+    }
+    return Image.asset(
+      avatarPath,
+      fit: BoxFit.cover,
+      errorBuilder: (_, _, _) => _StylistAvatarFallback(name: barber.name),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final avatarPath = barber.avatarUrl?.trim() ?? '';
-    final roleText = barber.roleDesignation?.trim() ?? '';
+    final roleText = (barber.roleDesignation?.trim().isNotEmpty == true)
+        ? barber.roleDesignation!.trim()
+        : (barber.specialty?.trim() ?? '');
+    final hasRating = barber.rating > 0;
+    final hasReviews = barber.reviewCount > 0;
+    final ratingLabel = hasRating
+        ? (hasReviews
+              ? '${barber.rating.toStringAsFixed(1)} (${barber.reviewCount} ${barber.reviewCount == 1 ? 'review' : 'reviews'})'
+              : barber.rating.toStringAsFixed(1))
+        : (hasReviews
+              ? '${barber.reviewCount} ${barber.reviewCount == 1 ? 'review' : 'reviews'}'
+              : 'New');
+    final semanticsRating = hasRating
+        ? '${barber.rating.toStringAsFixed(1)} stars'
+        : 'New stylist';
 
     return Semantics(
       selected: isSelected,
       button: true,
       label: roleText.isNotEmpty
-          ? '${barber.name}, $roleText, ${barber.rating.toStringAsFixed(1)} stars'
-          : '${barber.name}, ${barber.rating.toStringAsFixed(1)} stars',
+          ? '${barber.name}, $roleText, $semanticsRating'
+          : '${barber.name}, $semanticsRating',
       child: InkWell(
         borderRadius: BorderRadius.circular(18.r),
         onTap: onTap,
@@ -56,14 +107,7 @@ class BarberOptionCard extends StatelessWidget {
                       ),
                     ),
                     child: ClipOval(
-                      child: avatarPath.isEmpty
-                          ? _StylistAvatarFallback(name: barber.name)
-                          : Image.asset(
-                              avatarPath,
-                              fit: BoxFit.cover,
-                              errorBuilder: (_, _, _) =>
-                                  _StylistAvatarFallback(name: barber.name),
-                            ),
+                      child: _buildAvatar(avatarPath),
                     ),
                   ),
                   if (isSelected)
@@ -123,14 +167,16 @@ class BarberOptionCard extends StatelessWidget {
                   mainAxisAlignment: MainAxisAlignment.center,
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    Icon(
-                      Icons.star_rounded,
-                      size: 14.r,
-                      color: AppColorConstants.accent,
-                    ),
-                    SizedBox(width: 3.w),
+                    if (hasRating) ...[
+                      Icon(
+                        Icons.star_rounded,
+                        size: 14.r,
+                        color: AppColorConstants.accent,
+                      ),
+                      SizedBox(width: 3.w),
+                    ],
                     Text(
-                      '${barber.rating.toStringAsFixed(1)} (${barber.reviewCount} reviews)',
+                      ratingLabel,
                       style: TextStyle(
                         fontSize: AppFontSizes.caption.sp,
                         color: AppColorConstants.textSecondary,

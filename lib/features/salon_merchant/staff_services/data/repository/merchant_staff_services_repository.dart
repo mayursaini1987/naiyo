@@ -1,3 +1,4 @@
+import 'package:naiyo/core/services/studio_media_picker_service.dart';
 import 'package:naiyo/core/utils/result.dart';
 import 'package:naiyo/features/salon_merchant/staff_services/data/models/merchant_service_item.dart';
 import 'package:naiyo/features/salon_merchant/staff_services/data/models/merchant_staff_member.dart';
@@ -14,6 +15,10 @@ abstract interface class MerchantStaffServicesRepository {
     required String shiftLabel,
     required bool isIdVerified,
     required bool isSelfieVerified,
+    String? govIdType,
+    String? govIdNumber,
+    PickedStudioMedia? photo,
+    PickedStudioMedia? govIdDocument,
   });
   Future<Result<MerchantStaffMember>> toggleStaffFloor(String staffId);
   Future<Result<void>> removeStaff(String staffId);

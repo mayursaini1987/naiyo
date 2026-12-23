@@ -35,7 +35,7 @@ class RewardSummaryModel extends RewardSummary {
       ),
       referralDescription: parseJsonString(
         json['referralDescription'],
-        'Friends get \$10 off their first haircut; you earn 100 wallet coins after their QR check-in.',
+        'Friends get ₹10 off their first haircut; you earn 100 wallet coins after their QR check-in.',
       ),
     );
   }

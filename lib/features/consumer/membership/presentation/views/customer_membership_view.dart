@@ -177,7 +177,7 @@ class _MembershipHeroCard extends StatelessWidget {
           SizedBox(height: 14.h),
           Text(
             overview.hasActivePlan
-                ? 'You saved \$${overview.savedThisMonth.toStringAsFixed(0)} this month'
+                ? 'You saved ₹${overview.savedThisMonth.toStringAsFixed(0)} this month'
                 : 'Save up to 15% on every salon visit',
             style: TextStyle(
               fontSize: AppFontSizes.heading.sp,
@@ -380,7 +380,7 @@ class _MembershipPlanCard extends StatelessWidget {
             textBaseline: TextBaseline.alphabetic,
             children: [
               Text(
-                '\$${price.toStringAsFixed(2)}',
+                '₹${price.toStringAsFixed(2)}',
                 style: TextStyle(
                   fontSize: AppFontSizes.heading.sp,
                   fontWeight: FontWeight.w800,

@@ -43,7 +43,7 @@ class MerchantAccount {
       }
       buffer.write(whole[i]);
     }
-    return '\$${buffer.toString()}.$decimals';
+    return '₹${buffer.toString()}.$decimals';
   }
 
   MerchantAccount copyWith({

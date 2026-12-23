@@ -764,7 +764,7 @@ void main() {
                 'revenue': 630,
                 'rankingBadge': 'Top 5%',
                 'revenueLabel': 'Weekly Revenue',
-                'formattedRevenue': '\$630',
+                'formattedRevenue': '₹630',
                 'revenueDelta': '+14%',
                 'completedCuts': 14,
                 'onTimeSyncText': '98% on-time',

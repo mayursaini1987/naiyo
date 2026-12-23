@@ -197,7 +197,7 @@ class CustomerBookingController extends GetxController {
     if (code == 'FRIENDS15' || code == 'NAIYO15' || code == 'NAIYO10') {
       appliedPromoCode.value = code;
       promoFeedback.value = code == 'NAIYO10'
-          ? 'NAIYO10 applied (- \$5.00)'
+          ? 'NAIYO10 applied (- ₹5.00)'
           : '$code applied (15% off)';
     } else {
       appliedPromoCode.value = '';

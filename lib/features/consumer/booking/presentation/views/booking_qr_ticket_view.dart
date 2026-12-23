@@ -112,7 +112,7 @@ class BookingQrTicketView extends GetView<CustomerBookingController> {
                       SizedBox(height: 8.h),
                       _TicketRow(
                         label: 'Paid Upfront',
-                        value: '\$${ticket.totalAmount.toStringAsFixed(2)}',
+                        value: '₹${ticket.totalAmount.toStringAsFixed(2)}',
                       ),
                     ],
                   ),

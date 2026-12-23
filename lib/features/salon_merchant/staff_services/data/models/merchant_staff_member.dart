@@ -13,6 +13,12 @@ class MerchantStaffMember {
     required this.isOnFloor,
     required this.isIdVerified,
     required this.isSelfieVerified,
+    this.photoUrl = '',
+    this.govIdType = '',
+    this.govIdNumber = '',
+    this.govIdDocUrl = '',
+    this.idVerificationNote = '',
+    this.selfieVerificationNote = '',
   });
 
   final String id;
@@ -25,6 +31,12 @@ class MerchantStaffMember {
   final bool isOnFloor;
   final bool isIdVerified;
   final bool isSelfieVerified;
+  final String photoUrl;
+  final String govIdType;
+  final String govIdNumber;
+  final String govIdDocUrl;
+  final String idVerificationNote;
+  final String selfieVerificationNote;
 
   bool get isFullyVerified => isIdVerified && isSelfieVerified;
 
@@ -55,6 +67,12 @@ class MerchantStaffMember {
       isSelfieVerified: parseJsonBool(
         json['isSelfieVerified'] ?? json['is_selfie_verified'],
       ),
+      photoUrl: parseJsonString(json['photoUrl']),
+      govIdType: parseJsonString(json['govIdType']),
+      govIdNumber: parseJsonString(json['govIdNumber']),
+      govIdDocUrl: parseJsonString(json['govIdDocUrl']),
+      idVerificationNote: parseJsonString(json['idVerificationNote']),
+      selfieVerificationNote: parseJsonString(json['selfieVerificationNote']),
     );
   }
 
@@ -68,6 +86,10 @@ class MerchantStaffMember {
     bool? isOnFloor,
     bool? isIdVerified,
     bool? isSelfieVerified,
+    String? photoUrl,
+    String? govIdType,
+    String? govIdNumber,
+    String? govIdDocUrl,
   }) {
     return MerchantStaffMember(
       id: id,
@@ -80,6 +102,15 @@ class MerchantStaffMember {
       isOnFloor: isOnFloor ?? this.isOnFloor,
       isIdVerified: isIdVerified ?? this.isIdVerified,
       isSelfieVerified: isSelfieVerified ?? this.isSelfieVerified,
+      photoUrl: photoUrl ?? this.photoUrl,
+      govIdType: govIdType ?? this.govIdType,
+      govIdNumber: govIdNumber ?? this.govIdNumber,
+      govIdDocUrl: govIdDocUrl ?? this.govIdDocUrl,
+      idVerificationNote:
+          govIdType != null || govIdNumber != null || govIdDocUrl != null
+          ? ''
+          : idVerificationNote,
+      selfieVerificationNote: photoUrl != null ? '' : selfieVerificationNote,
     );
   }
 }

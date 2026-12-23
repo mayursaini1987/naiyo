@@ -126,7 +126,7 @@ class _LogoutTrackingApiClient implements ApiClient {
             'period': 'weekly',
             'rankingBadge': 'Top 5%',
             'revenueLabel': 'Weekly Revenue',
-            'formattedRevenue': '\$500',
+            'formattedRevenue': '₹500',
             'revenueDelta': '+10%',
             'completedCuts': 10,
             'onTimeSyncText': '98%',

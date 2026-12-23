@@ -515,7 +515,7 @@ class _EditHistoryBookingSheetState extends State<_EditHistoryBookingSheet> {
             TextField(
               controller: _priceCtrl,
               keyboardType: TextInputType.number,
-              decoration: const InputDecoration(labelText: 'Price (\$)'),
+              decoration: const InputDecoration(labelText: 'Price (₹)'),
             ),
             SizedBox(height: 18.h),
             ElevatedButton(
@@ -635,7 +635,7 @@ class _WalkInBookingSheetState extends State<_WalkInBookingSheet> {
             TextField(
               controller: _priceCtrl,
               keyboardType: TextInputType.number,
-              decoration: const InputDecoration(labelText: 'Price (\$)'),
+              decoration: const InputDecoration(labelText: 'Price (₹)'),
             ),
             SizedBox(height: 18.h),
             ElevatedButton(

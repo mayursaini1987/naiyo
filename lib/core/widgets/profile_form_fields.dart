@@ -231,13 +231,16 @@ class GenderIdentitySelector extends StatelessWidget {
     super.key,
     required this.selectedGender,
     required this.onChanged,
+    this.errorText,
   });
 
   final String? selectedGender;
   final ValueChanged<String> onChanged;
+  final String? errorText;
 
   @override
   Widget build(BuildContext context) {
+    final hasError = errorText != null && errorText!.trim().isNotEmpty;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -256,6 +259,11 @@ class GenderIdentitySelector extends StatelessWidget {
             final icon = option == 'Male'
                 ? Icons.male_rounded
                 : Icons.female_rounded;
+            final borderColor = isSelected
+                ? AppColorConstants.primary
+                : hasError
+                ? AppColorConstants.error
+                : AppColorConstants.border;
             return Expanded(
               child: Padding(
                 padding: EdgeInsets.only(
@@ -275,10 +283,8 @@ class GenderIdentitySelector extends StatelessWidget {
                           : AppColorConstants.cardSurface,
                       borderRadius: BorderRadius.circular(14.r),
                       border: Border.all(
-                        color: isSelected
-                            ? AppColorConstants.primary
-                            : AppColorConstants.border,
-                        width: isSelected ? 1.5 : 1,
+                        color: borderColor,
+                        width: isSelected || hasError ? 1.5 : 1,
                       ),
                     ),
                     child: Row(
@@ -310,6 +316,19 @@ class GenderIdentitySelector extends StatelessWidget {
             );
           }).toList(),
         ),
+        if (hasError) ...[
+          SizedBox(height: 6.h),
+          Padding(
+            padding: EdgeInsets.only(left: 12.w),
+            child: Text(
+              errorText!,
+              style: TextStyle(
+                fontSize: AppFontSizes.caption.sp,
+                color: AppColorConstants.error,
+              ),
+            ),
+          ),
+        ],
       ],
     );
   }

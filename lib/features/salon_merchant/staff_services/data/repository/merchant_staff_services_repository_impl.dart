@@ -1,3 +1,4 @@
+import 'package:naiyo/core/services/studio_media_picker_service.dart';
 import 'package:naiyo/core/errors/failures.dart';
 import 'package:naiyo/core/network/api_client.dart';
 import 'package:naiyo/core/network/api_endpoints.dart';
@@ -8,7 +9,8 @@ import 'package:naiyo/features/salon_merchant/staff_services/data/repository/mer
 
 final class MerchantStaffServicesRepositoryImpl
     implements MerchantStaffServicesRepository {
-  MerchantStaffServicesRepositoryImpl({ApiClient? apiClient}) : _api = apiClient;
+  MerchantStaffServicesRepositoryImpl({ApiClient? apiClient})
+    : _api = apiClient;
 
   final ApiClient? _api;
 
@@ -110,7 +112,9 @@ final class MerchantStaffServicesRepositoryImpl
       return response.fold(
         onFailure: ResultError.new,
         onSuccess: (envelope) => Success(
-          extractApiMapList(envelope).map(MerchantStaffMember.fromJson).toList(),
+          extractApiMapList(envelope)
+              .map(MerchantStaffMember.fromJson)
+              .toList(),
         ),
       );
     }
@@ -132,6 +136,10 @@ final class MerchantStaffServicesRepositoryImpl
     required String shiftLabel,
     required bool isIdVerified,
     required bool isSelfieVerified,
+    String? govIdType,
+    String? govIdNumber,
+    PickedStudioMedia? photo,
+    PickedStudioMedia? govIdDocument,
   }) async {
     if (name.trim().isEmpty) {
       return const ResultError(ValidationFailure('Staff name is required.'));
@@ -144,6 +152,27 @@ final class MerchantStaffServicesRepositoryImpl
     final cleanShiftLabel = shiftLabel.trim().isEmpty
         ? '10:00 AM – 7:00 PM'
         : shiftLabel.trim();
+
+    String? photoUrl;
+    String? documentUrl;
+    if (photo != null) {
+      final upload = await uploadOrEncodeStudioMedia(
+        media: photo,
+        mediaRole: 'kyc_doc',
+        apiClient: _api,
+      );
+      if (upload is ResultError<String>) return ResultError(upload.failure);
+      photoUrl = (upload as Success<String>).data;
+    }
+    if (govIdDocument != null) {
+      final upload = await uploadOrEncodeStudioMedia(
+        media: govIdDocument,
+        mediaRole: 'kyc_doc',
+        apiClient: _api,
+      );
+      if (upload is ResultError<String>) return ResultError(upload.failure);
+      documentUrl = (upload as Success<String>).data;
+    }
 
     final api = _api;
     if (api != null) {
@@ -159,6 +188,10 @@ final class MerchantStaffServicesRepositoryImpl
           if (id == null || id.isEmpty) 'isOnFloor': true,
           'isIdVerified': isIdVerified,
           'isSelfieVerified': isSelfieVerified,
+          if (govIdType != null) 'govIdType': govIdType.trim(),
+          if (govIdNumber != null) 'govIdNumber': govIdNumber.trim(),
+          if (photoUrl != null) 'photoUrl': photoUrl,
+          if (documentUrl != null) 'govIdDocUrl': documentUrl,
         },
       );
       return response.fold(
@@ -180,6 +213,10 @@ final class MerchantStaffServicesRepositoryImpl
             shiftLabel: cleanShiftLabel,
             isIdVerified: isIdVerified,
             isSelfieVerified: isSelfieVerified,
+            photoUrl: photoUrl,
+            govIdDocUrl: documentUrl,
+            govIdType: govIdType,
+            govIdNumber: govIdNumber,
           );
           _staff[idx] = updated;
           return Success(updated);
@@ -197,6 +234,10 @@ final class MerchantStaffServicesRepositoryImpl
         isOnFloor: true,
         isIdVerified: isIdVerified,
         isSelfieVerified: isSelfieVerified,
+        photoUrl: photoUrl ?? '',
+        govIdDocUrl: documentUrl ?? '',
+        govIdType: govIdType ?? '',
+        govIdNumber: govIdNumber ?? '',
       );
       _staff.add(member);
       return Success(member);
@@ -263,7 +304,9 @@ final class MerchantStaffServicesRepositoryImpl
       return response.fold(
         onFailure: ResultError.new,
         onSuccess: (envelope) => Success(
-          extractApiMapList(envelope).map(MerchantServiceItem.fromJson).toList(),
+          extractApiMapList(envelope)
+              .map(MerchantServiceItem.fromJson)
+              .toList(),
         ),
       );
     }
@@ -342,7 +385,9 @@ final class MerchantStaffServicesRepositoryImpl
   }
 
   @override
-  Future<Result<MerchantServiceItem>> toggleServiceActive(String serviceId) async {
+  Future<Result<MerchantServiceItem>> toggleServiceActive(
+    String serviceId,
+  ) async {
     final api = _api;
     if (api != null) {
       final response = await api.post(

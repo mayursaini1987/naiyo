@@ -32,7 +32,7 @@ class MerchantReferEarnView extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   Text(
-                    'Earn \$50 per Salon Referral',
+                    'Earn ₹50 per Salon Referral',
                     style: TextStyle(
                       fontSize: AppFontSizes.heading.sp,
                       fontWeight: FontWeight.w700,
@@ -41,7 +41,7 @@ class MerchantReferEarnView extends StatelessWidget {
                   ),
                   SizedBox(height: 6.h),
                   Text(
-                    'Invite fellow salon merchants to join Naiyo. When their studio completes 24h verification and first 5 bookings, both studios earn \$50 ad & wallet credits.',
+                    'Invite fellow salon merchants to join Naiyo. When their studio completes 24h verification and first 5 bookings, both studios earn ₹50 ad & wallet credits.',
                     style: TextStyle(
                       fontSize: AppFontSizes.body.sp,
                       color: AppColorConstants.textSecondary,
@@ -132,7 +132,7 @@ class MerchantReferEarnView extends StatelessWidget {
             SizedBox(height: 10.h),
             const _InvitedStudioTile(
               name: 'Velvet Blade Co.',
-              status: 'Verified · +\$50 Credited',
+              status: 'Verified · +₹50 Credited',
               isDone: true,
             ),
             SizedBox(height: 10.h),

@@ -108,7 +108,7 @@ class LiveChairBookingCard extends StatelessWidget {
               ),
               SizedBox(width: 12.w),
               Text(
-                '\$${booking.price.toStringAsFixed(0)}',
+                '₹${booking.price.toStringAsFixed(0)}',
                 style: TextStyle(
                   fontSize: AppFontSizes.heading.sp,
                   fontWeight: FontWeight.w700,

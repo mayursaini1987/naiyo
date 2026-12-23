@@ -5,7 +5,7 @@ class BarberProfile {
     required this.name,
     required this.rating,
     required this.availableSlot,
-    this.reviewCount = 42,
+    this.reviewCount = 0,
     this.roleDesignation,
     this.specialty,
     this.avatarUrl,

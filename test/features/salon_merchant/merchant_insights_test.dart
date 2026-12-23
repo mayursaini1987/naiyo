@@ -49,7 +49,7 @@ void main() {
     expect(find.text('Monthly'), findsOneWidget);
 
     expect(find.text('Weekly Revenue'), findsOneWidget);
-    expect(find.text('\$3,420'), findsOneWidget);
+    expect(find.text('₹3,420'), findsOneWidget);
     expect(find.text('+14% vs last week'), findsOneWidget);
     expect(find.text('Completed Cuts'), findsOneWidget);
     expect(find.text('76'), findsOneWidget);
@@ -77,13 +77,13 @@ void main() {
     await tester.tap(find.text('Daily'));
     await tester.pumpAndSettle();
     expect(find.text('Daily Revenue'), findsOneWidget);
-    expect(find.text('\$540'), findsOneWidget);
+    expect(find.text('₹540'), findsOneWidget);
     expect(find.text('12'), findsOneWidget);
 
     await tester.tap(find.text('Monthly'));
     await tester.pumpAndSettle();
     expect(find.text('Monthly Revenue'), findsOneWidget);
-    expect(find.text('\$14,280'), findsOneWidget);
+    expect(find.text('₹14,280'), findsOneWidget);
     expect(find.text('312'), findsOneWidget);
   });
 }

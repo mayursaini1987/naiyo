@@ -207,7 +207,11 @@ class _EditProfileSheetState extends State<_EditProfileSheet> {
   String? _existingPhotoUrl;
   bool _removePhoto = false;
   bool _isSaving = false;
+  bool _hasSubmitted = false;
   String? _errorText;
+  String? _nameError;
+  String? _genderError;
+  String? _ageError;
 
   @override
   void initState() {
@@ -271,7 +275,19 @@ class _EditProfileSheetState extends State<_EditProfileSheet> {
               SizedBox(height: 12.h),
               TextField(
                 controller: _nameCtrl,
-                decoration: const InputDecoration(labelText: 'Merchant Name *'),
+                onChanged: (_) {
+                  if (_hasSubmitted || _nameError != null) {
+                    setState(
+                      () => _nameError = _nameCtrl.text.trim().isEmpty
+                          ? 'Merchant name is required.'
+                          : null,
+                    );
+                  }
+                },
+                decoration: InputDecoration(
+                  labelText: 'Merchant Name *',
+                  errorText: _nameError,
+                ),
               ),
               SizedBox(height: 12.h),
               TextField(
@@ -282,8 +298,10 @@ class _EditProfileSheetState extends State<_EditProfileSheet> {
               SizedBox(height: 12.h),
               GenderIdentitySelector(
                 selectedGender: _selectedGender,
+                errorText: _genderError,
                 onChanged: (value) => setState(() {
                   _selectedGender = value;
+                  _genderError = null;
                   _errorText = null;
                 }),
               ),
@@ -292,9 +310,19 @@ class _EditProfileSheetState extends State<_EditProfileSheet> {
                 controller: _ageCtrl,
                 keyboardType: TextInputType.number,
                 inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-                decoration: const InputDecoration(
+                onChanged: (_) {
+                  if (_hasSubmitted || _ageError != null) {
+                    setState(
+                      () => _ageError = ProfileValidators.validateAgeText(
+                        _ageCtrl.text,
+                      ),
+                    );
+                  }
+                },
+                decoration: InputDecoration(
                   labelText: 'Age *',
                   hintText: 'Enter your age',
+                  errorText: _ageError,
                 ),
               ),
               if (_errorText != null) ...[
@@ -314,24 +342,25 @@ class _EditProfileSheetState extends State<_EditProfileSheet> {
                     ? null
                     : () async {
                         final trimmedName = _nameCtrl.text.trim();
-                        if (trimmedName.isEmpty) {
-                          setState(
-                            () => _errorText = 'Merchant name is required.',
-                          );
-                          return;
-                        }
+                        final nameError = trimmedName.isEmpty
+                            ? 'Merchant name is required.'
+                            : null;
                         final genderError = ProfileValidators.validateGender(
                           _selectedGender,
                         );
-                        if (genderError != null) {
-                          setState(() => _errorText = genderError);
-                          return;
-                        }
                         final ageError = ProfileValidators.validateAgeText(
                           _ageCtrl.text,
                         );
-                        if (ageError != null) {
-                          setState(() => _errorText = ageError);
+                        if (nameError != null ||
+                            genderError != null ||
+                            ageError != null) {
+                          setState(() {
+                            _hasSubmitted = true;
+                            _nameError = nameError;
+                            _genderError = genderError;
+                            _ageError = ageError;
+                            _errorText = null;
+                          });
                           return;
                         }
 

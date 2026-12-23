@@ -18,23 +18,23 @@ class _PartnerMembershipViewState extends State<PartnerMembershipView> {
     _PartnerPlan(
       id: 'partner_growth',
       name: 'Partner Growth',
-      priceLabel: '\$49/mo',
+      priceLabel: '₹49/mo',
       tagline: 'Priority listing & instant payout perks',
       perks: [
         'Verified Boost badge on SoHo search',
         'Zero payout transfer fees',
-        '\$25 monthly Local Studio Ads credit',
+        '₹25 monthly Local Studio Ads credit',
       ],
     ),
     _PartnerPlan(
       id: 'partner_pro',
       name: 'Partner Pro · Top 3',
-      priceLabel: '\$99/mo',
+      priceLabel: '₹99/mo',
       tagline: 'Guaranteed Top-3 neighborhood rotation & analytics',
       badge: 'Recommended',
       perks: [
         'Top 3 featured spot in nearby studio search',
-        '\$75 monthly Local Studio Ads credit',
+        '₹75 monthly Local Studio Ads credit',
         'Priority 24h staff & branch verification',
         'Automated no-show protection coverage',
       ],

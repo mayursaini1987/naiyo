@@ -48,7 +48,7 @@ void main() {
 
     expect(find.text('Naiyo Wallet Balance'), findsOneWidget);
     expect(find.text('480 Coins'), findsOneWidget);
-    expect(find.text('\$1,240.00'), findsOneWidget);
+    expect(find.text('₹1,240.00'), findsOneWidget);
     expect(find.text('Instant payout to HDFC ••4821'), findsOneWidget);
     expect(find.text('Withdraw'), findsOneWidget);
 
@@ -82,7 +82,7 @@ void main() {
 
     await tester.tap(find.text('Withdraw'));
     await tester.pumpAndSettle();
-    expect(find.text('\$0.00'), findsOneWidget);
+    expect(find.text('₹0.00'), findsOneWidget);
     expect(find.text('Settled'), findsOneWidget);
   });
 

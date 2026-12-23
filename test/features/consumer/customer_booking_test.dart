@@ -6,6 +6,8 @@ import 'package:naiyo/app/bindings/initial_binding.dart';
 import 'package:naiyo/app/routes/app_pages.dart';
 import 'package:naiyo/app/routes/app_routes.dart';
 import 'package:naiyo/core/theme/app_theme.dart';
+import 'package:naiyo/features/consumer/booking/data/models/booking_models.dart';
+import 'package:naiyo/features/consumer/booking/presentation/views/widgets/barber_option_card.dart';
 
 void main() {
   tearDown(Get.reset);
@@ -41,7 +43,7 @@ void main() {
     expect(find.text('Maison Noir Grooming'), findsOneWidget);
 
     expect(find.text('Atelier Cut & Beard'), findsOneWidget);
-    expect(find.text('\$48'), findsOneWidget);
+    expect(find.text('₹48'), findsOneWidget);
     expect(find.text('45 min'), findsOneWidget);
     expect(find.text('Service summary'), findsOneWidget);
 
@@ -103,7 +105,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Signature Skin Fade'), findsOneWidget);
-    expect(find.text('\$38'), findsOneWidget);
+    expect(find.text('₹38'), findsOneWidget);
     expect(find.text('35 min'), findsOneWidget);
 
     // Select Date, Time, and Stylist
@@ -123,10 +125,10 @@ void main() {
     expect(find.text('Total Upfront'), findsOneWidget);
     expect(find.text('Tue, Dec 13 · 2:30 PM'), findsOneWidget);
     expect(find.text('Stylist: Elena V.'), findsOneWidget);
-    expect(find.text('Pay \$38.00 & Get QR Ticket'), findsOneWidget);
+    expect(find.text('Pay ₹38.00 & Get QR Ticket'), findsOneWidget);
 
-    await tester.ensureVisible(find.text('Pay \$38.00 & Get QR Ticket'));
-    await tester.tap(find.text('Pay \$38.00 & Get QR Ticket'));
+    await tester.ensureVisible(find.text('Pay ₹38.00 & Get QR Ticket'));
+    await tester.tap(find.text('Pay ₹38.00 & Get QR Ticket'));
     await tester.pumpAndSettle();
 
     expect(find.text('Payment Successful!'), findsOneWidget);
@@ -142,7 +144,7 @@ void main() {
     expect(find.text('Signature Skin Fade'), findsOneWidget);
     expect(find.text('Elena V.'), findsOneWidget);
     expect(find.text('Tue, Dec 13 · 2:30 PM'), findsOneWidget);
-    expect(find.text('\$38.00'), findsOneWidget);
+    expect(find.text('₹38.00'), findsOneWidget);
   });
 
   testWidgets('Booking screen renders cleanly without overflow on compact 360x640 viewport',
@@ -293,5 +295,83 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Atelier Lumière'), findsOneWidget);
     expect(find.text('Aug 25, 2024 - 10:00 AM'), findsNothing);
+  });
+
+  test('BarberProfileModel and SalonServiceItemModel do not inject hardcoded photos, ratings, or review counts', () {
+    final barberWithoutOptional = BarberProfileModel.fromJson({
+      'id': 'st_priya',
+      'name': 'Priya Verma',
+    });
+    expect(barberWithoutOptional.avatarUrl, isNull);
+    expect(barberWithoutOptional.rating, 0.0);
+    expect(barberWithoutOptional.reviewCount, 0);
+    expect(barberWithoutOptional.availableSlot, isEmpty);
+
+    final barberWithSnakeCase = BarberProfileModel.fromJson({
+      'id': 'st_saif',
+      'name': 'Saif Faraz',
+      'role_designation': 'Senior Stylist',
+      'specialty': 'Haircut',
+      'rating': '4.6',
+      'review_count': 12,
+      'photo_url': 'https://example.com/saif.jpg',
+      'shift_label': '11:00 AM – 8:00 PM',
+    });
+    expect(barberWithSnakeCase.avatarUrl, 'https://example.com/saif.jpg');
+    expect(barberWithSnakeCase.rating, 4.6);
+    expect(barberWithSnakeCase.reviewCount, 12);
+    expect(barberWithSnakeCase.roleDesignation, 'Senior Stylist');
+    expect(barberWithSnakeCase.specialty, 'Haircut');
+    expect(barberWithSnakeCase.availableSlot, '11:00 AM – 8:00 PM');
+
+    final serviceWithoutImage = SalonServiceItemModel.fromJson({
+      'id': 'srv_1',
+      'name': 'Classic Cut',
+      'duration_minutes': 35,
+      'price': '100',
+    });
+    expect(serviceWithoutImage.imageAsset, isNull);
+    expect(serviceWithoutImage.durationMinutes, 35);
+    expect(serviceWithoutImage.price, 100.0);
+  });
+
+  testWidgets('BarberOptionCard shows initial fallback and New label when avatar, rating, and reviews are absent',
+      (WidgetTester tester) async {
+    setMobileViewport(tester);
+    final barber = BarberProfileModel.fromJson({
+      'id': 'st_priya',
+      'name': 'Priya Verma',
+      'specialty': 'Hair Coloring',
+    });
+
+    await tester.pumpWidget(
+      ScreenUtilInit(
+        designSize: const Size(412, 920),
+        minTextAdapt: true,
+        splitScreenMode: true,
+        fontSizeResolver: FontSizeResolvers.radius,
+        builder: (_, _) => MaterialApp(
+          theme: AppTheme.light,
+          home: Scaffold(
+            body: Center(
+              child: BarberOptionCard(
+                barber: barber,
+                isSelected: true,
+                onTap: () {},
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('P'), findsOneWidget);
+    expect(find.text('Priya Verma'), findsOneWidget);
+    expect(find.text('Hair Coloring'), findsOneWidget);
+    expect(find.text('New'), findsOneWidget);
+    expect(find.textContaining('32 reviews'), findsNothing);
+    expect(find.textContaining('4.8'), findsNothing);
+    expect(find.byType(Image), findsNothing);
   });
 }

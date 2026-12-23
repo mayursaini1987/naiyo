@@ -121,7 +121,7 @@ class LiveTimerCard extends StatelessWidget {
               ),
               SizedBox(width: 8.w),
               Text(
-                'Paid \$${session.paidAmount.toStringAsFixed(0)}',
+                'Paid ₹${session.paidAmount.toStringAsFixed(0)}',
                 style: TextStyle(
                   fontSize: AppFontSizes.body.sp,
                   fontWeight: FontWeight.w700,

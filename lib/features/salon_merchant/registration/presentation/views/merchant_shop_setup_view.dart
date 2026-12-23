@@ -1433,6 +1433,9 @@ class _MerchantShopSetupViewState extends State<MerchantShopSetupView>
                 padding: EdgeInsets.fromLTRB(18.w, 10.h, 18.w, 24.h),
                 child: Form(
                   key: _formKey,
+                  autovalidateMode: _stepError != null
+                      ? AutovalidateMode.onUserInteraction
+                      : AutovalidateMode.disabled,
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [

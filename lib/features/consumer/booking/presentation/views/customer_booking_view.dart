@@ -114,28 +114,57 @@ class CustomerBookingView extends GetView<CustomerBookingController> {
                       ),
                     ),
                     SizedBox(height: 14.h),
-                    Row(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: options.barbers.asMap().entries.map((entry) {
-                        final index = entry.key;
-                        final barber = entry.value;
-                        return Expanded(
-                          child: Padding(
-                            padding: EdgeInsets.only(
-                              right: index == options.barbers.length - 1
-                                  ? 0
-                                  : 10.w,
+                    if (options.barbers.length <= 3)
+                      Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: options.barbers.asMap().entries.map((entry) {
+                          final index = entry.key;
+                          final barber = entry.value;
+                          return Expanded(
+                            child: Padding(
+                              padding: EdgeInsets.only(
+                                right: index == options.barbers.length - 1
+                                    ? 0
+                                    : 10.w,
+                              ),
+                              child: BarberOptionCard(
+                                barber: barber,
+                                isSelected: barber.id ==
+                                    controller.selectedBarber.value?.id,
+                                onTap: () => controller.selectBarber(barber),
+                              ),
                             ),
-                            child: BarberOptionCard(
-                              barber: barber,
-                              isSelected: barber.id ==
-                                  controller.selectedBarber.value?.id,
-                              onTap: () => controller.selectBarber(barber),
-                            ),
-                          ),
-                        );
-                      }).toList(),
-                    ),
+                          );
+                        }).toList(),
+                      )
+                    else
+                      SingleChildScrollView(
+                        scrollDirection: Axis.horizontal,
+                        clipBehavior: Clip.none,
+                        child: Row(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: options.barbers.asMap().entries.map((entry) {
+                            final index = entry.key;
+                            final barber = entry.value;
+                            return Padding(
+                              padding: EdgeInsets.only(
+                                right: index == options.barbers.length - 1
+                                    ? 0
+                                    : 12.w,
+                              ),
+                              child: SizedBox(
+                                width: 112.w,
+                                child: BarberOptionCard(
+                                  barber: barber,
+                                  isSelected: barber.id ==
+                                      controller.selectedBarber.value?.id,
+                                  onTap: () => controller.selectBarber(barber),
+                                ),
+                              ),
+                            );
+                          }).toList(),
+                        ),
+                      ),
                     if (controller.appliedPromoCode.value.isNotEmpty) ...[
                       SizedBox(height: 14.h),
                       Container(
@@ -158,7 +187,7 @@ class CustomerBookingView extends GetView<CustomerBookingController> {
                             SizedBox(width: 6.w),
                             Expanded(
                               child: Text(
-                                '${controller.appliedPromoCode.value} applied · \$${controller.totalUpfront.toStringAsFixed(2)} at checkout',
+                                '${controller.appliedPromoCode.value} applied · ₹${controller.totalUpfront.toStringAsFixed(2)} at checkout',
                                 style: TextStyle(
                                   fontSize: AppFontSizes.caption.sp,
                                   fontWeight: FontWeight.w600,

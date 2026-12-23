@@ -3,6 +3,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
 import 'package:naiyo/core/constants/app_color_constants.dart';
 import 'package:naiyo/core/constants/app_font_sizes.dart';
+import 'package:naiyo/core/services/studio_media_picker_service.dart';
 import 'package:naiyo/features/salon_merchant/staff_services/data/models/merchant_staff_member.dart';
 import 'package:naiyo/features/salon_merchant/staff_services/presentation/controllers/merchant_staff_services_controller.dart';
 
@@ -29,7 +30,9 @@ class MerchantStaffView extends GetView<MerchantStaffServicesController> {
         child: Obx(() {
           if (controller.isLoading.value && controller.staff.isEmpty) {
             return const Center(
-              child: CircularProgressIndicator(color: AppColorConstants.primary),
+              child: CircularProgressIndicator(
+                color: AppColorConstants.primary,
+              ),
             );
           }
 
@@ -95,7 +98,7 @@ class MerchantStaffView extends GetView<MerchantStaffServicesController> {
                           ),
                           SizedBox(height: 2.h),
                           Text(
-                            'ID & selfie verification required before going live',
+                            'Government ID and photo are accepted on owner submission',
                             style: TextStyle(
                               fontSize: AppFontSizes.caption.sp,
                               color: AppColorConstants.textSecondary,
@@ -173,6 +176,10 @@ class MerchantStaffView extends GetView<MerchantStaffServicesController> {
               required String shiftLabel,
               required bool isIdVerified,
               required bool isSelfieVerified,
+              required String govIdType,
+              required String govIdNumber,
+              PickedStudioMedia? photo,
+              PickedStudioMedia? govIdDocument,
             }) => controller.addStaff(
               id: existing?.id,
               name: name,
@@ -182,6 +189,10 @@ class MerchantStaffView extends GetView<MerchantStaffServicesController> {
               shiftLabel: shiftLabel,
               isIdVerified: isIdVerified,
               isSelfieVerified: isSelfieVerified,
+              govIdType: govIdType,
+              govIdNumber: govIdNumber,
+              photo: photo,
+              govIdDocument: govIdDocument,
             ),
         getErrorMessage: () => controller.errorMessage.value,
       ),
@@ -205,6 +216,10 @@ class _StaffEditorSheet extends StatefulWidget {
     required String shiftLabel,
     required bool isIdVerified,
     required bool isSelfieVerified,
+    required String govIdType,
+    required String govIdNumber,
+    PickedStudioMedia? photo,
+    PickedStudioMedia? govIdDocument,
   })
   onSave;
   final String? Function() getErrorMessage;
@@ -219,8 +234,11 @@ class _StaffEditorSheetState extends State<_StaffEditorSheet> {
   late final TextEditingController _specialtyCtrl;
   late final TextEditingController _shiftCtrl;
   late int _expYears;
-  late bool _idChecked;
-  late bool _selfieChecked;
+  late final TextEditingController _idTypeCtrl;
+  late final TextEditingController _idNumberCtrl;
+  PickedStudioMedia? _photo;
+  PickedStudioMedia? _document;
+  bool _saving = false;
   String? _errorText;
 
   @override
@@ -234,8 +252,8 @@ class _StaffEditorSheetState extends State<_StaffEditorSheet> {
       text: existing?.shiftLabel ?? '10:00 AM – 7:00 PM',
     );
     _expYears = existing?.experienceYears ?? 3;
-    _idChecked = existing?.isIdVerified ?? true;
-    _selfieChecked = existing?.isSelfieVerified ?? true;
+    _idTypeCtrl = TextEditingController(text: existing?.govIdType ?? '');
+    _idNumberCtrl = TextEditingController(text: existing?.govIdNumber ?? '');
   }
 
   @override
@@ -244,6 +262,8 @@ class _StaffEditorSheetState extends State<_StaffEditorSheet> {
     _roleCtrl.dispose();
     _specialtyCtrl.dispose();
     _shiftCtrl.dispose();
+    _idTypeCtrl.dispose();
+    _idNumberCtrl.dispose();
     super.dispose();
   }
 
@@ -337,19 +357,36 @@ class _StaffEditorSheetState extends State<_StaffEditorSheet> {
                   ),
                 ],
               ),
-              CheckboxListTile(
-                contentPadding: EdgeInsets.zero,
-                value: _idChecked,
-                activeColor: AppColorConstants.primary,
-                onChanged: (v) => setState(() => _idChecked = v ?? false),
-                title: const Text('Government ID Uploaded'),
+              SizedBox(height: 12.h),
+              TextField(
+                controller: _idTypeCtrl,
+                maxLength: 40,
+                decoration: const InputDecoration(
+                  labelText: 'Government ID type',
+                ),
               ),
-              CheckboxListTile(
-                contentPadding: EdgeInsets.zero,
-                value: _selfieChecked,
-                activeColor: AppColorConstants.primary,
-                onChanged: (v) => setState(() => _selfieChecked = v ?? false),
-                title: const Text('Live Selfie Verified'),
+              SizedBox(height: 12.h),
+              TextField(
+                controller: _idNumberCtrl,
+                maxLength: 60,
+                decoration: const InputDecoration(
+                  labelText: 'Government ID number',
+                ),
+              ),
+              _mediaButton(
+                'Government ID image',
+                _document,
+                widget.existing?.govIdDocUrl,
+                true,
+              ),
+              _mediaButton(
+                'Staff photo',
+                _photo,
+                widget.existing?.photoUrl,
+                false,
+              ),
+              const Text(
+                'Submitted details are automatically accepted by the studio.',
               ),
               if (_errorText != null) ...[
                 SizedBox(height: 8.h),
@@ -364,29 +401,52 @@ class _StaffEditorSheetState extends State<_StaffEditorSheet> {
               ],
               SizedBox(height: 12.h),
               ElevatedButton(
-                onPressed: () async {
-                  final navigator = Navigator.of(context);
-                  setState(() => _errorText = null);
-                  final ok = await widget.onSave(
-                    name: _nameCtrl.text,
-                    roleDesignation: _roleCtrl.text,
-                    specialty: _specialtyCtrl.text,
-                    experienceYears: _expYears,
-                    shiftLabel: _shiftCtrl.text,
-                    isIdVerified: _idChecked,
-                    isSelfieVerified: _selfieChecked,
-                  );
-                  if (!mounted) return;
-                  if (ok) {
-                    navigator.pop();
-                  } else {
-                    setState(() {
-                      _errorText =
-                          widget.getErrorMessage() ??
-                          'Unable to save staff member.';
-                    });
-                  }
-                },
+                onPressed: _saving
+                    ? null
+                    : () async {
+                        if (_nameCtrl.text.trim().isEmpty ||
+                            _idTypeCtrl.text.trim().isEmpty ||
+                            _idNumberCtrl.text.trim().isEmpty ||
+                            (_document == null &&
+                                (widget.existing?.govIdDocUrl.isEmpty ??
+                                    true)) ||
+                            (_photo == null &&
+                                (widget.existing?.photoUrl.isEmpty ?? true))) {
+                          setState(
+                            () => _errorText = 'Enter the name and ID details and upload both images.',
+                          );
+                          return;
+                        }
+                        final navigator = Navigator.of(context);
+                        setState(() {
+                          _errorText = null;
+                          _saving = true;
+                        });
+                        final ok = await widget.onSave(
+                          name: _nameCtrl.text,
+                          roleDesignation: _roleCtrl.text,
+                          specialty: _specialtyCtrl.text,
+                          experienceYears: _expYears,
+                          shiftLabel: _shiftCtrl.text,
+                          isIdVerified: true,
+                          isSelfieVerified: true,
+                          govIdType: _idTypeCtrl.text,
+                          govIdNumber: _idNumberCtrl.text,
+                          photo: _photo,
+                          govIdDocument: _document,
+                        );
+                        if (!mounted) return;
+                        setState(() => _saving = false);
+                        if (ok) {
+                          navigator.pop();
+                        } else {
+                          setState(() {
+                            _errorText =
+                                widget.getErrorMessage() ??
+                                'Unable to save staff member.';
+                          });
+                        }
+                      },
                 style: ElevatedButton.styleFrom(
                   backgroundColor: AppColorConstants.primary,
                   foregroundColor: AppColorConstants.white,
@@ -400,6 +460,55 @@ class _StaffEditorSheetState extends State<_StaffEditorSheet> {
             ],
           ),
         ),
+      ),
+    );
+  }
+
+  Widget _mediaButton(
+    String label,
+    PickedStudioMedia? picked,
+    String? existing,
+    bool isDocument,
+  ) {
+    final selected =
+        picked?.filename ??
+        ((existing?.isNotEmpty ?? false)
+            ? 'Previously uploaded'
+            : 'No image selected');
+    return Padding(
+      padding: EdgeInsets.symmetric(vertical: 6.h),
+      child: OutlinedButton.icon(
+        onPressed: _saving
+            ? null
+            : () async {
+                final picker = Get.isRegistered<StudioMediaPickerService>()
+                    ? Get.find<StudioMediaPickerService>()
+                    : DefaultStudioMediaPickerService();
+                try {
+                  final image = await picker.pickSingleFromGallery();
+                  if (!mounted || image == null) return;
+                  if (image.bytes.length > 4 * 1024 * 1024) {
+                    setState(
+                      () => _errorText = 'Image must be smaller than 4 MB.',
+                    );
+                    return;
+                  }
+                  setState(() {
+                    _errorText = null;
+                    if (isDocument) {
+                      _document = image;
+                    } else {
+                      _photo = image;
+                    }
+                  });
+                } catch (_) {
+                  if (mounted) {
+                    setState(() => _errorText = 'Unable to select image.');
+                  }
+                }
+              },
+        icon: const Icon(Icons.upload_file_rounded),
+        label: Text('$label · $selected', overflow: TextOverflow.ellipsis),
       ),
     );
   }
@@ -530,10 +639,7 @@ class _StaffRosterCard extends StatelessWidget {
               ),
               SizedBox(width: 8.w),
               Container(
-                padding: EdgeInsets.symmetric(
-                  horizontal: 8.w,
-                  vertical: 3.h,
-                ),
+                padding: EdgeInsets.symmetric(horizontal: 8.w, vertical: 3.h),
                 decoration: BoxDecoration(
                   color: member.isOnFloor
                       ? AppColorConstants.verifiedBg

@@ -1,3 +1,4 @@
+import 'package:naiyo/core/services/studio_media_picker_service.dart';
 import 'package:get/get.dart';
 import 'package:naiyo/features/salon_merchant/dashboard/presentation/controllers/merchant_dashboard_controller.dart';
 import 'package:naiyo/features/salon_merchant/staff_services/data/models/merchant_service_item.dart';
@@ -51,6 +52,10 @@ class MerchantStaffServicesController extends GetxController {
     required String shiftLabel,
     required bool isIdVerified,
     required bool isSelfieVerified,
+    String? govIdType,
+    String? govIdNumber,
+    PickedStudioMedia? photo,
+    PickedStudioMedia? govIdDocument,
   }) async {
     errorMessage.value = null;
     final result = await _repository.addStaff(
@@ -62,6 +67,10 @@ class MerchantStaffServicesController extends GetxController {
       shiftLabel: shiftLabel,
       isIdVerified: isIdVerified,
       isSelfieVerified: isSelfieVerified,
+      govIdType: govIdType,
+      govIdNumber: govIdNumber,
+      photo: photo,
+      govIdDocument: govIdDocument,
     );
     var ok = false;
     result.fold(

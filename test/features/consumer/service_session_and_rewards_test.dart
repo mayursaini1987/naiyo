@@ -43,7 +43,7 @@ void main() {
     expect(find.text('18 : 42'), findsOneWidget);
     expect(find.text('Atelier Cut & Beard · Chair 02'), findsOneWidget);
     expect(find.text('Julien Moreau'), findsOneWidget);
-    expect(find.text('Paid \$48'), findsOneWidget);
+    expect(find.text('Paid ₹48'), findsOneWidget);
     expect(find.text('Session End & Check-In QR'), findsOneWidget);
     expect(find.text('BOOKING ID: NYO-4829'), findsOneWidget);
 

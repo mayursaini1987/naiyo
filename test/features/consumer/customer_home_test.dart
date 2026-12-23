@@ -73,7 +73,7 @@ void main() {
     expect(find.text('Nearby Studios'), findsOneWidget);
     expect(find.text('12 open now'), findsOneWidget);
     expect(find.text('Maison Noir Grooming'), findsOneWidget);
-    expect(find.text('\$38'), findsOneWidget);
+    expect(find.text('₹38'), findsOneWidget);
     expect(find.text('Book Now'), findsWidgets);
 
     await tester.scrollUntilVisible(
@@ -82,7 +82,7 @@ void main() {
       scrollable: verticalScrollable,
     );
     expect(find.text('Atelier Lumière'), findsOneWidget);
-    expect(find.text('\$45'), findsOneWidget);
+    expect(find.text('₹45'), findsOneWidget);
 
     expect(find.text('Home'), findsOneWidget);
     expect(find.text('Reward'), findsOneWidget);
@@ -238,7 +238,7 @@ void main() {
     expect(find.text('Meet Our Barbers'), findsOneWidget);
     expect(find.text('Master Barber'), findsOneWidget);
     expect(find.text('Senior Stylist'), findsOneWidget);
-    expect(find.text('\$38'), findsOneWidget);
+    expect(find.text('₹38'), findsOneWidget);
     expect(find.widgetWithText(ElevatedButton, 'Book Now'), findsOneWidget);
 
     // Toggle favorite button
@@ -290,7 +290,7 @@ void main() {
     expect(find.text('Editorial Styling & Botanical Care'), findsOneWidget);
     expect(find.text('(94 reviews)'), findsOneWidget);
     expect(find.text('78 Franklin St, Tribeca, New York'), findsOneWidget);
-    expect(find.text('\$45'), findsOneWidget);
+    expect(find.text('₹45'), findsOneWidget);
   });
 
   testWidgets(

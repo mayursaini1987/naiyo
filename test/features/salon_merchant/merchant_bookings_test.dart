@@ -56,9 +56,9 @@ void main() {
 
     expect(find.text('Arriving Next'), findsOneWidget);
     expect(find.text('Rohan Kapoor'), findsOneWidget);
-    expect(find.text('\$38'), findsOneWidget);
+    expect(find.text('₹38'), findsOneWidget);
     expect(find.text('Daniel Brooks'), findsOneWidget);
-    expect(find.text('\$28'), findsOneWidget);
+    expect(find.text('₹28'), findsOneWidget);
   });
 
   testWidgets('QR scan check-in/out and History/Cancelled tabs work cleanly',

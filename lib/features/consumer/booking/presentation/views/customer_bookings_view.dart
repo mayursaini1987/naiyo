@@ -270,7 +270,7 @@ class CustomerBookingsView extends GetView<CustomerBookingsController> {
                     SizedBox(height: 6.h),
                     _DetailRow(
                       label: 'Total Paid',
-                      value: '\$${booking.totalAmount.toStringAsFixed(2)}',
+                      value: '₹${booking.totalAmount.toStringAsFixed(2)}',
                     ),
                   ],
                 ),

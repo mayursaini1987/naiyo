@@ -118,7 +118,7 @@ class _LocalStudioAdsViewState extends State<LocalStudioAdsView> {
                     children: [10, 25, 50].map((budget) {
                       final selected = _dailyBudget == budget;
                       return ChoiceChip(
-                        label: Text('\$$budget/day'),
+                        label: Text('₹$budget/day'),
                         selected: selected,
                         onSelected: (_) =>
                             setState(() => _dailyBudget = budget),
@@ -200,7 +200,7 @@ class _LocalStudioAdsViewState extends State<LocalStudioAdsView> {
                     SnackBar(
                       content: Text(
                         _campaignLive
-                            ? 'Local Ads campaign launched (\$$_dailyBudget/day)'
+                            ? 'Local Ads campaign launched (₹$_dailyBudget/day)'
                             : 'Campaign paused',
                       ),
                     ),

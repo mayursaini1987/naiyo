@@ -185,7 +185,7 @@ class _StudioCardState extends State<StudioCard> {
                           ),
                           SizedBox(height: 2.h),
                           Text(
-                            '\$${studio.startingPrice}',
+                            '₹${studio.startingPrice}',
                             style: TextStyle(
                               fontSize: AppFontSizes.heading.sp,
                               fontWeight: FontWeight.w800,

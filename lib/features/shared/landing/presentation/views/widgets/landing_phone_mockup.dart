@@ -924,7 +924,7 @@ class _MockupStudioCard extends StatelessWidget {
                           ),
                           SizedBox(height: 2.r),
                           Text(
-                            '\$38',
+                            '₹38',
                             style: TextStyle(
                               fontSize: AppFontSizes.heading.sp,
                               fontWeight: FontWeight.w800,

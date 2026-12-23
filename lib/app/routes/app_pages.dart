@@ -1,5 +1,6 @@
 import 'package:get/get.dart';
 import 'package:naiyo/app/routes/app_routes.dart';
+import 'package:naiyo/core/navigation/root_route_back_scope.dart';
 import 'package:naiyo/features/consumer/booking/presentation/bindings/customer_booking_binding.dart';
 import 'package:naiyo/features/consumer/booking/presentation/views/booking_qr_ticket_view.dart';
 import 'package:naiyo/features/consumer/booking/presentation/views/customer_booking_view.dart';
@@ -48,7 +49,20 @@ import 'package:naiyo/features/shared/splash/presentation/views/splash_view.dart
 
 /// Registers all GetX pages and feature bindings for NAIYO.
 abstract final class AppPages {
-  static final List<GetPage<dynamic>> routes = [
+  static final List<GetPage<dynamic>> routes = _pages.map((route) {
+    if (route.name == AppRoutes.customerShell ||
+        route.name == AppRoutes.merchantShell) {
+      return route;
+    }
+    return route.copy(
+      page: () => RootRouteBackScope(
+        routeName: route.name,
+        child: route.page(),
+      ),
+    );
+  }).toList();
+
+  static final List<GetPage<dynamic>> _pages = [
     GetPage(
       name: AppRoutes.splash,
       page: SplashView.new,
