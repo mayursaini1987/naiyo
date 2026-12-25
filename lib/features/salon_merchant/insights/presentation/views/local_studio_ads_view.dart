@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:naiyo/core/constants/app_color_constants.dart';
 import 'package:naiyo/core/constants/app_font_sizes.dart';
+import 'package:naiyo/core/widgets/dummy_data_banner.dart';
 
 /// Salon Merchant Local Studio Ads campaign builder and live reach estimator.
 class LocalStudioAdsView extends StatefulWidget {
@@ -39,6 +40,10 @@ class _LocalStudioAdsViewState extends State<LocalStudioAdsView> {
         child: ListView(
           padding: EdgeInsets.fromLTRB(18.w, 12.h, 18.w, 28.h),
           children: [
+            const DummyDataBanner(
+              reason: 'No Local Studio Ads API endpoint available.',
+            ),
+            SizedBox(height: 14.h),
             Container(
               padding: EdgeInsets.all(18.r),
               decoration: BoxDecoration(

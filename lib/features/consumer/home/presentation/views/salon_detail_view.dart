@@ -5,6 +5,7 @@ import 'package:get/get.dart';
 import 'package:naiyo/app/routes/app_routes.dart';
 import 'package:naiyo/core/constants/app_color_constants.dart';
 import 'package:naiyo/core/constants/app_font_sizes.dart';
+import 'package:naiyo/core/widgets/dummy_data_banner.dart';
 import 'package:naiyo/features/consumer/booking/data/models/barber_profile.dart';
 import 'package:naiyo/features/consumer/booking/data/models/salon_service_item.dart';
 import 'package:naiyo/features/consumer/home/data/models/salon_studio.dart';
@@ -511,6 +512,11 @@ class _SalonDetailViewState extends State<SalonDetailView> {
                       ],
                     ),
                     SizedBox(height: 6.h),
+                    const DummyDataBanner(
+                      compact: true,
+                      reason: 'No studio reviews API endpoint available.',
+                    ),
+                    SizedBox(height: 10.h),
                     ..._reviews.map(
                       (review) => Container(
                         margin: EdgeInsets.only(bottom: 10.h),

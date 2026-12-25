@@ -29,11 +29,8 @@ class MerchantAccountModel extends MerchantAccount {
         json['phoneNumber'] ?? json['phone_number'],
       ),
       walletBalance: parseJsonDouble(json['walletBalance'] ?? json['balance']),
-      coinsBalance: parseJsonInt(json['coinsBalance'], 480),
-      bankAccountMask: parseJsonString(
-        json['bankAccountMask'],
-        '**** 4821',
-      ),
+      coinsBalance: parseJsonInt(json['coinsBalance'], 0),
+      bankAccountMask: parseJsonString(json['bankAccountMask']),
       gender: ProfileValidators.normalizeGender(json['gender'] as String?) ?? '',
       age: ProfileValidators.parseValidAge(json['age']),
       profilePhotoUrl: photoString.isNotEmpty ? photoString : null,

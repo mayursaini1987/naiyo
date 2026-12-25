@@ -5,6 +5,7 @@ import 'package:get/get.dart';
 import 'package:naiyo/app/routes/app_routes.dart';
 import 'package:naiyo/core/constants/app_color_constants.dart';
 import 'package:naiyo/core/constants/app_font_sizes.dart';
+import 'package:naiyo/core/widgets/dummy_data_banner.dart';
 import 'package:naiyo/core/services/profile_photo_picker_service.dart';
 import 'package:naiyo/core/utils/profile_validators.dart';
 import 'package:naiyo/core/widgets/profile_form_fields.dart';
@@ -222,7 +223,12 @@ class CustomerProfileView extends GetView<CustomerProfileController> {
                   color: AppColorConstants.textPrimary,
                 ),
               ),
-              SizedBox(height: 12.h),
+              SizedBox(height: 8.h),
+              const DummyDataBanner(
+                compact: true,
+                reason: 'No API endpoint to list saved payment methods.',
+              ),
+              SizedBox(height: 10.h),
               ...CustomerProfileController.paymentMethodOptions.map((option) {
                 final selected = profile.savedPaymentMethod == option;
                 return ListTile(

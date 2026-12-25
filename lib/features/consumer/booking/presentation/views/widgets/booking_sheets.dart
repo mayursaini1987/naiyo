@@ -4,6 +4,7 @@ import 'package:get/get.dart';
 import 'package:naiyo/app/routes/app_routes.dart';
 import 'package:naiyo/core/constants/app_color_constants.dart';
 import 'package:naiyo/core/constants/app_font_sizes.dart';
+import 'package:naiyo/core/widgets/dummy_data_banner.dart';
 import 'package:naiyo/features/consumer/booking/presentation/controllers/customer_booking_controller.dart';
 import 'package:naiyo/features/consumer/booking/presentation/views/widgets/price_breakdown_card.dart';
 import 'package:naiyo/features/consumer/booking/presentation/views/widgets/service_option_card.dart';
@@ -295,6 +296,11 @@ class _BookingCheckoutSheet extends StatelessWidget {
                     fontWeight: FontWeight.w700,
                     color: AppColorConstants.textPrimary,
                   ),
+                ),
+                SizedBox(height: 8.h),
+                const DummyDataBanner(
+                  compact: true,
+                  reason: 'No payment methods or promo code API available.',
                 ),
                 SizedBox(height: 10.h),
                 Wrap(

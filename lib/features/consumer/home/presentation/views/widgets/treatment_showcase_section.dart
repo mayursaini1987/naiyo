@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:naiyo/core/constants/app_color_constants.dart';
 import 'package:naiyo/core/constants/app_font_sizes.dart';
+import 'package:naiyo/core/widgets/dummy_data_banner.dart';
 import 'package:naiyo/features/consumer/home/data/models/treatment_showcase.dart';
 
 /// Category filter pills and swipeable treatment showcase carousel displayed
@@ -63,7 +64,12 @@ class _TreatmentShowcaseSectionState extends State<TreatmentShowcaseSection> {
           onSelect: widget.onSelectCategory,
         ),
         if (items.isNotEmpty) ...[
-          SizedBox(height: 14.h),
+          SizedBox(height: 10.h),
+          const DummyDataBanner(
+            compact: true,
+            reason: 'No treatment showcase API endpoint available.',
+          ),
+          SizedBox(height: 10.h),
           ClipRRect(
             borderRadius: BorderRadius.circular(22.r),
             child: SizedBox(

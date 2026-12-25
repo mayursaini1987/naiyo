@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:naiyo/core/constants/app_color_constants.dart';
 import 'package:naiyo/core/constants/app_font_sizes.dart';
+import 'package:naiyo/core/widgets/dummy_data_banner.dart';
 
 /// Salon Merchant Partner Membership plans screen for boosting local search ranking and ad credits.
 class PartnerMembershipView extends StatefulWidget {
@@ -53,6 +54,10 @@ class _PartnerMembershipViewState extends State<PartnerMembershipView> {
         child: ListView(
           padding: EdgeInsets.fromLTRB(18.w, 12.h, 18.w, 28.h),
           children: [
+            const DummyDataBanner(
+              reason: 'No Partner Membership API endpoint available.',
+            ),
+            SizedBox(height: 14.h),
             Container(
               padding: EdgeInsets.all(20.r),
               decoration: BoxDecoration(

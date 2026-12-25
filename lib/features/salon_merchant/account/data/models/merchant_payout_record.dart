@@ -20,7 +20,7 @@ class MerchantPayoutRecord {
     return MerchantPayoutRecord(
       id: parseJsonString(json['id']),
       amount: parseJsonDouble(json['amount']),
-      bankAccountMask: parseJsonString(json['bankAccountMask'], '**** 4821'),
+      bankAccountMask: parseJsonString(json['bankAccountMask']),
       dateLabel: parseJsonString(json['dateLabel'] ?? json['date_label']),
       statusLabel: parseJsonString(
         json['statusLabel'] ?? json['status'],

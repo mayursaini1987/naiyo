@@ -66,7 +66,7 @@ class CustomerBookingItem {
 
     return CustomerBookingItem(
       id: parseJsonString(json['id']),
-      serviceId: displayServiceId == '#' ? '#NYO' : displayServiceId,
+      serviceId: displayServiceId == '#' ? '' : displayServiceId,
       dateTimeLabel: dateTimeLabel,
       studioId: parseJsonString(json['studioId'] ?? json['studio_id']),
       studioName: parseJsonString(
@@ -74,9 +74,7 @@ class CustomerBookingItem {
         'Naiyo Studio',
       ),
       address: parseJsonString(json['address']),
-      imageAsset: rawImage.isNotEmpty
-          ? rawImage
-          : 'assets/images/home/studio_maison_noir.jpg',
+      imageAsset: rawImage,
       serviceName:
           parseJsonString(json['serviceName'] ?? json['service_name']),
       barberName: parseJsonString(

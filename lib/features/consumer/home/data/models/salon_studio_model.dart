@@ -111,9 +111,7 @@ class SalonStudioModel extends SalonStudio {
     final resolvedImage = parseJsonString(
       json['imageUrl'] ?? json['image_url'] ?? json['image_asset'],
     ).trim();
-    final safeImage = resolvedImage.isNotEmpty
-        ? resolvedImage
-        : 'assets/images/home/studio_maison_noir.jpg';
+    final safeImage = resolvedImage;
     final address = parseJsonString(json['address'] ?? json['full_address']);
     final city = parseJsonString(json['city']);
     final rawAmenities = _parseStringList(json['amenities']);
@@ -155,13 +153,9 @@ class SalonStudioModel extends SalonStudio {
       isVerified: parseJsonBool(json['isVerified'] ?? json['is_verified']),
       rating: parseJsonDouble(json['rating']),
       distanceKm: distanceKm,
-      nextSlot: parseJsonString(
-        json['nextSlot'] ?? json['next_slot'],
-        '4:30 PM',
-      ),
+      nextSlot: parseJsonString(json['nextSlot'] ?? json['next_slot']),
       startingPrice: parseJsonInt(
         json['startingPrice'] ?? json['starting_price'] ?? json['min_price'],
-        35,
       ),
       categories: rawCategories.isNotEmpty
           ? rawCategories

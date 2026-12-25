@@ -368,21 +368,34 @@ class _StaffEditorSheetState extends State<_StaffEditorSheet> {
                 initialValue: _roleDesignationId.isEmpty
                     ? null
                     : _roleDesignationId,
+                isExpanded: true,
                 decoration: const InputDecoration(
                   labelText: 'Role / Designation',
                 ),
-                hint: const Text('Choose a role / designation'),
+                hint: const Text(
+                  'Choose a role / designation',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
                 items: [
                   ...widget.roleOptions.map(
                     (role) => DropdownMenuItem<String>(
                       value: role.id,
-                      child: Text(role.name),
+                      child: Text(
+                        role.name,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
                     ),
                   ),
                   if (_roleDesignationId.isNotEmpty && _selectedRole == null)
                     DropdownMenuItem<String>(
                       value: _roleDesignationId,
-                      child: Text('$_selectedRoleName (legacy)'),
+                      child: Text(
+                        '$_selectedRoleName (legacy)',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
                     ),
                 ],
                 onChanged: (value) =>

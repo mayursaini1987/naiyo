@@ -44,7 +44,7 @@ class CustomerBookingController extends GetxController {
   final RxnString errorMessage = RxnString();
 
   String? _preselectedServiceName;
-  String _lastStudioId = 'studio_maison_noir';
+  String _lastStudioId = '';
   String? _lastStudioName;
   bool? _lastIsVerified;
 
@@ -99,7 +99,8 @@ class CustomerBookingController extends GetxController {
     }
 
     if (studioId.trim().isEmpty) {
-      studioId = 'studio_maison_noir';
+      errorMessage.value = 'No studio selected for booking.';
+      return;
     }
 
     await loadBookingOptions(

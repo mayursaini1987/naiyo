@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:naiyo/core/constants/app_color_constants.dart';
 import 'package:naiyo/core/constants/app_font_sizes.dart';
+import 'package:naiyo/core/widgets/dummy_data_banner.dart';
 
 /// Salon Merchant Partner Referral screen for inviting other salons and tracking bonus credits.
 class MerchantReferEarnView extends StatelessWidget {
@@ -22,6 +23,10 @@ class MerchantReferEarnView extends StatelessWidget {
         child: ListView(
           padding: EdgeInsets.fromLTRB(18.w, 12.h, 18.w, 28.h),
           children: [
+            const DummyDataBanner(
+              reason: 'No Partner Refer & Earn API endpoint available.',
+            ),
+            SizedBox(height: 14.h),
             Container(
               padding: EdgeInsets.all(20.r),
               decoration: BoxDecoration(
