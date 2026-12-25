@@ -10,6 +10,7 @@ class StudioVerificationStatus {
     required this.estimatedRemaining,
     required this.steps,
     required this.selectedServices,
+    this.selectedServiceIds = const <String>[],
     this.verificationStatus = 'pending',
     this.isVerified = false,
     this.isUnderReview = false,
@@ -24,6 +25,7 @@ class StudioVerificationStatus {
   final String estimatedRemaining;
   final List<VerificationStep> steps;
   final List<String> selectedServices;
+  final List<String> selectedServiceIds;
   final String verificationStatus;
   final bool isVerified;
   final bool isUnderReview;
@@ -44,6 +46,7 @@ class StudioVerificationStatus {
 
   StudioVerificationStatus copyWith({
     List<String>? selectedServices,
+    List<String>? selectedServiceIds,
     StudioOnboardingDetails? onboardingDetails,
   }) {
     return StudioVerificationStatus(
@@ -53,6 +56,7 @@ class StudioVerificationStatus {
       estimatedRemaining: estimatedRemaining,
       steps: steps,
       selectedServices: selectedServices ?? this.selectedServices,
+      selectedServiceIds: selectedServiceIds ?? this.selectedServiceIds,
       verificationStatus: verificationStatus,
       isVerified: isVerified,
       isUnderReview: isUnderReview,

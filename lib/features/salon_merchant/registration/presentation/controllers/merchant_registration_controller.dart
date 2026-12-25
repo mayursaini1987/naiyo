@@ -261,16 +261,19 @@ class MerchantRegistrationController extends GetxController {
     );
   }
 
-  Future<bool> saveSelectedServices(List<String> services) async {
+  Future<bool> saveSelectedServices(List<String> serviceIds) async {
     final current = status.value;
     if (current == null) return false;
 
-    final result = await _repository.updateSelectedServices(services);
+    final result = await _repository.updateSelectedServices(serviceIds);
     var ok = false;
     result.fold(
       onFailure: (failure) => errorMessage.value = failure.message,
       onSuccess: (updated) {
-        status.value = current.copyWith(selectedServices: updated);
+        status.value = current.copyWith(
+          selectedServices: updated,
+          selectedServiceIds: serviceIds,
+        );
         ok = true;
         if (Get.isRegistered<MerchantDashboardController>()) {
           Get.find<MerchantDashboardController>().loadDashboard();

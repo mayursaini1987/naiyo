@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:naiyo/features/consumer/home/data/models/haircut_price.dart';
+import 'package:naiyo/features/consumer/home/data/models/salon_service_price.dart';
 import 'package:naiyo/features/consumer/home/data/models/studio_category.dart';
 
 /// Highlighted service/amenity offering shown on the Saloon Detail screen.
@@ -25,6 +26,7 @@ class SalonStudio {
     this.availableStaff,
     this.avgHaircutPrice,
     this.haircutPrices = const [],
+    this.servicePrices = const [],
     this.isOpenNow = true,
     this.imageUrl,
     this.galleryImages = const [],
@@ -55,6 +57,7 @@ class SalonStudio {
   final int? availableStaff;
   final int? avgHaircutPrice;
   final List<HaircutPrice> haircutPrices;
+  final List<SalonServicePrice> servicePrices;
   final bool isOpenNow;
   final String? imageUrl;
   final List<String> galleryImages;
@@ -71,6 +74,29 @@ class SalonStudio {
   final String openingTime;
   final String closingTime;
   final List<String> amenities;
+
+  /// Returns the Classic Haircut price when present, otherwise the cheapest
+  /// service price available for this studio.
+  SalonServicePrice? getBasePriceService() {
+    for (final service in servicePrices) {
+      if (service.id.trim().toLowerCase() == 'srv_hc_01') {
+        return service;
+      }
+    }
+    for (final service in servicePrices) {
+      if (service.name.trim().toLowerCase() == 'classic haircut') {
+        return service;
+      }
+    }
+
+    SalonServicePrice? cheapest;
+    for (final service in servicePrices) {
+      if (cheapest == null || service.amount < cheapest.amount) {
+        cheapest = service;
+      }
+    }
+    return cheapest;
+  }
 
   /// Returns a deduplicated list of images ordered with the most relevant image
   /// for [selectedCategory] first.

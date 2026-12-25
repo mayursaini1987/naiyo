@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:naiyo/core/constants/app_color_constants.dart';
+import 'package:naiyo/core/widgets/app_toast.dart';
 import 'package:naiyo/features/shared/service_catalog/data/models/service_catalog.dart';
 import 'package:naiyo/core/constants/app_font_sizes.dart';
 
@@ -11,11 +12,13 @@ class EditServicesSheet extends StatefulWidget {
     required this.serviceCatalog,
     required this.initialSelected,
     required this.onSave,
+    required this.getErrorMessage,
   });
 
   final Future<List<ServiceCatalogCategory>> serviceCatalog;
   final List<String> initialSelected;
   final Future<bool> Function(List<String>) onSave;
+  final String? Function() getErrorMessage;
 
   @override
   State<EditServicesSheet> createState() => _EditServicesSheetState();
@@ -32,10 +35,10 @@ class _EditServicesSheetState extends State<EditServicesSheet> {
     _selected = Set<String>.from(widget.initialSelected);
   }
 
-  Widget _serviceChip(String service) {
+  Widget _serviceChip(String serviceId, String serviceName) {
     return FilterChip(
-      label: Text(service),
-      selected: _selected.contains(service),
+      label: Text(serviceName),
+      selected: _selected.contains(serviceId),
       onSelected: _isSaving
           ? null
           : (checked) {
@@ -46,9 +49,9 @@ class _EditServicesSheetState extends State<EditServicesSheet> {
                 }
                 _saveError = null;
                 if (checked) {
-                  _selected.add(service);
+                  _selected.add(serviceId);
                 } else {
-                  _selected.remove(service);
+                  _selected.remove(serviceId);
                 }
               });
             },
@@ -86,14 +89,13 @@ class _EditServicesSheetState extends State<EditServicesSheet> {
                       child: Text('Service catalog could not be loaded.'),
                     );
                   }
-                  final catalogNames = {
+                  final catalogIds = {
                     for (final category in categories)
                       for (final subcategory in category.subcategories)
-                        for (final service in subcategory.services)
-                          service.name,
+                        for (final service in subcategory.services) service.id,
                   };
                   final previous = _selected.where(
-                    (name) => !catalogNames.contains(name),
+                    (id) => !catalogIds.contains(id),
                   );
                   return SingleChildScrollView(
                     child: Column(
@@ -104,7 +106,9 @@ class _EditServicesSheetState extends State<EditServicesSheet> {
                           Wrap(
                             spacing: 8.w,
                             runSpacing: 8.h,
-                            children: previous.map(_serviceChip).toList(),
+                            children: previous
+                                .map((id) => _serviceChip(id, id))
+                                .toList(),
                           ),
                         ],
                         ...categories.map((category) {
@@ -142,7 +146,10 @@ class _EditServicesSheetState extends State<EditServicesSheet> {
                                         runSpacing: 8.h,
                                         children: subcategory.services
                                             .map(
-                                              (item) => _serviceChip(item.name),
+                                              (item) => _serviceChip(
+                                                item.id,
+                                                item.name,
+                                              ),
                                             )
                                             .toList(),
                                       ),
@@ -175,6 +182,7 @@ class _EditServicesSheetState extends State<EditServicesSheet> {
               onPressed: _isSaving
                   ? null
                   : () async {
+                      final navigator = Navigator.of(context);
                       setState(() {
                         _isSaving = true;
                         _saveError = null;
@@ -182,12 +190,16 @@ class _EditServicesSheetState extends State<EditServicesSheet> {
                       final saved = await widget.onSave(_selected.toList());
                       if (!mounted) return;
                       if (saved) {
-                        Navigator.of(context).pop();
+                        AppToast.success('Services updated successfully.');
+                        navigator.pop();
                       } else {
+                        final message =
+                            widget.getErrorMessage() ??
+                            'Unable to save services. Please try again.';
+                        AppToast.error(message);
                         setState(() {
                           _isSaving = false;
-                          _saveError =
-                              'Unable to save services. Please try again.';
+                          _saveError = message;
                         });
                       }
                     },

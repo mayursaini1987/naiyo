@@ -1,8 +1,8 @@
 import 'dart:convert';
 
-import 'package:flutter/material.dart';
 import 'package:naiyo/core/network/json_parsers.dart';
 import 'package:naiyo/features/consumer/home/data/models/haircut_price.dart';
+import 'package:naiyo/features/consumer/home/data/models/salon_service_price.dart';
 import 'package:naiyo/features/consumer/home/data/models/salon_studio.dart';
 import 'package:naiyo/features/consumer/home/data/models/studio_category.dart';
 
@@ -20,6 +20,7 @@ class SalonStudioModel extends SalonStudio {
     super.availableStaff,
     super.avgHaircutPrice,
     super.haircutPrices,
+    super.servicePrices,
     super.isOpenNow,
     super.imageUrl,
     super.galleryImages,
@@ -37,13 +38,6 @@ class SalonStudioModel extends SalonStudio {
     super.closingTime,
     super.amenities,
   });
-
-  static const List<SalonOffering> _defaultOfferings = [
-    SalonOffering(label: 'Haircut & Fade', icon: Icons.content_cut_rounded),
-    SalonOffering(label: 'Beard Sculpt', icon: Icons.face_retouching_natural),
-    SalonOffering(label: 'Hot Towel', icon: Icons.water_drop_outlined),
-    SalonOffering(label: 'Scalp Detox', icon: Icons.auto_awesome_outlined),
-  ];
 
   static List<String> _parseStringList(Object? raw) {
     if (raw is List) {
@@ -141,11 +135,14 @@ class SalonStudioModel extends SalonStudio {
     final rawAvailableStaff = json['availableStaff'] ?? json['available_staff'];
     final rawServices = json['services'];
     final haircutPrices = <HaircutPrice>[];
+    final servicePrices = <SalonServicePrice>[];
     if (rawServices is List) {
       for (final service in rawServices.whereType<Map>()) {
-        final price = HaircutPrice.fromService(
-          Map<String, dynamic>.from(service),
-        );
+        final serviceJson = Map<String, dynamic>.from(service);
+        final servicePrice = SalonServicePrice.fromJson(serviceJson);
+        if (servicePrice != null) servicePrices.add(servicePrice);
+
+        final price = HaircutPrice.fromService(serviceJson);
         if (price != null) haircutPrices.add(price);
       }
     }
@@ -179,6 +176,7 @@ class SalonStudioModel extends SalonStudio {
           ? null
           : parseJsonInt(rawAvgHaircut),
       haircutPrices: haircutPrices,
+      servicePrices: servicePrices,
       isOpenNow: parseJsonBool(
         json['isOpenNow'] ??
             json['is_open_now'] ??
@@ -200,7 +198,6 @@ class SalonStudioModel extends SalonStudio {
             ? 'Located at $address with verified stylists and upfront pricing.'
             : 'Verified NAIYO grooming studio with upfront pricing.',
       ),
-      offerings: _defaultOfferings,
       salonCategory: parseJsonString(
         json['salonCategory'] ?? json['salon_category'],
         'Unisex Studio',

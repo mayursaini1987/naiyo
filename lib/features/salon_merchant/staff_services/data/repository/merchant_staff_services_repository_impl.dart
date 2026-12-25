@@ -5,7 +5,9 @@ import 'package:naiyo/core/network/api_endpoints.dart';
 import 'package:naiyo/core/utils/result.dart';
 import 'package:naiyo/features/salon_merchant/staff_services/data/models/merchant_service_item.dart';
 import 'package:naiyo/features/salon_merchant/staff_services/data/models/merchant_staff_member.dart';
+import 'package:naiyo/features/salon_merchant/staff_services/data/models/staff_role_designation.dart';
 import 'package:naiyo/features/salon_merchant/staff_services/data/repository/merchant_staff_services_repository.dart';
+import 'package:naiyo/features/shared/service_catalog/data/models/service_catalog.dart';
 
 final class MerchantStaffServicesRepositoryImpl
     implements MerchantStaffServicesRepository {
@@ -14,10 +16,60 @@ final class MerchantStaffServicesRepositoryImpl
 
   final ApiClient? _api;
 
+  static final ServiceCatalog _offlineServiceCatalog = ServiceCatalog.fromNames(
+    const [
+      'Haircut',
+      'Skin Fade',
+      'Beard Sculpt & Spa',
+      'Hot Towel Shave',
+      'Classic Scissor Cut',
+      'Line-Up & Trim',
+      'Hair Wash & Conditioning',
+      'Head & Shoulder Massage',
+      'Kids Haircut',
+      'Beard Color',
+      'Charcoal Facial',
+      'Grooming Package',
+    ],
+  );
+  static const List<StaffRoleDesignation> _offlineStaffRoleDesignations = [
+    StaffRoleDesignation(
+      id: '10000000-0000-4000-8000-000000000001',
+      name: 'Senior Barber',
+      displayOrder: 1,
+    ),
+    StaffRoleDesignation(
+      id: '10000000-0000-4000-8000-000000000002',
+      name: 'Master Barber',
+      displayOrder: 2,
+    ),
+    StaffRoleDesignation(
+      id: '10000000-0000-4000-8000-000000000003',
+      name: 'Senior Stylist',
+      displayOrder: 3,
+    ),
+    StaffRoleDesignation(
+      id: '10000000-0000-4000-8000-000000000004',
+      name: 'Lead Stylist',
+      displayOrder: 4,
+    ),
+    StaffRoleDesignation(
+      id: '10000000-0000-4000-8000-000000000005',
+      name: 'Beard Specialist',
+      displayOrder: 5,
+    ),
+    StaffRoleDesignation(
+      id: '10000000-0000-4000-8000-000000000006',
+      name: 'Manager',
+      displayOrder: 6,
+    ),
+  ];
+
   final List<MerchantStaffMember> _staff = [
     const MerchantStaffMember(
       id: 'staff_julien',
       name: 'Julien M.',
+      roleDesignationId: '10000000-0000-4000-8000-000000000002',
       roleDesignation: 'Master Barber',
       specialty: 'Master Fade & Scissor Cut',
       experienceYears: 7,
@@ -30,6 +82,7 @@ final class MerchantStaffServicesRepositoryImpl
     const MerchantStaffMember(
       id: 'staff_elena',
       name: 'Elena V.',
+      roleDesignationId: '10000000-0000-4000-8000-000000000003',
       roleDesignation: 'Senior Stylist',
       specialty: 'Editorial Styling & Skin Fade',
       experienceYears: 5,
@@ -42,6 +95,7 @@ final class MerchantStaffServicesRepositoryImpl
     const MerchantStaffMember(
       id: 'staff_marcus',
       name: 'Marcus C.',
+      roleDesignationId: '10000000-0000-4000-8000-000000000005',
       roleDesignation: 'Beard Specialist',
       specialty: 'Beard Sculpt & Hot Towel',
       experienceYears: 4,
@@ -130,8 +184,10 @@ final class MerchantStaffServicesRepositoryImpl
   Future<Result<MerchantStaffMember>> addStaff({
     String? id,
     required String name,
+    String? roleDesignationId,
     String roleDesignation = '',
     required String specialty,
+    List<String>? specialtyCategoryIds,
     required int experienceYears,
     required String shiftLabel,
     required bool isIdVerified,
@@ -145,10 +201,22 @@ final class MerchantStaffServicesRepositoryImpl
       return const ResultError(ValidationFailure('Staff name is required.'));
     }
 
+    final cleanRoleDesignationId = roleDesignationId?.trim() ?? '';
     final cleanRoleDesignation = roleDesignation.trim();
-    final cleanSpecialty = specialty.trim().isEmpty
-        ? 'Senior Stylist'
-        : specialty.trim();
+    final selectedRole = _offlineStaffRoleDesignations
+        .where(
+          (role) =>
+              (cleanRoleDesignationId.isNotEmpty &&
+                  role.id == cleanRoleDesignationId) ||
+              (cleanRoleDesignation.isNotEmpty &&
+                  role.name == cleanRoleDesignation),
+        )
+        .firstOrNull;
+    final resolvedRoleId = cleanRoleDesignationId.isNotEmpty
+        ? cleanRoleDesignationId
+        : selectedRole?.id;
+    final resolvedRoleName = selectedRole?.name ?? cleanRoleDesignation;
+    final cleanSpecialty = specialty.trim();
     final cleanShiftLabel = shiftLabel.trim().isEmpty
         ? '10:00 AM – 7:00 PM'
         : shiftLabel.trim();
@@ -181,17 +249,23 @@ final class MerchantStaffServicesRepositoryImpl
         body: {
           if (id != null && id.isNotEmpty) 'id': id,
           'name': name.trim(),
-          'roleDesignation': cleanRoleDesignation,
+          if (resolvedRoleId != null && resolvedRoleId.isNotEmpty)
+            'roleDesignationId': resolvedRoleId,
+          'roleDesignation': resolvedRoleName,
           'specialty': cleanSpecialty,
+          if (specialtyCategoryIds case final categoryIds?)
+            'specialtyCategoryIds': categoryIds,
           'experienceYears': experienceYears,
           'shiftLabel': cleanShiftLabel,
           if (id == null || id.isEmpty) 'isOnFloor': true,
           'isIdVerified': isIdVerified,
           'isSelfieVerified': isSelfieVerified,
-          if (govIdType != null) 'govIdType': govIdType.trim(),
-          if (govIdNumber != null) 'govIdNumber': govIdNumber.trim(),
-          if (photoUrl != null) 'photoUrl': photoUrl,
-          if (documentUrl != null) 'govIdDocUrl': documentUrl,
+          if (govIdType case final idType?) 'govIdType': idType.trim(),
+          if (govIdNumber case final idNumber?) 'govIdNumber': idNumber.trim(),
+          if (photoUrl case final uploadedPhotoUrl?)
+            'photoUrl': uploadedPhotoUrl,
+          if (documentUrl case final uploadedDocumentUrl?)
+            'govIdDocUrl': uploadedDocumentUrl,
         },
       );
       return response.fold(
@@ -207,8 +281,10 @@ final class MerchantStaffServicesRepositoryImpl
         if (idx != -1) {
           final updated = _staff[idx].copyWith(
             name: name.trim(),
-            roleDesignation: cleanRoleDesignation,
+            roleDesignationId: resolvedRoleId,
+            roleDesignation: resolvedRoleName,
             specialty: cleanSpecialty,
+            specialtyCategoryIds: specialtyCategoryIds,
             experienceYears: experienceYears,
             shiftLabel: cleanShiftLabel,
             isIdVerified: isIdVerified,
@@ -226,8 +302,10 @@ final class MerchantStaffServicesRepositoryImpl
       final member = MerchantStaffMember(
         id: 'staff_${DateTime.now().millisecondsSinceEpoch}',
         name: name.trim(),
-        roleDesignation: cleanRoleDesignation,
+        roleDesignationId: resolvedRoleId,
+        roleDesignation: resolvedRoleName,
         specialty: cleanSpecialty,
+        specialtyCategoryIds: specialtyCategoryIds ?? const <String>[],
         experienceYears: experienceYears,
         rating: 4.8,
         shiftLabel: cleanShiftLabel,
@@ -319,17 +397,61 @@ final class MerchantStaffServicesRepositoryImpl
   }
 
   @override
+  Future<Result<ServiceCatalog>> getServiceCatalog() async {
+    final api = _api;
+    if (api == null) {
+      return Success(_offlineServiceCatalog);
+    }
+
+    final response = await api.get(ApiEndpoints.serviceCatalog);
+    return response.fold(
+      onFailure: ResultError.new,
+      onSuccess: (envelope) =>
+          Success(ServiceCatalog.fromJson(extractApiMap(envelope))),
+    );
+  }
+
+  @override
+  Future<Result<List<StaffRoleDesignation>>> getStaffRoleDesignations() async {
+    final api = _api;
+    if (api == null) {
+      return Success(_offlineStaffRoleDesignations);
+    }
+
+    final response = await api.get(ApiEndpoints.staffCatalog);
+    return response.fold(
+      onFailure: ResultError.new,
+      onSuccess: (envelope) => Success(
+        extractApiMapList(envelope)
+            .map(StaffRoleDesignation.fromJson)
+            .where((role) => role.id.isNotEmpty && role.name.isNotEmpty)
+            .toList(growable: false),
+      ),
+    );
+  }
+
+  @override
   Future<Result<MerchantServiceItem>> upsertService({
     String? id,
     required String name,
-    required String category,
+    required String masterServiceId,
     required int durationMinutes,
     required double price,
     required String description,
   }) async {
-    if (name.trim().isEmpty) {
+    if (name.trim().isEmpty || masterServiceId.trim().isEmpty) {
       return const ResultError(
-        ValidationFailure('Service name cannot be empty.'),
+        ValidationFailure('Select a named service from the master catalog.'),
+      );
+    }
+    if (durationMinutes < 1 || durationMinutes > 480) {
+      return const ResultError(
+        ValidationFailure('Duration must be between 1 and 480 minutes.'),
+      );
+    }
+    if (!price.isFinite || price <= 0) {
+      return const ResultError(
+        ValidationFailure('Enter a valid service price.'),
       );
     }
 
@@ -339,8 +461,13 @@ final class MerchantStaffServicesRepositoryImpl
         ApiEndpoints.services,
         body: {
           if (id != null && id.isNotEmpty) 'id': id,
+          // Keep the service catalog fields and legacy aliases because older
+          // deployed API handlers validate serviceName/totalMinutes.
           'name': name.trim(),
-          'category': category.trim().isEmpty ? 'Haircut' : category.trim(),
+          'serviceName': name.trim(),
+          'duration': durationMinutes,
+          'totalMinutes': durationMinutes,
+          'masterServiceId': masterServiceId.trim(),
           'durationMinutes': durationMinutes,
           'price': price,
           'description': description.trim(),
@@ -354,12 +481,33 @@ final class MerchantStaffServicesRepositoryImpl
     }
 
     try {
+      ServiceCatalogCategory? category;
+      ServiceCatalogSubcategory? subcategory;
+      ServiceCatalogItem? selectedService;
+      for (final itemCategory in _offlineServiceCatalog.categories) {
+        for (final itemSubcategory in itemCategory.subcategories) {
+          for (final itemService in itemSubcategory.services) {
+            if (itemService.id == masterServiceId) {
+              category = itemCategory;
+              subcategory = itemSubcategory;
+              selectedService = itemService;
+            }
+          }
+        }
+      }
+      if (category == null || subcategory == null || selectedService == null) {
+        return const ResultError(
+          ValidationFailure('Selected service is not in the master catalog.'),
+        );
+      }
       if (id != null) {
         final idx = _services.indexWhere((s) => s.id == id);
         if (idx != -1) {
           final updated = _services[idx].copyWith(
+            masterServiceId: masterServiceId,
             name: name.trim(),
-            category: category.trim(),
+            category: category.name,
+            subcategoryName: subcategory.name,
             durationMinutes: durationMinutes,
             price: price,
             description: description.trim(),
@@ -371,8 +519,10 @@ final class MerchantStaffServicesRepositoryImpl
 
       final created = MerchantServiceItem(
         id: 'srv_${DateTime.now().millisecondsSinceEpoch}',
+        masterServiceId: masterServiceId,
         name: name.trim(),
-        category: category.trim().isEmpty ? 'Haircut' : category.trim(),
+        category: category.name,
+        subcategoryName: subcategory.name,
         durationMinutes: durationMinutes,
         price: price,
         description: description.trim(),

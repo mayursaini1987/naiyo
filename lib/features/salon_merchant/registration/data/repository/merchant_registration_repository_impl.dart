@@ -32,7 +32,15 @@ final class MerchantRegistrationRepositoryImpl
     'Grooming Package',
   ];
 
+  static final ServiceCatalog _offlineServiceCatalog =
+      ServiceCatalog.fromNames(availableCatalog);
+
   List<String> _selectedServices = List<String>.from(availableCatalog);
+  List<String> _selectedServiceIds = _offlineServiceCatalog.categories
+      .expand((category) => category.subcategories)
+      .expand((subcategory) => subcategory.services)
+      .map((service) => service.id)
+      .toList();
   String _studioName = 'Maison Noir Grooming';
   int _currentStep = 3;
   String _estimatedRemaining = '6h remaining';
@@ -47,7 +55,7 @@ final class MerchantRegistrationRepositoryImpl
   Future<Result<ServiceCatalog>> getServiceCatalog() async {
     final api = _api;
     if (api == null) {
-      return Success(ServiceCatalog.fromNames(availableCatalog));
+      return Success(_offlineServiceCatalog);
     }
     final response = await api.get(ApiEndpoints.serviceCatalog);
     return response.fold(
@@ -114,6 +122,7 @@ final class MerchantRegistrationRepositoryImpl
             ),
           ],
           selectedServices: List<String>.unmodifiable(_selectedServices),
+          selectedServiceIds: List<String>.unmodifiable(_selectedServiceIds),
         ),
       );
     } catch (e) {
@@ -125,34 +134,50 @@ final class MerchantRegistrationRepositoryImpl
 
   @override
   Future<Result<List<String>>> updateSelectedServices(
-    List<String> services,
+    List<String> serviceIds,
   ) async {
     final api = _api;
     if (api != null) {
       final response = await api.post(
         ApiEndpoints.registrationServices,
-        body: {'services': services},
+        body: {'serviceIds': serviceIds},
       );
       return response.fold(
         onFailure: ResultError.new,
         onSuccess: (envelope) {
           final data = extractApiMap(envelope);
           final raw = data['selectedServices'] ?? data['selected_services'];
+          final rawIds =
+              data['selectedServiceIds'] ?? data['selected_service_ids'];
+          final savedIds = rawIds is List
+              ? rawIds.map((e) => e.toString()).toList()
+              : serviceIds;
           if (raw is List) {
             final saved = raw.map((e) => e.toString()).toList();
             // Some successful responses omit the persisted list or return a
             // stale empty list. Keep the selection the user just submitted.
-            if (saved.isNotEmpty || services.isEmpty) {
+            if (saved.isNotEmpty || serviceIds.isEmpty) {
+              _selectedServiceIds = savedIds;
               return Success(List<String>.unmodifiable(saved));
             }
           }
-          return Success(List<String>.unmodifiable(services));
+          _selectedServiceIds = savedIds;
+          return Success(List<String>.unmodifiable(serviceIds));
         },
       );
     }
 
     try {
-      _selectedServices = List<String>.from(services);
+      final namesById = {
+        for (final category in _offlineServiceCatalog.categories)
+          for (final subcategory in category.subcategories)
+            for (final service in subcategory.services) service.id: service.name,
+      };
+      _selectedServiceIds = List<String>.from(serviceIds);
+      _selectedServices = serviceIds
+          .map((id) => namesById[id])
+          .whereType<String>()
+          .toList();
       return Success(List<String>.unmodifiable(_selectedServices));
     } catch (e) {
       return ResultError(ServerFailure('Unable to save services: $e'));

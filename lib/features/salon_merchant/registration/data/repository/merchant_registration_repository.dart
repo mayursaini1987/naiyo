@@ -7,7 +7,7 @@ import 'package:naiyo/features/salon_merchant/registration/data/models/studio_ve
 /// submitting onboarding details, and editing offered services.
 abstract interface class MerchantRegistrationRepository {
   Future<Result<StudioVerificationStatus>> getVerificationStatus();
-  Future<Result<List<String>>> updateSelectedServices(List<String> services);
+  Future<Result<List<String>>> updateSelectedServices(List<String> serviceIds);
   Future<Result<String>> uploadStudioMedia({
     required PickedStudioMedia media,
     required String mediaRole,

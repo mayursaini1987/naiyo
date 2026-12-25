@@ -9,14 +9,18 @@ class PromoOfferModel extends PromoOffer {
     required super.title,
     required super.subtitle,
     required super.promoCode,
+    super.discountLabel,
+    super.description,
+    super.isGlobal,
+    super.isPersonal,
+    super.location,
     super.imageUrl,
     super.categoryImages,
     super.galleryImages,
   });
 
   factory PromoOfferModel.fromJson(Map<String, dynamic> json) {
-    final rawCategoryImages =
-        json['categoryImages'] ?? json['category_images'];
+    final rawCategoryImages = json['categoryImages'] ?? json['category_images'];
     final parsedCategoryImages = <StudioCategory, String>{};
     if (rawCategoryImages is Map) {
       for (final entry in rawCategoryImages.entries) {
@@ -38,16 +42,41 @@ class PromoOfferModel extends PromoOffer {
         .whereType<String>()
         .where((path) => path.isNotEmpty)
         .toList();
+    final location = parseJsonNullableString(
+      json['location'] ?? json['targetLocation'] ?? json['target_location'],
+    );
+    final scope = parseJsonString(
+      json['targetScope'] ?? json['target_scope'],
+      location == null ? 'global' : 'location',
+    );
+    final isGlobal = parseJsonBool(
+      json['isGlobal'] ?? json['is_global'],
+      scope == 'global',
+    );
+    final discountLabel = parseJsonString(
+      json['discountLabel'] ?? json['discount_label'],
+    );
+    final description = parseJsonString(json['description']);
+    final subtitle = parseJsonString(
+      json['subtitle'],
+      description.isNotEmpty ? description : discountLabel,
+    );
 
     return PromoOfferModel(
       id: parseJsonString(json['id']),
-      eyebrow: parseJsonString(json['eyebrow'], 'Featured Offer'),
-      title: parseJsonString(json['title']),
-      subtitle: parseJsonString(json['subtitle']),
-      promoCode: parseJsonString(
-        json['promoCode'] ?? json['promo_code'] ?? json['discountLabel'],
+      eyebrow: parseJsonString(
+        json['eyebrow'],
+        isGlobal ? 'Global offer' : 'Nearby offer',
       ),
-      imageUrl: (json['imageUrl'] ?? json['image_url']) as String?,
+      title: parseJsonString(json['title']),
+      subtitle: subtitle,
+      promoCode: parseJsonString(json['promoCode'] ?? json['promo_code']),
+      discountLabel: discountLabel,
+      description: description,
+      isGlobal: isGlobal,
+      isPersonal: scope == 'consumer',
+      location: location,
+      imageUrl: parseJsonNullableString(json['imageUrl'] ?? json['image_url']),
       categoryImages: parsedCategoryImages,
       galleryImages: rawGallery,
     );

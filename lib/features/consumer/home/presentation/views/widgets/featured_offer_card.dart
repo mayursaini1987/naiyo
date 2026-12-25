@@ -27,9 +27,13 @@ class FeaturedOfferCard extends StatelessWidget {
       category: selectedCategory,
       variationIndex: variationIndex,
     );
-    final badgeLabel = selectedCategory == StudioCategory.all
-        ? 'Featured Ritual'
-        : selectedCategory.label;
+    final badgeLabel = offer.isGlobal
+        ? 'Global offer'
+        : offer.isPersonal
+            ? 'Personal offer'
+            : selectedCategory == StudioCategory.all
+                ? 'Near your location'
+                : selectedCategory.label;
 
     return Container(
       decoration: BoxDecoration(
@@ -110,6 +114,8 @@ class FeaturedOfferCard extends StatelessWidget {
                     Expanded(
                       child: Text(
                         offer.title,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
                         style: TextStyle(
                           fontSize: AppFontSizes.heading.sp,
                           height: 1.15,
@@ -118,35 +124,42 @@ class FeaturedOfferCard extends StatelessWidget {
                         ),
                       ),
                     ),
-                    SizedBox(width: 12.w),
-                    InkWell(
-                      borderRadius: BorderRadius.circular(20.r),
-                      onTap: onCodeTap,
-                      child: Container(
-                        padding: EdgeInsets.symmetric(
-                          horizontal: 14.w,
-                          vertical: 8.h,
-                        ),
-                        decoration: BoxDecoration(
-                          color: AppColorConstants.secondaryContainer,
-                          borderRadius: BorderRadius.circular(20.r),
-                        ),
-                        child: Text(
-                          offer.promoCode,
-                          style: TextStyle(
-                            fontSize: AppFontSizes.caption.sp,
-                            fontWeight: FontWeight.w700,
-                            letterSpacing: 0.5,
-                            color: AppColorConstants.primary,
+                    if (offer.promoCode.trim().isNotEmpty ||
+                        offer.discountLabel.trim().isNotEmpty) ...[
+                      SizedBox(width: 12.w),
+                      InkWell(
+                        borderRadius: BorderRadius.circular(20.r),
+                        onTap: offer.promoCode.trim().isNotEmpty ? onCodeTap : null,
+                        child: Container(
+                          padding: EdgeInsets.symmetric(
+                            horizontal: 14.w,
+                            vertical: 8.h,
+                          ),
+                          decoration: BoxDecoration(
+                            color: AppColorConstants.secondaryContainer,
+                            borderRadius: BorderRadius.circular(20.r),
+                          ),
+                          child: Text(
+                            offer.promoCode.trim().isNotEmpty
+                                ? offer.promoCode
+                                : offer.discountLabel,
+                            style: TextStyle(
+                              fontSize: AppFontSizes.caption.sp,
+                              fontWeight: FontWeight.w700,
+                              letterSpacing: 0.5,
+                              color: AppColorConstants.primary,
+                            ),
                           ),
                         ),
                       ),
-                    ),
+                    ],
                   ],
                 ),
                 SizedBox(height: 8.h),
                 Text(
                   offer.subtitle,
+                  maxLines: 3,
+                  overflow: TextOverflow.ellipsis,
                   style: TextStyle(
                     fontSize: AppFontSizes.body.sp,
                     height: 1.35,

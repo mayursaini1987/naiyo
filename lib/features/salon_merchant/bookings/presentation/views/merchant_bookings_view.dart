@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
 import 'package:naiyo/core/constants/app_color_constants.dart';
+import 'package:naiyo/core/widgets/app_toast.dart';
 import 'package:naiyo/features/salon_merchant/bookings/data/models/merchant_booking.dart';
 import 'package:naiyo/features/salon_merchant/bookings/data/models/merchant_booking_status.dart';
 import 'package:naiyo/features/salon_merchant/bookings/presentation/controllers/merchant_bookings_controller.dart';
@@ -44,7 +45,9 @@ class _MerchantBookingsViewState extends State<MerchantBookingsView> {
         child: Obx(() {
           if (_controller.isLoading.value && _controller.bookings.isEmpty) {
             return const Center(
-              child: CircularProgressIndicator(color: AppColorConstants.primary),
+              child: CircularProgressIndicator(
+                color: AppColorConstants.primary,
+              ),
             );
           }
 
@@ -280,23 +283,15 @@ class _MerchantBookingsViewState extends State<MerchantBookingsView> {
               : await _controller.startSessionByQr(targetId);
           if (!context.mounted) return;
           if (ok) {
-            ScaffoldMessenger.of(context)
-              ..hideCurrentSnackBar()
-              ..showSnackBar(
-                SnackBar(
-                  content: Text(
-                    isEndingSession
-                        ? '${booking.customerName} session completed'
-                        : '${booking.customerName} timer started',
-                  ),
-                ),
-              );
+            AppToast.success(
+              isEndingSession
+                  ? '${booking.customerName} session completed.'
+                  : '${booking.customerName} timer started.',
+            );
           } else {
             final message =
                 _controller.errorMessage.value ?? 'Unable to update session.';
-            ScaffoldMessenger.of(context)
-              ..hideCurrentSnackBar()
-              ..showSnackBar(SnackBar(content: Text(message)));
+            AppToast.error(message);
           }
         },
       ),
@@ -313,16 +308,17 @@ class _MerchantBookingsViewState extends State<MerchantBookingsView> {
       ),
       builder: (_) => _EditHistoryBookingSheet(
         booking: booking,
-        onSave: ({
-          required String serviceName,
-          required String barberName,
-          required double price,
-        }) => _controller.updateHistoryBooking(
-          bookingId: booking.id,
-          serviceName: serviceName,
-          barberName: barberName,
-          price: price,
-        ),
+        onSave:
+            ({
+              required String serviceName,
+              required String barberName,
+              required double price,
+            }) => _controller.updateHistoryBooking(
+              bookingId: booking.id,
+              serviceName: serviceName,
+              barberName: barberName,
+              price: price,
+            ),
         getErrorMessage: () => _controller.errorMessage.value,
       ),
     );
@@ -337,17 +333,18 @@ class _MerchantBookingsViewState extends State<MerchantBookingsView> {
         borderRadius: BorderRadius.vertical(top: Radius.circular(24.r)),
       ),
       builder: (_) => _WalkInBookingSheet(
-        onSave: ({
-          required String customerName,
-          required String serviceName,
-          required String barberName,
-          required double price,
-        }) => _controller.createWalkInBooking(
-          customerName: customerName,
-          serviceName: serviceName,
-          barberName: barberName,
-          price: price,
-        ),
+        onSave:
+            ({
+              required String customerName,
+              required String serviceName,
+              required String barberName,
+              required double price,
+            }) => _controller.createWalkInBooking(
+              customerName: customerName,
+              serviceName: serviceName,
+              barberName: barberName,
+              price: price,
+            ),
         getErrorMessage: () => _controller.errorMessage.value,
       ),
     );
@@ -378,12 +375,12 @@ class _MerchantBookingsViewState extends State<MerchantBookingsView> {
     );
     if (confirmed == true) {
       final ok = await _controller.cancelBooking(bookingId: booking.id);
-      if (!ok && context.mounted) {
+      if (context.mounted && ok) {
+        AppToast.success('Booking cancelled.');
+      } else if (context.mounted) {
         final message =
             _controller.errorMessage.value ?? 'Unable to cancel booking.';
-        ScaffoldMessenger.of(context)
-          ..hideCurrentSnackBar()
-          ..showSnackBar(SnackBar(content: Text(message)));
+        AppToast.error(message);
       }
     }
   }
@@ -416,22 +413,20 @@ class _EmptyBookingsCard extends StatelessWidget {
 
 Future<void> _submitBookingSheet({
   required NavigatorState navigator,
-  required ScaffoldMessengerState? messenger,
   required bool Function() isMounted,
   required Future<bool> Function() onSave,
   required String? Function() getErrorMessage,
   required String fallbackError,
+  required String successMessage,
 }) async {
   final ok = await onSave();
   if (isMounted()) {
     navigator.pop();
   }
-  if (!ok && messenger != null && messenger.mounted) {
-    messenger
-      ..hideCurrentSnackBar()
-      ..showSnackBar(
-        SnackBar(content: Text(getErrorMessage() ?? fallbackError)),
-      );
+  if (ok) {
+    AppToast.success(successMessage);
+  } else {
+    AppToast.error(getErrorMessage() ?? fallbackError);
   }
 }
 
@@ -521,13 +516,11 @@ class _EditHistoryBookingSheetState extends State<_EditHistoryBookingSheet> {
             ElevatedButton(
               onPressed: () {
                 final navigator = Navigator.of(context);
-                final messenger = ScaffoldMessenger.maybeOf(context);
                 final parsed =
                     double.tryParse(_priceCtrl.text.trim()) ??
                     widget.booking.price;
                 _submitBookingSheet(
                   navigator: navigator,
-                  messenger: messenger,
                   isMounted: () => mounted,
                   onSave: () => widget.onSave(
                     serviceName: _serviceCtrl.text,
@@ -536,6 +529,7 @@ class _EditHistoryBookingSheetState extends State<_EditHistoryBookingSheet> {
                   ),
                   getErrorMessage: widget.getErrorMessage,
                   fallbackError: 'Unable to update booking.',
+                  successMessage: 'Booking details updated.',
                 );
               },
               style: ElevatedButton.styleFrom(
@@ -641,11 +635,9 @@ class _WalkInBookingSheetState extends State<_WalkInBookingSheet> {
             ElevatedButton(
               onPressed: () {
                 final navigator = Navigator.of(context);
-                final messenger = ScaffoldMessenger.maybeOf(context);
                 final parsed = double.tryParse(_priceCtrl.text.trim()) ?? 48;
                 _submitBookingSheet(
                   navigator: navigator,
-                  messenger: messenger,
                   isMounted: () => mounted,
                   onSave: () => widget.onSave(
                     customerName: _nameCtrl.text,
@@ -655,6 +647,7 @@ class _WalkInBookingSheetState extends State<_WalkInBookingSheet> {
                   ),
                   getErrorMessage: widget.getErrorMessage,
                   fallbackError: 'Unable to add walk-in booking.',
+                  successMessage: 'Walk-in booking added.',
                 );
               },
               style: ElevatedButton.styleFrom(

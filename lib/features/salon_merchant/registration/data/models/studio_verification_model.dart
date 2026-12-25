@@ -11,6 +11,7 @@ class StudioVerificationModel extends StudioVerificationStatus {
     required super.estimatedRemaining,
     required super.steps,
     required super.selectedServices,
+    super.selectedServiceIds,
     super.verificationStatus,
     super.isVerified,
     super.isUnderReview,
@@ -74,6 +75,12 @@ class StudioVerificationModel extends StudioVerificationStatus {
         studio['selectedServices'] ??
         studio['selected_services'] ??
         json['services'] ??
+        const [];
+    final rawServiceIds =
+        json['selectedServiceIds'] ??
+        json['selected_service_ids'] ??
+        studio['selectedServiceIds'] ??
+        studio['selected_service_ids'] ??
         const [];
 
     final hasStructuredDetails =
@@ -179,6 +186,12 @@ class StudioVerificationModel extends StudioVerificationStatus {
                   return service.toString();
                 })
                 .where((service) => service.trim().isNotEmpty)
+                .toList()
+          : const [],
+      selectedServiceIds: rawServiceIds is List
+          ? rawServiceIds
+                .map((serviceId) => serviceId.toString())
+                .where((serviceId) => serviceId.trim().isNotEmpty)
                 .toList()
           : const [],
       onboardingDetails: onboardingDetails,

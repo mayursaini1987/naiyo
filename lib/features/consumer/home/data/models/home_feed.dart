@@ -8,10 +8,12 @@ class HomeFeed {
     required this.openStudiosCount,
     required this.featuredOffer,
     required this.studios,
+    this.offers = const [],
   });
 
   final String currentLocation;
   final int openStudiosCount;
   final PromoOffer featuredOffer;
+  final List<PromoOffer> offers;
   final List<SalonStudio> studios;
 }

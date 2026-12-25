@@ -13,6 +13,8 @@ class SalonServiceItemModel extends SalonServiceItem {
     required super.shortTagline,
     required super.fullDescription,
     required super.price,
+    super.category,
+    super.subCategory,
     super.imageAsset,
   });
 
@@ -21,7 +23,25 @@ class SalonServiceItemModel extends SalonServiceItem {
     String? fallbackImageUrl,
   }) {
     final desc = parseJsonString(json['description']);
-    final category = parseJsonString(json['category']);
+    final category =
+        parseJsonFirstNonEmptyString([
+          json['category'],
+          json['categoryName'],
+          json['category_name'],
+        ]) ??
+        '';
+    final resolvedCategory = category.isNotEmpty ? category : 'Studio Service';
+    final resolvedSubCategory =
+        parseJsonFirstNonEmptyString([
+          json['subCategory'],
+          json['sub_category'],
+          json['subcategory'],
+          json['subcategoryName'],
+          json['subcategory_name'],
+          json['subCategoryName'],
+          json['sub_category_name'],
+        ]) ??
+        '';
     final resolvedImage = parseJsonFirstNonEmptyString([
       json['imageUrl'],
       json['image_url'],
@@ -39,11 +59,13 @@ class SalonServiceItemModel extends SalonServiceItem {
         json['durationMinutes'] ?? json['duration_minutes'],
         30,
       ),
-      shortTagline: category.isNotEmpty ? category : 'Studio Service',
+      shortTagline: resolvedCategory,
       fullDescription: desc.isNotEmpty
           ? desc
           : 'Precision grooming service by verified stylists.',
       price: parseJsonDouble(json['price']),
+      category: resolvedCategory,
+      subCategory: resolvedSubCategory,
       imageAsset: resolvedImage,
     );
   }

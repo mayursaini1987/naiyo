@@ -10,6 +10,7 @@ class HomeFeedModel extends HomeFeed {
     required super.openStudiosCount,
     required super.featuredOffer,
     required super.studios,
+    super.offers,
   });
 
   factory HomeFeedModel.fromJson(Map<String, dynamic> json) {
@@ -20,6 +21,7 @@ class HomeFeedModel extends HomeFeed {
     final offerMap = rawOffer is Map
         ? Map<String, dynamic>.from(rawOffer)
         : const <String, dynamic>{};
+    final offerMaps = coerceApiMapList(json['offers']);
 
     return HomeFeedModel(
       currentLocation: parseJsonString(
@@ -29,6 +31,7 @@ class HomeFeedModel extends HomeFeed {
         json['openStudiosCount'] ?? json['open_studios_count'],
       ),
       featuredOffer: PromoOfferModel.fromJson(offerMap),
+      offers: offerMaps.map(PromoOfferModel.fromJson).toList(),
       studios: studiosMaps.map(SalonStudioModel.fromJson).toList(),
     );
   }

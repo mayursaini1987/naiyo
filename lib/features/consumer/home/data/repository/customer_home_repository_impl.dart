@@ -6,12 +6,12 @@ import 'package:naiyo/core/services/current_location_service.dart';
 import 'package:naiyo/core/services/google_places_service.dart';
 import 'package:naiyo/core/utils/result.dart';
 import 'package:naiyo/features/consumer/booking/data/models/barber_profile.dart';
-import 'package:naiyo/features/consumer/booking/data/models/salon_service_item.dart';
 import 'package:naiyo/features/consumer/home/data/models/home_feed.dart';
 import 'package:naiyo/features/consumer/home/data/models/haircut_price.dart';
 import 'package:naiyo/features/consumer/home/data/models/home_feed_model.dart';
 import 'package:naiyo/features/consumer/home/data/models/location_suggestion.dart';
 import 'package:naiyo/features/consumer/home/data/models/promo_offer_model.dart';
+import 'package:naiyo/features/consumer/home/data/models/salon_service_price.dart';
 import 'package:naiyo/features/consumer/home/data/models/salon_studio.dart';
 import 'package:naiyo/features/consumer/home/data/models/salon_studio_model.dart';
 import 'package:naiyo/features/consumer/home/data/models/studio_category.dart';
@@ -30,7 +30,8 @@ final class CustomerHomeRepositoryImpl implements CustomerHomeRepository {
   final GooglePlacesService? _placesService;
 
   /// A broad search radius intended to include studios across the user's city.
-  static const double defaultStudioRadiusKm = 10;
+  static const double defaultStudioRadiusKm = 100;
+  static const double defaultOfferRadiusKm = 100;
 
   static const String _imgHotTowel = 'assets/images/home/offer_hot_towel.jpg';
   static const String _imgHaircutFade =
@@ -59,6 +60,9 @@ final class CustomerHomeRepositoryImpl implements CustomerHomeRepository {
       availableStaff: 3,
       avgHaircutPrice: 38,
       haircutPrices: [HaircutPrice(amount: 38)],
+      servicePrices: [
+        SalonServicePrice(id: 'srv_hc_01', name: 'Classic Haircut', amount: 38),
+      ],
       subtitle: 'Precision Cuts & Signature Grooming',
       address: '142 Mercer St, SoHo, New York',
       about: 'Maison Noir Grooming blends classic barbering craft with modern skin fades, steamed towel rituals, and tailored beard sculpting in an unhurried SoHo studio.',
@@ -103,6 +107,9 @@ final class CustomerHomeRepositoryImpl implements CustomerHomeRepository {
       availableStaff: 2,
       avgHaircutPrice: 45,
       haircutPrices: [HaircutPrice(amount: 45)],
+      servicePrices: [
+        SalonServicePrice(id: 'srv_hc_01', name: 'Classic Haircut', amount: 45),
+      ],
       subtitle: 'Editorial Styling & Botanical Care',
       address: '78 Franklin St, Tribeca, New York',
       about: 'Atelier Lumière delivers precision scissor work, textured styling, and restorative hot-towel rituals crafted by senior stylists in a sunlit Tribeca space.',
@@ -134,6 +141,9 @@ final class CustomerHomeRepositoryImpl implements CustomerHomeRepository {
       availableStaff: 1,
       avgHaircutPrice: 32,
       haircutPrices: [HaircutPrice(amount: 32)],
+      servicePrices: [
+        SalonServicePrice(id: 'srv_hc_01', name: 'Classic Haircut', amount: 32),
+      ],
       subtitle: 'Traditional Shaves & Beard Craft',
       address: '214 Bedford Ave, Williamsburg, Brooklyn',
       about: 'Kronos Beard & Blade specializes in straight-razor shaves, sharp beard architecture, and soothing botanical facial finishes for effortless everyday sharpness.',
@@ -298,6 +308,7 @@ final class CustomerHomeRepositoryImpl implements CustomerHomeRepository {
               ? trimmedLocation
               : 'Current Location';
           var featuredOffer = PromoOfferModel.fromJson(const {});
+          var offers = const <PromoOfferModel>[];
 
           final homeResponse = await api.get(
             ApiEndpoints.home,
@@ -320,16 +331,26 @@ final class CustomerHomeRepositoryImpl implements CustomerHomeRepository {
                     .whereType<SalonStudioModel>()
                     .toList();
               }
-              featuredOffer = PromoOfferModel(
-                id: homeData.featuredOffer.id,
-                eyebrow: homeData.featuredOffer.eyebrow,
-                title: homeData.featuredOffer.title,
-                subtitle: homeData.featuredOffer.subtitle,
-                promoCode: homeData.featuredOffer.promoCode,
-                imageUrl: homeData.featuredOffer.imageUrl,
-                categoryImages: homeData.featuredOffer.categoryImages,
-                galleryImages: homeData.featuredOffer.galleryImages,
-              );
+            },
+          );
+
+          final offersResponse = await api.get(
+            ApiEndpoints.offers,
+            queryParameters: {
+              'latitude': coordinates.latitude.toString(),
+              'longitude': coordinates.longitude.toString(),
+              'radius': defaultOfferRadiusKm.toString(),
+              if (trimmedLocation != null && trimmedLocation.isNotEmpty)
+                'location': trimmedLocation,
+            },
+          );
+          offersResponse.fold(
+            onFailure: (_) {},
+            onSuccess: (envelope) {
+              final offersData = extractApiMap(envelope);
+              offers = coerceApiMapList(offersData['offers'])
+                  .map(PromoOfferModel.fromJson)
+                  .toList();
             },
           );
 
@@ -350,6 +371,7 @@ final class CustomerHomeRepositoryImpl implements CustomerHomeRepository {
                   .where((studio) => studio.isOpenNow)
                   .length,
               featuredOffer: featuredOffer,
+              offers: offers,
               studios: studios,
             ),
           );
@@ -379,6 +401,7 @@ final class CustomerHomeRepositoryImpl implements CustomerHomeRepository {
               StudioCategory.hotTowel: _imgHotTowel,
             },
           ),
+          offers: const [],
           studios: _studios,
         ),
       );
@@ -605,24 +628,7 @@ final class CustomerHomeRepositoryImpl implements CustomerHomeRepository {
     return Success(
       StudioDetails(
         studio: studio,
-        services: const [
-          SalonServiceItem(
-            id: 'srv_atelier_cut_beard',
-            name: 'Atelier Cut & Beard',
-            durationMinutes: 45,
-            shortTagline: 'Shear cut & hot towel razor',
-            fullDescription: 'Precision shear cut & hot towel razor finish.',
-            price: 48,
-          ),
-          SalonServiceItem(
-            id: 'srv_signature_skin_fade',
-            name: 'Signature Skin Fade',
-            durationMinutes: 35,
-            shortTagline: 'Zero-gap fade & scalp wash',
-            fullDescription: 'Zero-gap fade with clarifying scalp wash.',
-            price: 38,
-          ),
-        ],
+        services: const [],
         barbers: const [
           BarberProfile(
             id: 'barber_julien',

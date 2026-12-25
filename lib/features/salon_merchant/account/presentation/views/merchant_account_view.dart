@@ -5,6 +5,7 @@ import 'package:get/get.dart';
 import 'package:naiyo/app/routes/app_routes.dart';
 import 'package:naiyo/core/constants/app_color_constants.dart';
 import 'package:naiyo/core/constants/app_font_sizes.dart';
+import 'package:naiyo/core/widgets/app_toast.dart';
 import 'package:naiyo/core/services/profile_photo_picker_service.dart';
 import 'package:naiyo/core/utils/profile_validators.dart';
 import 'package:naiyo/core/widgets/profile_form_fields.dart';
@@ -26,7 +27,9 @@ class MerchantAccountView extends GetView<MerchantAccountController> {
         child: Obx(() {
           if (controller.isLoading.value && controller.account.value == null) {
             return const Center(
-              child: CircularProgressIndicator(color: AppColorConstants.primary),
+              child: CircularProgressIndicator(
+                color: AppColorConstants.primary,
+              ),
             );
           }
 
@@ -133,13 +136,11 @@ class MerchantAccountView extends GetView<MerchantAccountController> {
     final ok = await controller.withdrawAll();
     if (!context.mounted) return;
     if (ok) {
-      _showMessage(
-        context,
+      AppToast.success(
         'Payout of $amountLabel initiated to ${account.bankAccountMask}',
       );
     } else {
-      _showMessage(
-        context,
+      AppToast.error(
         controller.errorMessage.value ?? 'Unable to initiate payout.',
       );
     }
@@ -168,12 +169,6 @@ class MerchantAccountView extends GetView<MerchantAccountController> {
       ),
     );
   }
-
-  void _showMessage(BuildContext context, String message) {
-    ScaffoldMessenger.of(context)
-      ..hideCurrentSnackBar()
-      ..showSnackBar(SnackBar(content: Text(message)));
-  }
 }
 
 class _EditProfileSheet extends StatefulWidget {
@@ -191,7 +186,8 @@ class _EditProfileSheet extends StatefulWidget {
     int age,
     PickedProfilePhoto? photo,
     bool removePhoto,
-  ) onSave;
+  )
+  onSave;
   final String? Function()? getErrorMessage;
 
   @override
@@ -386,12 +382,15 @@ class _EditProfileSheetState extends State<_EditProfileSheet> {
                         if (!context.mounted) return;
                         setState(() => _isSaving = false);
                         if (ok) {
+                          AppToast.success('Profile updated successfully.');
                           Navigator.of(context).pop();
                         } else {
+                          final message =
+                              widget.getErrorMessage?.call() ??
+                              'Unable to save profile.';
+                          AppToast.error(message);
                           setState(() {
-                            _errorText =
-                                widget.getErrorMessage?.call() ??
-                                'Unable to save profile.';
+                            _errorText = message;
                           });
                         }
                       },

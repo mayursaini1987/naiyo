@@ -6,6 +6,7 @@ import 'package:naiyo/core/constants/app_color_constants.dart';
 import 'package:naiyo/features/consumer/home/presentation/controllers/customer_home_controller.dart';
 import 'package:naiyo/features/consumer/home/presentation/views/widgets/home_search_bar.dart';
 import 'package:naiyo/features/consumer/home/presentation/views/widgets/home_top_bar.dart';
+import 'package:naiyo/features/consumer/home/presentation/views/widgets/featured_offer_carousel.dart';
 import 'package:naiyo/features/consumer/home/presentation/views/widgets/studio_card.dart';
 import 'package:naiyo/features/consumer/home/presentation/views/widgets/studio_filter_sheet.dart';
 import 'package:naiyo/features/consumer/home/presentation/views/widgets/treatment_showcase_section.dart';
@@ -19,7 +20,7 @@ class CustomerHomeView extends GetView<CustomerHomeController> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppColorConstants.surface,
+      backgroundColor: AppColorConstants.sandBackground,
       body: SafeArea(
         child: Obx(() {
           if (controller.isLoading.value && controller.feed.value == null) {
@@ -133,6 +134,19 @@ class CustomerHomeView extends GetView<CustomerHomeController> {
                     ),
                   ),
                 ],
+                if (feed.offers.isNotEmpty) ...[
+                  SizedBox(height: 20.h),
+                  Text(
+                    'Offers for you',
+                    style: TextStyle(
+                      fontSize: AppFontSizes.heading.sp,
+                      fontWeight: FontWeight.w700,
+                      color: AppColorConstants.textPrimary,
+                    ),
+                  ),
+                  SizedBox(height: 12.h),
+                  FeaturedOfferCarousel(offers: feed.offers),
+                ],
                 SizedBox(height: 18.h),
                 TreatmentShowcaseSection(
                   selectedCategory: controller.selectedTreatmentCategory.value,
@@ -193,18 +207,20 @@ class CustomerHomeView extends GetView<CustomerHomeController> {
                 else
                   ...controller.visibleStudios.map(
                     (studio) => Padding(
-                      padding: EdgeInsets.only(bottom: 16.h),
+                      padding: EdgeInsets.only(bottom: 20.h),
                       child: StudioCard(
                         key: ValueKey(studio.id),
                         studio: studio,
-                          haircutPrice: controller.haircutPriceFor(studio),
+                        basePriceService: controller.basePriceServiceFor(
+                          studio,
+                        ),
                         activeCategory: controller.filter.value.category,
                         onTap: () => Get.toNamed(
                           AppRoutes.customerSalonDetail,
                           arguments: studio,
                         ),
                         onBookNow: () => Get.toNamed(
-                          AppRoutes.customerBooking,
+                          AppRoutes.customerSalonDetail,
                           arguments: studio,
                         ),
                       ),

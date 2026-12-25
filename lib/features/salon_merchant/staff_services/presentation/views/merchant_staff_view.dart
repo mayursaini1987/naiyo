@@ -4,8 +4,11 @@ import 'package:get/get.dart';
 import 'package:naiyo/core/constants/app_color_constants.dart';
 import 'package:naiyo/core/constants/app_font_sizes.dart';
 import 'package:naiyo/core/services/studio_media_picker_service.dart';
+import 'package:naiyo/core/widgets/app_toast.dart';
 import 'package:naiyo/features/salon_merchant/staff_services/data/models/merchant_staff_member.dart';
+import 'package:naiyo/features/salon_merchant/staff_services/data/models/staff_role_designation.dart';
 import 'package:naiyo/features/salon_merchant/staff_services/presentation/controllers/merchant_staff_services_controller.dart';
+import 'package:naiyo/features/shared/service_catalog/data/models/service_catalog.dart';
 
 /// Salon Merchant Staff Management screen for barber roster, ID/selfie checks, and floor status.
 class MerchantStaffView extends GetView<MerchantStaffServicesController> {
@@ -118,33 +121,27 @@ class MerchantStaffView extends GetView<MerchantStaffServicesController> {
                     member: member,
                     onToggleFloor: () async {
                       final ok = await controller.toggleStaffFloor(member.id);
-                      if (!ok && context.mounted) {
-                        ScaffoldMessenger.of(context)
-                          ..hideCurrentSnackBar()
-                          ..showSnackBar(
-                            SnackBar(
-                              content: Text(
-                                controller.errorMessage.value ??
-                                    'Unable to update staff status.',
-                              ),
-                            ),
-                          );
+                      if (!context.mounted) return;
+                      if (ok) {
+                        AppToast.success('Staff availability updated.');
+                      } else {
+                        AppToast.error(
+                          controller.errorMessage.value ??
+                              'Unable to update staff status.',
+                        );
                       }
                     },
                     onEdit: () => _openStaffSheet(context, existing: member),
                     onRemove: () async {
                       final ok = await controller.removeStaff(member.id);
-                      if (!ok && context.mounted) {
-                        ScaffoldMessenger.of(context)
-                          ..hideCurrentSnackBar()
-                          ..showSnackBar(
-                            SnackBar(
-                              content: Text(
-                                controller.errorMessage.value ??
-                                    'Unable to remove staff member.',
-                              ),
-                            ),
-                          );
+                      if (!context.mounted) return;
+                      if (ok) {
+                        AppToast.success('Staff member removed.');
+                      } else {
+                        AppToast.error(
+                          controller.errorMessage.value ??
+                              'Unable to remove staff member.',
+                        );
                       }
                     },
                   ),
@@ -157,7 +154,20 @@ class MerchantStaffView extends GetView<MerchantStaffServicesController> {
     );
   }
 
-  void _openStaffSheet(BuildContext context, {MerchantStaffMember? existing}) {
+  Future<void> _openStaffSheet(
+    BuildContext context, {
+    MerchantStaffMember? existing,
+  }) async {
+    await controller.loadStaffRoleDesignations();
+    if (!context.mounted) return;
+    if (controller.roleDesignations.isEmpty && existing == null) {
+      AppToast.error(
+        controller.roleCatalogErrorMessage.value ??
+            'No staff roles are available right now.',
+      );
+      return;
+    }
+
     showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
@@ -167,11 +177,16 @@ class MerchantStaffView extends GetView<MerchantStaffServicesController> {
       ),
       builder: (_) => _StaffEditorSheet(
         existing: existing,
+        roleOptions: controller.roleDesignations.toList(growable: false),
+        categories: controller.serviceCategories.toList(growable: false),
+        catalogError: controller.catalogErrorMessage.value,
         onSave:
             ({
               required String name,
+              required String roleDesignationId,
               required String roleDesignation,
               required String specialty,
+              List<String>? specialtyCategoryIds,
               required int experienceYears,
               required String shiftLabel,
               required bool isIdVerified,
@@ -183,8 +198,10 @@ class MerchantStaffView extends GetView<MerchantStaffServicesController> {
             }) => controller.addStaff(
               id: existing?.id,
               name: name,
+              roleDesignationId: roleDesignationId,
               roleDesignation: roleDesignation,
               specialty: specialty,
+              specialtyCategoryIds: specialtyCategoryIds,
               experienceYears: experienceYears,
               shiftLabel: shiftLabel,
               isIdVerified: isIdVerified,
@@ -203,15 +220,23 @@ class MerchantStaffView extends GetView<MerchantStaffServicesController> {
 class _StaffEditorSheet extends StatefulWidget {
   const _StaffEditorSheet({
     required this.existing,
+    required this.roleOptions,
+    required this.categories,
+    required this.catalogError,
     required this.onSave,
     required this.getErrorMessage,
   });
 
   final MerchantStaffMember? existing;
+  final List<StaffRoleDesignation> roleOptions;
+  final List<ServiceCatalogCategory> categories;
+  final String? catalogError;
   final Future<bool> Function({
     required String name,
+    required String roleDesignationId,
     required String roleDesignation,
     required String specialty,
+    List<String>? specialtyCategoryIds,
     required int experienceYears,
     required String shiftLabel,
     required bool isIdVerified,
@@ -230,8 +255,9 @@ class _StaffEditorSheet extends StatefulWidget {
 
 class _StaffEditorSheetState extends State<_StaffEditorSheet> {
   late final TextEditingController _nameCtrl;
-  late final TextEditingController _roleCtrl;
-  late final TextEditingController _specialtyCtrl;
+  late String _roleDesignationId;
+  late final Set<String> _specialtyCategoryIds;
+  bool _specialtyCategoriesTouched = false;
   late final TextEditingController _shiftCtrl;
   late int _expYears;
   late final TextEditingController _idTypeCtrl;
@@ -241,13 +267,55 @@ class _StaffEditorSheetState extends State<_StaffEditorSheet> {
   bool _saving = false;
   String? _errorText;
 
+  StaffRoleDesignation? get _selectedRole => widget.roleOptions
+      .where((role) => role.id == _roleDesignationId)
+      .firstOrNull;
+
+  String? get _selectedRoleId {
+    if (_selectedRole != null) return _selectedRole!.id;
+    if (widget.existing?.roleDesignationId == _roleDesignationId) {
+      return _roleDesignationId;
+    }
+    return null;
+  }
+
+  String get _selectedRoleName =>
+      _selectedRole?.name ?? widget.existing?.roleDesignation ?? '';
+
   @override
   void initState() {
     super.initState();
     final existing = widget.existing;
     _nameCtrl = TextEditingController(text: existing?.name ?? '');
-    _roleCtrl = TextEditingController(text: existing?.roleDesignation ?? '');
-    _specialtyCtrl = TextEditingController(text: existing?.specialty ?? '');
+    _roleDesignationId =
+        existing?.roleDesignationId ??
+        widget.roleOptions
+            .where((role) => role.name == existing?.roleDesignation)
+            .map((role) => role.id)
+            .firstOrNull ??
+        existing?.roleDesignation ??
+        '';
+    if (_roleDesignationId.isEmpty && widget.roleOptions.length == 1) {
+      _roleDesignationId = widget.roleOptions.single.id;
+    }
+    final existingCategoryIds =
+        existing?.specialtyCategoryIds ?? const <String>[];
+    if (existingCategoryIds.isNotEmpty) {
+      _specialtyCategoryIds = {...existingCategoryIds};
+    } else {
+      final existingSpecialtyTokens = (existing?.specialty ?? '')
+          .split(RegExp(r'[,;]'))
+          .map((value) => value.trim().toLowerCase())
+          .where((value) => value.isNotEmpty)
+          .toSet();
+      _specialtyCategoryIds = widget.categories
+          .where(
+            (category) =>
+                existingSpecialtyTokens.contains(category.name.toLowerCase()),
+          )
+          .map((category) => category.id)
+          .toSet();
+    }
     _shiftCtrl = TextEditingController(
       text: existing?.shiftLabel ?? '10:00 AM – 7:00 PM',
     );
@@ -259,8 +327,6 @@ class _StaffEditorSheetState extends State<_StaffEditorSheet> {
   @override
   void dispose() {
     _nameCtrl.dispose();
-    _roleCtrl.dispose();
-    _specialtyCtrl.dispose();
     _shiftCtrl.dispose();
     _idTypeCtrl.dispose();
     _idNumberCtrl.dispose();
@@ -298,20 +364,89 @@ class _StaffEditorSheetState extends State<_StaffEditorSheet> {
                 decoration: const InputDecoration(labelText: 'Full Name'),
               ),
               SizedBox(height: 12.h),
-              TextField(
-                controller: _roleCtrl,
+              DropdownButtonFormField<String>(
+                initialValue: _roleDesignationId.isEmpty
+                    ? null
+                    : _roleDesignationId,
                 decoration: const InputDecoration(
-                  labelText:
-                      'Role / Designation (e.g. Senior Stylist, Manager)',
+                  labelText: 'Role / Designation',
                 ),
+                hint: const Text('Choose a role / designation'),
+                items: [
+                  ...widget.roleOptions.map(
+                    (role) => DropdownMenuItem<String>(
+                      value: role.id,
+                      child: Text(role.name),
+                    ),
+                  ),
+                  if (_roleDesignationId.isNotEmpty && _selectedRole == null)
+                    DropdownMenuItem<String>(
+                      value: _roleDesignationId,
+                      child: Text('$_selectedRoleName (legacy)'),
+                    ),
+                ],
+                onChanged: (value) =>
+                    setState(() => _roleDesignationId = value ?? ''),
               ),
               SizedBox(height: 12.h),
-              TextField(
-                controller: _specialtyCtrl,
-                decoration: const InputDecoration(
-                  labelText: 'Specialty (e.g. Skin Fade, Beard)',
+              Text(
+                'Speciality categories',
+                style: TextStyle(
+                  fontSize: AppFontSizes.body.sp,
+                  fontWeight: FontWeight.w600,
+                  color: AppColorConstants.textPrimary,
                 ),
               ),
+              SizedBox(height: 3.h),
+              Text(
+                'Choose from the service categories offered by your studio.',
+                style: TextStyle(
+                  fontSize: AppFontSizes.caption.sp,
+                  color: AppColorConstants.textSecondary,
+                ),
+              ),
+              if (widget.catalogError != null) ...[
+                SizedBox(height: 6.h),
+                Text(
+                  widget.catalogError!,
+                  style: TextStyle(
+                    fontSize: AppFontSizes.caption.sp,
+                    color: Theme.of(context).colorScheme.error,
+                  ),
+                ),
+              ],
+              if (widget.categories.isEmpty)
+                const ListTile(
+                  contentPadding: EdgeInsets.zero,
+                  title: Text('Service categories are unavailable.'),
+                )
+              else
+                ...widget.categories.map(
+                  (category) => CheckboxListTile(
+                    dense: true,
+                    contentPadding: EdgeInsets.zero,
+                    title: Text(category.name),
+                    value: _specialtyCategoryIds.contains(category.id),
+                    onChanged: (checked) => setState(() {
+                      _specialtyCategoriesTouched = true;
+                      if (checked == true) {
+                        _specialtyCategoryIds.add(category.id);
+                      } else {
+                        _specialtyCategoryIds.remove(category.id);
+                      }
+                    }),
+                  ),
+                ),
+              if ((widget.existing?.specialty ?? '').isNotEmpty &&
+                  _specialtyCategoryIds.isEmpty &&
+                  !_specialtyCategoriesTouched)
+                Text(
+                  'Current speciality: ${widget.existing!.specialty}. Choose categories to replace it.',
+                  style: TextStyle(
+                    fontSize: AppFontSizes.caption.sp,
+                    color: AppColorConstants.textSecondary,
+                  ),
+                ),
               SizedBox(height: 12.h),
               TextField(
                 controller: _shiftCtrl,
@@ -405,6 +540,7 @@ class _StaffEditorSheetState extends State<_StaffEditorSheet> {
                     ? null
                     : () async {
                         if (_nameCtrl.text.trim().isEmpty ||
+                            _roleDesignationId.trim().isEmpty ||
                             _idTypeCtrl.text.trim().isEmpty ||
                             _idNumberCtrl.text.trim().isEmpty ||
                             (_document == null &&
@@ -413,7 +549,11 @@ class _StaffEditorSheetState extends State<_StaffEditorSheet> {
                             (_photo == null &&
                                 (widget.existing?.photoUrl.isEmpty ?? true))) {
                           setState(
-                            () => _errorText = 'Enter the name and ID details and upload both images.',
+                            () => _errorText = _nameCtrl.text.trim().isEmpty
+                                ? 'Enter the staff member name.'
+                                : _roleDesignationId.trim().isEmpty
+                                ? 'Choose a role / designation.'
+                                : 'Enter the ID details and upload both images.',
                           );
                           return;
                         }
@@ -424,8 +564,22 @@ class _StaffEditorSheetState extends State<_StaffEditorSheet> {
                         });
                         final ok = await widget.onSave(
                           name: _nameCtrl.text,
-                          roleDesignation: _roleCtrl.text,
-                          specialty: _specialtyCtrl.text,
+                          roleDesignationId: _selectedRoleId ?? '',
+                          roleDesignation: _selectedRoleName,
+                          specialty: _specialtyCategoriesTouched
+                              ? widget.categories
+                                    .where(
+                                      (category) => _specialtyCategoryIds
+                                          .contains(category.id),
+                                    )
+                                    .map((category) => category.name)
+                                    .join(', ')
+                              : widget.existing?.specialty ?? '',
+                          specialtyCategoryIds: _specialtyCategoriesTouched
+                              ? _specialtyCategoryIds.toList(growable: false)
+                              : _specialtyCategoryIds.isNotEmpty
+                              ? _specialtyCategoryIds.toList(growable: false)
+                              : null,
                           experienceYears: _expYears,
                           shiftLabel: _shiftCtrl.text,
                           isIdVerified: true,
@@ -438,12 +592,19 @@ class _StaffEditorSheetState extends State<_StaffEditorSheet> {
                         if (!mounted) return;
                         setState(() => _saving = false);
                         if (ok) {
+                          AppToast.success(
+                            widget.existing == null
+                                ? 'Staff member added successfully.'
+                                : 'Staff member updated successfully.',
+                          );
                           navigator.pop();
                         } else {
+                          final message =
+                              widget.getErrorMessage() ??
+                              'Unable to save staff member.';
+                          AppToast.error(message);
                           setState(() {
-                            _errorText =
-                                widget.getErrorMessage() ??
-                                'Unable to save staff member.';
+                            _errorText = message;
                           });
                         }
                       },

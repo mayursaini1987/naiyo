@@ -4,8 +4,10 @@ import 'package:naiyo/core/network/json_parsers.dart';
 class MerchantServiceItem {
   const MerchantServiceItem({
     required this.id,
+    this.masterServiceId = '',
     required this.name,
     required this.category,
+    this.subcategoryName = '',
     required this.durationMinutes,
     required this.price,
     required this.description,
@@ -13,8 +15,10 @@ class MerchantServiceItem {
   });
 
   final String id;
+  final String masterServiceId;
   final String name;
   final String category;
+  final String subcategoryName;
   final int durationMinutes;
   final double price;
   final String description;
@@ -23,10 +27,24 @@ class MerchantServiceItem {
   factory MerchantServiceItem.fromJson(Map<String, dynamic> json) {
     return MerchantServiceItem(
       id: parseJsonString(json['id']),
-      name: parseJsonString(json['name']),
+      masterServiceId: parseJsonString(
+        json['masterServiceId'] ?? json['master_service_id'],
+      ),
+      name: parseJsonString(
+        json['name'] ?? json['service_name'] ?? json['serviceName'],
+      ),
       category: parseJsonString(json['category'], 'General'),
+      subcategoryName: parseJsonString(
+        json['subcategoryName'] ??
+            json['subcategory_name'] ??
+            json['masterSubcategoryName'] ??
+            json['master_subcategory_name'],
+      ),
       durationMinutes: parseJsonInt(
-        json['durationMinutes'] ?? json['duration_minutes'],
+        json['durationMinutes'] ??
+            json['duration_minutes'] ??
+            json['duration'] ??
+            json['totalMinutes'],
         30,
       ),
       price: parseJsonDouble(json['price']),
@@ -36,8 +54,10 @@ class MerchantServiceItem {
   }
 
   MerchantServiceItem copyWith({
+    String? masterServiceId,
     String? name,
     String? category,
+    String? subcategoryName,
     int? durationMinutes,
     double? price,
     String? description,
@@ -45,8 +65,10 @@ class MerchantServiceItem {
   }) {
     return MerchantServiceItem(
       id: id,
+      masterServiceId: masterServiceId ?? this.masterServiceId,
       name: name ?? this.name,
       category: category ?? this.category,
+      subcategoryName: subcategoryName ?? this.subcategoryName,
       durationMinutes: durationMinutes ?? this.durationMinutes,
       price: price ?? this.price,
       description: description ?? this.description,

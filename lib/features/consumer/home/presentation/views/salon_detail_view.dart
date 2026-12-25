@@ -11,6 +11,7 @@ import 'package:naiyo/features/consumer/home/data/models/salon_studio.dart';
 import 'package:naiyo/features/consumer/home/data/models/studio_category.dart';
 import 'package:naiyo/features/consumer/home/data/models/studio_details.dart';
 import 'package:naiyo/features/consumer/home/presentation/controllers/customer_home_controller.dart';
+import 'package:naiyo/features/consumer/home/presentation/views/widgets/grouped_services_accordion.dart';
 import 'package:naiyo/features/consumer/home/presentation/views/widgets/home_banner_image.dart';
 
 /// Saloon Detail screen displaying hero imagery, ratings, location, offerings,
@@ -32,6 +33,8 @@ class _SalonDetailViewState extends State<SalonDetailView> {
   int _currentPage = 0;
   bool _localFavorite = false;
   String? _requestedStudioId;
+  final Map<String, SalonServiceItem> _selectedServicesById =
+      <String, SalonServiceItem>{};
   final List<_SalonReview> _reviews = [
     const _SalonReview(
       author: 'Rohan K.',
@@ -104,6 +107,16 @@ class _SalonDetailViewState extends State<SalonDetailView> {
     }
   }
 
+  void _toggleServiceSelection(SalonServiceItem service) {
+    setState(() {
+      if (_selectedServicesById.containsKey(service.id)) {
+        _selectedServicesById.remove(service.id);
+      } else {
+        _selectedServicesById[service.id] = service;
+      }
+    });
+  }
+
   @override
   void dispose() {
     _pageController.dispose();
@@ -142,26 +155,7 @@ class _SalonDetailViewState extends State<SalonDetailView> {
 
     final details = _resolveStudioDetails(baseStudio);
     final studio = baseStudio;
-    final services =
-        details?.services ??
-        const [
-          SalonServiceItem(
-            id: 'srv_atelier_cut_beard',
-            name: 'Atelier Cut & Beard',
-            durationMinutes: 45,
-            shortTagline: 'Shear cut & hot towel razor',
-            fullDescription: 'Shear cut & hot towel razor',
-            price: 48,
-          ),
-          SalonServiceItem(
-            id: 'srv_signature_skin_fade',
-            name: 'Signature Skin Fade',
-            durationMinutes: 35,
-            shortTagline: 'Zero-gap fade & scalp wash',
-            fullDescription: 'Zero-gap fade & scalp wash',
-            price: 38,
-          ),
-        ];
+    final services = details?.services ?? const <SalonServiceItem>[];
     final barbers =
         details?.barbers ??
         const [
@@ -187,23 +181,16 @@ class _SalonDetailViewState extends State<SalonDetailView> {
         Get.find<CustomerHomeController>().isLoadingStudioDetails.value &&
         details == null;
     final images = studio.imagesForCategory(_activeCategory());
-    final offerings = _resolveOfferings(studio);
-    final subtitle = studio.subtitle.isNotEmpty
-        ? studio.subtitle
-        : studio.categories
-              .where((c) => c != StudioCategory.all)
-              .map((c) => c.label)
-              .join(' & ');
     final reviewLabel = studio.reviewCount > 0
         ? '(${studio.reviewCount} reviews)'
-        : '(${studio.distanceKm.toStringAsFixed(1)} km away)';
+        : '';
     final locationLabel = studio.address.isNotEmpty
         ? studio.address
         : '${studio.distanceKm.toStringAsFixed(1)} km away · Next slot ${studio.nextSlot}';
-    final aboutText = studio.about.isNotEmpty
-        ? studio.about
-        : '${studio.name} offers tailored grooming, clean fades, and relaxing '
-              'studio care with transparent pricing and live chair availability.';
+    // final aboutText = studio.about.isNotEmpty
+    //     ? studio.about
+    //     : '${studio.name} offers tailored grooming, clean fades, and relaxing '
+    //           'studio care with transparent pricing and live chair availability.';
 
     return Scaffold(
       backgroundColor: AppColorConstants.cardSurface,
@@ -237,75 +224,85 @@ class _SalonDetailViewState extends State<SalonDetailView> {
                     ),
                     SizedBox(height: 18.h),
                     Row(
-                      crossAxisAlignment: CrossAxisAlignment.center,
+                      crossAxisAlignment: CrossAxisAlignment.baseline,
+                      textBaseline: TextBaseline.alphabetic,
                       children: [
                         Expanded(
-                          child: Text(
-                            studio.name,
-                            style: TextStyle(
-                              fontSize: AppFontSizes.heading.sp,
-                              fontWeight: FontWeight.w700,
-                              color: AppColorConstants.textPrimary,
-                              height: 1.18,
+                          child: Row(
+                            crossAxisAlignment: CrossAxisAlignment.baseline,
+                            textBaseline: TextBaseline.alphabetic,
+                            children: [
+                              Flexible(
+                                child: Text(
+                                  studio.name,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: TextStyle(
+                                    fontSize: AppFontSizes.heading.sp,
+                                    fontWeight: FontWeight.w700,
+                                    color: AppColorConstants.textPrimary,
+                                    height: 1.18,
+                                  ),
+                                ),
+                              ),
+                              SizedBox(width: 2.5.w),
+                              Flexible(
+                                child: Text(
+                                  '(${studio.distanceKm.toStringAsFixed(1)} km away)',
+                                  style: TextStyle(
+                                    fontSize: AppFontSizes.caption.sp,
+                                    color: AppColorConstants.textSecondary,
+                                  ),
+                                ),
+                              ),
+
+                              if (studio.isVerified) ...[
+                                SizedBox(width: 5.w),
+                                Icon(
+                                  Icons.verified_rounded,
+                                  size: 18.r,
+                                  color: AppColorConstants.verifiedGreen,
+                                ),
+                              ],
+                            ],
+                          ),
+                        ),
+                        SizedBox(width: 8.w),
+                        Row(
+                          mainAxisSize: MainAxisSize.min,
+                          crossAxisAlignment: CrossAxisAlignment.baseline,
+                          textBaseline: TextBaseline.alphabetic,
+                          children: [
+                            Icon(
+                              Icons.star_rounded,
+                              size: 16.r,
+                              color: AppColorConstants.accent,
                             ),
-                          ),
-                        ),
-                        if (studio.isVerified) ...[
-                          SizedBox(width: 8.w),
-                          Icon(
-                            Icons.verified_rounded,
-                            size: 20.r,
-                            color: AppColorConstants.verifiedGreen,
-                          ),
-                        ],
-                      ],
-                    ),
-                    if (subtitle.isNotEmpty) ...[
-                      SizedBox(height: 6.h),
-                      Text(
-                        subtitle,
-                        style: TextStyle(
-                          fontSize: AppFontSizes.body.sp,
-                          color: AppColorConstants.textSecondary,
-                        ),
-                      ),
-                    ],
-                    SizedBox(height: 14.h),
-                    Row(
-                      children: [
-                        Icon(
-                          Icons.star_rounded,
-                          size: 18.r,
-                          color: AppColorConstants.accent,
-                        ),
-                        SizedBox(width: 6.w),
-                        Text(
-                          studio.rating.toStringAsFixed(1),
-                          style: TextStyle(
-                            fontSize: AppFontSizes.body.sp,
-                            fontWeight: FontWeight.w700,
-                            color: AppColorConstants.textPrimary,
-                          ),
-                        ),
-                        SizedBox(width: 4.w),
-                        Text(
-                          reviewLabel,
-                          style: TextStyle(
-                            fontSize: AppFontSizes.body.sp,
-                            color: AppColorConstants.textSecondary,
-                          ),
+                            SizedBox(width: 3.w),
+                            Text(
+                              studio.rating.toStringAsFixed(1),
+                              style: TextStyle(
+                                fontSize: AppFontSizes.body.sp,
+                                fontWeight: FontWeight.w700,
+                                color: AppColorConstants.textPrimary,
+                              ),
+                            ),
+                            SizedBox(width: 3.w),
+                            reviewLabel.isNotEmpty ?
+                            Text(
+                              reviewLabel,
+                              style: TextStyle(
+                                fontSize: AppFontSizes.caption.sp,
+                                color: AppColorConstants.textSecondary,
+                              ),
+                            ):SizedBox(),
+                          ],
                         ),
                       ],
                     ),
-                    SizedBox(height: 8.h),
+                    SizedBox(height: 6.h),
                     Row(
                       children: [
-                        Icon(
-                          Icons.location_on_outlined,
-                          size: 17.r,
-                          color: AppColorConstants.textSecondary,
-                        ),
-                        SizedBox(width: 6.w),
                         Expanded(
                           child: Text(
                             locationLabel,
@@ -372,43 +369,14 @@ class _SalonDetailViewState extends State<SalonDetailView> {
                       ],
                     ),
                     SizedBox(height: 22.h),
-                    Text(
-                      'What We Offer',
-                      style: TextStyle(
-                        fontSize: AppFontSizes.heading.sp,
-                        fontWeight: FontWeight.w700,
-                        color: AppColorConstants.textPrimary,
-                      ),
-                    ),
-                    SizedBox(height: 14.h),
-                    Row(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: offerings
-                          .map(
-                            (offering) => Expanded(
-                              child: _OfferingBadge(offering: offering),
-                            ),
-                          )
-                          .toList(),
-                    ),
-                    SizedBox(height: 22.h),
-                    Text(
-                      'About Salon',
-                      style: TextStyle(
-                        fontSize: AppFontSizes.heading.sp,
-                        fontWeight: FontWeight.w700,
-                        color: AppColorConstants.textPrimary,
-                      ),
-                    ),
-                    SizedBox(height: 8.h),
-                    Text(
-                      aboutText,
-                      style: TextStyle(
-                        fontSize: AppFontSizes.body.sp,
-                        color: AppColorConstants.textSecondary,
-                        height: 1.5,
-                      ),
-                    ),
+                    // Text(
+                    //   aboutText,
+                    //   style: TextStyle(
+                    //     fontSize: AppFontSizes.body.sp,
+                    //     color: AppColorConstants.textSecondary,
+                    //     height: 1.5,
+                    //   ),
+                    // ),
                     SizedBox(height: 22.h),
                     Text(
                       'Service Menu',
@@ -418,7 +386,15 @@ class _SalonDetailViewState extends State<SalonDetailView> {
                         color: AppColorConstants.textPrimary,
                       ),
                     ),
-                    SizedBox(height: 10.h),
+                    SizedBox(height: 4.h),
+                    Text(
+                      'Select one or more services to build your visit',
+                      style: TextStyle(
+                        fontSize: AppFontSizes.caption.sp,
+                        color: AppColorConstants.textSecondary,
+                      ),
+                    ),
+                    SizedBox(height: 12.h),
                     if (isLoadingDetails)
                       Padding(
                         padding: EdgeInsets.symmetric(vertical: 12.h),
@@ -427,6 +403,31 @@ class _SalonDetailViewState extends State<SalonDetailView> {
                             color: AppColorConstants.primary,
                           ),
                         ),
+                      )
+                    else if (details == null &&
+                        Get.isRegistered<CustomerHomeController>() &&
+                        (Get.find<CustomerHomeController>()
+                                .studioDetailsError
+                                .value ??
+                            '')
+                            .isNotEmpty)
+                      Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            'Services are temporarily unavailable.',
+                            style: TextStyle(
+                              fontSize: AppFontSizes.body.sp,
+                              color: AppColorConstants.textSecondary,
+                            ),
+                          ),
+                          TextButton.icon(
+                            onPressed: () => Get.find<CustomerHomeController>()
+                                .loadStudioDetails(studio.id),
+                            icon: const Icon(Icons.refresh_rounded),
+                            label: const Text('Try again'),
+                          ),
+                        ],
                       )
                     else if (services.isEmpty)
                       Text(
@@ -437,23 +438,10 @@ class _SalonDetailViewState extends State<SalonDetailView> {
                         ),
                       )
                     else
-                      ...services.map(
-                        (service) => Padding(
-                          padding: EdgeInsets.only(bottom: 10.h),
-                          child: _MenuServiceTile(
-                            title: service.name,
-                            subtitle:
-                                '${service.durationMinutes} min · ${service.shortTagline}',
-                            priceLabel: '₹${service.price.toStringAsFixed(2)}',
-                            onBook: () => Get.toNamed<void>(
-                              AppRoutes.customerBooking,
-                              arguments: {
-                                'studio': studio,
-                                'serviceName': service.name,
-                              },
-                            ),
-                          ),
-                        ),
+                      GroupedServicesAccordion(
+                        services: services,
+                        selectedServiceIds: _selectedServicesById.keys.toSet(),
+                        onToggleService: _toggleServiceSelection,
                       ),
                     SizedBox(height: 12.h),
                     Text(
@@ -719,6 +707,19 @@ class _SalonDetailViewState extends State<SalonDetailView> {
   }
 
   Widget _buildBottomBar(SalonStudio studio) {
+    final selectedServices = _selectedServicesById.values.toList(
+      growable: false,
+    );
+    final hasSelection = selectedServices.isNotEmpty;
+    final totalPrice = selectedServices.fold<double>(
+      0,
+      (sum, item) => sum + item.price,
+    );
+    final totalMinutes = selectedServices.fold<int>(
+      0,
+      (sum, item) => sum + item.durationMinutes,
+    );
+
     return Container(
       decoration: BoxDecoration(
         color: AppColorConstants.cardSurface,
@@ -737,19 +738,53 @@ class _SalonDetailViewState extends State<SalonDetailView> {
           padding: EdgeInsets.fromLTRB(22.w, 14.h, 22.w, 14.h),
           child: Row(
             children: [
-              Text(
-                '₹${studio.startingPrice}',
-                style: TextStyle(
-                  fontSize: AppFontSizes.heading.sp,
-                  fontWeight: FontWeight.w700,
-                  color: AppColorConstants.textPrimary,
-                ),
+              Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    hasSelection
+                        ? '₹${totalPrice.toStringAsFixed(2)}'
+                        : '₹${studio.startingPrice}',
+                    style: TextStyle(
+                      fontSize: AppFontSizes.heading.sp,
+                      fontWeight: FontWeight.w700,
+                      color: AppColorConstants.textPrimary,
+                    ),
+                  ),
+                  if (hasSelection)
+                    Text(
+                      '${selectedServices.length} ${selectedServices.length == 1 ? 'service' : 'services'} · $totalMinutes min',
+                      style: TextStyle(
+                        fontSize: AppFontSizes.caption.sp,
+                        color: AppColorConstants.textSecondary,
+                      ),
+                    ),
+                ],
               ),
               SizedBox(width: 24.w),
               Expanded(
                 child: ElevatedButton(
-                  onPressed: () =>
-                      Get.toNamed(AppRoutes.customerBooking, arguments: studio),
+                  onPressed: () {
+                    if (hasSelection) {
+                      Get.toNamed<void>(
+                        AppRoutes.customerBooking,
+                        arguments: {
+                          'studio': studio,
+                          'serviceName': selectedServices.first.name,
+                          'serviceNames': selectedServices
+                              .map((s) => s.name)
+                              .toList(growable: false),
+                          'selectedServices': selectedServices,
+                        },
+                      );
+                    } else {
+                      Get.toNamed<void>(
+                        AppRoutes.customerBooking,
+                        arguments: studio,
+                      );
+                    }
+                  },
                   style: ElevatedButton.styleFrom(
                     backgroundColor: AppColorConstants.primary,
                     foregroundColor: AppColorConstants.white,
@@ -760,7 +795,9 @@ class _SalonDetailViewState extends State<SalonDetailView> {
                     elevation: 0,
                   ),
                   child: Text(
-                    'Book Now',
+                    hasSelection
+                        ? 'Book Now (${selectedServices.length})'
+                        : 'Book Now',
                     style: TextStyle(
                       fontSize: AppFontSizes.body.sp,
                       fontWeight: FontWeight.w600,
@@ -773,18 +810,6 @@ class _SalonDetailViewState extends State<SalonDetailView> {
         ),
       ),
     );
-  }
-
-  List<SalonOffering> _resolveOfferings(SalonStudio studio) {
-    if (studio.offerings.isNotEmpty) {
-      return studio.offerings.take(4).toList();
-    }
-    return const [
-      SalonOffering(label: 'Precision Cut', icon: Icons.content_cut_rounded),
-      SalonOffering(label: 'Beard Trim', icon: Icons.face_retouching_natural),
-      SalonOffering(label: 'Hot Towel', icon: Icons.water_drop_outlined),
-      SalonOffering(label: 'Style Finish', icon: Icons.auto_awesome_outlined),
-    ];
   }
 
   void _showDirectionsSheet(BuildContext context, String address) {
@@ -987,69 +1012,6 @@ class _SalonReview {
   final int rating;
   final String comment;
   final String dateLabel;
-}
-
-class _MenuServiceTile extends StatelessWidget {
-  const _MenuServiceTile({
-    required this.title,
-    required this.subtitle,
-    required this.priceLabel,
-    required this.onBook,
-  });
-
-  final String title;
-  final String subtitle;
-  final String priceLabel;
-  final VoidCallback onBook;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: EdgeInsets.all(14.r),
-      decoration: BoxDecoration(
-        color: AppColorConstants.surface,
-        borderRadius: BorderRadius.circular(18.r),
-      ),
-      child: Row(
-        children: [
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  title,
-                  style: TextStyle(
-                    fontSize: AppFontSizes.body.sp,
-                    fontWeight: FontWeight.w700,
-                    color: AppColorConstants.textPrimary,
-                  ),
-                ),
-                SizedBox(height: 2.h),
-                Text(
-                  subtitle,
-                  style: TextStyle(
-                    fontSize: AppFontSizes.caption.sp,
-                    color: AppColorConstants.textSecondary,
-                  ),
-                ),
-              ],
-            ),
-          ),
-          SizedBox(width: 10.w),
-          Text(
-            priceLabel,
-            style: TextStyle(
-              fontSize: AppFontSizes.body.sp,
-              fontWeight: FontWeight.w700,
-              color: AppColorConstants.textPrimary,
-            ),
-          ),
-          SizedBox(width: 10.w),
-          TextButton(onPressed: onBook, child: const Text('Select')),
-        ],
-      ),
-    );
-  }
 }
 
 class _BarberMiniCard extends StatelessWidget {

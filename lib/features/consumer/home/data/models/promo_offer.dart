@@ -1,6 +1,6 @@
 import 'package:naiyo/features/consumer/home/data/models/studio_category.dart';
 
-/// Highlighted promotional offer banner displayed on Consumer Home.
+/// Admin-created promotion shown in the Consumer Home carousel.
 class PromoOffer {
   const PromoOffer({
     required this.id,
@@ -8,6 +8,11 @@ class PromoOffer {
     required this.title,
     required this.subtitle,
     required this.promoCode,
+    this.discountLabel = '',
+    this.description = '',
+    this.isGlobal = false,
+    this.isPersonal = false,
+    this.location,
     this.imageUrl,
     this.categoryImages = const {},
     this.galleryImages = const [],
@@ -18,6 +23,11 @@ class PromoOffer {
   final String title;
   final String subtitle;
   final String promoCode;
+  final String discountLabel;
+  final String description;
+  final bool isGlobal;
+  final bool isPersonal;
+  final String? location;
   final String? imageUrl;
   final Map<StudioCategory, String> categoryImages;
   final List<String> galleryImages;

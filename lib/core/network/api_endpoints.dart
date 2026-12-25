@@ -13,8 +13,10 @@ abstract final class ApiEndpoints {
   // Home & Studios
   static const String home = '/home';
   static const String homeSuggestions = '/home/suggestions';
+  static const String offers = '/offers';
   static const String studios = '/studios';
   static const String serviceCatalog = '/service-catalog';
+  static const String staffCatalog = '/staff-catalog';
 
   // Bookings
   static const String bookings = '/bookings';

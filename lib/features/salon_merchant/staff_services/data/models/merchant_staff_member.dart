@@ -5,8 +5,10 @@ class MerchantStaffMember {
   const MerchantStaffMember({
     required this.id,
     required this.name,
+    this.roleDesignationId,
     this.roleDesignation = '',
     required this.specialty,
+    this.specialtyCategoryIds = const <String>[],
     required this.experienceYears,
     required this.rating,
     required this.shiftLabel,
@@ -23,8 +25,10 @@ class MerchantStaffMember {
 
   final String id;
   final String name;
+  final String? roleDesignationId;
   final String roleDesignation;
   final String specialty;
+  final List<String> specialtyCategoryIds;
   final int experienceYears;
   final double rating;
   final String shiftLabel;
@@ -44,6 +48,10 @@ class MerchantStaffMember {
     return MerchantStaffMember(
       id: parseJsonString(json['id']),
       name: parseJsonString(json['name']),
+      roleDesignationId: parseJsonFirstNonEmptyString([
+        json['roleDesignationId'],
+        json['role_designation_id'],
+      ]),
       roleDesignation:
           parseJsonFirstNonEmptyString([
             json['roleDesignation'],
@@ -51,7 +59,12 @@ class MerchantStaffMember {
             json['designation'],
           ]) ??
           '',
-      specialty: parseJsonString(json['specialty'], 'Senior Stylist'),
+      specialty: parseJsonString(json['specialty']),
+      specialtyCategoryIds: json['specialtyCategoryIds'] is List
+          ? (json['specialtyCategoryIds'] as List)
+                .map((value) => value.toString())
+                .toList(growable: false)
+          : const <String>[],
       experienceYears: parseJsonInt(
         json['experienceYears'] ?? json['experience_years'],
       ),
@@ -78,8 +91,10 @@ class MerchantStaffMember {
 
   MerchantStaffMember copyWith({
     String? name,
+    String? roleDesignationId,
     String? roleDesignation,
     String? specialty,
+    List<String>? specialtyCategoryIds,
     int? experienceYears,
     double? rating,
     String? shiftLabel,
@@ -94,8 +109,10 @@ class MerchantStaffMember {
     return MerchantStaffMember(
       id: id,
       name: name ?? this.name,
+      roleDesignationId: roleDesignationId ?? this.roleDesignationId,
       roleDesignation: roleDesignation ?? this.roleDesignation,
       specialty: specialty ?? this.specialty,
+      specialtyCategoryIds: specialtyCategoryIds ?? this.specialtyCategoryIds,
       experienceYears: experienceYears ?? this.experienceYears,
       rating: rating ?? this.rating,
       shiftLabel: shiftLabel ?? this.shiftLabel,

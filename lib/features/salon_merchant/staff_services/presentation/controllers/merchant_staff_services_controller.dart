@@ -3,7 +3,9 @@ import 'package:get/get.dart';
 import 'package:naiyo/features/salon_merchant/dashboard/presentation/controllers/merchant_dashboard_controller.dart';
 import 'package:naiyo/features/salon_merchant/staff_services/data/models/merchant_service_item.dart';
 import 'package:naiyo/features/salon_merchant/staff_services/data/models/merchant_staff_member.dart';
+import 'package:naiyo/features/salon_merchant/staff_services/data/models/staff_role_designation.dart';
 import 'package:naiyo/features/salon_merchant/staff_services/data/repository/merchant_staff_services_repository.dart';
+import 'package:naiyo/features/shared/service_catalog/data/models/service_catalog.dart';
 
 /// GetX Controller managing Salon Merchant Staff roster and Services catalog.
 class MerchantStaffServicesController extends GetxController {
@@ -13,8 +15,18 @@ class MerchantStaffServicesController extends GetxController {
 
   final RxList<MerchantStaffMember> staff = <MerchantStaffMember>[].obs;
   final RxList<MerchantServiceItem> services = <MerchantServiceItem>[].obs;
+  final RxList<ServiceCatalogCategory> serviceCategories =
+      <ServiceCatalogCategory>[].obs;
+  final RxList<StaffRoleDesignation> roleDesignations =
+      <StaffRoleDesignation>[].obs;
   final RxBool isLoading = false.obs;
+  final RxBool isRoleCatalogLoading = false.obs;
   final RxnString errorMessage = RxnString();
+  final RxnString catalogErrorMessage = RxnString();
+  final RxnString roleCatalogErrorMessage = RxnString();
+
+  bool _roleCatalogLoaded = false;
+  Future<void>? _roleCatalogRequest;
 
   int get onFloorCount => staff.where((s) => s.isOnFloor).length;
   int get activeServicesCount => services.where((s) => s.isActive).length;
@@ -28,9 +40,14 @@ class MerchantStaffServicesController extends GetxController {
   Future<void> loadAll() async {
     isLoading.value = true;
     errorMessage.value = null;
+    catalogErrorMessage.value = null;
+    final roleCatalogLoad = loadStaffRoleDesignations();
 
     final staffResult = await _repository.getStaff();
     final servicesResult = await _repository.getServices();
+    final serviceCatalogResult = await _repository.getServiceCatalog();
+    await roleCatalogLoad;
+    final catalogErrors = <String>[];
 
     isLoading.value = false;
     staffResult.fold(
@@ -41,13 +58,59 @@ class MerchantStaffServicesController extends GetxController {
       onFailure: (failure) => errorMessage.value = failure.message,
       onSuccess: services.assignAll,
     );
+    serviceCatalogResult.fold(
+      onFailure: (failure) => catalogErrors.add(failure.message),
+      onSuccess: (catalog) {
+        serviceCategories.assignAll(catalog.categories);
+      },
+    );
+    final roleError = roleCatalogErrorMessage.value;
+    if (roleError != null) catalogErrors.add(roleError);
+    catalogErrorMessage.value = catalogErrors.isEmpty
+        ? null
+        : catalogErrors.join(' ');
+  }
+
+  Future<void> loadStaffRoleDesignations({bool forceRefresh = false}) {
+    if (_roleCatalogLoaded && !forceRefresh) return Future<void>.value();
+    final pending = _roleCatalogRequest;
+    if (pending != null) return pending;
+
+    final request = _fetchStaffRoleDesignations();
+    _roleCatalogRequest = request;
+    return request.whenComplete(() {
+      if (identical(_roleCatalogRequest, request)) {
+        _roleCatalogRequest = null;
+      }
+    });
+  }
+
+  Future<void> _fetchStaffRoleDesignations() async {
+    isRoleCatalogLoading.value = true;
+    roleCatalogErrorMessage.value = null;
+    try {
+      final result = await _repository.getStaffRoleDesignations();
+      result.fold(
+        onFailure: (failure) => roleCatalogErrorMessage.value = failure.message,
+        onSuccess: (roles) {
+          roleDesignations.assignAll(roles);
+          _roleCatalogLoaded = true;
+        },
+      );
+    } catch (error) {
+      roleCatalogErrorMessage.value = 'Unable to load staff roles: $error';
+    } finally {
+      isRoleCatalogLoading.value = false;
+    }
   }
 
   Future<bool> addStaff({
     String? id,
     required String name,
+    String? roleDesignationId,
     String roleDesignation = '',
     required String specialty,
+    List<String>? specialtyCategoryIds,
     required int experienceYears,
     required String shiftLabel,
     required bool isIdVerified,
@@ -61,8 +124,10 @@ class MerchantStaffServicesController extends GetxController {
     final result = await _repository.addStaff(
       id: id,
       name: name,
+      roleDesignationId: roleDesignationId,
       roleDesignation: roleDesignation,
       specialty: specialty,
+      specialtyCategoryIds: specialtyCategoryIds,
       experienceYears: experienceYears,
       shiftLabel: shiftLabel,
       isIdVerified: isIdVerified,
@@ -126,7 +191,7 @@ class MerchantStaffServicesController extends GetxController {
   Future<bool> upsertService({
     String? id,
     required String name,
-    required String category,
+    required String masterServiceId,
     required int durationMinutes,
     required double price,
     required String description,
@@ -134,7 +199,7 @@ class MerchantStaffServicesController extends GetxController {
     final result = await _repository.upsertService(
       id: id,
       name: name,
-      category: category,
+      masterServiceId: masterServiceId,
       durationMinutes: durationMinutes,
       price: price,
       description: description,
@@ -156,6 +221,14 @@ class MerchantStaffServicesController extends GetxController {
       },
     );
     return ok;
+  }
+
+  Future<List<ServiceCatalogCategory>> loadServiceCatalog() async {
+    final result = await _repository.getServiceCatalog();
+    return result.fold(
+      onFailure: (failure) => throw StateError(failure.message),
+      onSuccess: (catalog) => catalog.categories,
+    );
   }
 
   Future<bool> toggleServiceActive(String serviceId) async {

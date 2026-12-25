@@ -3,6 +3,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
 import 'package:naiyo/core/constants/app_color_constants.dart';
 import 'package:naiyo/core/constants/app_font_sizes.dart';
+import 'package:naiyo/core/widgets/app_toast.dart';
 import 'package:naiyo/features/salon_merchant/account/presentation/controllers/merchant_account_controller.dart';
 
 /// Salon Merchant Wallet Payouts & Linked Bank Settings screen.
@@ -113,18 +114,16 @@ class MerchantPayoutsView extends GetView<MerchantAccountController> {
                         onPressed: () async {
                           final ok = await controller.withdrawAll();
                           if (!context.mounted) return;
-                          ScaffoldMessenger.of(context)
-                            ..hideCurrentSnackBar()
-                            ..showSnackBar(
-                              SnackBar(
-                                content: Text(
-                                  ok
-                                      ? 'Payout initiated to ${account.bankAccountMask}'
-                                      : (controller.errorMessage.value ??
-                                          'Unable to withdraw balance.'),
-                                ),
-                              ),
+                          if (ok) {
+                            AppToast.success(
+                              'Payout initiated to ${account.bankAccountMask}',
                             );
+                          } else {
+                            AppToast.error(
+                              controller.errorMessage.value ??
+                                  'Unable to withdraw balance.',
+                            );
+                          }
                         },
                         style: ElevatedButton.styleFrom(
                           backgroundColor: AppColorConstants.primary,
@@ -307,21 +306,16 @@ class _BankAccountSheetState extends State<_BankAccountSheet> {
             ElevatedButton(
               onPressed: () async {
                 final navigator = Navigator.of(context);
-                final messenger = ScaffoldMessenger.maybeOf(context);
                 final ok = await widget.onSave(_bankCtrl.text);
                 if (!mounted) return;
                 navigator.pop();
-                if (!ok && messenger != null && messenger.mounted) {
-                  messenger
-                    ..hideCurrentSnackBar()
-                    ..showSnackBar(
-                      SnackBar(
-                        content: Text(
-                          widget.getErrorMessage() ??
-                              'Unable to update bank account.',
-                        ),
-                      ),
-                    );
+                if (ok) {
+                  AppToast.success('Bank account updated successfully.');
+                } else {
+                  AppToast.error(
+                    widget.getErrorMessage() ??
+                        'Unable to update bank account.',
+                  );
                 }
               },
               style: ElevatedButton.styleFrom(

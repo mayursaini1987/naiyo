@@ -205,9 +205,8 @@ class MerchantRegistrationView extends GetView<MerchantRegistrationController> {
                         approvedCount: approvedReviewCount,
                         declinedReviews: declinedReviews,
                         fallbackReason: status.rejectionReason,
-                        onFixTap: () => _openShopSetup(
-                          initialStep: firstDeclinedTab ?? 2,
-                        ),
+                        onFixTap: () =>
+                            _openShopSetup(initialStep: firstDeclinedTab ?? 2),
                       ),
                       SizedBox(height: 16.h),
                     ],
@@ -246,7 +245,7 @@ class MerchantRegistrationView extends GetView<MerchantRegistrationController> {
                                   ? null
                                   : () => _openEditServices(
                                       context,
-                                      status.selectedServices,
+                                      status.selectedServiceIds,
                                     ),
                             ),
                           ),
@@ -326,10 +325,7 @@ class MerchantRegistrationView extends GetView<MerchantRegistrationController> {
     controller.markReturnedFromSetup();
   }
 
-  void _openEditServices(
-    BuildContext context,
-    List<String> currentServices,
-  ) {
+  void _openEditServices(BuildContext context, List<String> currentServices) {
     final serviceCatalog = controller.loadServiceCatalog();
     showModalBottomSheet<void>(
       context: context,
@@ -342,6 +338,7 @@ class MerchantRegistrationView extends GetView<MerchantRegistrationController> {
         serviceCatalog: serviceCatalog,
         initialSelected: currentServices,
         onSave: controller.saveSelectedServices,
+        getErrorMessage: () => controller.errorMessage.value,
       ),
     );
   }

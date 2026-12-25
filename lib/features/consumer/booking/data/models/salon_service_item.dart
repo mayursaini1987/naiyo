@@ -7,6 +7,8 @@ class SalonServiceItem {
     required this.shortTagline,
     required this.fullDescription,
     required this.price,
+    this.category = 'Studio Service',
+    this.subCategory = '',
     this.imageAsset,
   });
 
@@ -16,5 +18,7 @@ class SalonServiceItem {
   final String shortTagline;
   final String fullDescription;
   final double price;
+  final String category;
+  final String subCategory;
   final String? imageAsset;
 }

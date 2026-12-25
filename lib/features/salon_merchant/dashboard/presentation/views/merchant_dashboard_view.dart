@@ -3,6 +3,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
 import 'package:naiyo/app/routes/app_routes.dart';
 import 'package:naiyo/core/constants/app_color_constants.dart';
+import 'package:naiyo/core/widgets/app_toast.dart';
 import 'package:naiyo/features/salon_merchant/dashboard/presentation/controllers/merchant_dashboard_controller.dart';
 import 'package:naiyo/features/salon_merchant/dashboard/presentation/views/widgets/merchant_header_bar.dart';
 import 'package:naiyo/features/salon_merchant/dashboard/presentation/views/widgets/staff_availability_card.dart';
@@ -22,9 +23,12 @@ class MerchantDashboardView extends GetView<MerchantDashboardController> {
       backgroundColor: AppColorConstants.surface,
       body: SafeArea(
         child: Obx(() {
-          if (controller.isLoading.value && controller.dashboard.value == null) {
+          if (controller.isLoading.value &&
+              controller.dashboard.value == null) {
             return const Center(
-              child: CircularProgressIndicator(color: AppColorConstants.primary),
+              child: CircularProgressIndicator(
+                color: AppColorConstants.primary,
+              ),
             );
           }
 
@@ -33,7 +37,9 @@ class MerchantDashboardView extends GetView<MerchantDashboardController> {
             final err =
                 controller.errorMessage.value ??
                 'Unable to load studio dashboard.';
-            final missingStudio = err.toLowerCase().contains('studio not found');
+            final missingStudio = err.toLowerCase().contains(
+              'studio not found',
+            );
             return Center(
               child: Padding(
                 padding: EdgeInsets.all(24.r),
@@ -88,8 +94,15 @@ class MerchantDashboardView extends GetView<MerchantDashboardController> {
                   nextSlot: dashboard.nextSlot,
                   onToggle: () async {
                     final ok = await controller.toggleStudioAvailability();
-                    if (!ok && context.mounted) {
-                      _showError(context, 'Unable to update studio availability.');
+                    if (!context.mounted) return;
+                    if (ok) {
+                      AppToast.success(
+                        controller.dashboard.value?.isAcceptingBookings == true
+                            ? 'Studio is now accepting bookings.'
+                            : 'Studio is no longer accepting bookings.',
+                      );
+                    } else {
+                      _showError('Unable to update studio availability.');
                     }
                   },
                 ),
@@ -125,8 +138,11 @@ class MerchantDashboardView extends GetView<MerchantDashboardController> {
                   staff: dashboard.staff,
                   onToggleStaff: (staffId) async {
                     final ok = await controller.toggleStaffFloorStatus(staffId);
-                    if (!ok && context.mounted) {
-                      _showError(context, 'Unable to update staff status.');
+                    if (!context.mounted) return;
+                    if (ok) {
+                      AppToast.success('Staff availability updated.');
+                    } else {
+                      _showError('Unable to update staff status.');
                     }
                   },
                   onAddStaff: () => Get.toNamed<void>(AppRoutes.merchantStaff),
@@ -164,12 +180,8 @@ class MerchantDashboardView extends GetView<MerchantDashboardController> {
     );
   }
 
-  void _showError(BuildContext context, String fallback) {
+  void _showError(String fallback) {
     final msg = controller.errorMessage.value;
-    ScaffoldMessenger.of(context)
-      ..hideCurrentSnackBar()
-      ..showSnackBar(
-        SnackBar(content: Text((msg != null && msg.isNotEmpty) ? msg : fallback)),
-      );
+    AppToast.error((msg != null && msg.isNotEmpty) ? msg : fallback);
   }
 }

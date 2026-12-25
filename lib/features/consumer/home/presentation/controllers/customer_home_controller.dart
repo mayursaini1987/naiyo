@@ -10,8 +10,8 @@ import 'package:naiyo/core/services/permission_service.dart';
 import 'package:naiyo/core/services/storage_service.dart';
 import 'package:naiyo/core/utils/profile_validators.dart';
 import 'package:naiyo/features/consumer/home/data/models/home_feed.dart';
-import 'package:naiyo/features/consumer/home/data/models/haircut_price.dart';
 import 'package:naiyo/features/consumer/home/data/models/location_suggestion.dart';
+import 'package:naiyo/features/consumer/home/data/models/salon_service_price.dart';
 import 'package:naiyo/features/consumer/home/data/models/salon_studio.dart';
 import 'package:naiyo/features/consumer/home/data/models/studio_category.dart';
 import 'package:naiyo/features/consumer/home/data/models/studio_details.dart';
@@ -225,16 +225,14 @@ class CustomerHomeController extends GetxController {
     userGender.value = ProfileValidators.normalizeGender(gender);
   }
 
-  double? haircutPriceFor(SalonStudio studio) {
-    final prices = studio.haircutPrices.isNotEmpty
-        ? studio.haircutPrices
-        : studioDetailsCache[studio.id]?.studio.haircutPrices ?? const [];
-    return HaircutPrice.forGender(prices, userGender.value);
+  SalonServicePrice? basePriceServiceFor(SalonStudio studio) {
+    return studio.getBasePriceService() ??
+        studioDetailsCache[studio.id]?.studio.getBasePriceService();
   }
 
   Future<void> _loadCardPrices(List<SalonStudio> studios, int seq) async {
     final pending = studios.where((studio) =>
-        studio.id.isNotEmpty && studio.haircutPrices.isEmpty &&
+        studio.id.isNotEmpty && studio.servicePrices.isEmpty &&
         !studioDetailsCache.containsKey(studio.id)).toList();
     // Limit concurrent detail requests when search results omit services.
     for (var i = 0; i < pending.length; i += 4) {

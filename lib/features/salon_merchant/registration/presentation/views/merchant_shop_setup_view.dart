@@ -14,6 +14,7 @@ import 'package:naiyo/core/services/google_places_service.dart';
 import 'package:naiyo/core/services/storage_service.dart';
 import 'package:naiyo/core/services/studio_media_picker_service.dart';
 import 'package:naiyo/core/utils/indian_business_validators.dart';
+import 'package:naiyo/core/widgets/app_toast.dart';
 import 'package:naiyo/core/widgets/places_autocomplete_sheet.dart';
 import 'package:naiyo/features/salon_merchant/registration/data/models/studio_onboarding_details.dart';
 import 'package:naiyo/features/salon_merchant/registration/presentation/controllers/merchant_registration_controller.dart';
@@ -262,23 +263,27 @@ class _MerchantShopSetupViewState extends State<MerchantShopSetupView>
       final serverMedia = serverDetails?.media;
       _primaryBannerUrl =
           _documentReviews['studio_cover']?.isApproved == true &&
-                  (serverMedia?.primaryBannerUrl.isNotEmpty ?? false)
-              ? serverMedia!.primaryBannerUrl
-              : media.primaryBannerUrl;
+              (serverMedia?.primaryBannerUrl.isNotEmpty ?? false)
+          ? serverMedia!.primaryBannerUrl
+          : media.primaryBannerUrl;
       _storefrontPhotoUrl =
           _documentReviews['studio_storefront']?.isApproved == true &&
-                  (serverMedia?.storefrontPhotoUrl.isNotEmpty ?? false)
-              ? serverMedia!.storefrontPhotoUrl
-              : media.storefrontPhotoUrl;
+              (serverMedia?.storefrontPhotoUrl.isNotEmpty ?? false)
+          ? serverMedia!.storefrontPhotoUrl
+          : media.storefrontPhotoUrl;
       _sliderImages = List<StudioSliderImage>.from(
-        _restrictToDeclinedOnly && (serverMedia?.sliderImages.isNotEmpty ?? false)
+        _restrictToDeclinedOnly &&
+                (serverMedia?.sliderImages.isNotEmpty ?? false)
             ? serverMedia!.sliderImages.map((serverSlide) {
                 final draftMatch = media.sliderImages.where(
                   (d) => d.id.isNotEmpty && d.id == serverSlide.id,
                 );
                 if (draftMatch.isNotEmpty &&
-                    _documentReviews['slider:${serverSlide.id}']?.isDeclined == true) {
-                  return serverSlide.copyWith(imageUrl: draftMatch.first.imageUrl);
+                    _documentReviews['slider:${serverSlide.id}']?.isDeclined ==
+                        true) {
+                  return serverSlide.copyWith(
+                    imageUrl: draftMatch.first.imageUrl,
+                  );
                 }
                 return serverSlide;
               })
@@ -293,32 +298,32 @@ class _MerchantShopSetupViewState extends State<MerchantShopSetupView>
     _panCtrl = TextEditingController(text: comp?.panNumber ?? '');
     _panDocUrl =
         _documentReviews['pan_doc']?.isApproved == true &&
-                (serverDetails?.compliance.panDocUrl.isNotEmpty ?? false)
-            ? serverDetails!.compliance.panDocUrl
-            : (comp?.panDocUrl ?? '');
+            (serverDetails?.compliance.panDocUrl.isNotEmpty ?? false)
+        ? serverDetails!.compliance.panDocUrl
+        : (comp?.panDocUrl ?? '');
     _isGstRegistered = comp?.isGstRegistered ?? false;
     _gstCtrl = TextEditingController(text: comp?.gstNumber ?? '');
     _gstDocUrl =
         _documentReviews['gst_doc']?.isApproved == true &&
-                (serverDetails?.compliance.gstDocUrl.isNotEmpty ?? false)
-            ? serverDetails!.compliance.gstDocUrl
-            : (comp?.gstDocUrl ?? '');
+            (serverDetails?.compliance.gstDocUrl.isNotEmpty ?? false)
+        ? serverDetails!.compliance.gstDocUrl
+        : (comp?.gstDocUrl ?? '');
     _udyamCtrl = TextEditingController(text: comp?.udyamNumber ?? '');
     _cinLlpinCtrl = TextEditingController(text: comp?.cinLlpin ?? '');
     _entityDeedDocUrl =
         _documentReviews['entity_deed_doc']?.isApproved == true &&
-                (serverDetails?.compliance.entityDeedDocUrl.isNotEmpty ?? false)
-            ? serverDetails!.compliance.entityDeedDocUrl
-            : (comp?.entityDeedDocUrl ?? '');
+            (serverDetails?.compliance.entityDeedDocUrl.isNotEmpty ?? false)
+        ? serverDetails!.compliance.entityDeedDocUrl
+        : (comp?.entityDeedDocUrl ?? '');
     _shopActCtrl = TextEditingController(text: comp?.shopActNumber ?? '');
     _shopActState = (comp != null && comp.shopActState.isNotEmpty)
         ? comp.shopActState
         : _selectedState;
     _shopActDocUrl =
         _documentReviews['shop_act_doc']?.isApproved == true &&
-                (serverDetails?.compliance.shopActDocUrl.isNotEmpty ?? false)
-            ? serverDetails!.compliance.shopActDocUrl
-            : (comp?.shopActDocUrl ?? '');
+            (serverDetails?.compliance.shopActDocUrl.isNotEmpty ?? false)
+        ? serverDetails!.compliance.shopActDocUrl
+        : (comp?.shopActDocUrl ?? '');
     _tradeLicenseCtrl = TextEditingController(
       text: comp?.tradeLicenseNumber ?? '',
     );
@@ -327,9 +332,9 @@ class _MerchantShopSetupViewState extends State<MerchantShopSetupView>
     );
     _tradeLicenseDocUrl =
         _documentReviews['trade_license_doc']?.isApproved == true &&
-                (serverDetails?.compliance.tradeLicenseDocUrl.isNotEmpty ?? false)
-            ? serverDetails!.compliance.tradeLicenseDocUrl
-            : (comp?.tradeLicenseDocUrl ?? '');
+            (serverDetails?.compliance.tradeLicenseDocUrl.isNotEmpty ?? false)
+        ? serverDetails!.compliance.tradeLicenseDocUrl
+        : (comp?.tradeLicenseDocUrl ?? '');
     _hygieneSigned = comp?.hygieneSigned ?? false;
 
     final ownerName = storage?.readString(AppConstants.keyUserName) ?? '';
@@ -343,9 +348,7 @@ class _MerchantShopSetupViewState extends State<MerchantShopSetupView>
     );
     _bankAccountType = bank?.accountType ?? 'current';
     _bankNameCtrl = TextEditingController(text: bank?.bankName ?? '');
-    _accountNumberCtrl = TextEditingController(
-      text: bank?.accountNumber ?? '',
-    );
+    _accountNumberCtrl = TextEditingController(text: bank?.accountNumber ?? '');
     _confirmAccountNumberCtrl = TextEditingController(
       text: localConfirmAccountNumber ?? bank?.accountNumber ?? '',
     );
@@ -353,9 +356,9 @@ class _MerchantShopSetupViewState extends State<MerchantShopSetupView>
     _upiIdCtrl = TextEditingController(text: bank?.upiId ?? '');
     _bankProofDocUrl =
         _documentReviews['bank_proof_doc']?.isApproved == true &&
-                (serverDetails?.banking.bankProofDocUrl.isNotEmpty ?? false)
-            ? serverDetails!.banking.bankProofDocUrl
-            : (bank?.bankProofDocUrl ?? '');
+            (serverDetails?.banking.bankProofDocUrl.isNotEmpty ?? false)
+        ? serverDetails!.banking.bankProofDocUrl
+        : (bank?.bankProofDocUrl ?? '');
     _existingAccountLast4 = bank?.accountLast4 ?? '';
     _existingAccountMasked = bank?.accountNumberMasked ?? '';
 
@@ -373,19 +376,19 @@ class _MerchantShopSetupViewState extends State<MerchantShopSetupView>
     _existingKycMasked = kyc?.kycIdNumberMasked ?? '';
     _kycIdFrontUrl =
         _documentReviews['kyc_id_front']?.isApproved == true &&
-                (serverDetails?.ownerKyc.kycIdFrontUrl.isNotEmpty ?? false)
-            ? serverDetails!.ownerKyc.kycIdFrontUrl
-            : (kyc?.kycIdFrontUrl ?? '');
+            (serverDetails?.ownerKyc.kycIdFrontUrl.isNotEmpty ?? false)
+        ? serverDetails!.ownerKyc.kycIdFrontUrl
+        : (kyc?.kycIdFrontUrl ?? '');
     _kycIdBackUrl =
         _documentReviews['kyc_id_back']?.isApproved == true &&
-                (serverDetails?.ownerKyc.kycIdBackUrl.isNotEmpty ?? false)
-            ? serverDetails!.ownerKyc.kycIdBackUrl
-            : (kyc?.kycIdBackUrl ?? '');
+            (serverDetails?.ownerKyc.kycIdBackUrl.isNotEmpty ?? false)
+        ? serverDetails!.ownerKyc.kycIdBackUrl
+        : (kyc?.kycIdBackUrl ?? '');
     _ownerSelfieUrl =
         _documentReviews['owner_selfie']?.isApproved == true &&
-                (serverDetails?.ownerKyc.ownerSelfieUrl.isNotEmpty ?? false)
-            ? serverDetails!.ownerKyc.ownerSelfieUrl
-            : (kyc?.ownerSelfieUrl ?? '');
+            (serverDetails?.ownerKyc.ownerSelfieUrl.isNotEmpty ?? false)
+        ? serverDetails!.ownerKyc.ownerSelfieUrl
+        : (kyc?.ownerSelfieUrl ?? '');
 
     for (final textController in _draftTextControllers) {
       textController.addListener(_scheduleDraftSave);
@@ -450,9 +453,7 @@ class _MerchantShopSetupViewState extends State<MerchantShopSetupView>
     final encoded = jsonEncode({
       'currentStep': _currentStep,
       'details': _buildLocalDraftDetails(),
-      'form': {
-        'confirmAccountNumber': _confirmAccountNumberCtrl.text,
-      },
+      'form': {'confirmAccountNumber': _confirmAccountNumberCtrl.text},
     });
     _draftSaveQueue = _draftSaveQueue
         .catchError((_) {})
@@ -467,9 +468,7 @@ class _MerchantShopSetupViewState extends State<MerchantShopSetupView>
 
   Map<String, dynamic> _buildLocalDraftDetails() {
     final details = _buildDetails();
-    final payload = details.toRegistrationPayload(
-      submitForVerification: false,
-    );
+    final payload = details.toRegistrationPayload(submitForVerification: false);
     final banking = Map<String, dynamic>.from(payload['banking'] as Map);
     banking['accountNumberMasked'] = details.banking.accountNumberMasked;
     banking['accountLast4'] = details.banking.accountLast4;
@@ -487,8 +486,7 @@ class _MerchantShopSetupViewState extends State<MerchantShopSetupView>
     await _draftSaveQueue.catchError((_) {});
     if (Get.isRegistered<StorageService>()) {
       await Get.find<StorageService>().remove(
-        _draftStorageKey ??
-            _localDraftStorageKey(Get.find<StorageService>()),
+        _draftStorageKey ?? _localDraftStorageKey(Get.find<StorageService>()),
       );
     }
   }
@@ -597,10 +595,7 @@ class _MerchantShopSetupViewState extends State<MerchantShopSetupView>
       if (url != null && mounted) {
         setState(() {
           _sliderImages.add(
-            StudioSliderImage(
-              imageUrl: url,
-              sortOrder: _sliderImages.length,
-            ),
+            StudioSliderImage(imageUrl: url, sortOrder: _sliderImages.length),
           );
         });
         _scheduleDraftSave();
@@ -615,10 +610,7 @@ class _MerchantShopSetupViewState extends State<MerchantShopSetupView>
       useCamera: true,
       onUploaded: (url) {
         _sliderImages.add(
-          StudioSliderImage(
-            imageUrl: url,
-            sortOrder: _sliderImages.length,
-          ),
+          StudioSliderImage(imageUrl: url, sortOrder: _sliderImages.length),
         );
       },
     );
@@ -726,8 +718,7 @@ class _MerchantShopSetupViewState extends State<MerchantShopSetupView>
     } catch (_) {
       if (mounted) {
         setState(() {
-          _stepError =
-              'Unable to detect GPS coordinates right now. Fill address manually.';
+          _stepError = 'Unable to detect GPS coordinates right now. Fill address manually.';
         });
       }
     } finally {
@@ -741,7 +732,8 @@ class _MerchantShopSetupViewState extends State<MerchantShopSetupView>
   Future<void> _openPlacesAddressSearch() async {
     if (!Get.isRegistered<GooglePlacesService>()) return;
     final placesService = Get.find<GooglePlacesService>();
-    final bias = CurrentLocationService.areValidCoordinates(_latitude, _longitude)
+    final bias =
+        CurrentLocationService.areValidCoordinates(_latitude, _longitude)
         ? LocationCoordinates(latitude: _latitude!, longitude: _longitude!)
         : (Get.isRegistered<CurrentLocationService>()
               ? Get.find<CurrentLocationService>().rememberedCoordinates
@@ -1077,7 +1069,9 @@ class _MerchantShopSetupViewState extends State<MerchantShopSetupView>
         return;
       }
       if (_isReuploadMode) {
-        for (final review in _documentReviews.values.where((r) => r.isDeclined)) {
+        for (final review in _documentReviews.values.where(
+          (r) => r.isDeclined,
+        )) {
           final currentUrl = _currentUrlForDocKey(review.documentKey).trim();
           if (currentUrl.isEmpty || currentUrl == review.currentUrl.trim()) {
             final targetStep = _stepForDocKey(review.documentKey);
@@ -1113,26 +1107,21 @@ class _MerchantShopSetupViewState extends State<MerchantShopSetupView>
       );
       if (!mounted) return;
       if (ok) {
-        ScaffoldMessenger.of(context)
-          ..hideCurrentSnackBar()
-          ..showSnackBar(
-            SnackBar(
-              content: Text(
-                submitForVerification
-                    ? 'Salon registration submitted. '
-                          'Tax and payout details can be added later.'
-                    : 'Studio onboarding draft saved',
-              ),
-            ),
-          );
+        AppToast.success(
+          submitForVerification
+              ? 'Salon registration submitted. Tax and payout details can be added later.'
+              : 'Studio onboarding draft saved.',
+        );
         if (submitForVerification) {
           await _clearLocalDraft();
           Get.back<void>();
         }
       } else {
+        final message =
+            controller.errorMessage.value ?? 'Unable to save studio details.';
+        AppToast.error(message);
         setState(() {
-          _stepError =
-              controller.errorMessage.value ?? 'Unable to save studio details.';
+          _stepError = message;
         });
       }
     } else {
@@ -1245,7 +1234,8 @@ class _MerchantShopSetupViewState extends State<MerchantShopSetupView>
         onRemoveSliderAt: (index) {
           final slide = _sliderImages[index];
           final key = slide.id.isNotEmpty ? 'slider:${slide.id}' : '';
-          if (_restrictToDeclinedOnly || (key.isNotEmpty && _isDocKeyLocked(key))) {
+          if (_restrictToDeclinedOnly ||
+              (key.isNotEmpty && _isDocKeyLocked(key))) {
             return;
           }
           setState(() => _sliderImages.removeAt(index));
@@ -1262,7 +1252,8 @@ class _MerchantShopSetupViewState extends State<MerchantShopSetupView>
         onSliderCategoryChanged: (index, tag) {
           final slide = _sliderImages[index];
           final key = slide.id.isNotEmpty ? 'slider:${slide.id}' : '';
-          if (_restrictToDeclinedOnly || (key.isNotEmpty && _isDocKeyLocked(key))) {
+          if (_restrictToDeclinedOnly ||
+              (key.isNotEmpty && _isDocKeyLocked(key))) {
             return;
           }
           setState(() {
@@ -1536,8 +1527,7 @@ class _MerchantShopSetupViewState extends State<MerchantShopSetupView>
                             );
                           })
                         : ElevatedButton(
-                            onPressed:
-                                _currentStep == _stepTitles.length - 1
+                            onPressed: _currentStep == _stepTitles.length - 1
                                 ? () => _submit(submitForVerification: true)
                                 : _onNextStep,
                             style: ElevatedButton.styleFrom(
