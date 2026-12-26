@@ -260,7 +260,15 @@ class _StaffEditorSheetState extends State<_StaffEditorSheet> {
   bool _specialtyCategoriesTouched = false;
   late final TextEditingController _shiftCtrl;
   late int _expYears;
-  late final TextEditingController _idTypeCtrl;
+  static const List<String> _govIdTypeOptions = [
+    'Aadhaar Card',
+    'PAN Card',
+    'Passport',
+    'Driving Licence',
+    'Voter ID',
+    'Other',
+  ];
+  late String _govIdType;
   late final TextEditingController _idNumberCtrl;
   PickedStudioMedia? _photo;
   PickedStudioMedia? _document;
@@ -320,7 +328,7 @@ class _StaffEditorSheetState extends State<_StaffEditorSheet> {
       text: existing?.shiftLabel ?? '10:00 AM – 7:00 PM',
     );
     _expYears = existing?.experienceYears ?? 3;
-    _idTypeCtrl = TextEditingController(text: existing?.govIdType ?? '');
+    _govIdType = existing?.govIdType.trim() ?? '';
     _idNumberCtrl = TextEditingController(text: existing?.govIdNumber ?? '');
   }
 
@@ -328,7 +336,6 @@ class _StaffEditorSheetState extends State<_StaffEditorSheet> {
   void dispose() {
     _nameCtrl.dispose();
     _shiftCtrl.dispose();
-    _idTypeCtrl.dispose();
     _idNumberCtrl.dispose();
     super.dispose();
   }
@@ -433,7 +440,34 @@ class _StaffEditorSheetState extends State<_StaffEditorSheet> {
                   contentPadding: EdgeInsets.zero,
                   title: Text('Service categories are unavailable.'),
                 )
-              else
+              else ...[
+                CheckboxListTile(
+                  dense: true,
+                  contentPadding: EdgeInsets.zero,
+                  title: const Text(
+                    'Select all',
+                    style: TextStyle(
+                      fontWeight: FontWeight.w600,
+                      color: AppColorConstants.textPrimary,
+                    ),
+                  ),
+                  value: widget.categories.every(
+                    (category) => _specialtyCategoryIds.contains(category.id),
+                  ),
+                  onChanged: (checked) => setState(() {
+                    _specialtyCategoriesTouched = true;
+                    if (checked == true) {
+                      _specialtyCategoryIds.addAll(
+                        widget.categories.map((category) => category.id),
+                      );
+                    } else {
+                      _specialtyCategoryIds.removeAll(
+                        widget.categories.map((category) => category.id),
+                      );
+                    }
+                  }),
+                ),
+                const Divider(height: 1, color: AppColorConstants.border),
                 ...widget.categories.map(
                   (category) => CheckboxListTile(
                     dense: true,
@@ -450,6 +484,7 @@ class _StaffEditorSheetState extends State<_StaffEditorSheet> {
                     }),
                   ),
                 ),
+              ],
               if ((widget.existing?.specialty ?? '').isNotEmpty &&
                   _specialtyCategoryIds.isEmpty &&
                   !_specialtyCategoriesTouched)
@@ -506,12 +541,41 @@ class _StaffEditorSheetState extends State<_StaffEditorSheet> {
                 ],
               ),
               SizedBox(height: 12.h),
-              TextField(
-                controller: _idTypeCtrl,
-                maxLength: 40,
+              DropdownButtonFormField<String>(
+                initialValue: _govIdType.isEmpty ? null : _govIdType,
+                isExpanded: true,
                 decoration: const InputDecoration(
                   labelText: 'Government ID type',
                 ),
+                hint: const Text(
+                  'Select government ID type',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
+                items: [
+                  ..._govIdTypeOptions.map(
+                    (type) => DropdownMenuItem<String>(
+                      value: type,
+                      child: Text(
+                        type,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ),
+                  ),
+                  if (_govIdType.isNotEmpty &&
+                      !_govIdTypeOptions.contains(_govIdType))
+                    DropdownMenuItem<String>(
+                      value: _govIdType,
+                      child: Text(
+                        '$_govIdType (legacy)',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ),
+                ],
+                onChanged: (value) =>
+                    setState(() => _govIdType = value ?? ''),
               ),
               SizedBox(height: 12.h),
               TextField(
@@ -554,7 +618,7 @@ class _StaffEditorSheetState extends State<_StaffEditorSheet> {
                     : () async {
                         if (_nameCtrl.text.trim().isEmpty ||
                             _roleDesignationId.trim().isEmpty ||
-                            _idTypeCtrl.text.trim().isEmpty ||
+                            _govIdType.trim().isEmpty ||
                             _idNumberCtrl.text.trim().isEmpty ||
                             (_document == null &&
                                 (widget.existing?.govIdDocUrl.isEmpty ??
@@ -566,6 +630,8 @@ class _StaffEditorSheetState extends State<_StaffEditorSheet> {
                                 ? 'Enter the staff member name.'
                                 : _roleDesignationId.trim().isEmpty
                                 ? 'Choose a role / designation.'
+                                : _govIdType.trim().isEmpty
+                                ? 'Choose a government ID type.'
                                 : 'Enter the ID details and upload both images.',
                           );
                           return;
@@ -597,7 +663,7 @@ class _StaffEditorSheetState extends State<_StaffEditorSheet> {
                           shiftLabel: _shiftCtrl.text,
                           isIdVerified: true,
                           isSelfieVerified: true,
-                          govIdType: _idTypeCtrl.text,
+                          govIdType: _govIdType,
                           govIdNumber: _idNumberCtrl.text,
                           photo: _photo,
                           govIdDocument: _document,
