@@ -3,7 +3,10 @@ import 'dart:async';
 import 'package:get/get.dart';
 import 'package:naiyo/features/salon_merchant/bookings/data/models/merchant_booking.dart';
 import 'package:naiyo/features/salon_merchant/bookings/data/models/merchant_booking_status.dart';
+import 'package:naiyo/features/salon_merchant/bookings/data/models/studio_service_pricing.dart';
 import 'package:naiyo/features/salon_merchant/bookings/data/repository/merchant_bookings_repository.dart';
+import 'package:naiyo/features/salon_merchant/dashboard/presentation/controllers/merchant_dashboard_controller.dart';
+import 'package:naiyo/features/shared/service_catalog/data/models/service_catalog.dart';
 
 /// GetX Controller managing Salon Merchant Bookings tabs, live chair timer, and QR check-in/out.
 class MerchantBookingsController extends GetxController {
@@ -18,9 +21,12 @@ class MerchantBookingsController extends GetxController {
 
   Timer? _ticker;
 
-  List<MerchantBooking> get liveBookings => bookings
-      .where((b) => b.status == MerchantBookingStatus.live)
+  List<MerchantBooking> get pendingRequests => bookings
+      .where((b) => b.status == MerchantBookingStatus.pending)
       .toList();
+
+  List<MerchantBooking> get liveBookings =>
+      bookings.where((b) => b.status == MerchantBookingStatus.live).toList();
 
   List<MerchantBooking> get upcomingArrivals => bookings
       .where((b) => b.status == MerchantBookingStatus.upcoming)
@@ -34,8 +40,9 @@ class MerchantBookingsController extends GetxController {
       .where((b) => b.status == MerchantBookingStatus.cancelled)
       .toList();
 
-  int get upcomingTotalCount =>
-      liveBookings.length + upcomingArrivals.length;
+  int get upcomingTotalCount => liveBookings.length + upcomingArrivals.length;
+
+  int get pendingRequestsCount => pendingRequests.length;
 
   @override
   void onInit() {
@@ -80,6 +87,64 @@ class MerchantBookingsController extends GetxController {
   void stopTicker() {
     _ticker?.cancel();
     _ticker = null;
+  }
+
+  Future<bool> acceptBooking(String bookingId) async {
+    errorMessage.value = null;
+    final result = await _repository.acceptBooking(bookingId);
+    var ok = false;
+    result.fold(
+      onFailure: (failure) => errorMessage.value = failure.message,
+      onSuccess: (updated) {
+        _replaceBooking(updated);
+        ok = true;
+      },
+    );
+    return ok;
+  }
+
+  Future<bool> rejectBooking({
+    required String bookingId,
+    String reason = 'Rejected by salon',
+  }) async {
+    errorMessage.value = null;
+    final result = await _repository.rejectBooking(
+      bookingId: bookingId,
+      reason: reason,
+    );
+    var ok = false;
+    result.fold(
+      onFailure: (failure) => errorMessage.value = failure.message,
+      onSuccess: (updated) {
+        _replaceBooking(updated);
+        ok = true;
+      },
+    );
+    return ok;
+  }
+
+  Future<bool> proposeNewTime({
+    required String bookingId,
+    required String dateLabel,
+    required String timeSlot,
+    String? note,
+  }) async {
+    errorMessage.value = null;
+    final result = await _repository.proposeNewTime(
+      bookingId: bookingId,
+      dateLabel: dateLabel,
+      timeSlot: timeSlot,
+      note: note,
+    );
+    var ok = false;
+    result.fold(
+      onFailure: (failure) => errorMessage.value = failure.message,
+      onSuccess: (updated) {
+        _replaceBooking(updated);
+        ok = true;
+      },
+    );
+    return ok;
   }
 
   Future<bool> startSessionByQr(String bookingId) async {
@@ -134,12 +199,47 @@ class MerchantBookingsController extends GetxController {
     return ok;
   }
 
+  Future<List<ServiceCatalogCategory>> loadServiceCatalog() async {
+    final result = await _repository.getServiceCatalog();
+    return result.fold(
+      onFailure: (failure) => throw StateError(failure.message),
+      onSuccess: (catalog) => catalog.categories,
+    );
+  }
+
+  Future<StudioServicePricing> loadServicePrice({
+    required String serviceId,
+  }) async {
+    final result = await _repository.getStudioServicePrice(
+      studioId: _resolveStudioId(),
+      serviceId: serviceId,
+    );
+    return result.fold(
+      onFailure: (failure) => throw StateError(failure.message),
+      onSuccess: (pricing) => pricing,
+    );
+  }
+
+  String? _resolveStudioId() {
+    if (!Get.isRegistered<MerchantDashboardController>()) return null;
+    final studioId = Get.find<MerchantDashboardController>()
+        .dashboard
+        .value
+        ?.studioId
+        .trim();
+    if (studioId == null || studioId.isEmpty) return null;
+    return studioId;
+  }
+
   Future<bool> createWalkInBooking({
     required String customerName,
     required String serviceName,
     required String barberName,
     required double price,
+    DateTime? scheduledAt,
     int totalMinutes = 35,
+    String studioServiceId = '',
+    String masterServiceId = '',
   }) async {
     errorMessage.value = null;
     final result = await _repository.createWalkInBooking(
@@ -147,7 +247,10 @@ class MerchantBookingsController extends GetxController {
       serviceName: serviceName,
       barberName: barberName,
       price: price,
+      scheduledAt: scheduledAt ?? DateTime.now(),
       totalMinutes: totalMinutes,
+      studioServiceId: studioServiceId,
+      masterServiceId: masterServiceId,
     );
     var ok = false;
     result.fold(
@@ -181,9 +284,7 @@ class MerchantBookingsController extends GetxController {
   }
 
   void _replaceBooking(MerchantBooking updated) {
-    final next = bookings
-        .map((b) => b.id == updated.id ? updated : b)
-        .toList();
+    final next = bookings.map((b) => b.id == updated.id ? updated : b).toList();
     bookings.assignAll(next);
   }
 

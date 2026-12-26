@@ -6,16 +6,20 @@ import 'package:naiyo/core/constants/app_color_constants.dart';
 import 'package:naiyo/core/constants/app_font_sizes.dart';
 import 'package:naiyo/features/consumer/booking/data/models/salon_service_item.dart';
 
-/// Featured card displaying the selected service thumbnail, price, duration,
-/// and "Service summary" action pill.
+/// Featured card displaying the selected service(s), total price, total
+/// duration, and "Service summary" action pill.
 class BookingServiceSummaryCard extends StatelessWidget {
   const BookingServiceSummaryCard({
     super.key,
-    required this.service,
+    required this.services,
+    required this.totalPrice,
+    required this.totalDurationMinutes,
     required this.onSummaryTap,
   });
 
-  final SalonServiceItem service;
+  final List<SalonServiceItem> services;
+  final double totalPrice;
+  final int totalDurationMinutes;
   final VoidCallback onSummaryTap;
 
   Widget _buildThumbnail(String imagePath) {
@@ -54,7 +58,13 @@ class BookingServiceSummaryCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final imagePath = service.imageAsset?.trim() ?? '';
+    final primaryService = services.isNotEmpty ? services.first : null;
+    final imagePath = primaryService?.imageAsset?.trim() ?? '';
+    final titles = services.map((s) => s.name).join(', ');
+    final serviceCount = services.length;
+    final priceLabel = totalPrice % 1 == 0
+        ? '₹${totalPrice.toStringAsFixed(0)}'
+        : '₹${totalPrice.toStringAsFixed(2)}';
 
     return Container(
       decoration: BoxDecoration(
@@ -97,7 +107,7 @@ class BookingServiceSummaryCard extends StatelessWidget {
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       Text(
-                        service.name,
+                        titles,
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis,
                         style: TextStyle(
@@ -107,11 +117,22 @@ class BookingServiceSummaryCard extends StatelessWidget {
                           height: 1.2,
                         ),
                       ),
+                      if (serviceCount > 1) ...[
+                        SizedBox(height: 3.h),
+                        Text(
+                          '$serviceCount services selected',
+                          style: TextStyle(
+                            fontSize: AppFontSizes.caption.sp,
+                            fontWeight: FontWeight.w600,
+                            color: AppColorConstants.textSecondary,
+                          ),
+                        ),
+                      ],
                       SizedBox(height: 6.h),
                       Row(
                         children: [
                           Text(
-                            '₹${service.price.toStringAsFixed(0)}',
+                            priceLabel,
                             style: TextStyle(
                               fontSize: AppFontSizes.body.sp,
                               fontWeight: FontWeight.w700,
@@ -129,7 +150,7 @@ class BookingServiceSummaryCard extends StatelessWidget {
                           SizedBox(width: 6.w),
                           Flexible(
                             child: Text(
-                              '${service.durationMinutes} min',
+                              '$totalDurationMinutes min',
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
                               style: TextStyle(

@@ -73,7 +73,7 @@ void main() {
     expect(find.text('4.8 (36 reviews)'), findsOneWidget);
     expect(find.text('4.9 (29 reviews)'), findsOneWidget);
 
-    expect(find.text('Confirm Booking'), findsOneWidget);
+    expect(find.text('Request Booking'), findsOneWidget);
     expect(find.text('Home'), findsOneWidget);
     expect(find.text('Reward'), findsOneWidget);
     expect(find.text('Booking'), findsOneWidget);
@@ -82,7 +82,7 @@ void main() {
   });
 
   testWidgets(
-      'Service summary sheet switches services, Confirm Booking opens checkout, and flow reaches Payment Successful & QR ticket',
+      'Service summary sheet switches services, Request Booking opens sheet, and flow reaches Request Sent screen',
       (WidgetTester tester) async {
     setMobileViewport(tester);
     await tester.pumpWidget(buildApp(AppRoutes.customerBooking));
@@ -116,35 +116,36 @@ void main() {
     await tester.tap(find.text('Elena V.'));
     await tester.pumpAndSettle();
 
-    // Tap Confirm Booking to open Review & Payment sheet
-    await tester.ensureVisible(find.text('Confirm Booking'));
-    await tester.tap(find.text('Confirm Booking'));
+    // Tap Request Booking to open Review & Send Request sheet
+    await tester.ensureVisible(find.text('Request Booking'));
+    await tester.tap(find.text('Request Booking'));
     await tester.pumpAndSettle();
 
-    expect(find.text('Review & Payment'), findsOneWidget);
+    expect(find.text('Review & Send Request'), findsOneWidget);
     expect(find.text('Total Upfront'), findsOneWidget);
     expect(find.text('Tue, Dec 13 · 2:30 PM'), findsOneWidget);
     expect(find.text('Stylist: Elena V.'), findsOneWidget);
-    expect(find.text('Pay ₹38.00 & Get QR Ticket'), findsOneWidget);
+    expect(find.text('Send Booking Request · ₹38.00'), findsOneWidget);
 
-    await tester.ensureVisible(find.text('Pay ₹38.00 & Get QR Ticket'));
-    await tester.tap(find.text('Pay ₹38.00 & Get QR Ticket'));
+    await tester.ensureVisible(find.text('Send Booking Request · ₹38.00'));
+    await tester.tap(find.text('Send Booking Request · ₹38.00'));
     await tester.pumpAndSettle();
 
-    expect(find.text('Payment Successful!'), findsOneWidget);
-    expect(find.text('Your Booking has been successfully done'), findsOneWidget);
-    expect(find.text('View E-Receipt'), findsOneWidget);
+    expect(find.text('Request Sent!'), findsOneWidget);
+    expect(
+      find.text(
+        'Your booking request has been sent to the salon for approval.',
+      ),
+      findsOneWidget,
+    );
+    expect(find.text('View My Bookings'), findsOneWidget);
     expect(find.text('Back to home'), findsOneWidget);
 
-    await tester.tap(find.text('View E-Receipt'));
+    await tester.tap(find.text('View My Bookings'));
     await tester.pumpAndSettle();
 
-    expect(find.text('Booking Confirmed'), findsOneWidget);
-    expect(find.textContaining('Booking ID: NY-'), findsOneWidget);
-    expect(find.text('Signature Skin Fade'), findsOneWidget);
-    expect(find.text('Elena V.'), findsOneWidget);
-    expect(find.text('Tue, Dec 13 · 2:30 PM'), findsOneWidget);
-    expect(find.text('₹38.00'), findsOneWidget);
+    expect(find.text('Pending'), findsOneWidget);
+    expect(find.text('Cancel Request'), findsOneWidget);
   });
 
   testWidgets('Booking screen renders cleanly without overflow on compact 360x640 viewport',
@@ -168,16 +169,16 @@ void main() {
     expect(tester.takeException(), isNull);
 
     await tester.scrollUntilVisible(
-      find.text('Confirm Booking'),
+      find.text('Request Booking'),
       150,
       scrollable: verticalScroll,
     );
-    await tester.ensureVisible(find.text('Confirm Booking'));
+    await tester.ensureVisible(find.text('Request Booking'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Confirm Booking'));
+    await tester.tap(find.text('Request Booking'));
     await tester.pumpAndSettle();
 
-    expect(find.text('Review & Payment'), findsOneWidget);
+    expect(find.text('Review & Send Request'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 
@@ -188,10 +189,15 @@ void main() {
 
     // Mid-animation frame before settling
     await tester.pump(const Duration(milliseconds: 250));
-    expect(find.text('Payment Successful!'), findsOneWidget);
+    expect(find.text('Request Sent!'), findsOneWidget);
 
     await tester.pumpAndSettle();
-    expect(find.text('Your Booking has been successfully done'), findsOneWidget);
+    expect(
+      find.text(
+        'Your booking request has been sent to the salon for approval.',
+      ),
+      findsOneWidget,
+    );
     expect(find.bySemanticsLabel('Back'), findsOneWidget);
 
     await tester.tap(find.text('Back to home'));

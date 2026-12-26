@@ -770,45 +770,67 @@ class _SalonDetailViewState extends State<SalonDetailView> {
               ),
               SizedBox(width: 24.w),
               Expanded(
-                child: ElevatedButton(
-                  onPressed: () {
-                    if (hasSelection) {
-                      Get.toNamed<void>(
-                        AppRoutes.customerBooking,
-                        arguments: {
-                          'studio': studio,
-                          'serviceName': selectedServices.first.name,
-                          'serviceNames': selectedServices
-                              .map((s) => s.name)
-                              .toList(growable: false),
-                          'selectedServices': selectedServices,
-                        },
-                      );
-                    } else {
-                      Get.toNamed<void>(
-                        AppRoutes.customerBooking,
-                        arguments: studio,
-                      );
-                    }
-                  },
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: AppColorConstants.primary,
-                    foregroundColor: AppColorConstants.white,
-                    minimumSize: Size(0, 52.h),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(28.r),
+                child: Stack(
+                  children: [
+                    SizedBox(
+                      width: double.infinity,
+                      child: ElevatedButton(
+                        onPressed: hasSelection
+                            ? () {
+                                Get.toNamed<void>(
+                                  AppRoutes.customerBooking,
+                                  arguments: {
+                                    'studio': studio,
+                                    'serviceName': selectedServices.first.name,
+                                    'serviceNames': selectedServices
+                                        .map((s) => s.name)
+                                        .toList(growable: false),
+                                    'selectedServices': selectedServices,
+                                  },
+                                );
+                              }
+                            : null,
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: AppColorConstants.primary,
+                          foregroundColor: AppColorConstants.white,
+                          disabledBackgroundColor: AppColorConstants.border,
+                          disabledForegroundColor:
+                              AppColorConstants.textSecondary,
+                          minimumSize: Size(0, 52.h),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(28.r),
+                          ),
+                          elevation: 0,
+                        ),
+                        child: Text(
+                          hasSelection
+                              ? 'Book Now (${selectedServices.length})'
+                              : 'Book Now',
+                          style: TextStyle(
+                            fontSize: AppFontSizes.body.sp,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                      ),
                     ),
-                    elevation: 0,
-                  ),
-                  child: Text(
-                    hasSelection
-                        ? 'Book Now (${selectedServices.length})'
-                        : 'Book Now',
-                    style: TextStyle(
-                      fontSize: AppFontSizes.body.sp,
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
+                    if (!hasSelection)
+                      Positioned.fill(
+                        child: GestureDetector(
+                          behavior: HitTestBehavior.opaque,
+                          onTap: () {
+                            ScaffoldMessenger.of(context)
+                              ..hideCurrentSnackBar()
+                              ..showSnackBar(
+                                const SnackBar(
+                                  content: Text(
+                                    'Please select service(s) from the list',
+                                  ),
+                                ),
+                              );
+                          },
+                        ),
+                      ),
+                  ],
                 ),
               ),
             ],

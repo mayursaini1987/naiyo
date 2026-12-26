@@ -56,10 +56,14 @@ class _ServiceSummarySheet extends StatelessWidget {
         top: false,
         child: Obx(() {
           final options = controller.options.value;
-          final selected = controller.selectedService.value;
-          if (options == null || selected == null) {
+          final selectedIds =
+              controller.selectedServices.map((s) => s.id).toSet();
+          if (options == null || selectedIds.isEmpty) {
             return const SizedBox.shrink();
           }
+          final totalLabel = controller.subtotal % 1 == 0
+              ? '₹${controller.subtotal.toStringAsFixed(0)}'
+              : '₹${controller.subtotal.toStringAsFixed(2)}';
 
           return SingleChildScrollView(
             padding: EdgeInsets.fromLTRB(20.w, 12.h, 20.w, 24.h),
@@ -140,14 +144,23 @@ class _ServiceSummarySheet extends StatelessWidget {
                     ],
                   ],
                 ),
-                SizedBox(height: 16.h),
+                SizedBox(height: 10.h),
+                Text(
+                  '${selectedIds.length} ${selectedIds.length == 1 ? 'service' : 'services'} selected · $totalLabel · ${controller.totalDurationMinutes} min',
+                  style: TextStyle(
+                    fontSize: AppFontSizes.caption.sp,
+                    fontWeight: FontWeight.w600,
+                    color: AppColorConstants.primary,
+                  ),
+                ),
+                SizedBox(height: 12.h),
                 ...options.services.map(
                   (item) => Padding(
                     padding: EdgeInsets.only(bottom: 12.h),
                     child: ServiceOptionCard(
                       service: item,
-                      isSelected: item.id == selected.id,
-                      onTap: () => controller.selectService(item),
+                      isSelected: selectedIds.contains(item.id),
+                      onTap: () => controller.toggleService(item),
                     ),
                   ),
                 ),
@@ -218,7 +231,7 @@ class _BookingCheckoutSheet extends StatelessWidget {
                   children: [
                     Expanded(
                       child: Text(
-                        'Review & Payment',
+                        'Review & Send Request',
                         style: TextStyle(
                           fontSize: AppFontSizes.heading.sp,
                           fontWeight: FontWeight.w700,
@@ -259,7 +272,7 @@ class _BookingCheckoutSheet extends StatelessWidget {
                       _SummaryInfoLine(
                         icon: Icons.content_cut_rounded,
                         text:
-                            '${service.name} · ${service.durationMinutes} min',
+                            '${controller.selectedServicesSummary} · ${controller.totalDurationMinutes} min',
                       ),
                       SizedBox(height: 4.h),
                       _SummaryInfoLine(
@@ -282,10 +295,37 @@ class _BookingCheckoutSheet extends StatelessWidget {
                     border: Border.all(color: AppColorConstants.border),
                   ),
                   child: PriceBreakdownCard(
-                    serviceName: service.name,
-                    price: service.price,
+                    serviceName: controller.selectedServicesSummary,
+                    price: controller.subtotal,
                     discountAmount: controller.discountAmount,
                     totalAmount: controller.totalUpfront,
+                  ),
+                ),
+                SizedBox(height: 10.h),
+                Container(
+                  padding: EdgeInsets.all(12.r),
+                  decoration: BoxDecoration(
+                    color: AppColorConstants.secondaryContainer,
+                    borderRadius: BorderRadius.circular(14.r),
+                  ),
+                  child: Row(
+                    children: [
+                      Icon(
+                        Icons.info_outline_rounded,
+                        size: 16.r,
+                        color: AppColorConstants.primary,
+                      ),
+                      SizedBox(width: 8.w),
+                      Expanded(
+                        child: Text(
+                          'This sends a booking request to the salon. Your slot is confirmed only after the salon owner accepts it.',
+                          style: TextStyle(
+                            fontSize: AppFontSizes.caption.sp,
+                            color: AppColorConstants.textPrimary,
+                          ),
+                        ),
+                      ),
+                    ],
                   ),
                 ),
                 SizedBox(height: 16.h),
@@ -415,7 +455,7 @@ class _BookingCheckoutSheet extends StatelessWidget {
                       ? null
                       : () async {
                           final navigator = Navigator.of(context);
-                          final ok = await controller.confirmAndPay(
+                          final ok = await controller.submitBookingRequest(
                             navigateOnSuccess: false,
                           );
                           if (ok && context.mounted) {
@@ -442,7 +482,7 @@ class _BookingCheckoutSheet extends StatelessWidget {
                           ),
                         )
                       : Text(
-                          'Pay ₹${controller.totalUpfront.toStringAsFixed(2)} & Get QR Ticket',
+                          'Send Booking Request · ₹${controller.totalUpfront.toStringAsFixed(2)}',
                           style: TextStyle(
                             fontSize: AppFontSizes.body.sp,
                             fontWeight: FontWeight.w600,

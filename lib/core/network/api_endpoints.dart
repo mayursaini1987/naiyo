@@ -20,7 +20,13 @@ abstract final class ApiEndpoints {
 
   // Bookings
   static const String bookings = '/bookings';
+  static const String bookingsAvailability = '/bookings/availability';
   static const String bookingsConfirm = '/bookings/confirm';
+  static const String bookingsRequest = '/bookings/request';
+  static const String bookingsAccept = '/bookings/accept';
+  static const String bookingsReject = '/bookings/reject';
+  static const String bookingsProposeTime = '/bookings/propose-time';
+  static const String bookingsRespondProposal = '/bookings/proposal/respond';
   static const String bookingsRemind = '/bookings/remind';
   static const String bookingsReschedule = '/bookings/reschedule';
   static const String bookingsCancel = '/bookings/cancel';
@@ -34,6 +40,7 @@ abstract final class ApiEndpoints {
   static const String staffToggle = '/staff/toggle';
   static const String staffDelete = '/staff/delete';
   static const String services = '/services';
+  static const String servicesPrice = '/services/price';
   static const String servicesToggle = '/services/toggle';
   static const String servicesDelete = '/services/delete';
 

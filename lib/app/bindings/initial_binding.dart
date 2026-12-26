@@ -10,6 +10,7 @@ import 'package:naiyo/core/services/profile_photo_picker_service.dart';
 import 'package:naiyo/core/services/storage_service.dart';
 import 'package:naiyo/core/services/studio_media_picker_service.dart';
 import 'package:naiyo/features/shared/auth/data/services/social_auth_service.dart';
+import 'package:naiyo/features/shared/bookings/data/booking_request_store.dart';
 
 /// Registers app-wide singleton dependencies at startup.
 class InitialBinding extends Bindings {
@@ -50,6 +51,12 @@ class InitialBinding extends Bindings {
     if (!Get.isRegistered<StudioMediaPickerService>()) {
       Get.put<StudioMediaPickerService>(
         DefaultStudioMediaPickerService(),
+        permanent: true,
+      );
+    }
+    if (!Get.isRegistered<BookingRequestStore>()) {
+      Get.put<BookingRequestStore>(
+        BookingRequestStore(),
         permanent: true,
       );
     }

@@ -3,6 +3,8 @@ import 'package:naiyo/features/consumer/booking/data/models/booking_ticket.dart'
 
 /// Lifecycle tabs shown on the consumer Bookings screen.
 enum CustomerBookingStatus {
+  pending,
+  timeProposed,
   upcoming,
   completed,
   cancelled,
@@ -25,6 +27,10 @@ class CustomerBookingItem {
     required this.totalAmount,
     required this.remindMe,
     required this.status,
+    this.proposedDateLabel,
+    this.proposedTimeSlot,
+    this.merchantNote,
+    this.cancelReason,
   });
 
   final String id;
@@ -41,13 +47,40 @@ class CustomerBookingItem {
   final double totalAmount;
   final bool remindMe;
   final CustomerBookingStatus status;
+  final String? proposedDateLabel;
+  final String? proposedTimeSlot;
+  final String? merchantNote;
+  final String? cancelReason;
+
+  bool get hasProposedTime =>
+      (proposedDateLabel?.trim().isNotEmpty ?? false) &&
+      (proposedTimeSlot?.trim().isNotEmpty ?? false);
+
+  String get proposedTimeLabel =>
+      hasProposedTime ? '$proposedDateLabel · $proposedTimeSlot' : '';
+
+  bool get isPendingApproval =>
+      status == CustomerBookingStatus.pending ||
+      status == CustomerBookingStatus.timeProposed;
 
   factory CustomerBookingItem.fromJson(Map<String, dynamic> json) {
     final rawStatus =
         parseJsonString(json['status'], 'upcoming').toLowerCase();
     final parsedStatus = switch (rawStatus) {
+      'pending' ||
+      'requested' ||
+      'pending_approval' ||
+      'awaiting_approval' => CustomerBookingStatus.pending,
+      'time_proposed' ||
+      'timeproposed' ||
+      'proposed' ||
+      'counter_proposed' ||
+      'new_time_proposed' => CustomerBookingStatus.timeProposed,
       'completed' => CustomerBookingStatus.completed,
-      'cancelled' => CustomerBookingStatus.cancelled,
+      'cancelled' ||
+      'canceled' ||
+      'rejected' ||
+      'declined' => CustomerBookingStatus.cancelled,
       _ => CustomerBookingStatus.upcoming,
     };
 
@@ -86,6 +119,23 @@ class CustomerBookingItem {
       totalAmount: parseJsonDouble(json['totalAmount'] ?? json['price']),
       remindMe: parseJsonBool(json['remindMe'] ?? json['remind_me']),
       status: parsedStatus,
+      proposedDateLabel: parseJsonNullableString(
+        json['proposedDateLabel'] ?? json['proposed_date_label'],
+      ),
+      proposedTimeSlot: parseJsonNullableString(
+        json['proposedTimeSlot'] ?? json['proposed_time_slot'],
+      ),
+      merchantNote: parseJsonNullableString(
+        json['merchantNote'] ?? json['merchant_note'] ?? json['note'],
+      ),
+      cancelReason: parseJsonNullableString(
+        json['cancelReason'] ??
+            json['cancel_reason'] ??
+            json['declineReason'] ??
+            json['decline_reason'] ??
+            json['rejectionReason'] ??
+            json['rejection_reason'],
+      ),
     );
   }
 
@@ -95,6 +145,11 @@ class CustomerBookingItem {
     String? dateTimeLabel,
     bool? remindMe,
     CustomerBookingStatus? status,
+    String? proposedDateLabel,
+    String? proposedTimeSlot,
+    String? merchantNote,
+    String? cancelReason,
+    bool clearProposal = false,
   }) {
     return CustomerBookingItem(
       id: id,
@@ -111,6 +166,14 @@ class CustomerBookingItem {
       totalAmount: totalAmount,
       remindMe: remindMe ?? this.remindMe,
       status: status ?? this.status,
+      proposedDateLabel: clearProposal
+          ? null
+          : (proposedDateLabel ?? this.proposedDateLabel),
+      proposedTimeSlot: clearProposal
+          ? null
+          : (proposedTimeSlot ?? this.proposedTimeSlot),
+      merchantNote: clearProposal ? null : (merchantNote ?? this.merchantNote),
+      cancelReason: cancelReason ?? this.cancelReason,
     );
   }
 

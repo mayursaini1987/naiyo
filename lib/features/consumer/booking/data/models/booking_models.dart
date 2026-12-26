@@ -132,7 +132,66 @@ class BookingDateOptionModel extends BookingDateOption {
     required super.topLabel,
     required super.dateLabel,
     super.fullDateLabel,
+    super.isoDate,
+    super.availableSlotsCount,
+    super.isBlocked,
+    super.nextAvailableSlot,
   });
+
+  factory BookingDateOptionModel.fromJson(Map<String, dynamic> json) {
+    final isoDate = parseJsonFirstNonEmptyString([
+      json['date'],
+      json['isoDate'],
+    ]);
+    final id = parseJsonString(
+      json['id'],
+      isoDate != null ? 'date_$isoDate' : '',
+    );
+    return BookingDateOptionModel(
+      id: id,
+      topLabel: parseJsonString(json['topLabel'] ?? json['top_label']),
+      dateLabel: parseJsonString(json['dateLabel'] ?? json['date_label']),
+      fullDateLabel: parseJsonFirstNonEmptyString([
+        json['fullDateLabel'],
+        json['full_date_label'],
+      ]),
+      isoDate: isoDate,
+      availableSlotsCount: json['availableSlotsCount'] == null
+          ? null
+          : parseJsonInt(json['availableSlotsCount'], 0),
+      isBlocked: parseJsonBool(json['isBlocked'], false),
+      nextAvailableSlot: parseJsonFirstNonEmptyString([
+        json['nextAvailableSlot'],
+      ]),
+    );
+  }
+}
+
+class BookingTimeSlotOptionModel extends BookingTimeSlotOption {
+  const BookingTimeSlotOptionModel({
+    required super.time,
+    super.isAvailable,
+    super.isBlocked,
+    super.isBooked,
+    super.isPast,
+    super.remainingCapacity,
+    super.status,
+    super.blockReason,
+  });
+
+  factory BookingTimeSlotOptionModel.fromJson(Map<String, dynamic> json) {
+    final status = parseJsonString(json['status'], 'available').toLowerCase();
+    return BookingTimeSlotOptionModel(
+      time: parseJsonString(json['time'] ?? json['slot'] ?? json['timeSlot']),
+      isAvailable: parseJsonBool(json['isAvailable'], status == 'available'),
+      isBlocked: parseJsonBool(json['isBlocked'], status == 'blocked'),
+      isBooked: parseJsonBool(json['isBooked'], status == 'booked'),
+      isPast: parseJsonBool(json['isPast'], status == 'past'),
+      remainingCapacity: parseJsonInt(json['remainingCapacity'], 1),
+      status: status,
+      blockReason: parseJsonFirstNonEmptyString([json['blockReason']]),
+    );
+  }
 }
 
 class BookingOptionsModel extends BookingOptions {
@@ -144,6 +203,9 @@ class BookingOptionsModel extends BookingOptions {
     required super.dates,
     required super.timeSlots,
     required super.barbers,
+    super.slotOptions,
+    super.selectedDateIso,
+    super.nextAvailableSlotLabel,
   });
 }
 

@@ -108,8 +108,7 @@ class MerchantDashboardView extends GetView<MerchantDashboardController> {
                 ),
                 SizedBox(height: 22.h),
                 Row(
-                  crossAxisAlignment: CrossAxisAlignment.baseline,
-                  textBaseline: TextBaseline.alphabetic,
+                  crossAxisAlignment: CrossAxisAlignment.center,
                   children: [
                     Expanded(
                       child: Text(
@@ -124,23 +123,72 @@ class MerchantDashboardView extends GetView<MerchantDashboardController> {
                       ),
                     ),
                     SizedBox(width: 12.w),
-                    Text(
-                      '${dashboard.onFloorCount} of ${dashboard.staff.length} on floor',
-                      style: TextStyle(
-                        fontSize: AppFontSizes.caption.sp,
-                        color: AppColorConstants.textSecondary,
+                    Container(
+                      padding: EdgeInsets.symmetric(
+                        horizontal: 10.w,
+                        vertical: 5.h,
+                      ),
+                      decoration: BoxDecoration(
+                        color: dashboard.onFloorCount > 0
+                            ? AppColorConstants.verifiedBg
+                            : AppColorConstants.sandBackground,
+                        borderRadius: BorderRadius.circular(20.r),
+                        border: Border.all(
+                          color: dashboard.onFloorCount > 0
+                              ? AppColorConstants.verifiedGreen.withValues(
+                                  alpha: 0.3,
+                                )
+                              : AppColorConstants.border,
+                        ),
+                      ),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Container(
+                            width: 7.r,
+                            height: 7.r,
+                            decoration: BoxDecoration(
+                              color: dashboard.onFloorCount > 0
+                                  ? AppColorConstants.verifiedGreen
+                                  : AppColorConstants.textSecondary,
+                              shape: BoxShape.circle,
+                            ),
+                          ),
+                          SizedBox(width: 6.w),
+                          Text(
+                            '${dashboard.onFloorCount} of ${dashboard.staff.length} on floor',
+                            style: TextStyle(
+                              fontSize: AppFontSizes.caption.sp,
+                              fontWeight: FontWeight.w600,
+                              color: dashboard.onFloorCount > 0
+                                  ? AppColorConstants.verifiedGreen
+                                  : AppColorConstants.textSecondary,
+                            ),
+                          ),
+                        ],
                       ),
                     ),
                   ],
                 ),
-                SizedBox(height: 12.h),
+                SizedBox(height: 10.h),
                 StaffAvailabilityCard(
                   staff: dashboard.staff,
                   onToggleStaff: (staffId) async {
                     final ok = await controller.toggleStaffFloorStatus(staffId);
                     if (!context.mounted) return;
                     if (ok) {
-                      AppToast.success('Staff availability updated.');
+                      final updated = controller.dashboard.value?.staff
+                          .where((s) => s.id == staffId)
+                          .firstOrNull;
+                      if (updated == null) {
+                        AppToast.success('Staff availability updated.');
+                      } else {
+                        AppToast.success(
+                          updated.isOnFloor
+                              ? '${updated.name} is now on the floor.'
+                              : '${updated.name} is off the floor.',
+                        );
+                      }
                     } else {
                       _showError('Unable to update staff status.');
                     }

@@ -101,6 +101,16 @@ class CustomerBookingsView extends GetView<CustomerBookingsController> {
                               },
                               onCancel: () =>
                                   _confirmCancelBooking(context, booking),
+                              onAcceptProposal: () => _handleProposalResponse(
+                                context,
+                                booking,
+                                accept: true,
+                              ),
+                              onDeclineProposal: () => _handleProposalResponse(
+                                context,
+                                booking,
+                                accept: false,
+                              ),
                               onViewReceipt: () => Get.toNamed(
                                 AppRoutes.customerBookingTicket,
                                 arguments: booking.toTicket(),
@@ -220,11 +230,44 @@ class CustomerBookingsView extends GetView<CustomerBookingsController> {
     }
   }
 
+  Future<void> _handleProposalResponse(
+    BuildContext context,
+    CustomerBookingItem booking, {
+    required bool accept,
+  }) async {
+    final ok = await controller.respondToTimeProposal(
+      item: booking,
+      accept: accept,
+    );
+    if (!context.mounted) return;
+    if (ok) {
+      ScaffoldMessenger.of(context)
+        ..hideCurrentSnackBar()
+        ..showSnackBar(
+          SnackBar(
+            content: Text(
+              accept
+                  ? 'New timing accepted! Booking ${booking.serviceId} is now confirmed.'
+                  : 'Proposed time declined. Request moved to Cancelled.',
+            ),
+          ),
+        );
+    } else if (controller.errorMessage.value != null) {
+      ScaffoldMessenger.of(context)
+        ..hideCurrentSnackBar()
+        ..showSnackBar(
+          SnackBar(content: Text(controller.errorMessage.value!)),
+        );
+    }
+  }
+
   void _openBookingDetailSheet(
     BuildContext context,
     CustomerBookingItem booking,
   ) {
     final isUpcoming = booking.status == CustomerBookingStatus.upcoming;
+    final isPending = booking.status == CustomerBookingStatus.pending;
+    final isTimeProposed = booking.status == CustomerBookingStatus.timeProposed;
 
     showModalBottomSheet<void>(
       context: context,
@@ -269,14 +312,103 @@ class CustomerBookingsView extends GetView<CustomerBookingsController> {
                     _DetailRow(label: 'Date & Time', value: booking.dateTimeLabel),
                     SizedBox(height: 6.h),
                     _DetailRow(
-                      label: 'Total Paid',
+                      label: isPending || isTimeProposed
+                          ? 'Estimated Total'
+                          : 'Total Paid',
                       value: '₹${booking.totalAmount.toStringAsFixed(2)}',
                     ),
                   ],
                 ),
               ),
+              if (isTimeProposed && booking.hasProposedTime) ...[
+                SizedBox(height: 12.h),
+                Container(
+                  padding: EdgeInsets.all(12.r),
+                  decoration: BoxDecoration(
+                    color: AppColorConstants.secondaryContainer,
+                    borderRadius: BorderRadius.circular(14.r),
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        'Salon offered a new time: ${booking.proposedTimeLabel}',
+                        style: TextStyle(
+                          fontSize: AppFontSizes.body.sp,
+                          fontWeight: FontWeight.w600,
+                          color: AppColorConstants.primary,
+                        ),
+                      ),
+                      if (booking.merchantNote != null &&
+                          booking.merchantNote!.trim().isNotEmpty) ...[
+                        SizedBox(height: 4.h),
+                        Text(
+                          booking.merchantNote!,
+                          style: TextStyle(
+                            fontSize: AppFontSizes.caption.sp,
+                            color: AppColorConstants.textSecondary,
+                          ),
+                        ),
+                      ],
+                    ],
+                  ),
+                ),
+              ] else if (isPending) ...[
+                SizedBox(height: 12.h),
+                Text(
+                  'Your booking request is awaiting salon owner approval.',
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                    fontSize: AppFontSizes.caption.sp,
+                    color: AppColorConstants.textSecondary,
+                  ),
+                ),
+              ],
               SizedBox(height: 16.h),
-              if (isUpcoming) ...[
+              if (isTimeProposed) ...[
+                ElevatedButton(
+                  onPressed: () {
+                    Navigator.of(sheetCtx).pop();
+                    _handleProposalResponse(context, booking, accept: true);
+                  },
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: AppColorConstants.primary,
+                    foregroundColor: AppColorConstants.white,
+                    elevation: 0,
+                    shape: const StadiumBorder(),
+                    minimumSize: Size.fromHeight(46.h),
+                  ),
+                  child: const Text('Accept New Time'),
+                ),
+                SizedBox(height: 10.h),
+                OutlinedButton(
+                  onPressed: () {
+                    Navigator.of(sheetCtx).pop();
+                    _handleProposalResponse(context, booking, accept: false);
+                  },
+                  style: OutlinedButton.styleFrom(
+                    foregroundColor: AppColorConstants.error,
+                    side: const BorderSide(color: AppColorConstants.error),
+                    shape: const StadiumBorder(),
+                    minimumSize: Size.fromHeight(46.h),
+                  ),
+                  child: const Text('Decline New Time'),
+                ),
+              ] else if (isPending) ...[
+                OutlinedButton(
+                  onPressed: () {
+                    Navigator.of(sheetCtx).pop();
+                    _confirmCancelBooking(context, booking);
+                  },
+                  style: OutlinedButton.styleFrom(
+                    foregroundColor: AppColorConstants.primary,
+                    side: const BorderSide(color: AppColorConstants.primary),
+                    shape: const StadiumBorder(),
+                    minimumSize: Size.fromHeight(46.h),
+                  ),
+                  child: const Text('Cancel Request'),
+                ),
+              ] else if (isUpcoming) ...[
                 ElevatedButton.icon(
                   onPressed: () {
                     Navigator.of(sheetCtx).pop();
@@ -485,6 +617,8 @@ class _EmptyBookingsState extends StatelessWidget {
     final message = hasSearchQuery
         ? 'No bookings match your search.'
         : switch (tab) {
+            CustomerBookingStatus.pending ||
+            CustomerBookingStatus.timeProposed ||
             CustomerBookingStatus.upcoming => 'No upcoming bookings yet.',
             CustomerBookingStatus.completed => 'No completed bookings yet.',
             CustomerBookingStatus.cancelled => 'No cancelled bookings.',

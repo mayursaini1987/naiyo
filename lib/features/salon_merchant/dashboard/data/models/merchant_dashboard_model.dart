@@ -28,6 +28,7 @@ class StaffMemberStatusModel extends StaffMemberStatus {
 
 class MerchantDashboardModel extends MerchantDashboard {
   const MerchantDashboardModel({
+    super.studioId,
     required super.studioName,
     required super.isVerified,
     required super.isAcceptingBookings,
@@ -48,6 +49,7 @@ class MerchantDashboardModel extends MerchantDashboard {
     final rawStaff = json['staff'] as List<dynamic>? ?? const [];
     final studioName = parseJsonString(json['studioName'], 'My Studio');
     return MerchantDashboardModel(
+      studioId: parseJsonString(json['studioId'] ?? json['studio_id']),
       studioName: studioName,
       isVerified: parseJsonBool(json['isVerified']),
       isAcceptingBookings: parseJsonBool(json['isAcceptingBookings'], true),
@@ -56,9 +58,8 @@ class MerchantDashboardModel extends MerchantDashboard {
       staff: rawStaff
           .whereType<Map<dynamic, dynamic>>()
           .map(
-            (s) => StaffMemberStatusModel.fromJson(
-              Map<String, dynamic>.from(s),
-            ),
+            (s) =>
+                StaffMemberStatusModel.fromJson(Map<String, dynamic>.from(s)),
           )
           .toList(),
       activeServicesCount: parseJsonInt(json['activeServicesCount']),

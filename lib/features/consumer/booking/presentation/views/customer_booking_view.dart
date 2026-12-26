@@ -15,8 +15,27 @@ import 'package:naiyo/features/consumer/shell/presentation/views/widgets/custome
 
 /// Book Appointment screen presenting the featured service card, date & time
 /// selectors, stylist picker, and Confirm Booking CTA.
-class CustomerBookingView extends GetView<CustomerBookingController> {
+class CustomerBookingView extends StatefulWidget {
   const CustomerBookingView({super.key});
+
+  @override
+  State<CustomerBookingView> createState() => _CustomerBookingViewState();
+}
+
+class _CustomerBookingViewState extends State<CustomerBookingView> {
+  late final CustomerBookingController controller;
+  late final dynamic _routeArguments;
+
+  @override
+  void initState() {
+    super.initState();
+    controller = Get.find<CustomerBookingController>();
+    _routeArguments = Get.arguments;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      controller.loadFromArguments(_routeArguments);
+    });
+  }
 
   void _onBottomNavTap(int tabIndex) {
     var reachedShell = false;
@@ -91,7 +110,11 @@ class CustomerBookingView extends GetView<CustomerBookingController> {
                   padding: EdgeInsets.fromLTRB(18.w, 10.h, 18.w, 20.h),
                   children: [
                     BookingServiceSummaryCard(
-                      service: service,
+                      services: controller.selectedServices.isNotEmpty
+                          ? controller.selectedServices.toList(growable: false)
+                          : [service],
+                      totalPrice: controller.subtotal,
+                      totalDurationMinutes: controller.totalDurationMinutes,
                       onSummaryTap: () =>
                           showServiceSummarySheet(context, controller),
                     ),
@@ -101,6 +124,12 @@ class CustomerBookingView extends GetView<CustomerBookingController> {
                       selectedDate: controller.selectedDate.value,
                       timeSlots: options.timeSlots,
                       selectedTimeSlot: controller.selectedTimeSlot.value,
+                      slotOptions: controller.slotOptions.toList(
+                        growable: false,
+                      ),
+                      isLoadingSlots: controller.isLoadingSlots.value,
+                      nextAvailableSlotLabel:
+                          controller.nextAvailableSlotLabel.value,
                       onSelectDate: controller.selectDate,
                       onSelectTimeSlot: controller.selectTimeSlot,
                     ),
@@ -214,7 +243,7 @@ class CustomerBookingView extends GetView<CustomerBookingController> {
                         elevation: 0,
                       ),
                       child: Text(
-                        'Confirm Booking',
+                        'Request Booking',
                         style: TextStyle(
                           fontSize: AppFontSizes.body.sp,
                           fontWeight: FontWeight.w600,

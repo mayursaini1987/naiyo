@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:naiyo/core/constants/app_color_constants.dart';
@@ -31,23 +33,57 @@ class TreatmentShowcaseSection extends StatefulWidget {
 }
 
 class _TreatmentShowcaseSectionState extends State<TreatmentShowcaseSection> {
+  static const Duration _autoScrollInterval = Duration(seconds: 10);
+  static const Duration _autoScrollDuration = Duration(milliseconds: 450);
+
   late final PageController _pageController = PageController();
   int _currentPage = 0;
+  Timer? _autoScrollTimer;
+
+  @override
+  void initState() {
+    super.initState();
+    _restartAutoScroll();
+  }
 
   @override
   void didUpdateWidget(covariant TreatmentShowcaseSection oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (oldWidget.selectedCategory != widget.selectedCategory ||
-        _currentPage >= widget.items.length) {
+    final categoryChanged =
+        oldWidget.selectedCategory != widget.selectedCategory;
+    final itemCountChanged = oldWidget.items.length != widget.items.length;
+    if (categoryChanged || _currentPage >= widget.items.length) {
       _currentPage = 0;
       if (_pageController.hasClients) {
         _pageController.jumpToPage(0);
       }
     }
+    if (categoryChanged || itemCountChanged) {
+      _restartAutoScroll();
+    }
+  }
+
+  void _restartAutoScroll() {
+    _autoScrollTimer?.cancel();
+    _autoScrollTimer = null;
+    if (widget.items.length < 2) return;
+
+    _autoScrollTimer = Timer.periodic(_autoScrollInterval, (_) {
+      if (!mounted || !_pageController.hasClients || widget.items.isEmpty) {
+        return;
+      }
+      final nextIndex = (_currentPage + 1) % widget.items.length;
+      _pageController.animateToPage(
+        nextIndex,
+        duration: _autoScrollDuration,
+        curve: Curves.easeInOut,
+      );
+    });
   }
 
   @override
   void dispose() {
+    _autoScrollTimer?.cancel();
     _pageController.dispose();
     super.dispose();
   }
@@ -75,19 +111,28 @@ class _TreatmentShowcaseSectionState extends State<TreatmentShowcaseSection> {
             child: SizedBox(
               height: 204.h,
               width: double.infinity,
-              child: PageView.builder(
-                controller: _pageController,
-                itemCount: items.length,
-                onPageChanged: (index) => setState(() => _currentPage = index),
-                itemBuilder: (_, index) {
-                  final item = items[index];
-                  return _TreatmentBannerCard(
-                    item: item,
-                    isFavorite: widget.favoriteIds.contains(item.id),
-                    onBookNow: () => widget.onBookNow(item),
-                    onToggleFavorite: () => widget.onToggleFavorite(item.id),
-                  );
+              child: NotificationListener<ScrollNotification>(
+                onNotification: (notification) {
+                  if (notification is UserScrollNotification) {
+                    _restartAutoScroll();
+                  }
+                  return false;
                 },
+                child: PageView.builder(
+                  controller: _pageController,
+                  itemCount: items.length,
+                  onPageChanged: (index) =>
+                      setState(() => _currentPage = index),
+                  itemBuilder: (_, index) {
+                    final item = items[index];
+                    return _TreatmentBannerCard(
+                      item: item,
+                      isFavorite: widget.favoriteIds.contains(item.id),
+                      onBookNow: () => widget.onBookNow(item),
+                      onToggleFavorite: () => widget.onToggleFavorite(item.id),
+                    );
+                  },
+                ),
               ),
             ),
           ),
@@ -168,8 +213,9 @@ class _CategoryTabsRow extends StatelessWidget {
                         category.label,
                         style: TextStyle(
                           fontSize: AppFontSizes.caption.sp,
-                          fontWeight:
-                              isSelected ? FontWeight.w600 : FontWeight.w500,
+                          fontWeight: isSelected
+                              ? FontWeight.w600
+                              : FontWeight.w500,
                           color: isSelected
                               ? AppColorConstants.white
                               : AppColorConstants.espresso,
@@ -205,9 +251,7 @@ class _TreatmentBannerCard extends StatelessWidget {
     return Stack(
       fit: StackFit.expand,
       children: [
-        DecoratedBox(
-          decoration: BoxDecoration(color: item.backdropColor),
-        ),
+        DecoratedBox(decoration: BoxDecoration(color: item.backdropColor)),
         Image.asset(
           item.imagePath,
           fit: BoxFit.cover,
@@ -217,10 +261,7 @@ class _TreatmentBannerCard extends StatelessWidget {
               gradient: LinearGradient(
                 begin: Alignment.topLeft,
                 end: Alignment.bottomRight,
-                colors: [
-                  item.backdropColor,
-                  AppColorConstants.espresso,
-                ],
+                colors: [item.backdropColor, AppColorConstants.espresso],
               ),
             ),
           ),
@@ -304,15 +345,17 @@ class _TreatmentBannerCard extends StatelessWidget {
                   ),
                   SizedBox(width: 10.w),
                   Tooltip(
-                    message:
-                        isFavorite ? 'Remove favorite' : 'Favorite treatment',
+                    message: isFavorite
+                        ? 'Remove favorite'
+                        : 'Favorite treatment',
                     child: Material(
                       color: AppColorConstants.white.withValues(alpha: 0.22),
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(14.r),
                         side: BorderSide(
-                          color:
-                              AppColorConstants.white.withValues(alpha: 0.28),
+                          color: AppColorConstants.white.withValues(
+                            alpha: 0.28,
+                          ),
                         ),
                       ),
                       child: InkWell(

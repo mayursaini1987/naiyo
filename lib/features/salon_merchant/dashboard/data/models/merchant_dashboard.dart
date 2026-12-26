@@ -3,6 +3,7 @@ import 'package:naiyo/features/salon_merchant/dashboard/data/models/staff_member
 /// Aggregate state for the Salon Merchant Home dashboard.
 class MerchantDashboard {
   const MerchantDashboard({
+    this.studioId = '',
     required this.studioName,
     required this.isVerified,
     required this.isAcceptingBookings,
@@ -19,6 +20,7 @@ class MerchantDashboard {
     required this.merchantInitial,
   });
 
+  final String studioId;
   final String studioName;
   final bool isVerified;
   final bool isAcceptingBookings;
@@ -42,6 +44,7 @@ class MerchantDashboard {
     int? activeChairsCount,
   }) {
     return MerchantDashboard(
+      studioId: studioId,
       studioName: studioName,
       isVerified: isVerified,
       isAcceptingBookings: isAcceptingBookings ?? this.isAcceptingBookings,

@@ -7,14 +7,20 @@ import 'package:naiyo/core/network/json_parsers.dart';
 import 'package:naiyo/core/utils/result.dart';
 import 'package:naiyo/features/consumer/booking/data/models/booking_models.dart';
 import 'package:naiyo/features/consumer/booking/data/models/booking_options.dart';
-import 'package:naiyo/features/consumer/booking/data/models/booking_ticket.dart';
 import 'package:naiyo/features/consumer/booking/data/models/customer_booking_item.dart';
 import 'package:naiyo/features/consumer/booking/data/repository/customer_booking_repository.dart';
+import 'package:naiyo/features/shared/bookings/data/booking_request_store.dart';
+import 'package:naiyo/features/shared/bookings/data/models/booking_request.dart';
 
 final class CustomerBookingRepositoryImpl implements CustomerBookingRepository {
-  CustomerBookingRepositoryImpl({ApiClient? apiClient}) : _api = apiClient;
+  CustomerBookingRepositoryImpl({
+    ApiClient? apiClient,
+    BookingRequestStore? requestStore,
+  }) : _api = apiClient,
+       _requestStore = requestStore ?? BookingRequestStore();
 
   final ApiClient? _api;
+  final BookingRequestStore _requestStore;
 
   final List<CustomerBookingItem> _bookings = [
     const CustomerBookingItem(
@@ -305,9 +311,9 @@ final class CustomerBookingRepositoryImpl implements CustomerBookingRepository {
         ApiEndpoints.studios,
         queryParameters: {'id': targetStudioId},
       );
-      return response.fold(
-        onFailure: ResultError.new,
-        onSuccess: (envelope) {
+      return response.fold<Future<Result<BookingOptions>>>(
+        onFailure: (failure) async => ResultError(failure),
+        onSuccess: (envelope) async {
           final data = extractApiMap(envelope);
           final studioImageUrl = parseJsonFirstNonEmptyString([
             data['imageUrl'],
@@ -336,11 +342,72 @@ final class CustomerBookingRepositoryImpl implements CustomerBookingRepository {
               .toList();
 
           final weeklyOffWeekdays = _parseWeeklyOffWeekdays(data);
-          final timeSlots = _resolveTimeSlots(data);
+          var resolvedDates = _upcomingDates(
+            weeklyOffWeekdays: weeklyOffWeekdays,
+          );
+          var timeSlots = _resolveTimeSlots(data);
+          var slotOptions = const <BookingTimeSlotOptionModel>[];
+          String? selectedDateIso;
+          String? nextAvailableLabel;
+
+          final resolvedStudioId = parseJsonString(data['id'], targetStudioId);
+          final availabilityResult = await getStudioAvailability(
+            studioId: resolvedStudioId,
+          );
+          availabilityResult.fold(
+            onFailure: (_) {},
+            onSuccess: (availData) {
+              final rawDates = availData['dates'];
+              if (rawDates is List && rawDates.isNotEmpty) {
+                final parsedDates = rawDates
+                    .whereType<Map<dynamic, dynamic>>()
+                    .map(
+                      (item) => BookingDateOptionModel.fromJson(
+                        Map<String, dynamic>.from(item),
+                      ),
+                    )
+                    .toList();
+                if (parsedDates.isNotEmpty) {
+                  resolvedDates = parsedDates;
+                }
+              }
+
+              final rawSlots = availData['timeSlots'];
+              if (rawSlots is List && rawSlots.isNotEmpty) {
+                final parsedSlots = rawSlots
+                    .whereType<Map<dynamic, dynamic>>()
+                    .map(
+                      (item) => BookingTimeSlotOptionModel.fromJson(
+                        Map<String, dynamic>.from(item),
+                      ),
+                    )
+                    .where((s) => s.time.isNotEmpty)
+                    .toList();
+                if (parsedSlots.isNotEmpty) {
+                  slotOptions = parsedSlots;
+                  timeSlots = parsedSlots.map((s) => s.time).toList();
+                }
+              }
+
+              selectedDateIso = parseJsonFirstNonEmptyString([
+                availData['selectedDate'],
+              ]);
+              final nextRaw = availData['nextAvailableSlot'];
+              if (nextRaw is Map) {
+                final nextDate = parseJsonString(nextRaw['fullDateLabel']);
+                final nextTime = parseJsonString(nextRaw['time']);
+                if (nextTime.isNotEmpty) {
+                  nextAvailableLabel = nextDate.isNotEmpty
+                      ? '$nextDate · $nextTime'
+                      : nextTime;
+                }
+              }
+            },
+          );
 
           return Success(
             BookingOptionsModel(
-              studioId: parseJsonString(data['id'], targetStudioId),
+              studioId: resolvedStudioId,
               studioName: parseJsonString(
                 data['name'],
                 studioName ?? 'Naiyo Studio',
@@ -350,8 +417,11 @@ final class CustomerBookingRepositoryImpl implements CustomerBookingRepository {
                 isVerified ?? false,
               ),
               services: services,
-              dates: _upcomingDates(weeklyOffWeekdays: weeklyOffWeekdays),
+              dates: resolvedDates,
               timeSlots: timeSlots,
+              slotOptions: slotOptions,
+              selectedDateIso: selectedDateIso,
+              nextAvailableSlotLabel: nextAvailableLabel,
               barbers: barbers.isNotEmpty
                   ? barbers
                   : const [
@@ -481,9 +551,35 @@ final class CustomerBookingRepositoryImpl implements CustomerBookingRepository {
   }
 
   @override
-  Future<Result<BookingTicket>> confirmBooking({
+  Future<Result<Map<String, dynamic>>> getStudioAvailability({
+    required String studioId,
+    String? date,
+    String? staffId,
+  }) async {
+    final api = _api;
+    if (api == null || studioId.trim().isEmpty) {
+      return const Success(<String, dynamic>{});
+    }
+    final response = await api.get(
+      ApiEndpoints.bookingsAvailability,
+      queryParameters: {
+        'studioId': studioId.trim(),
+        if (date != null && date.trim().isNotEmpty) 'date': date.trim(),
+        if (staffId != null && staffId.trim().isNotEmpty)
+          'staffId': staffId.trim(),
+      },
+    );
+    return response.fold(
+      onFailure: ResultError.new,
+      onSuccess: (envelope) => Success(extractApiMap(envelope)),
+    );
+  }
+
+  @override
+  Future<Result<CustomerBookingItem>> requestBooking({
     required String studioId,
     required String studioName,
+    required String customerName,
     required String serviceId,
     required String serviceName,
     required String dateLabel,
@@ -491,66 +587,192 @@ final class CustomerBookingRepositoryImpl implements CustomerBookingRepository {
     required String barberId,
     required String barberName,
     required double totalAmount,
+    int totalMinutes = 45,
+    String? paymentMethod,
+    String? promoCode,
   }) async {
     final api = _api;
     if (api != null) {
       final response = await api.post(
-        ApiEndpoints.bookingsConfirm,
+        ApiEndpoints.bookingsRequest,
         body: {
           'studioId': studioId,
+          'studioName': studioName,
+          'customerName': customerName,
           'serviceId': serviceId,
+          'serviceName': serviceName,
           'barberId': barberId,
           'barberName': barberName,
           'dateLabel': dateLabel,
           'timeSlot': timeSlot,
           'totalAmount': totalAmount,
+          'totalMinutes': totalMinutes,
+          if (paymentMethod != null && paymentMethod.trim().isNotEmpty)
+            'paymentMethod': paymentMethod.trim(),
+          if (promoCode != null && promoCode.trim().isNotEmpty)
+            'promoCode': promoCode.trim(),
         },
       );
       return response.fold(
         onFailure: ResultError.new,
-        onSuccess: (envelope) =>
-            Success(BookingTicketModel.fromJson(extractApiMap(envelope))),
+        onSuccess: (envelope) {
+          final data = extractApiMap(envelope);
+          final parsed = CustomerBookingItem.fromJson({
+            ...data,
+            if (data['status'] == null) 'status': 'pending',
+          });
+          return Success(parsed);
+        },
       );
     }
 
     try {
-      final suffix = DateTime.now().millisecondsSinceEpoch % 10000;
-      final bookingId = 'NY-${suffix.toString().padLeft(4, '0')}';
+      final now = DateTime.now();
+      final suffix = now.millisecondsSinceEpoch % 10000;
+      final bookingId = 'bk_req_${now.millisecondsSinceEpoch}';
+      final bookingCode = '#NYO-${suffix.toString().padLeft(4, '0')}';
 
-      final ticket = BookingTicketModel(
-        bookingId: bookingId,
-        qrPayload: 'NAIYO|$bookingId|$studioId|$serviceId|$barberId|$timeSlot',
+      final request = BookingRequest(
+        id: bookingId,
+        bookingCode: bookingCode,
+        studioId: studioId,
         studioName: studioName,
+        customerName: customerName.trim().isEmpty
+            ? 'Consumer'
+            : customerName.trim(),
+        serviceId: serviceId,
         serviceName: serviceName,
+        barberId: barberId,
+        barberName: barberName,
         dateLabel: dateLabel,
         timeSlot: timeSlot,
-        barberName: barberName,
         totalAmount: totalAmount,
+        totalMinutes: totalMinutes,
+        isPrepaid: true,
+        status: BookingRequestStatus.pending,
+        address: '142 Mercer St, SoHo, New York',
+        imageAsset: 'assets/images/home/studio_maison_noir.jpg',
+        createdAt: now,
       );
+      _requestStore.upsert(request);
+      final item = _mapRequestToItem(request);
+      _upsertLocalBooking(item);
+      return Success(item);
+    } catch (e) {
+      return ResultError(
+        ServerFailure('Booking request failed: $e'),
+      );
+    }
+  }
 
-      _bookings.insert(
-        0,
-        CustomerBookingItem(
-          id: 'bk_${DateTime.now().millisecondsSinceEpoch}',
-          serviceId: '#$bookingId',
-          dateTimeLabel: '$dateLabel - $timeSlot',
-          studioId: studioId,
-          studioName: studioName,
-          address: '142 Mercer St, SoHo, New York',
-          imageAsset: 'assets/images/home/studio_maison_noir.jpg',
-          serviceName: serviceName,
-          barberName: barberName,
-          dateLabel: dateLabel,
-          timeSlot: timeSlot,
-          totalAmount: totalAmount,
-          remindMe: true,
-          status: CustomerBookingStatus.upcoming,
+  @override
+  Future<Result<CustomerBookingItem>> respondToTimeProposal({
+    required String bookingId,
+    required bool accept,
+  }) async {
+    final api = _api;
+    if (api != null) {
+      final response = await api.post(
+        ApiEndpoints.bookingsRespondProposal,
+        body: {
+          'bookingId': bookingId,
+          'accept': accept,
+        },
+      );
+      return response.fold(
+        onFailure: ResultError.new,
+        onSuccess: (envelope) => Success(
+          CustomerBookingItem.fromJson(extractApiMap(envelope)),
         ),
       );
+    }
 
-      return Success(ticket);
+    try {
+      final current = _requestStore.findByLookup(bookingId);
+      if (current == null) {
+        return const ResultError(
+          ServerFailure('Booking request not found.'),
+        );
+      }
+      if (!current.hasProposedTime) {
+        return const ResultError(
+          ValidationFailure('No new time has been proposed for this booking.'),
+        );
+      }
+      final updated = _requestStore.update(current.id, (request) {
+        if (accept) {
+          return request.copyWith(
+            status: BookingRequestStatus.accepted,
+            dateLabel: request.proposedDateLabel,
+            timeSlot: request.proposedTimeSlot,
+            clearProposal: true,
+            clearDeclineReason: true,
+          );
+        }
+        return request.copyWith(
+          status: BookingRequestStatus.rejected,
+          declineReason: 'Proposed time declined by consumer',
+          clearProposal: true,
+        );
+      });
+      if (updated == null) {
+        return const ResultError(
+          ServerFailure('Booking request not found.'),
+        );
+      }
+      final item = _mapRequestToItem(updated);
+      _upsertLocalBooking(item);
+      return Success(item);
     } catch (e) {
-      return ResultError(ServerFailure('Booking confirmation failed: $e'));
+      return ResultError(
+        ServerFailure('Unable to respond to the proposed time: $e'),
+      );
+    }
+  }
+
+  CustomerBookingItem _mapRequestToItem(BookingRequest request) {
+    final status = switch (request.status) {
+      BookingRequestStatus.pending => CustomerBookingStatus.pending,
+      BookingRequestStatus.timeProposed => CustomerBookingStatus.timeProposed,
+      BookingRequestStatus.accepted => CustomerBookingStatus.upcoming,
+      BookingRequestStatus.rejected ||
+      BookingRequestStatus.cancelled => CustomerBookingStatus.cancelled,
+    };
+    final code = request.bookingCode.startsWith('#')
+        ? request.bookingCode
+        : '#${request.bookingCode}';
+    return CustomerBookingItem(
+      id: request.id,
+      serviceId: code,
+      dateTimeLabel: '${request.dateLabel} - ${request.timeSlot}',
+      studioId: request.studioId,
+      studioName: request.studioName,
+      address: request.address.isEmpty
+          ? '142 Mercer St, SoHo, New York'
+          : request.address,
+      imageAsset: request.imageAsset.isEmpty
+          ? 'assets/images/home/studio_maison_noir.jpg'
+          : request.imageAsset,
+      serviceName: request.serviceName,
+      barberName: request.barberName,
+      dateLabel: request.dateLabel,
+      timeSlot: request.timeSlot,
+      totalAmount: request.totalAmount,
+      remindMe: true,
+      status: status,
+      proposedDateLabel: request.proposedDateLabel,
+      proposedTimeSlot: request.proposedTimeSlot,
+      merchantNote: request.merchantNote,
+      cancelReason: request.declineReason,
+    );
+  }
+
+  void _upsertLocalBooking(CustomerBookingItem item) {
+    final index = _bookings.indexWhere((b) => b.id == item.id);
+    if (index == -1) {
+      _bookings.insert(0, item);
+    } else {
+      _bookings[index] = item;
     }
   }
 
@@ -571,7 +793,17 @@ final class CustomerBookingRepositoryImpl implements CustomerBookingRepository {
     }
 
     try {
-      return Success(List<CustomerBookingItem>.unmodifiable(_bookings));
+      final merged = <String, CustomerBookingItem>{
+        for (final item in _bookings) item.id: item,
+      };
+      for (final request in _requestStore.requests) {
+        final existing = merged[request.id];
+        final mapped = _mapRequestToItem(request);
+        merged[request.id] = existing == null
+            ? mapped
+            : mapped.copyWith(remindMe: existing.remindMe);
+      }
+      return Success(List<CustomerBookingItem>.unmodifiable(merged.values));
     } catch (e) {
       return ResultError(ServerFailure('Failed to load bookings: $e'));
     }
@@ -601,6 +833,12 @@ final class CustomerBookingRepositoryImpl implements CustomerBookingRepository {
     try {
       final idx = _bookings.indexWhere((b) => b.id == bookingId);
       if (idx == -1) {
+        final stored = _requestStore.findByLookup(bookingId);
+        if (stored != null) {
+          final item = _mapRequestToItem(stored).copyWith(remindMe: remindMe);
+          _upsertLocalBooking(item);
+          return Success(item);
+        }
         return const ResultError(ServerFailure('Booking not found'));
       }
       final updated = _bookings[idx].copyWith(remindMe: remindMe);
@@ -635,6 +873,21 @@ final class CustomerBookingRepositoryImpl implements CustomerBookingRepository {
     }
 
     try {
+      final stored = _requestStore.findByLookup(bookingId);
+      if (stored != null) {
+        final updatedRequest = _requestStore.update(
+          stored.id,
+          (request) => request.copyWith(
+            dateLabel: dateLabel,
+            timeSlot: timeSlot,
+          ),
+        );
+        if (updatedRequest != null) {
+          final item = _mapRequestToItem(updatedRequest);
+          _upsertLocalBooking(item);
+          return Success(item);
+        }
+      }
       final idx = _bookings.indexWhere((b) => b.id == bookingId);
       if (idx == -1) {
         return const ResultError(ServerFailure('Booking not found'));
@@ -667,6 +920,22 @@ final class CustomerBookingRepositoryImpl implements CustomerBookingRepository {
     }
 
     try {
+      final stored = _requestStore.findByLookup(bookingId);
+      if (stored != null) {
+        final updatedRequest = _requestStore.update(
+          stored.id,
+          (request) => request.copyWith(
+            status: BookingRequestStatus.cancelled,
+            declineReason: 'Cancelled by consumer',
+            clearProposal: true,
+          ),
+        );
+        if (updatedRequest != null) {
+          final item = _mapRequestToItem(updatedRequest);
+          _upsertLocalBooking(item);
+          return Success(item);
+        }
+      }
       final idx = _bookings.indexWhere((b) => b.id == bookingId);
       if (idx == -1) {
         return const ResultError(ServerFailure('Booking not found'));
@@ -674,6 +943,7 @@ final class CustomerBookingRepositoryImpl implements CustomerBookingRepository {
       final updated = _bookings[idx].copyWith(
         status: CustomerBookingStatus.cancelled,
         remindMe: false,
+        cancelReason: 'Cancelled by consumer',
       );
       _bookings[idx] = updated;
       return Success(updated);

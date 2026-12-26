@@ -1,9 +1,36 @@
 import 'package:naiyo/core/utils/result.dart';
 import 'package:naiyo/features/salon_merchant/bookings/data/models/merchant_booking.dart';
+import 'package:naiyo/features/salon_merchant/bookings/data/models/studio_service_pricing.dart';
+import 'package:naiyo/features/shared/service_catalog/data/models/service_catalog.dart';
 
-/// Contract for loading salon bookings, QR check-in/out, and history editing.
+/// Contract for loading salon bookings, approving consumer booking requests,
+/// QR check-in/out, and history editing.
 abstract interface class MerchantBookingsRepository {
   Future<Result<List<MerchantBooking>>> getBookings();
+
+  /// Accepts a pending consumer booking request so it becomes an upcoming booking.
+  Future<Result<MerchantBooking>> acceptBooking(String bookingId);
+
+  /// Rejects a pending consumer booking request.
+  Future<Result<MerchantBooking>> rejectBooking({
+    required String bookingId,
+    String reason,
+  });
+
+  /// Proposes a new date/time to the consumer instead of accepting or rejecting.
+  Future<Result<MerchantBooking>> proposeNewTime({
+    required String bookingId,
+    required String dateLabel,
+    required String timeSlot,
+    String? note,
+  });
+
+  Future<Result<ServiceCatalog>> getServiceCatalog();
+
+  Future<Result<StudioServicePricing>> getStudioServicePrice({
+    String? studioId,
+    required String serviceId,
+  });
 
   Future<Result<MerchantBooking>> startSessionByQr(String bookingId);
 
@@ -21,7 +48,10 @@ abstract interface class MerchantBookingsRepository {
     required String serviceName,
     required String barberName,
     required double price,
+    DateTime? scheduledAt,
     required int totalMinutes,
+    String? studioServiceId,
+    String? masterServiceId,
   });
 
   Future<Result<MerchantBooking>> cancelBooking({

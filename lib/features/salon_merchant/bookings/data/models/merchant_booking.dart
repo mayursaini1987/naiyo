@@ -16,6 +16,9 @@ class MerchantBooking {
     this.remainingSeconds = 0,
     this.isPrepaid = true,
     this.cancelReason,
+    this.proposedDateLabel,
+    this.proposedTimeSlot,
+    this.merchantNote,
   });
 
   final String id;
@@ -32,6 +35,18 @@ class MerchantBooking {
   final bool isPrepaid;
   final String? cancelReason;
 
+  /// Counter-offer time proposed to the consumer while the request is pending.
+  final String? proposedDateLabel;
+  final String? proposedTimeSlot;
+  final String? merchantNote;
+
+  bool get hasProposedTime =>
+      (proposedDateLabel?.trim().isNotEmpty ?? false) &&
+      (proposedTimeSlot?.trim().isNotEmpty ?? false);
+
+  String get proposedTimeLabel =>
+      hasProposedTime ? '$proposedDateLabel · $proposedTimeSlot' : '';
+
   String get formattedRemaining {
     final mins = (remainingSeconds ~/ 60).toString().padLeft(2, '0');
     final secs = (remainingSeconds % 60).toString().padLeft(2, '0');
@@ -45,6 +60,11 @@ class MerchantBooking {
     MerchantBookingStatus? status,
     String? chairLabel,
     int? remainingSeconds,
+    String? cancelReason,
+    String? proposedDateLabel,
+    String? proposedTimeSlot,
+    String? merchantNote,
+    bool clearProposal = false,
   }) {
     return MerchantBooking(
       id: id,
@@ -59,7 +79,14 @@ class MerchantBooking {
       totalMinutes: totalMinutes,
       remainingSeconds: remainingSeconds ?? this.remainingSeconds,
       isPrepaid: isPrepaid,
-      cancelReason: cancelReason,
+      cancelReason: cancelReason ?? this.cancelReason,
+      proposedDateLabel: clearProposal
+          ? null
+          : (proposedDateLabel ?? this.proposedDateLabel),
+      proposedTimeSlot: clearProposal
+          ? null
+          : (proposedTimeSlot ?? this.proposedTimeSlot),
+      merchantNote: clearProposal ? null : (merchantNote ?? this.merchantNote),
     );
   }
 }

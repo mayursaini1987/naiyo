@@ -24,7 +24,15 @@ class CustomerBookingsController extends GetxController {
     final query = searchQuery.value.trim().toLowerCase();
 
     return bookings.where((item) {
-      if (item.status != tab) return false;
+      if (tab == CustomerBookingStatus.upcoming) {
+        final awaitingOrUpcoming =
+            item.status == CustomerBookingStatus.upcoming ||
+            item.status == CustomerBookingStatus.pending ||
+            item.status == CustomerBookingStatus.timeProposed;
+        if (!awaitingOrUpcoming) return false;
+      } else if (item.status != tab) {
+        return false;
+      }
       if (query.isEmpty) return true;
       return item.studioName.toLowerCase().contains(query) ||
           item.address.toLowerCase().contains(query) ||
@@ -80,6 +88,25 @@ class CustomerBookingsController extends GetxController {
       onFailure: (failure) => errorMessage.value = failure.message,
       onSuccess: _replaceBooking,
     );
+  }
+
+  Future<bool> respondToTimeProposal({
+    required CustomerBookingItem item,
+    required bool accept,
+  }) async {
+    final result = await _repository.respondToTimeProposal(
+      bookingId: item.id,
+      accept: accept,
+    );
+    var ok = false;
+    result.fold(
+      onFailure: (failure) => errorMessage.value = failure.message,
+      onSuccess: (updated) {
+        _replaceBooking(updated);
+        ok = true;
+      },
+    );
+    return ok;
   }
 
   Future<bool> rescheduleBooking({

@@ -31,75 +31,100 @@ void main() {
     addTearDown(tester.view.reset);
   }
 
-  testWidgets('Merchant Dashboard renders studio status, staff, controls, and nav',
-      (WidgetTester tester) async {
-    setMobileViewport(tester);
-    await tester.pumpWidget(buildMerchantApp());
-    await tester.pumpAndSettle();
+  testWidgets(
+    'Merchant Dashboard renders studio status, staff, controls, and nav',
+    (WidgetTester tester) async {
+      setMobileViewport(tester);
+      await tester.pumpWidget(buildMerchantApp());
+      await tester.pumpAndSettle();
 
-    expect(find.text('Verified Studio'), findsOneWidget);
-    expect(find.text('Maison Noir'), findsOneWidget);
-    expect(find.text('P'), findsOneWidget);
+      expect(find.text('Verified Studio'), findsOneWidget);
+      expect(find.text('Maison Noir'), findsOneWidget);
+      expect(find.text('P'), findsOneWidget);
 
-    expect(find.text('Studio Online'), findsOneWidget);
-    expect(find.text('Accepting Bookings'), findsOneWidget);
-    expect(find.text('3 chairs active · Next slot 4:30 PM'), findsOneWidget);
+      expect(find.text('Studio Online'), findsOneWidget);
+      expect(find.text('Accepting Bookings'), findsOneWidget);
+      expect(find.text('3 chairs active · Next slot 4:30 PM'), findsOneWidget);
 
-    expect(find.text('Staff Availability'), findsOneWidget);
-    expect(find.text('3 of 3 on floor'), findsOneWidget);
-    expect(find.text('Julien'), findsOneWidget);
-    expect(find.text('Master Barber'), findsOneWidget);
-    expect(find.text('Elena'), findsOneWidget);
-    expect(find.text('Senior Stylist'), findsOneWidget);
-    expect(find.text('Marcus'), findsOneWidget);
-    expect(find.text('Beard Specialist'), findsOneWidget);
-    expect(find.text('Add'), findsOneWidget);
+      expect(find.text('Staff Availability'), findsOneWidget);
+      expect(find.text('3 of 3 on floor'), findsOneWidget);
+      expect(find.text('Julien'), findsOneWidget);
+      expect(find.text('Master Barber'), findsOneWidget);
+      expect(find.text('Elena'), findsOneWidget);
+      expect(find.text('Senior Stylist'), findsOneWidget);
+      expect(find.text('Marcus'), findsOneWidget);
+      expect(find.text('Beard Specialist'), findsOneWidget);
+      expect(find.text('On Floor'), findsNWidgets(3));
+      expect(find.text('Off Floor'), findsNothing);
+      expect(
+        find.byKey(const Key('staff_availability_toggle_staff_julien')),
+        findsOneWidget,
+      );
+      expect(find.text('Add'), findsOneWidget);
 
-    expect(find.text('Studio Controls'), findsOneWidget);
-    expect(find.text('Edit Services'), findsOneWidget);
-    expect(find.text('12 active items'), findsOneWidget);
-    expect(find.text('Service Score'), findsOneWidget);
-    expect(find.text('98%'), findsOneWidget);
-    expect(find.text('4.9★ · 240 reviews'), findsOneWidget);
-    expect(find.text('Add Staff'), findsOneWidget);
-    expect(find.text('ID & selfie check'), findsOneWidget);
-    expect(find.text('Verification'), findsOneWidget);
-    expect(find.text('Done'), findsOneWidget);
-    expect(find.text('GST & bank clear'), findsOneWidget);
+      expect(find.text('Studio Controls'), findsOneWidget);
+      expect(find.text('Edit Services'), findsOneWidget);
+      expect(find.text('12 active items'), findsOneWidget);
+      expect(find.text('Service Score'), findsOneWidget);
+      expect(find.text('98%'), findsOneWidget);
+      expect(find.text('4.9★ · 240 reviews'), findsOneWidget);
+      expect(find.text('Add Staff'), findsOneWidget);
+      expect(find.text('ID & selfie check'), findsOneWidget);
+      expect(find.text('Verification'), findsOneWidget);
+      expect(find.text('Done'), findsOneWidget);
+      expect(find.text('GST & bank clear'), findsOneWidget);
 
-    expect(find.text('Home'), findsOneWidget);
-    expect(find.text('Booking'), findsOneWidget);
-    expect(find.text('Insights'), findsOneWidget);
-    expect(find.text('More'), findsOneWidget);
-  });
+      expect(find.text('Home'), findsOneWidget);
+      expect(find.text('Booking'), findsOneWidget);
+      expect(find.text('Insights'), findsOneWidget);
+      expect(find.text('More'), findsOneWidget);
+    },
+  );
 
-  testWidgets('Toggling studio availability, staff status, and P avatar works',
-      (WidgetTester tester) async {
-    setMobileViewport(tester);
-    await tester.pumpWidget(buildMerchantApp());
-    await tester.pumpAndSettle();
+  testWidgets(
+    'Toggling studio availability, staff status, and P avatar works',
+    (WidgetTester tester) async {
+      setMobileViewport(tester);
+      await tester.pumpWidget(buildMerchantApp());
+      await tester.pumpAndSettle();
 
-    // Toggle Studio Online OFF
-    await tester.tap(find.byKey(const Key('studio_availability_toggle')));
-    await tester.pumpAndSettle();
-    expect(find.text('Studio Offline'), findsOneWidget);
-    expect(find.text('Bookings Paused'), findsOneWidget);
+      // Toggle Studio Online OFF
+      await tester.tap(find.byKey(const Key('studio_availability_toggle')));
+      await tester.pumpAndSettle();
+      expect(find.text('Studio Offline'), findsOneWidget);
+      expect(find.text('Bookings Paused'), findsOneWidget);
 
-    // Toggle back ON
-    await tester.tap(find.byKey(const Key('studio_availability_toggle')));
-    await tester.pumpAndSettle();
-    expect(find.text('Accepting Bookings'), findsOneWidget);
+      // Toggle back ON
+      await tester.tap(find.byKey(const Key('studio_availability_toggle')));
+      await tester.pumpAndSettle();
+      expect(find.text('Accepting Bookings'), findsOneWidget);
 
-    // Toggle Julien off floor
-    await tester.tap(find.text('Julien'));
-    await tester.pumpAndSettle();
-    expect(find.text('2 of 3 on floor'), findsOneWidget);
-    expect(find.text('2 chairs active · Next slot 4:30 PM'), findsOneWidget);
+      // Toggle Julien off floor using the clearly visible switch
+      await tester.tap(
+        find.byKey(const Key('staff_availability_toggle_staff_julien')),
+      );
+      await tester.pumpAndSettle();
+      expect(find.text('2 of 3 on floor'), findsOneWidget);
+      expect(find.text('2 chairs active · Next slot 4:30 PM'), findsOneWidget);
+      expect(find.text('On Floor'), findsNWidgets(2));
+      expect(find.text('Off Floor'), findsOneWidget);
 
-    // Tap P avatar to jump to More tab
-    await tester.tap(find.text('P').first);
-    await tester.pumpAndSettle();
-    expect(find.text('Pranav Sharma'), findsOneWidget);
-    expect(find.text('Naiyo Wallet Balance'), findsOneWidget);
-  });
+      // Tapping the staff tile still toggles availability back on
+      await tester.tap(find.text('Julien'));
+      await tester.pumpAndSettle();
+      expect(find.text('3 of 3 on floor'), findsOneWidget);
+      expect(find.text('On Floor'), findsNWidgets(3));
+      expect(find.text('Off Floor'), findsNothing);
+
+      // Tap P avatar to jump to More tab
+      await tester.tap(find.text('P').first);
+      await tester.pumpAndSettle();
+      expect(find.text('Pranav Sharma'), findsOneWidget);
+      expect(find.text('Naiyo Wallet Balance'), findsOneWidget);
+
+      // Clear any toast timers left by the availability confirmations.
+      Get.closeAllSnackbars();
+      await tester.pumpAndSettle();
+    },
+  );
 }

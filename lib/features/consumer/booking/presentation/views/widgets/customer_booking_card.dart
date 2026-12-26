@@ -4,8 +4,9 @@ import 'package:naiyo/core/constants/app_color_constants.dart';
 import 'package:naiyo/core/constants/app_font_sizes.dart';
 import 'package:naiyo/features/consumer/booking/data/models/customer_booking_item.dart';
 
-/// Booking card matching the Upcoming / Completed / Cancelled design with date header,
-/// Remind me switch, studio thumbnail, Service ID, and dual pill action buttons.
+/// Booking card matching the Pending / Time Proposed / Upcoming / Completed /
+/// Cancelled states with date header, Remind me switch, studio thumbnail,
+/// Service ID, proposed time banner, and status-specific action buttons.
 class CustomerBookingCard extends StatelessWidget {
   const CustomerBookingCard({
     super.key,
@@ -14,6 +15,8 @@ class CustomerBookingCard extends StatelessWidget {
     required this.onCancel,
     required this.onViewReceipt,
     required this.onRebook,
+    this.onAcceptProposal,
+    this.onDeclineProposal,
   });
 
   final CustomerBookingItem booking;
@@ -21,10 +24,14 @@ class CustomerBookingCard extends StatelessWidget {
   final VoidCallback onCancel;
   final VoidCallback onViewReceipt;
   final VoidCallback onRebook;
+  final VoidCallback? onAcceptProposal;
+  final VoidCallback? onDeclineProposal;
 
   @override
   Widget build(BuildContext context) {
     final isUpcoming = booking.status == CustomerBookingStatus.upcoming;
+    final isPending = booking.status == CustomerBookingStatus.pending;
+    final isTimeProposed = booking.status == CustomerBookingStatus.timeProposed;
 
     return Container(
       padding: EdgeInsets.all(16.r),
@@ -183,51 +190,214 @@ class CustomerBookingCard extends StatelessWidget {
               ),
             ],
           ),
+          if (isTimeProposed && booking.hasProposedTime) ...[
+            SizedBox(height: 12.h),
+            Container(
+              padding: EdgeInsets.all(12.r),
+              decoration: BoxDecoration(
+                color: AppColorConstants.secondaryContainer,
+                borderRadius: BorderRadius.circular(14.r),
+                border: Border.all(
+                  color: AppColorConstants.primary.withValues(alpha: 0.25),
+                ),
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    children: [
+                      Icon(
+                        Icons.schedule_rounded,
+                        size: 16.r,
+                        color: AppColorConstants.primary,
+                      ),
+                      SizedBox(width: 6.w),
+                      Expanded(
+                        child: Text(
+                          'New time offered: ${booking.proposedTimeLabel}',
+                          style: TextStyle(
+                            fontSize: AppFontSizes.caption.sp,
+                            fontWeight: FontWeight.w700,
+                            color: AppColorConstants.primary,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                  if (booking.merchantNote != null &&
+                      booking.merchantNote!.trim().isNotEmpty) ...[
+                    SizedBox(height: 4.h),
+                    Text(
+                      booking.merchantNote!,
+                      style: TextStyle(
+                        fontSize: AppFontSizes.caption.sp,
+                        color: AppColorConstants.textSecondary,
+                      ),
+                    ),
+                  ],
+                  SizedBox(height: 4.h),
+                  Text(
+                    'Accept the new timing to confirm your booking, or decline it.',
+                    style: TextStyle(
+                      fontSize: AppFontSizes.caption.sp,
+                      color: AppColorConstants.textSecondary,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ] else if (isPending) ...[
+            SizedBox(height: 12.h),
+            Container(
+              padding: EdgeInsets.all(12.r),
+              decoration: BoxDecoration(
+                color: const Color(0xFFFFF3E0),
+                borderRadius: BorderRadius.circular(14.r),
+              ),
+              child: Row(
+                children: [
+                  Icon(
+                    Icons.hourglass_top_rounded,
+                    size: 16.r,
+                    color: AppColorConstants.warning,
+                  ),
+                  SizedBox(width: 8.w),
+                  Expanded(
+                    child: Text(
+                      'Waiting for the salon owner to accept, reject, or propose a new time.',
+                      style: TextStyle(
+                        fontSize: AppFontSizes.caption.sp,
+                        color: AppColorConstants.textPrimary,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ] else if (booking.status == CustomerBookingStatus.cancelled &&
+              booking.cancelReason != null &&
+              booking.cancelReason!.trim().isNotEmpty) ...[
+            SizedBox(height: 10.h),
+            Text(
+              booking.cancelReason!,
+              style: TextStyle(
+                fontSize: AppFontSizes.caption.sp,
+                color: AppColorConstants.textSecondary,
+                fontStyle: FontStyle.italic,
+              ),
+            ),
+          ],
           SizedBox(height: 16.h),
-          Row(
-            children: [
-              Expanded(
-                child: OutlinedButton(
-                  onPressed: isUpcoming ? onCancel : onViewReceipt,
-                  style: OutlinedButton.styleFrom(
-                    foregroundColor: AppColorConstants.primary,
-                    backgroundColor: AppColorConstants.white,
-                    side: BorderSide(
-                      color: AppColorConstants.primary,
-                      width: 1.2.r,
+          if (isTimeProposed)
+            Row(
+              children: [
+                Expanded(
+                  child: OutlinedButton(
+                    onPressed: onDeclineProposal ?? onCancel,
+                    style: OutlinedButton.styleFrom(
+                      foregroundColor: AppColorConstants.error,
+                      backgroundColor: AppColorConstants.white,
+                      side: BorderSide(
+                        color: AppColorConstants.error,
+                        width: 1.2.r,
+                      ),
+                      shape: const StadiumBorder(),
+                      minimumSize: Size.fromHeight(42.h),
+                      padding: EdgeInsets.symmetric(horizontal: 12.w),
+                      textStyle: TextStyle(
+                        fontSize: AppFontSizes.body.sp,
+                        fontWeight: FontWeight.w600,
+                      ),
                     ),
-                    shape: const StadiumBorder(),
-                    minimumSize: Size.fromHeight(42.h),
-                    padding: EdgeInsets.symmetric(horizontal: 12.w),
-                    textStyle: TextStyle(
-                      fontSize: AppFontSizes.body.sp,
-                      fontWeight: FontWeight.w600,
-                    ),
+                    child: const Text('Decline'),
                   ),
-                  child: Text(isUpcoming ? 'Cancel' : 'View E-Receipt'),
+                ),
+                SizedBox(width: 12.w),
+                Expanded(
+                  child: ElevatedButton(
+                    onPressed: onAcceptProposal,
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: AppColorConstants.primary,
+                      foregroundColor: AppColorConstants.white,
+                      elevation: 0,
+                      shape: const StadiumBorder(),
+                      minimumSize: Size.fromHeight(42.h),
+                      padding: EdgeInsets.symmetric(horizontal: 12.w),
+                      textStyle: TextStyle(
+                        fontSize: AppFontSizes.body.sp,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                    child: const Text('Accept New Time'),
+                  ),
+                ),
+              ],
+            )
+          else if (isPending)
+            OutlinedButton(
+              onPressed: onCancel,
+              style: OutlinedButton.styleFrom(
+                foregroundColor: AppColorConstants.primary,
+                backgroundColor: AppColorConstants.white,
+                side: BorderSide(
+                  color: AppColorConstants.primary,
+                  width: 1.2.r,
+                ),
+                shape: const StadiumBorder(),
+                minimumSize: Size.fromHeight(42.h),
+                padding: EdgeInsets.symmetric(horizontal: 12.w),
+                textStyle: TextStyle(
+                  fontSize: AppFontSizes.body.sp,
+                  fontWeight: FontWeight.w600,
                 ),
               ),
-              SizedBox(width: 12.w),
-              Expanded(
-                child: ElevatedButton(
-                  onPressed: isUpcoming ? onViewReceipt : onRebook,
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: AppColorConstants.primary,
-                    foregroundColor: AppColorConstants.white,
-                    elevation: 0,
-                    shape: const StadiumBorder(),
-                    minimumSize: Size.fromHeight(42.h),
-                    padding: EdgeInsets.symmetric(horizontal: 12.w),
-                    textStyle: TextStyle(
-                      fontSize: AppFontSizes.body.sp,
-                      fontWeight: FontWeight.w600,
+              child: const Text('Cancel Request'),
+            )
+          else
+            Row(
+              children: [
+                Expanded(
+                  child: OutlinedButton(
+                    onPressed: isUpcoming ? onCancel : onViewReceipt,
+                    style: OutlinedButton.styleFrom(
+                      foregroundColor: AppColorConstants.primary,
+                      backgroundColor: AppColorConstants.white,
+                      side: BorderSide(
+                        color: AppColorConstants.primary,
+                        width: 1.2.r,
+                      ),
+                      shape: const StadiumBorder(),
+                      minimumSize: Size.fromHeight(42.h),
+                      padding: EdgeInsets.symmetric(horizontal: 12.w),
+                      textStyle: TextStyle(
+                        fontSize: AppFontSizes.body.sp,
+                        fontWeight: FontWeight.w600,
+                      ),
                     ),
+                    child: Text(isUpcoming ? 'Cancel' : 'View E-Receipt'),
                   ),
-                  child: Text(isUpcoming ? 'View E-Receipt' : 'Re-Book'),
                 ),
-              ),
-            ],
-          ),
+                SizedBox(width: 12.w),
+                Expanded(
+                  child: ElevatedButton(
+                    onPressed: isUpcoming ? onViewReceipt : onRebook,
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: AppColorConstants.primary,
+                      foregroundColor: AppColorConstants.white,
+                      elevation: 0,
+                      shape: const StadiumBorder(),
+                      minimumSize: Size.fromHeight(42.h),
+                      padding: EdgeInsets.symmetric(horizontal: 12.w),
+                      textStyle: TextStyle(
+                        fontSize: AppFontSizes.body.sp,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                    child: Text(isUpcoming ? 'View E-Receipt' : 'Re-Book'),
+                  ),
+                ),
+              ],
+            ),
         ],
       ),
     );
@@ -290,23 +460,45 @@ class _StatusBadge extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final isCompleted = status == CustomerBookingStatus.completed;
+    final (label, bgColor, fgColor) = switch (status) {
+      CustomerBookingStatus.pending => (
+        'Pending',
+        const Color(0xFFFFF3E0),
+        AppColorConstants.warning,
+      ),
+      CustomerBookingStatus.timeProposed => (
+        'Time Offered',
+        AppColorConstants.secondaryContainer,
+        AppColorConstants.primary,
+      ),
+      CustomerBookingStatus.completed => (
+        'Completed',
+        AppColorConstants.verifiedBg,
+        AppColorConstants.verifiedGreen,
+      ),
+      CustomerBookingStatus.cancelled => (
+        'Cancelled',
+        AppColorConstants.secondaryContainer,
+        AppColorConstants.primary,
+      ),
+      CustomerBookingStatus.upcoming => (
+        'Upcoming',
+        AppColorConstants.verifiedBg,
+        AppColorConstants.verifiedGreen,
+      ),
+    };
     return Container(
       padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 4.h),
       decoration: BoxDecoration(
-        color: isCompleted
-            ? AppColorConstants.verifiedBg
-            : AppColorConstants.secondaryContainer,
+        color: bgColor,
         borderRadius: BorderRadius.circular(12.r),
       ),
       child: Text(
-        isCompleted ? 'Completed' : 'Cancelled',
+        label,
         style: TextStyle(
           fontSize: AppFontSizes.caption.sp,
           fontWeight: FontWeight.w600,
-          color: isCompleted
-              ? AppColorConstants.verifiedGreen
-              : AppColorConstants.primary,
+          color: fgColor,
         ),
       ),
     );

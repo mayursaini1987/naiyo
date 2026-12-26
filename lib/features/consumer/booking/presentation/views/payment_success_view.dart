@@ -76,7 +76,7 @@ class _PaymentSuccessViewState extends State<PaymentSuccessView>
                         end: 0.78,
                         beginOffsetY: 14.h,
                         child: Text(
-                          'Payment Successful!',
+                          'Request Sent!',
                           textAlign: TextAlign.center,
                           style: TextStyle(
                             fontSize: AppFontSizes.heading.sp,
@@ -92,7 +92,7 @@ class _PaymentSuccessViewState extends State<PaymentSuccessView>
                         end: 0.88,
                         beginOffsetY: 14.h,
                         child: Text(
-                          'Your Booking has been successfully done',
+                          'Your booking request has been sent to the salon for approval.',
                           textAlign: TextAlign.center,
                           style: TextStyle(
                             fontSize: AppFontSizes.body.sp,
@@ -118,8 +118,10 @@ class _PaymentSuccessViewState extends State<PaymentSuccessView>
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
                     ElevatedButton(
-                      onPressed: () =>
-                          Get.toNamed(AppRoutes.customerBookingTicket),
+                      onPressed: () => Get.offAllNamed(
+                        AppRoutes.customerShell,
+                        arguments: const {'tabIndex': 2},
+                      ),
                       style: ElevatedButton.styleFrom(
                         backgroundColor: AppColorConstants.primary,
                         foregroundColor: AppColorConstants.white,
@@ -128,7 +130,7 @@ class _PaymentSuccessViewState extends State<PaymentSuccessView>
                         elevation: 0,
                       ),
                       child: Text(
-                        'View E-Receipt',
+                        'View My Bookings',
                         style: TextStyle(
                           fontSize: AppFontSizes.body.sp,
                           fontWeight: FontWeight.w600,

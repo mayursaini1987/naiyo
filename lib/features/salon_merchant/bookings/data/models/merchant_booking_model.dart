@@ -17,15 +17,34 @@ class MerchantBookingModel extends MerchantBooking {
     super.remainingSeconds,
     super.isPrepaid,
     super.cancelReason,
+    super.proposedDateLabel,
+    super.proposedTimeSlot,
+    super.merchantNote,
   });
 
   factory MerchantBookingModel.fromJson(Map<String, dynamic> json) {
     final rawStatus =
-        parseJsonString(json['status'], 'upcoming').toLowerCase();
+        parseJsonString(json['status'], 'pending').toLowerCase();
     final status = switch (rawStatus) {
+      'pending' ||
+      'requested' ||
+      'pending_approval' ||
+      'awaiting_approval' => MerchantBookingStatus.pending,
+      'time_proposed' ||
+      'timeproposed' ||
+      'proposed' ||
+      'counter_proposed' ||
+      'new_time_proposed' => MerchantBookingStatus.pending,
+      'accepted' ||
+      'confirmed' ||
+      'approved' ||
+      'upcoming' => MerchantBookingStatus.upcoming,
       'live' => MerchantBookingStatus.live,
       'completed' => MerchantBookingStatus.completed,
-      'cancelled' => MerchantBookingStatus.cancelled,
+      'cancelled' ||
+      'canceled' ||
+      'rejected' ||
+      'declined' => MerchantBookingStatus.cancelled,
       _ => MerchantBookingStatus.upcoming,
     };
 
@@ -56,13 +75,37 @@ class MerchantBookingModel extends MerchantBooking {
       price: parseJsonDouble(json['price'] ?? json['totalAmount']),
       status: status,
       chairLabel: (json['chairLabel'] ?? json['chair_label']) as String?,
-      totalMinutes: parseJsonInt(json['totalMinutes'], 45),
+      totalMinutes: parseJsonInt(
+        json['totalMinutes'] ?? json['total_minutes'],
+        45,
+      ),
       remainingSeconds: parseJsonInt(
         json['remainingSeconds'] ?? json['remaining_seconds'],
       ),
       isPrepaid: parseJsonBool(json['isPrepaid'] ?? json['is_prepaid'], true),
-      cancelReason:
-          (json['cancelReason'] ?? json['cancel_reason']) as String?,
+      cancelReason: parseJsonNullableString(
+        json['cancelReason'] ??
+            json['cancel_reason'] ??
+            json['declineReason'] ??
+            json['decline_reason'] ??
+            json['rejectionReason'] ??
+            json['rejection_reason'],
+      ),
+      proposedDateLabel: parseJsonNullableString(
+        json['proposedDateLabel'] ??
+            json['proposed_date_label'] ??
+            json['newDateLabel'] ??
+            json['new_date_label'],
+      ),
+      proposedTimeSlot: parseJsonNullableString(
+        json['proposedTimeSlot'] ??
+            json['proposed_time_slot'] ??
+            json['newTimeSlot'] ??
+            json['new_time_slot'],
+      ),
+      merchantNote: parseJsonNullableString(
+        json['merchantNote'] ?? json['merchant_note'] ?? json['note'],
+      ),
     );
   }
 }

@@ -4,17 +4,19 @@ import 'package:naiyo/core/constants/app_color_constants.dart';
 import 'package:naiyo/features/salon_merchant/bookings/data/models/merchant_booking_status.dart';
 import 'package:naiyo/core/constants/app_font_sizes.dart';
 
-/// Segmented pill tab selector for Upcoming, History, and Cancelled bookings.
+/// Segmented pill tab selector for Upcoming, Requests, History, and Cancelled bookings.
 class BookingsSegmentedTabs extends StatelessWidget {
   const BookingsSegmentedTabs({
     super.key,
     required this.selectedTab,
     required this.upcomingCount,
     required this.onSelect,
+    this.requestsCount = 0,
   });
 
   final MerchantBookingsTab selectedTab;
   final int upcomingCount;
+  final int requestsCount;
   final ValueChanged<MerchantBookingsTab> onSelect;
 
   @override
@@ -31,6 +33,7 @@ class BookingsSegmentedTabs extends StatelessWidget {
           final isSelected = tab == selectedTab;
           final label = switch (tab) {
             MerchantBookingsTab.upcoming => 'Upcoming ($upcomingCount)',
+            MerchantBookingsTab.requests => 'Requests ($requestsCount)',
             MerchantBookingsTab.history => 'History',
             MerchantBookingsTab.cancelled => 'Cancelled',
           };
@@ -44,17 +47,25 @@ class BookingsSegmentedTabs extends StatelessWidget {
                 alignment: Alignment.center,
                 padding: EdgeInsets.symmetric(vertical: 11.h),
                 decoration: BoxDecoration(
-                  color: isSelected ? AppColorConstants.primary : AppColorConstants.transparent,
+                  color: isSelected
+                      ? AppColorConstants.primary
+                      : AppColorConstants.transparent,
                   borderRadius: BorderRadius.circular(24.r),
                 ),
-                child: Text(
-                  label,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyle(
-                    fontSize: AppFontSizes.body.sp,
-                    fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
-                    color: isSelected ? AppColorConstants.white : AppColorConstants.textSecondary,
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Text(
+                    label,
+                    maxLines: 1,
+                    style: TextStyle(
+                      fontSize: AppFontSizes.caption.sp,
+                      fontWeight: isSelected
+                          ? FontWeight.w700
+                          : FontWeight.w500,
+                      color: isSelected
+                          ? AppColorConstants.white
+                          : AppColorConstants.textSecondary,
+                    ),
                   ),
                 ),
               ),
