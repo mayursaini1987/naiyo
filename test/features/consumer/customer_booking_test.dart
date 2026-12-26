@@ -122,19 +122,27 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Review & Send Request'), findsOneWidget);
-    expect(find.text('Total Upfront'), findsOneWidget);
+    expect(find.text('Estimated Total'), findsOneWidget);
+    expect(find.text('Payment & Offers'), findsNothing);
+    expect(find.text('Apple Pay'), findsNothing);
     expect(find.text('Tue, Dec 13 · 2:30 PM'), findsOneWidget);
     expect(find.text('Stylist: Elena V.'), findsOneWidget);
-    expect(find.text('Send Booking Request · ₹38.00'), findsOneWidget);
+    expect(find.text('Send Booking Request'), findsOneWidget);
 
-    await tester.ensureVisible(find.text('Send Booking Request · ₹38.00'));
-    await tester.tap(find.text('Send Booking Request · ₹38.00'));
+    await tester.ensureVisible(find.text('Send Booking Request'));
+    await tester.tap(find.text('Send Booking Request'));
     await tester.pumpAndSettle();
 
     expect(find.text('Request Sent!'), findsOneWidget);
     expect(
       find.text(
         'Your booking request has been sent to the salon for approval.',
+      ),
+      findsOneWidget,
+    );
+    expect(
+      find.text(
+        'No payment charged yet — we’ll ask for payment once the salon confirms your booking.',
       ),
       findsOneWidget,
     );

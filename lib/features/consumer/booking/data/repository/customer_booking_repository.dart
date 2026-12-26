@@ -57,4 +57,11 @@ abstract interface class CustomerBookingRepository {
   });
 
   Future<Result<CustomerBookingItem>> cancelBooking(String bookingId);
+
+  /// Completes payment for a booking after the merchant has confirmed it.
+  Future<Result<CustomerBookingItem>> payForBooking({
+    required String bookingId,
+    required String paymentMethod,
+    String? promoCode,
+  });
 }

@@ -39,6 +39,11 @@ class DateTimeSelector extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final visibleSlots = timeSlots.where((slot) {
+      final option = _findSlotOption(slot);
+      return option == null || !option.isPast;
+    }).toList(growable: false);
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -134,7 +139,7 @@ class DateTimeSelector extends StatelessWidget {
           ],
         ),
         SizedBox(height: 12.h),
-        if (timeSlots.isEmpty)
+        if (visibleSlots.isEmpty)
           Padding(
             padding: EdgeInsets.symmetric(vertical: 12.h),
             child: Text(
@@ -145,17 +150,17 @@ class DateTimeSelector extends StatelessWidget {
               ),
             ),
           ),
-        for (var i = 0; i < timeSlots.length; i += 2) ...[
+        for (var i = 0; i < visibleSlots.length; i += 2) ...[
           if (i > 0) SizedBox(height: 10.h),
           Row(
             children: [
               Expanded(
-                child: _buildTimeSlotPill(timeSlots[i]),
+                child: _buildTimeSlotPill(visibleSlots[i]),
               ),
               SizedBox(width: 12.w),
-              if (i + 1 < timeSlots.length)
+              if (i + 1 < visibleSlots.length)
                 Expanded(
-                  child: _buildTimeSlotPill(timeSlots[i + 1]),
+                  child: _buildTimeSlotPill(visibleSlots[i + 1]),
                 )
               else
                 const Expanded(child: SizedBox.shrink()),

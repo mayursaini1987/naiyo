@@ -17,6 +17,8 @@ class CustomerBookingCard extends StatelessWidget {
     required this.onRebook,
     this.onAcceptProposal,
     this.onDeclineProposal,
+    this.onDirections,
+    this.onPayNow,
   });
 
   final CustomerBookingItem booking;
@@ -26,10 +28,13 @@ class CustomerBookingCard extends StatelessWidget {
   final VoidCallback onRebook;
   final VoidCallback? onAcceptProposal;
   final VoidCallback? onDeclineProposal;
+  final VoidCallback? onDirections;
+  final VoidCallback? onPayNow;
 
   @override
   Widget build(BuildContext context) {
     final isUpcoming = booking.status == CustomerBookingStatus.upcoming;
+    final needsPayment = booking.needsPayment;
     final isPending = booking.status == CustomerBookingStatus.pending;
     final isTimeProposed = booking.status == CustomerBookingStatus.timeProposed;
 
@@ -66,7 +71,7 @@ class CustomerBookingCard extends StatelessWidget {
                   ),
                 ),
               ),
-              if (isUpcoming) ...[
+              if (isUpcoming && !needsPayment) ...[
                 SizedBox(width: 8.w),
                 Text(
                   'Remind me',
@@ -81,6 +86,9 @@ class CustomerBookingCard extends StatelessWidget {
                   value: booking.remindMe,
                   onChanged: onToggleRemindMe,
                 ),
+              ] else if (needsPayment) ...[
+                SizedBox(width: 8.w),
+                const _PaymentDueBadge(),
               ] else ...[
                 SizedBox(width: 8.w),
                 _StatusBadge(status: booking.status),
@@ -147,6 +155,38 @@ class CustomerBookingCard extends StatelessWidget {
                             ),
                           ),
                         ),
+                        if (isUpcoming && onDirections != null) ...[
+                          SizedBox(width: 6.w),
+                          InkWell(
+                            onTap: onDirections,
+                            borderRadius: BorderRadius.circular(10.r),
+                            child: Padding(
+                              padding: EdgeInsets.symmetric(
+                                horizontal: 6.w,
+                                vertical: 2.h,
+                              ),
+                              child: Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  Icon(
+                                    Icons.directions_outlined,
+                                    size: 14.r,
+                                    color: AppColorConstants.primary,
+                                  ),
+                                  SizedBox(width: 3.w),
+                                  Text(
+                                    'Directions',
+                                    style: TextStyle(
+                                      fontSize: AppFontSizes.caption.sp,
+                                      fontWeight: FontWeight.w600,
+                                      color: AppColorConstants.primary,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ),
+                        ],
                       ],
                     ),
                     SizedBox(height: 6.h),
@@ -241,6 +281,38 @@ class CustomerBookingCard extends StatelessWidget {
                     style: TextStyle(
                       fontSize: AppFontSizes.caption.sp,
                       color: AppColorConstants.textSecondary,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ] else if (needsPayment) ...[
+            SizedBox(height: 12.h),
+            Container(
+              padding: EdgeInsets.all(12.r),
+              decoration: BoxDecoration(
+                color: AppColorConstants.secondaryContainer,
+                borderRadius: BorderRadius.circular(14.r),
+                border: Border.all(
+                  color: AppColorConstants.primary.withValues(alpha: 0.25),
+                ),
+              ),
+              child: Row(
+                children: [
+                  Icon(
+                    Icons.verified_outlined,
+                    size: 16.r,
+                    color: AppColorConstants.primary,
+                  ),
+                  SizedBox(width: 8.w),
+                  Expanded(
+                    child: Text(
+                      'Booking confirmed by the salon! Complete payment to lock in your slot and unlock your Chair Sync Pass.',
+                      style: TextStyle(
+                        fontSize: AppFontSizes.caption.sp,
+                        fontWeight: FontWeight.w600,
+                        color: AppColorConstants.textPrimary,
+                      ),
                     ),
                   ),
                 ],
@@ -380,7 +452,9 @@ class CustomerBookingCard extends StatelessWidget {
                 SizedBox(width: 12.w),
                 Expanded(
                   child: ElevatedButton(
-                    onPressed: isUpcoming ? onViewReceipt : onRebook,
+                    onPressed: isUpcoming
+                        ? (needsPayment ? onPayNow : onViewReceipt)
+                        : onRebook,
                     style: ElevatedButton.styleFrom(
                       backgroundColor: AppColorConstants.primary,
                       foregroundColor: AppColorConstants.white,
@@ -393,7 +467,13 @@ class CustomerBookingCard extends StatelessWidget {
                         fontWeight: FontWeight.w600,
                       ),
                     ),
-                    child: Text(isUpcoming ? 'View E-Receipt' : 'Re-Book'),
+                    child: Text(
+                      isUpcoming
+                          ? (needsPayment
+                              ? 'Pay ₹${booking.totalAmount.toStringAsFixed(booking.totalAmount % 1 == 0 ? 0 : 2)}'
+                              : 'View E-Receipt')
+                          : 'Re-Book',
+                    ),
                   ),
                 ),
               ],
@@ -447,6 +527,29 @@ class _RemindMeSwitch extends StatelessWidget {
               ),
             ),
           ),
+        ),
+      ),
+    );
+  }
+}
+
+class _PaymentDueBadge extends StatelessWidget {
+  const _PaymentDueBadge();
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 4.h),
+      decoration: BoxDecoration(
+        color: AppColorConstants.secondaryContainer,
+        borderRadius: BorderRadius.circular(12.r),
+      ),
+      child: Text(
+        'Payment Due',
+        style: TextStyle(
+          fontSize: AppFontSizes.caption.sp,
+          fontWeight: FontWeight.w600,
+          color: AppColorConstants.primary,
         ),
       ),
     );

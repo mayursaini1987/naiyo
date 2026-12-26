@@ -15,6 +15,7 @@ class CustomerBookingsController extends GetxController {
   final RxBool isSearching = false.obs;
   final RxString searchQuery = ''.obs;
   final RxBool isLoading = false.obs;
+  final RxBool isPaying = false.obs;
   final RxnString errorMessage = RxnString();
 
   final TextEditingController searchController = TextEditingController();
@@ -141,6 +142,30 @@ class CustomerBookingsController extends GetxController {
       },
     );
     return cancelled;
+  }
+
+  Future<bool> payForBooking({
+    required CustomerBookingItem item,
+    required String paymentMethod,
+    String? promoCode,
+  }) async {
+    isPaying.value = true;
+    errorMessage.value = null;
+    final result = await _repository.payForBooking(
+      bookingId: item.id,
+      paymentMethod: paymentMethod,
+      promoCode: promoCode,
+    );
+    isPaying.value = false;
+    var ok = false;
+    result.fold(
+      onFailure: (failure) => errorMessage.value = failure.message,
+      onSuccess: (updated) {
+        _replaceBooking(updated);
+        ok = true;
+      },
+    );
+    return ok;
   }
 
   void _replaceBooking(CustomerBookingItem updated) {

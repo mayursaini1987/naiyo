@@ -4,7 +4,6 @@ import 'package:get/get.dart';
 import 'package:naiyo/app/routes/app_routes.dart';
 import 'package:naiyo/core/constants/app_color_constants.dart';
 import 'package:naiyo/core/constants/app_font_sizes.dart';
-import 'package:naiyo/core/widgets/dummy_data_banner.dart';
 import 'package:naiyo/features/consumer/booking/presentation/controllers/customer_booking_controller.dart';
 import 'package:naiyo/features/consumer/booking/presentation/views/widgets/price_breakdown_card.dart';
 import 'package:naiyo/features/consumer/booking/presentation/views/widgets/service_option_card.dart';
@@ -299,6 +298,7 @@ class _BookingCheckoutSheet extends StatelessWidget {
                     price: controller.subtotal,
                     discountAmount: controller.discountAmount,
                     totalAmount: controller.totalUpfront,
+                    totalLabel: 'Estimated Total',
                   ),
                 ),
                 SizedBox(height: 10.h),
@@ -318,7 +318,7 @@ class _BookingCheckoutSheet extends StatelessWidget {
                       SizedBox(width: 8.w),
                       Expanded(
                         child: Text(
-                          'This sends a booking request to the salon. Your slot is confirmed only after the salon owner accepts it.',
+                          'No payment is required now. Payment will be requested only after the salon owner confirms your booking request.',
                           style: TextStyle(
                             fontSize: AppFontSizes.caption.sp,
                             color: AppColorConstants.textPrimary,
@@ -330,47 +330,14 @@ class _BookingCheckoutSheet extends StatelessWidget {
                 ),
                 SizedBox(height: 16.h),
                 Text(
-                  'Payment & Offers',
+                  'Promo & Rewards',
                   style: TextStyle(
                     fontSize: AppFontSizes.body.sp,
                     fontWeight: FontWeight.w700,
                     color: AppColorConstants.textPrimary,
                   ),
                 ),
-                SizedBox(height: 8.h),
-                const DummyDataBanner(
-                  compact: true,
-                  reason: 'No payment methods or promo code API available.',
-                ),
                 SizedBox(height: 10.h),
-                Wrap(
-                  spacing: 8.w,
-                  runSpacing: 8.h,
-                  children: CustomerBookingController.paymentMethods.map((method) {
-                    final selected =
-                        controller.selectedPaymentMethod.value == method;
-                    return ChoiceChip(
-                      label: Text(method),
-                      selected: selected,
-                      onSelected: (_) => controller.selectPaymentMethod(method),
-                      selectedColor: AppColorConstants.secondaryContainer,
-                      backgroundColor: AppColorConstants.surface,
-                      labelStyle: TextStyle(
-                        fontSize: AppFontSizes.caption.sp,
-                        fontWeight: FontWeight.w600,
-                        color: selected
-                            ? AppColorConstants.primary
-                            : AppColorConstants.textPrimary,
-                      ),
-                      side: BorderSide(
-                        color: selected
-                            ? AppColorConstants.primary
-                            : AppColorConstants.border,
-                      ),
-                    );
-                  }).toList(),
-                ),
-                SizedBox(height: 14.h),
                 Row(
                   children: [
                     Expanded(
@@ -482,7 +449,7 @@ class _BookingCheckoutSheet extends StatelessWidget {
                           ),
                         )
                       : Text(
-                          'Send Booking Request · ₹${controller.totalUpfront.toStringAsFixed(2)}',
+                          'Send Booking Request',
                           style: TextStyle(
                             fontSize: AppFontSizes.body.sp,
                             fontWeight: FontWeight.w600,

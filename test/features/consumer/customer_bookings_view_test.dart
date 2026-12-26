@@ -93,6 +93,13 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Booking Confirmed'), findsOneWidget);
     expect(find.text('Booking ID: HR452SA54'), findsOneWidget);
+    expect(find.text('Directions'), findsOneWidget);
+    expect(find.text('G8502 Preston Rd. Inglewood'), findsOneWidget);
+
+    await tester.tap(find.text('Directions'));
+    await tester.pumpAndSettle();
+    expect(find.text('Studio Location'), findsOneWidget);
+    expect(find.text('Copy Address'), findsOneWidget);
   });
 
   testWidgets(

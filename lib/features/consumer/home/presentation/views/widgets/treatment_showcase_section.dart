@@ -101,11 +101,6 @@ class _TreatmentShowcaseSectionState extends State<TreatmentShowcaseSection> {
         ),
         if (items.isNotEmpty) ...[
           SizedBox(height: 10.h),
-          const DummyDataBanner(
-            compact: true,
-            reason: 'No treatment showcase API endpoint available.',
-          ),
-          SizedBox(height: 10.h),
           ClipRRect(
             borderRadius: BorderRadius.circular(22.r),
             child: SizedBox(

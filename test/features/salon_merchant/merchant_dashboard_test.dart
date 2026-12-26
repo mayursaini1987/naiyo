@@ -45,6 +45,11 @@ void main() {
       expect(find.text('Studio Online'), findsOneWidget);
       expect(find.text('Accepting Bookings'), findsOneWidget);
       expect(find.text('3 chairs active · Next slot 4:30 PM'), findsOneWidget);
+      expect(
+        find.byKey(const Key('dashboard_add_walk_in_button')),
+        findsOneWidget,
+      );
+      expect(find.text('Add Walk-In'), findsOneWidget);
 
       expect(find.text('Staff Availability'), findsOneWidget);
       expect(find.text('3 of 3 on floor'), findsOneWidget);
@@ -125,6 +130,21 @@ void main() {
       // Clear any toast timers left by the availability confirmations.
       Get.closeAllSnackbars();
       await tester.pumpAndSettle();
+    },
+  );
+
+  testWidgets(
+    'Add Walk-In button on Merchant Dashboard opens walk-in booking sheet',
+    (WidgetTester tester) async {
+      setMobileViewport(tester);
+      await tester.pumpWidget(buildMerchantApp());
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.byKey(const Key('dashboard_add_walk_in_button')));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Add Walk-In Client'), findsOneWidget);
+      expect(find.text('Add to Upcoming'), findsOneWidget);
     },
   );
 }

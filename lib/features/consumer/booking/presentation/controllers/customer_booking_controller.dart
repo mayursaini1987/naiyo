@@ -433,9 +433,9 @@ class CustomerBookingController extends GetxController {
                     Map<String, dynamic>.from(item),
                   ),
                 )
-                .where((s) => s.time.isNotEmpty)
+                .where((s) => s.time.isNotEmpty && !s.isPast)
                 .toList()
-            : slotOptions.toList();
+            : slotOptions.where((s) => !s.isPast).toList();
 
         String? nextLabel;
         final nextRaw = availData['nextAvailableSlot'];
@@ -590,7 +590,6 @@ class CustomerBookingController extends GetxController {
       barberName: barber.name,
       totalAmount: totalUpfront,
       totalMinutes: totalDurationMinutes,
-      paymentMethod: selectedPaymentMethod.value,
       promoCode: appliedPromoCode.value,
     );
 

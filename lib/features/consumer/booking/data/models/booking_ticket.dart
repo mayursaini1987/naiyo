@@ -9,6 +9,7 @@ class BookingTicket {
     required this.timeSlot,
     required this.barberName,
     required this.totalAmount,
+    this.address = '',
   });
 
   final String bookingId;
@@ -19,4 +20,5 @@ class BookingTicket {
   final String timeSlot;
   final String barberName;
   final double totalAmount;
+  final String address;
 }

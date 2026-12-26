@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:naiyo/core/constants/app_color_constants.dart';
-import 'package:naiyo/features/salon_merchant/insights/data/models/studio_insights.dart';
 import 'package:naiyo/core/constants/app_font_sizes.dart';
+import 'package:naiyo/features/salon_merchant/insights/data/models/studio_insights.dart';
 
-/// Suggestions section featuring Partner Membership ranking boost and Local Studio Ads.
+/// Friendly growth section showing simple ways to get more local bookings.
 class InsightsSuggestionsSection extends StatelessWidget {
   const InsightsSuggestionsSection({
     super.key,
@@ -23,19 +23,27 @@ class InsightsSuggestionsSection extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          'Suggestions for You',
+          'Get More Bookings',
           style: TextStyle(
             fontSize: AppFontSizes.heading.sp,
             fontWeight: FontWeight.w700,
             color: AppColorConstants.textPrimary,
           ),
         ),
-        SizedBox(height: 12.h),
+        SizedBox(height: 10.h),
         Container(
           padding: EdgeInsets.all(18.r),
           decoration: BoxDecoration(
             color: AppColorConstants.cardSurface,
             borderRadius: BorderRadius.circular(24.r),
+            border: Border.all(color: AppColorConstants.border),
+            boxShadow: const [
+              BoxShadow(
+                color: AppColorConstants.shadowLight,
+                blurRadius: 10,
+                offset: Offset(0, 4),
+              ),
+            ],
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -83,7 +91,7 @@ class InsightsSuggestionsSection extends StatelessWidget {
                   ),
                 ],
               ),
-              SizedBox(height: 16.h),
+              SizedBox(height: 14.h),
               ElevatedButton(
                 onPressed: onExploreMembership,
                 style: ElevatedButton.styleFrom(
@@ -99,7 +107,7 @@ class InsightsSuggestionsSection extends StatelessWidget {
                     fontWeight: FontWeight.w600,
                   ),
                 ),
-                child: const Text('Explore Partner Membership'),
+                child: const Text('See Membership Plans'),
               ),
             ],
           ),
@@ -111,7 +119,11 @@ class InsightsSuggestionsSection extends StatelessWidget {
           child: InkWell(
             borderRadius: BorderRadius.circular(22.r),
             onTap: onRunLocalAds,
-            child: Padding(
+            child: Container(
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(22.r),
+                border: Border.all(color: AppColorConstants.border),
+              ),
               padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 14.h),
               child: Row(
                 children: [

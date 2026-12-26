@@ -101,6 +101,23 @@ class _PaymentSuccessViewState extends State<PaymentSuccessView>
                           ),
                         ),
                       ),
+                      SizedBox(height: 10.h),
+                      _StaggeredEntrance(
+                        controller: _controller,
+                        start: 0.60,
+                        end: 0.94,
+                        beginOffsetY: 12.h,
+                        child: Text(
+                          'No payment charged yet — we’ll ask for payment once the salon confirms your booking.',
+                          textAlign: TextAlign.center,
+                          style: TextStyle(
+                            fontSize: AppFontSizes.caption.sp,
+                            fontWeight: FontWeight.w600,
+                            color: AppColorConstants.primary,
+                            height: 1.4,
+                          ),
+                        ),
+                      ),
                     ],
                   ),
                 ),

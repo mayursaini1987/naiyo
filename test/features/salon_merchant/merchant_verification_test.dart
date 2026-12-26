@@ -13,6 +13,7 @@ import 'package:naiyo/core/services/storage_service.dart';
 import 'package:naiyo/core/theme/app_theme.dart';
 import 'package:naiyo/features/salon_merchant/registration/data/models/studio_onboarding_details.dart';
 import 'package:naiyo/features/salon_merchant/registration/presentation/controllers/merchant_registration_controller.dart';
+import 'package:naiyo/features/salon_merchant/registration/presentation/views/merchant_shop_setup_view.dart';
 
 void main() {
   tearDown(Get.reset);
@@ -307,5 +308,61 @@ void main() {
 
     expect(find.text('Launch Your Studio'), findsNothing);
     expect(find.text('Maison Noir'), findsOneWidget);
+  });
+
+  testWidgets('Shows Update button on final step when registration is already completed', (
+    WidgetTester tester,
+  ) async {
+    setMobileViewport(tester);
+    final storage = InMemoryStorageService();
+    Get.put<StorageService>(storage);
+    await storage.writeBool(
+      MerchantRegistrationController.mandatoryDetailsCompleteStorageKey(
+        storage,
+      ),
+      true,
+    );
+
+    await tester.pumpWidget(
+      ScreenUtilInit(
+        designSize: const Size(412, 920),
+        minTextAdapt: true,
+        splitScreenMode: true,
+        fontSizeResolver: FontSizeResolvers.radius,
+        builder: (_, _) => GetMaterialApp(
+          theme: AppTheme.light,
+          home: const MerchantShopSetupView(initialStep: 4),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('Update'), findsOneWidget);
+    expect(find.text('Complete Registration'), findsNothing);
+  });
+
+  testWidgets('Shows Complete Registration button on final step when registration is not completed', (
+    WidgetTester tester,
+  ) async {
+    setMobileViewport(tester);
+    final storage = InMemoryStorageService();
+    Get.put<StorageService>(storage);
+
+    await tester.pumpWidget(
+      ScreenUtilInit(
+        designSize: const Size(412, 920),
+        minTextAdapt: true,
+        splitScreenMode: true,
+        fontSizeResolver: FontSizeResolvers.radius,
+        builder: (_, _) => GetMaterialApp(
+          theme: AppTheme.light,
+          home: const MerchantShopSetupView(initialStep: 4),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('Complete Registration'), findsOneWidget);
+    expect(find.text('Update'), findsNothing);
   });
 }

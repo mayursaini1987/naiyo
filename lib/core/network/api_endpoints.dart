@@ -34,6 +34,7 @@ abstract final class ApiEndpoints {
   static const String bookingsEnd = '/bookings/end';
   static const String bookingsUpdate = '/bookings/update';
   static const String bookingsWalkIn = '/bookings/walkin';
+  static const String bookingsClientByPhone = '/bookings/getClientByPhoneNumber';
 
   // Staff & Services
   static const String staff = '/staff';

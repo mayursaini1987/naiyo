@@ -129,6 +129,7 @@ class _MerchantShopSetupViewState extends State<MerchantShopSetupView>
   Map<String, DocumentReviewState> _documentReviews = const {};
   bool _isReuploadMode = false;
   bool _isVerifiedLocked = false;
+  bool _isRegistrationCompleted = false;
   bool get _restrictToDeclinedOnly => _isReuploadMode || _isVerifiedLocked;
 
   @override
@@ -191,6 +192,17 @@ class _MerchantShopSetupViewState extends State<MerchantShopSetupView>
     _isReuploadMode =
         (status?.hasDeclinedDocuments ?? false) ||
         _documentReviews.values.any((r) => r.isDeclined);
+    _isRegistrationCompleted =
+        status?.isVerified == true ||
+        status?.isUnderReview == true ||
+        (status != null && status.currentStep >= status.totalSteps) ||
+        (serverDetails?.areAllMandatoryDetailsComplete ?? false) ||
+        (storage?.readBool(
+              MerchantRegistrationController.mandatoryDetailsCompleteStorageKey(
+                storage,
+              ),
+            ) ??
+            false);
 
     if (requestedStep != null) {
       _currentStep = requestedStep.clamp(0, _stepTitles.length - 1).toInt();
@@ -1107,15 +1119,17 @@ class _MerchantShopSetupViewState extends State<MerchantShopSetupView>
       );
       if (!mounted) return;
       if (ok) {
-        AppToast.success(
-          submitForVerification
-              ? 'Salon registration submitted. Tax and payout details can be added later.'
-              : 'Studio onboarding draft saved.',
-        );
+        final successMessage = submitForVerification
+            ? (_isRegistrationCompleted && !_isReuploadMode
+                  ? 'Salon profile details updated.'
+                  : 'Salon registration submitted. Tax and payout details can be added later.')
+            : 'Studio onboarding draft saved.';
         if (submitForVerification) {
           await _clearLocalDraft();
-          Get.back<void>();
+          if (!mounted) return;
+          Navigator.of(context).pop();
         }
+        AppToast.success(successMessage);
       } else {
         final message =
             controller.errorMessage.value ?? 'Unable to save studio details.';
@@ -1127,6 +1141,13 @@ class _MerchantShopSetupViewState extends State<MerchantShopSetupView>
     } else {
       Get.back<void>();
     }
+  }
+
+  String get _primaryButtonLabel {
+    if (_currentStep != _stepTitles.length - 1) return 'Continue';
+    if (_isReuploadMode) return 'Submit Re-uploads';
+    if (_isRegistrationCompleted) return 'Update';
+    return 'Complete Registration';
   }
 
   Widget _buildActiveStepBody() {
@@ -1517,13 +1538,7 @@ class _MerchantShopSetupViewState extends State<MerchantShopSetupView>
                                   borderRadius: BorderRadius.circular(26.r),
                                 ),
                               ),
-                              child: Text(
-                                isLast
-                                    ? (_isReuploadMode
-                                          ? 'Submit Re-uploads'
-                                          : 'Complete Registration')
-                                    : 'Continue',
-                              ),
+                              child: Text(_primaryButtonLabel),
                             );
                           })
                         : ElevatedButton(
@@ -1539,13 +1554,7 @@ class _MerchantShopSetupViewState extends State<MerchantShopSetupView>
                                 borderRadius: BorderRadius.circular(26.r),
                               ),
                             ),
-                            child: Text(
-                              _currentStep == _stepTitles.length - 1
-                                  ? (_isReuploadMode
-                                        ? 'Submit Re-uploads'
-                                        : 'Complete Registration')
-                                  : 'Continue',
-                            ),
+                            child: Text(_primaryButtonLabel),
                           ),
                   ),
                 ],

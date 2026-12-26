@@ -7,7 +7,10 @@ import 'package:naiyo/features/salon_merchant/bookings/data/models/merchant_book
 import 'package:naiyo/features/salon_merchant/bookings/data/models/merchant_booking_model.dart';
 import 'package:naiyo/features/salon_merchant/bookings/data/models/merchant_booking_status.dart';
 import 'package:naiyo/features/salon_merchant/bookings/data/models/studio_service_pricing.dart';
+import 'package:naiyo/features/salon_merchant/bookings/data/models/walk_in_client_lookup.dart';
 import 'package:naiyo/features/salon_merchant/bookings/data/repository/merchant_bookings_repository.dart';
+import 'package:naiyo/features/salon_merchant/staff_services/data/models/merchant_service_item.dart';
+import 'package:naiyo/features/salon_merchant/staff_services/data/models/merchant_staff_member.dart';
 import 'package:naiyo/features/shared/bookings/data/booking_request_store.dart';
 import 'package:naiyo/features/shared/bookings/data/models/booking_request.dart';
 import 'package:naiyo/features/shared/service_catalog/data/models/service_catalog.dart';
@@ -33,6 +36,105 @@ final class MerchantBookingsRepositoryImpl
       'Classic Scissor Cut',
     ],
   );
+
+  static const List<MerchantServiceItem> _offlineServices = [
+    MerchantServiceItem(
+      id: 'srv_1',
+      masterServiceId: 'srv_1',
+      name: 'Atelier Cut & Beard',
+      category: 'Hair & Beard',
+      durationMinutes: 45,
+      price: 48,
+      description: 'Precision shear cut, razor line-up & hot towel ritual.',
+    ),
+    MerchantServiceItem(
+      id: 'srv_2',
+      masterServiceId: 'srv_2',
+      name: 'Signature Skin Fade',
+      category: 'Haircut',
+      durationMinutes: 35,
+      price: 38,
+      description: 'Zero-gap skin fade with clarifying scalp wash.',
+    ),
+    MerchantServiceItem(
+      id: 'srv_3',
+      masterServiceId: 'srv_3',
+      name: 'Beard Sculpt & Steam',
+      category: 'Beard Ritual',
+      durationMinutes: 30,
+      price: 28,
+      description: 'Aromatic steam, straight razor trim & cedarwood oil.',
+    ),
+    MerchantServiceItem(
+      id: 'srv_4',
+      masterServiceId: 'srv_4',
+      name: 'Hot Towel Shave',
+      category: 'Hot Towel',
+      durationMinutes: 30,
+      price: 30,
+      description: 'Classic lather shave with soothing eucalyptus towel.',
+    ),
+    MerchantServiceItem(
+      id: 'srv_5',
+      masterServiceId: 'srv_5',
+      name: 'Botanical Scalp Detox',
+      category: 'Treatments',
+      durationMinutes: 40,
+      price: 45,
+      description: 'Exfoliating clay mask, mist therapy & acupressure massage.',
+    ),
+    MerchantServiceItem(
+      id: 'srv_6',
+      masterServiceId: 'srv_6',
+      name: 'Classic Scissor Cut',
+      category: 'Haircut',
+      durationMinutes: 40,
+      price: 42,
+      description: 'Tailored scissor-over-comb cut and matte finish.',
+    ),
+  ];
+
+  static const List<MerchantStaffMember> _offlineStaff = [
+    MerchantStaffMember(
+      id: 'staff_julien',
+      name: 'Julien M.',
+      roleDesignationId: '10000000-0000-4000-8000-000000000002',
+      roleDesignation: 'Master Barber',
+      specialty: 'Master Fade & Scissor Cut',
+      experienceYears: 7,
+      rating: 4.9,
+      shiftLabel: '10:00 AM – 7:00 PM',
+      isOnFloor: true,
+      isIdVerified: true,
+      isSelfieVerified: true,
+    ),
+    MerchantStaffMember(
+      id: 'staff_elena',
+      name: 'Elena V.',
+      roleDesignationId: '10000000-0000-4000-8000-000000000003',
+      roleDesignation: 'Senior Stylist',
+      specialty: 'Editorial Styling & Skin Fade',
+      experienceYears: 5,
+      rating: 4.8,
+      shiftLabel: '11:00 AM – 8:00 PM',
+      isOnFloor: true,
+      isIdVerified: true,
+      isSelfieVerified: true,
+    ),
+    MerchantStaffMember(
+      id: 'staff_marcus',
+      name: 'Marcus C.',
+      roleDesignationId: '10000000-0000-4000-8000-000000000005',
+      roleDesignation: 'Beard Specialist',
+      specialty: 'Beard Sculpt & Hot Towel',
+      experienceYears: 4,
+      rating: 4.9,
+      shiftLabel: '12:00 PM – 9:00 PM',
+      isOnFloor: true,
+      isIdVerified: true,
+      isSelfieVerified: true,
+    ),
+  ];
 
   final List<MerchantBooking> _items = [
     const MerchantBookingModel(
@@ -380,6 +482,44 @@ final class MerchantBookingsRepositoryImpl
   }
 
   @override
+  Future<Result<List<MerchantServiceItem>>> getServices() async {
+    final api = _api;
+    if (api == null) {
+      return const Success(_offlineServices);
+    }
+
+    final response = await api.get(ApiEndpoints.services);
+    return response.fold(
+      onFailure: ResultError.new,
+      onSuccess: (envelope) => Success(
+        extractApiMapList(envelope)
+            .map(MerchantServiceItem.fromJson)
+            .where((service) => service.isActive && service.name.trim().isNotEmpty)
+            .toList(growable: false),
+      ),
+    );
+  }
+
+  @override
+  Future<Result<List<MerchantStaffMember>>> getStaff() async {
+    final api = _api;
+    if (api == null) {
+      return const Success(_offlineStaff);
+    }
+
+    final response = await api.get(ApiEndpoints.staff);
+    return response.fold(
+      onFailure: ResultError.new,
+      onSuccess: (envelope) => Success(
+        extractApiMapList(envelope)
+            .map(MerchantStaffMember.fromJson)
+            .where((member) => member.name.trim().isNotEmpty)
+            .toList(growable: false),
+      ),
+    );
+  }
+
+  @override
   Future<Result<StudioServicePricing>> getStudioServicePrice({
     String? studioId,
     required String serviceId,
@@ -593,8 +733,40 @@ final class MerchantBookingsRepositoryImpl
   }
 
   @override
+  Future<Result<WalkInClientLookup>> getClientByPhoneNumber(
+    String phoneNumber,
+  ) async {
+    final cleanPhone = phoneNumber.trim();
+    final digits = cleanPhone.replaceAll(RegExp(r'\D'), '');
+    if (cleanPhone.isEmpty || digits.length < 7 || digits.length > 15) {
+      return const ResultError(
+        ValidationFailure('Enter a valid phone number.'),
+      );
+    }
+
+    final api = _api;
+    if (api != null) {
+      final response = await api.get(
+        ApiEndpoints.bookingsClientByPhone,
+        queryParameters: {'phoneNumber': cleanPhone},
+      );
+      return response.fold(
+        onFailure: ResultError.new,
+        onSuccess: (envelope) =>
+            Success(WalkInClientLookup.fromJson(extractApiMap(envelope))),
+      );
+    }
+
+    return Success(
+      WalkInClientLookup(found: false, phoneNumber: cleanPhone),
+    );
+  }
+
+  @override
   Future<Result<MerchantBooking>> createWalkInBooking({
     required String customerName,
+    String? customerPhone,
+    String? clientType,
     required String serviceName,
     required String barberName,
     required double price,
@@ -633,6 +805,10 @@ final class MerchantBookingsRepositoryImpl
         ApiEndpoints.bookingsWalkIn,
         body: {
           'customerName': customerName.trim(),
+          if (customerPhone != null && customerPhone.trim().isNotEmpty)
+            'phoneNumber': customerPhone.trim(),
+          if (clientType != null && clientType.trim().isNotEmpty)
+            'clientType': clientType.trim(),
           'serviceName': normalizedService,
           'barberName': normalizedBarber,
           'price': price,

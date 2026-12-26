@@ -36,6 +36,15 @@ void main() {
     expect(createRes, isA<Success<CustomerBookingItem>>());
     final requested = (createRes as Success<CustomerBookingItem>).data;
     expect(requested.status, CustomerBookingStatus.pending);
+    expect(requested.isPaid, isFalse);
+    expect(requested.needsPayment, isFalse);
+
+    // Attempting payment before merchant confirmation is rejected
+    final prematurePay = await customerRepo.payForBooking(
+      bookingId: requested.id,
+      paymentMethod: 'UPI',
+    );
+    expect(prematurePay, isA<ResultError<CustomerBookingItem>>());
 
     // Merchant sees it as pending
     final merchantListRes = await merchantRepo.getBookings();
@@ -69,8 +78,21 @@ void main() {
     expect(acceptRes, isA<Success<CustomerBookingItem>>());
     final accepted = (acceptRes as Success<CustomerBookingItem>).data;
     expect(accepted.status, CustomerBookingStatus.upcoming);
+    expect(accepted.isPaid, isFalse);
+    expect(accepted.needsPayment, isTrue);
     expect(accepted.dateLabel, 'Sat, Dec 27');
     expect(accepted.timeSlot, '3:00 PM');
+
+    // Consumer can now complete payment after confirmation
+    final payRes = await customerRepo.payForBooking(
+      bookingId: requested.id,
+      paymentMethod: 'UPI',
+    );
+    expect(payRes, isA<Success<CustomerBookingItem>>());
+    final paid = (payRes as Success<CustomerBookingItem>).data;
+    expect(paid.isPaid, isTrue);
+    expect(paid.needsPayment, isFalse);
+    expect(paid.paymentMethod, 'UPI');
 
     // Merchant now sees it as upcoming at the new time
     final merchantAfterRes = await merchantRepo.getBookings();
@@ -209,5 +231,22 @@ void main() {
 
     expect(find.text('Time Offered'), findsNothing);
     expect(find.text('Sat, Dec 27 - 3:00 PM'), findsOneWidget);
+    expect(find.text('Payment Due'), findsOneWidget);
+    expect(find.text('Pay ₹38'), findsOneWidget);
+
+    await tester.tap(find.text('Pay ₹38'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Complete Payment'), findsOneWidget);
+    expect(find.text('Total Due'), findsOneWidget);
+    expect(find.text('Confirm & Pay · ₹38.00'), findsOneWidget);
+
+    await tester.tap(find.text('UPI'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Confirm & Pay · ₹38.00'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Payment Due'), findsNothing);
+    expect(find.text('View E-Receipt'), findsWidgets);
   });
 }

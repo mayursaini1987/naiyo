@@ -11,12 +11,14 @@ class PriceBreakdownCard extends StatelessWidget {
     required this.price,
     this.discountAmount = 0.0,
     this.totalAmount,
+    this.totalLabel = 'Total Upfront',
   });
 
   final String serviceName;
   final double price;
   final double discountAmount;
   final double? totalAmount;
+  final String totalLabel;
 
   @override
   Widget build(BuildContext context) {
@@ -106,7 +108,7 @@ class PriceBreakdownCard extends StatelessWidget {
             children: [
               Expanded(
                 child: Text(
-                  'Total Upfront',
+                  totalLabel,
                   style: TextStyle(
                     fontSize: AppFontSizes.body.sp,
                     fontWeight: FontWeight.w700,

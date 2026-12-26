@@ -542,8 +542,8 @@ void main() {
     expect(find.text('₹425'), findsNothing);
     expect(studioSearchBodies.first['action'], 'search');
     expect(studioSearchBodies.first.containsKey('location'), isFalse);
-    expect(studioSearchBodies.first['latitude'], 40.7233);
-    expect(studioSearchBodies.first['longitude'], -74.003);
+    expect(studioSearchBodies.first['latitude'], 26.9124);
+    expect(studioSearchBodies.first['longitude'], 75.7873);
 
     // Selecting another location updates coordinates and re-queries studios by lat/lng only.
     await tester.tap(find.text('Jaipur'));
@@ -1044,6 +1044,129 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('SoHo Heritage Cuts'), findsOneWidget);
     expect(find.text('Golden Blade Studio'), findsNothing);
+  });
+  testWidgets(
+      'Existing user login clears stale coordinates from another location before loading Home studios',
+      (WidgetTester tester) async {
+    tester.view.physicalSize = const Size(412, 920);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.reset);
+
+    final storage = InMemoryStorageService();
+    await storage.writeBool(AppConstants.keyNotificationPermissionGranted, true);
+    await storage.writeBool(AppConstants.keyLocationPermissionGranted, true);
+    await storage.writeString(AppConstants.keyUserGender, 'Male');
+    await storage.writeString(AppConstants.keyUserAge, '26');
+    // Simulate stale GPS/previous location coordinates from Bengaluru.
+    await storage.writeString(AppConstants.keyUserLocation, 'Bengaluru');
+    await storage.writeString(AppConstants.keyUserLatitude, '12.9716');
+    await storage.writeString(AppConstants.keyUserLongitude, '77.5946');
+
+    final studioSearchBodies = <Map<String, dynamic>>[];
+    final dio = Dio()
+      ..httpClientAdapter = _HomeMockDioAdapter((options, requestBody) async {
+        final path = options.uri.path.replaceFirst('/naiyo_backend/api', '');
+        final body = requestBody.isNotEmpty
+            ? jsonDecode(requestBody) as Map<String, dynamic>
+            : <String, dynamic>{};
+
+        switch (path) {
+          case ApiEndpoints.authLogin:
+            return _homeJsonEnvelope({
+              'token': 'tok-consumer',
+              'user': {
+                'id': 'u-consumer-jaipur',
+                'phoneNumber': '9876543210',
+                'role': 'consumer',
+                'name': 'Aarav',
+                'email': 'consumer@naiyo.app',
+                'city': 'Jaipur',
+                'gender': 'Male',
+                'age': 26,
+                'isOnboardingComplete': true,
+              },
+            });
+          case ApiEndpoints.home:
+            return _homeJsonEnvelope({
+              'currentLocation': 'Jaipur',
+              'openStudiosCount': 1,
+              'featuredOffer': {'id': 'o1', 'title': 'Offer'},
+              'studios': const <Map<String, dynamic>>[],
+            });
+          case ApiEndpoints.studios:
+            if (options.method == 'GET') {
+              return _homeJsonEnvelope({
+                'id': options.uri.queryParameters['id'],
+                'services': const [],
+              });
+            }
+            studioSearchBodies.add(body);
+            final lat = (body['latitude'] as num).toDouble();
+            final isJaipur = lat > 20;
+            return _homeJsonEnvelope([
+              {
+                'id': isJaipur ? 'st-jaipur' : 'st-blr',
+                'name': isJaipur ? 'Jaipur Royal Blade' : 'Bengaluru Fade Lab',
+                'address': isJaipur ? 'C-Scheme, Jaipur' : 'Indiranagar, Bengaluru',
+                'city': isJaipur ? 'Jaipur' : 'Bengaluru',
+                'rating': '4.9',
+                'is_verified': 1,
+                'is_accepting_bookings': 1,
+                'starting_price': '40',
+              },
+            ]);
+          default:
+            return _homeJsonEnvelope(const <String, dynamic>{});
+        }
+      });
+
+    final apiClient = DioApiClient(
+      storageService: storage,
+      baseUrl: 'http://localhost/naiyo_backend/api',
+      dio: dio,
+    );
+
+    await tester.pumpWidget(
+      ScreenUtilInit(
+        designSize: const Size(412, 920),
+        minTextAdapt: true,
+        splitScreenMode: true,
+        fontSizeResolver: FontSizeResolvers.radius,
+        builder: (_, _) => GetMaterialApp(
+          theme: AppTheme.light,
+          initialBinding: InitialBinding(),
+          initialRoute: AppRoutes.login,
+          getPages: AppPages.routes,
+          onInit: () {
+            Get.replace<StorageService>(storage);
+            Get.replace<PermissionService>(
+              DefaultPermissionService(
+                storageService: storage,
+                skipPlatformChannel: true,
+              ),
+            );
+            Get.replace<CurrentLocationService>(
+              CurrentLocationService(
+                storageService: storage,
+                skipPlatformChannel: true,
+              ),
+            );
+            Get.put<ApiClient>(apiClient, permanent: true);
+          },
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.widgetWithText(ElevatedButton, 'Sign In'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Jaipur'), findsOneWidget);
+    expect(find.text('Jaipur Royal Blade'), findsWidgets);
+    expect(find.text('Bengaluru Fade Lab'), findsNothing);
+    expect(studioSearchBodies.length, 1);
+    expect(studioSearchBodies.first['latitude'], 26.9124);
+    expect(studioSearchBodies.first['longitude'], 75.7873);
   });
 }
 

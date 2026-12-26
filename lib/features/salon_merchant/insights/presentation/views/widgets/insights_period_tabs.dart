@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:naiyo/core/constants/app_color_constants.dart';
-import 'package:naiyo/features/salon_merchant/insights/data/models/insights_period.dart';
 import 'package:naiyo/core/constants/app_font_sizes.dart';
+import 'package:naiyo/features/salon_merchant/insights/data/models/insights_period.dart';
 
-/// Segmented period switcher for Daily, Weekly, and Monthly studio stats.
+/// Segmented period switcher for Today, This Week, and This Month studio stats.
 class InsightsPeriodTabs extends StatelessWidget {
   const InsightsPeriodTabs({
     super.key,
@@ -36,15 +36,21 @@ class InsightsPeriodTabs extends StatelessWidget {
                 alignment: Alignment.center,
                 padding: EdgeInsets.symmetric(vertical: 11.h),
                 decoration: BoxDecoration(
-                  color: isSelected ? AppColorConstants.primary : AppColorConstants.transparent,
+                  color: isSelected
+                      ? AppColorConstants.primary
+                      : AppColorConstants.transparent,
                   borderRadius: BorderRadius.circular(24.r),
                 ),
                 child: Text(
                   period.label,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
                   style: TextStyle(
                     fontSize: AppFontSizes.body.sp,
                     fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
-                    color: isSelected ? AppColorConstants.white : AppColorConstants.textSecondary,
+                    color: isSelected
+                        ? AppColorConstants.white
+                        : AppColorConstants.textSecondary,
                   ),
                 ),
               ),

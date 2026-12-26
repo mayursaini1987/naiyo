@@ -130,11 +130,10 @@ class MerchantRegistrationController extends GetxController {
     if (_allowViewWhenComplete ||
         _hasReturnedFromSetup ||
         _hasRedirectedToDashboard ||
-        isUnderReview ||
         isRejected) {
       return false;
     }
-    return areAllDetailsFilled;
+    return isUnderReview || areAllDetailsFilled;
   }
 
   /// Friendly header greeting showing the signed-in owner's first name when known.
@@ -180,7 +179,7 @@ class MerchantRegistrationController extends GetxController {
   }
 
   Future<void> proceedToDashboard() async {
-    if (isUnderReview || isRejected || !areAllDetailsFilled) {
+    if (isRejected || (!isUnderReview && !areAllDetailsFilled)) {
       if (Get.isRegistered<StorageService>()) {
         await Get.find<StorageService>().writeBool(
           AppConstants.keyOnboardingComplete,

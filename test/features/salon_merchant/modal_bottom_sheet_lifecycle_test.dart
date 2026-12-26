@@ -110,7 +110,7 @@ void main() {
       await tester.tap(find.byTooltip('Add Walk-In'));
       await tester.pumpAndSettle();
 
-      await tester.enterText(find.byType(TextField).first, 'Kabir N.');
+      await tester.enterText(find.byType(TextField).at(1), 'Kabir N.');
       await submitSheetDuringKeyboardHide(tester, find.text('Add to Upcoming'));
 
       expect(find.text('Kabir N.'), findsOneWidget);

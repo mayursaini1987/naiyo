@@ -370,15 +370,6 @@ class _SalonDetailViewState extends State<SalonDetailView> {
                       ],
                     ),
                     SizedBox(height: 22.h),
-                    // Text(
-                    //   aboutText,
-                    //   style: TextStyle(
-                    //     fontSize: AppFontSizes.body.sp,
-                    //     color: AppColorConstants.textSecondary,
-                    //     height: 1.5,
-                    //   ),
-                    // ),
-                    SizedBox(height: 22.h),
                     Text(
                       'Service Menu',
                       style: TextStyle(

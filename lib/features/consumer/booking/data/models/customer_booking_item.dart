@@ -31,6 +31,8 @@ class CustomerBookingItem {
     this.proposedTimeSlot,
     this.merchantNote,
     this.cancelReason,
+    this.isPaid = true,
+    this.paymentMethod,
   });
 
   final String id;
@@ -51,6 +53,12 @@ class CustomerBookingItem {
   final String? proposedTimeSlot;
   final String? merchantNote;
   final String? cancelReason;
+  final bool isPaid;
+  final String? paymentMethod;
+
+  /// True when the merchant has confirmed the booking and payment is still due.
+  bool get needsPayment =>
+      status == CustomerBookingStatus.upcoming && !isPaid;
 
   bool get hasProposedTime =>
       (proposedDateLabel?.trim().isNotEmpty ?? false) &&
@@ -97,6 +105,33 @@ class CustomerBookingItem {
       [dateLabel, timeSlot].where((s) => s.isNotEmpty).join(' - '),
     );
 
+    final rawPaymentStatus = parseJsonNullableString(
+      json['paymentStatus'] ?? json['payment_status'],
+    )?.toLowerCase();
+    final hasExplicitPaidFlag = json.containsKey('isPaid') ||
+        json.containsKey('is_paid') ||
+        json.containsKey('isPrepaid') ||
+        json.containsKey('is_prepaid');
+    final isPaid = switch (rawPaymentStatus) {
+      'paid' || 'completed' || 'succeeded' || 'success' => true,
+      'unpaid' ||
+      'pending' ||
+      'awaiting_payment' ||
+      'payment_pending' ||
+      'payment_due' ||
+      'due' ||
+      'required' => false,
+      _ => hasExplicitPaidFlag
+          ? parseJsonBool(
+              json['isPaid'] ??
+                  json['is_paid'] ??
+                  json['isPrepaid'] ??
+                  json['is_prepaid'],
+              false,
+            )
+          : parsedStatus == CustomerBookingStatus.completed,
+    };
+
     return CustomerBookingItem(
       id: parseJsonString(json['id']),
       serviceId: displayServiceId == '#' ? '' : displayServiceId,
@@ -136,6 +171,10 @@ class CustomerBookingItem {
             json['rejectionReason'] ??
             json['rejection_reason'],
       ),
+      isPaid: isPaid,
+      paymentMethod: parseJsonNullableString(
+        json['paymentMethod'] ?? json['payment_method'],
+      ),
     );
   }
 
@@ -149,6 +188,8 @@ class CustomerBookingItem {
     String? proposedTimeSlot,
     String? merchantNote,
     String? cancelReason,
+    bool? isPaid,
+    String? paymentMethod,
     bool clearProposal = false,
   }) {
     return CustomerBookingItem(
@@ -174,6 +215,8 @@ class CustomerBookingItem {
           : (proposedTimeSlot ?? this.proposedTimeSlot),
       merchantNote: clearProposal ? null : (merchantNote ?? this.merchantNote),
       cancelReason: cancelReason ?? this.cancelReason,
+      isPaid: isPaid ?? this.isPaid,
+      paymentMethod: paymentMethod ?? this.paymentMethod,
     );
   }
 
@@ -189,6 +232,7 @@ class CustomerBookingItem {
       timeSlot: timeSlot,
       barberName: barberName,
       totalAmount: totalAmount,
+      address: address,
     );
   }
 }

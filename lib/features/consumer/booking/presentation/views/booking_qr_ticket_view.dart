@@ -5,6 +5,7 @@ import 'package:naiyo/app/routes/app_routes.dart';
 import 'package:naiyo/core/constants/app_color_constants.dart';
 import 'package:naiyo/features/consumer/booking/data/models/booking_ticket.dart';
 import 'package:naiyo/features/consumer/booking/presentation/controllers/customer_booking_controller.dart';
+import 'package:naiyo/features/consumer/booking/presentation/views/widgets/studio_directions_sheet.dart';
 import 'package:naiyo/core/constants/app_font_sizes.dart';
 
 /// Displays the confirmed Booking ID and QR ticket to be scanned by the barber at the salon.
@@ -109,6 +110,13 @@ class BookingQrTicketView extends GetView<CustomerBookingController> {
                       _TicketRow(label: 'Service', value: ticket.serviceName),
                       SizedBox(height: 8.h),
                       _TicketRow(label: 'Barber', value: ticket.barberName),
+                      if (ticket.address.trim().isNotEmpty) ...[
+                        SizedBox(height: 8.h),
+                        _TicketRow(
+                          label: 'Location',
+                          value: ticket.address.trim(),
+                        ),
+                      ],
                       SizedBox(height: 8.h),
                       _TicketRow(
                         label: 'Paid Upfront',
@@ -132,6 +140,24 @@ class BookingQrTicketView extends GetView<CustomerBookingController> {
                     ),
                   ),
                   child: const Text('Open Chair Sync Pass'),
+                ),
+                SizedBox(height: 10.h),
+                OutlinedButton.icon(
+                  onPressed: () => showStudioDirectionsSheet(
+                    context,
+                    studioName: ticket.studioName,
+                    address: ticket.address,
+                  ),
+                  icon: Icon(Icons.directions_outlined, size: 18.r),
+                  label: const Text('Directions'),
+                  style: OutlinedButton.styleFrom(
+                    foregroundColor: AppColorConstants.primary,
+                    side: const BorderSide(color: AppColorConstants.primary),
+                    minimumSize: Size.fromHeight(52.h),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(28.r),
+                    ),
+                  ),
                 ),
                 SizedBox(height: 10.h),
                 OutlinedButton(

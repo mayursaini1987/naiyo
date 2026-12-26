@@ -4,11 +4,15 @@ import 'package:get/get.dart';
 import 'package:naiyo/app/routes/app_routes.dart';
 import 'package:naiyo/core/constants/app_color_constants.dart';
 import 'package:naiyo/core/constants/app_font_sizes.dart';
+import 'package:naiyo/core/widgets/dummy_data_banner.dart';
 import 'package:naiyo/features/consumer/booking/data/models/customer_booking_item.dart';
+import 'package:naiyo/features/consumer/booking/presentation/controllers/customer_booking_controller.dart';
 import 'package:naiyo/features/consumer/booking/presentation/controllers/customer_bookings_controller.dart';
 import 'package:naiyo/features/consumer/booking/presentation/views/widgets/bookings_top_bar.dart';
 import 'package:naiyo/features/consumer/booking/presentation/views/widgets/bookings_underline_tabs.dart';
 import 'package:naiyo/features/consumer/booking/presentation/views/widgets/customer_booking_card.dart';
+import 'package:naiyo/features/consumer/booking/presentation/views/widgets/price_breakdown_card.dart';
+import 'package:naiyo/features/consumer/booking/presentation/views/widgets/studio_directions_sheet.dart';
 
 /// Consumer Bookings tab displaying Upcoming, Completed, and Cancelled reservations.
 class CustomerBookingsView extends GetView<CustomerBookingsController> {
@@ -114,6 +118,13 @@ class CustomerBookingsView extends GetView<CustomerBookingsController> {
                               onViewReceipt: () => Get.toNamed(
                                 AppRoutes.customerBookingTicket,
                                 arguments: booking.toTicket(),
+                              ),
+                              onPayNow: () =>
+                                  _openPaymentSheet(context, booking),
+                              onDirections: () => showStudioDirectionsSheet(
+                                context,
+                                studioName: booking.studioName,
+                                address: booking.address,
                               ),
                               onRebook: () => Get.toNamed(
                                 AppRoutes.customerBooking,
@@ -247,7 +258,7 @@ class CustomerBookingsView extends GetView<CustomerBookingsController> {
           SnackBar(
             content: Text(
               accept
-                  ? 'New timing accepted! Booking ${booking.serviceId} is now confirmed.'
+                  ? 'New timing accepted! Booking ${booking.serviceId} is confirmed — please complete payment.'
                   : 'Proposed time declined. Request moved to Cancelled.',
             ),
           ),
@@ -312,9 +323,11 @@ class CustomerBookingsView extends GetView<CustomerBookingsController> {
                     _DetailRow(label: 'Date & Time', value: booking.dateTimeLabel),
                     SizedBox(height: 6.h),
                     _DetailRow(
-                      label: isPending || isTimeProposed
-                          ? 'Estimated Total'
-                          : 'Total Paid',
+                      label: booking.needsPayment
+                          ? 'Amount Due'
+                          : (isPending || isTimeProposed
+                              ? 'Estimated Total'
+                              : 'Total Paid'),
                       value: '₹${booking.totalAmount.toStringAsFixed(2)}',
                     ),
                   ],
@@ -408,6 +421,38 @@ class CustomerBookingsView extends GetView<CustomerBookingsController> {
                   ),
                   child: const Text('Cancel Request'),
                 ),
+              ] else if (booking.needsPayment) ...[
+                ElevatedButton.icon(
+                  onPressed: () {
+                    Navigator.of(sheetCtx).pop();
+                    _openPaymentSheet(context, booking);
+                  },
+                  icon: Icon(Icons.payments_outlined, size: 18.r),
+                  label: Text(
+                    'Pay Now · ₹${booking.totalAmount.toStringAsFixed(2)}',
+                  ),
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: AppColorConstants.primary,
+                    foregroundColor: AppColorConstants.white,
+                    elevation: 0,
+                    shape: const StadiumBorder(),
+                    minimumSize: Size.fromHeight(46.h),
+                  ),
+                ),
+                SizedBox(height: 10.h),
+                OutlinedButton(
+                  onPressed: () {
+                    Navigator.of(sheetCtx).pop();
+                    _confirmCancelBooking(context, booking);
+                  },
+                  style: OutlinedButton.styleFrom(
+                    foregroundColor: AppColorConstants.primary,
+                    side: const BorderSide(color: AppColorConstants.primary),
+                    shape: const StadiumBorder(),
+                    minimumSize: Size.fromHeight(46.h),
+                  ),
+                  child: const Text('Cancel Booking'),
+                ),
               ] else if (isUpcoming) ...[
                 ElevatedButton.icon(
                   onPressed: () {
@@ -423,6 +468,25 @@ class CustomerBookingsView extends GetView<CustomerBookingsController> {
                     backgroundColor: AppColorConstants.primary,
                     foregroundColor: AppColorConstants.white,
                     elevation: 0,
+                    shape: const StadiumBorder(),
+                    minimumSize: Size.fromHeight(46.h),
+                  ),
+                ),
+                SizedBox(height: 10.h),
+                OutlinedButton.icon(
+                  onPressed: () {
+                    Navigator.of(sheetCtx).pop();
+                    showStudioDirectionsSheet(
+                      context,
+                      studioName: booking.studioName,
+                      address: booking.address,
+                    );
+                  },
+                  icon: Icon(Icons.directions_outlined, size: 18.r),
+                  label: const Text('Directions'),
+                  style: OutlinedButton.styleFrom(
+                    foregroundColor: AppColorConstants.primary,
+                    side: const BorderSide(color: AppColorConstants.primary),
                     shape: const StadiumBorder(),
                     minimumSize: Size.fromHeight(46.h),
                   ),
@@ -461,6 +525,197 @@ class CustomerBookingsView extends GetView<CustomerBookingsController> {
                   child: const Text('View E-Receipt'),
                 ),
             ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  void _openPaymentSheet(
+    BuildContext context,
+    CustomerBookingItem booking,
+  ) {
+    var selectedMethod = CustomerBookingController.paymentMethods.first;
+    var isProcessing = false;
+
+    showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: AppColorConstants.cardSurface,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(26.r)),
+      ),
+      builder: (sheetCtx) => StatefulBuilder(
+        builder: (ctx, setModalState) => SafeArea(
+          top: false,
+          child: SingleChildScrollView(
+            padding: EdgeInsets.fromLTRB(
+              20.w,
+              14.h,
+              20.w,
+              24.h + MediaQuery.of(ctx).viewInsets.bottom,
+            ),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Center(
+                  child: Container(
+                    width: 40.w,
+                    height: 4.h,
+                    decoration: BoxDecoration(
+                      color: AppColorConstants.border,
+                      borderRadius: BorderRadius.circular(2.r),
+                    ),
+                  ),
+                ),
+                SizedBox(height: 14.h),
+                Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        'Complete Payment',
+                        style: TextStyle(
+                          fontSize: AppFontSizes.heading.sp,
+                          fontWeight: FontWeight.w700,
+                          color: AppColorConstants.textPrimary,
+                        ),
+                      ),
+                    ),
+                    IconButton(
+                      onPressed: () => Navigator.of(sheetCtx).pop(),
+                      tooltip: 'Close',
+                      icon: const Icon(
+                        Icons.close_rounded,
+                        color: AppColorConstants.textSecondary,
+                      ),
+                    ),
+                  ],
+                ),
+                SizedBox(height: 6.h),
+                Text(
+                  '${booking.studioName} · ${booking.dateTimeLabel}',
+                  style: TextStyle(
+                    fontSize: AppFontSizes.body.sp,
+                    color: AppColorConstants.textSecondary,
+                  ),
+                ),
+                SizedBox(height: 14.h),
+                DecoratedBox(
+                  decoration: BoxDecoration(
+                    color: AppColorConstants.surface,
+                    borderRadius: BorderRadius.circular(22.r),
+                    border: Border.all(color: AppColorConstants.border),
+                  ),
+                  child: PriceBreakdownCard(
+                    serviceName: booking.serviceName,
+                    price: booking.totalAmount,
+                    totalAmount: booking.totalAmount,
+                    totalLabel: 'Total Due',
+                  ),
+                ),
+                SizedBox(height: 16.h),
+                Text(
+                  'Select Payment Method',
+                  style: TextStyle(
+                    fontSize: AppFontSizes.body.sp,
+                    fontWeight: FontWeight.w700,
+                    color: AppColorConstants.textPrimary,
+                  ),
+                ),
+                SizedBox(height: 8.h),
+                const DummyDataBanner(
+                  compact: true,
+                  reason: 'No payment gateway API available.',
+                ),
+                SizedBox(height: 10.h),
+                Wrap(
+                  spacing: 8.w,
+                  runSpacing: 8.h,
+                  children: CustomerBookingController.paymentMethods.map((method) {
+                    final selected = selectedMethod == method;
+                    return ChoiceChip(
+                      label: Text(method),
+                      selected: selected,
+                      onSelected: (_) =>
+                          setModalState(() => selectedMethod = method),
+                      selectedColor: AppColorConstants.secondaryContainer,
+                      backgroundColor: AppColorConstants.surface,
+                      labelStyle: TextStyle(
+                        fontSize: AppFontSizes.caption.sp,
+                        fontWeight: FontWeight.w600,
+                        color: selected
+                            ? AppColorConstants.primary
+                            : AppColorConstants.textPrimary,
+                      ),
+                      side: BorderSide(
+                        color: selected
+                            ? AppColorConstants.primary
+                            : AppColorConstants.border,
+                      ),
+                    );
+                  }).toList(),
+                ),
+                SizedBox(height: 18.h),
+                ElevatedButton(
+                  onPressed: isProcessing
+                      ? null
+                      : () async {
+                          setModalState(() => isProcessing = true);
+                          final ok = await controller.payForBooking(
+                            item: booking,
+                            paymentMethod: selectedMethod,
+                          );
+                          if (sheetCtx.mounted) {
+                            Navigator.of(sheetCtx).pop();
+                          }
+                          if (!context.mounted) return;
+                          if (ok) {
+                            ScaffoldMessenger.of(context)
+                              ..hideCurrentSnackBar()
+                              ..showSnackBar(
+                                SnackBar(
+                                  content: Text(
+                                    'Payment completed for ${booking.serviceId} via $selectedMethod!',
+                                  ),
+                                ),
+                              );
+                          } else if (controller.errorMessage.value != null) {
+                            ScaffoldMessenger.of(context)
+                              ..hideCurrentSnackBar()
+                              ..showSnackBar(
+                                SnackBar(
+                                  content: Text(controller.errorMessage.value!),
+                                ),
+                              );
+                          }
+                        },
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: AppColorConstants.primary,
+                    foregroundColor: AppColorConstants.white,
+                    minimumSize: Size.fromHeight(52.h),
+                    shape: const StadiumBorder(),
+                    elevation: 0,
+                  ),
+                  child: isProcessing
+                      ? SizedBox(
+                          width: 22.r,
+                          height: 22.r,
+                          child: const CircularProgressIndicator(
+                            strokeWidth: 2.2,
+                            color: AppColorConstants.white,
+                          ),
+                        )
+                      : Text(
+                          'Confirm & Pay · ₹${booking.totalAmount.toStringAsFixed(2)}',
+                          style: TextStyle(
+                            fontSize: AppFontSizes.body.sp,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                ),
+              ],
+            ),
           ),
         ),
       ),

@@ -1,8 +1,8 @@
 /// Reporting window selectable on the Studio Insights screen.
 enum InsightsPeriod {
-  daily('Daily'),
-  weekly('Weekly'),
-  monthly('Monthly');
+  daily('Today'),
+  weekly('This Week'),
+  monthly('This Month');
 
   const InsightsPeriod(this.label);
 

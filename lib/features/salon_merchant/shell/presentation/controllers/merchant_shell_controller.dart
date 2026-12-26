@@ -23,9 +23,12 @@ class MerchantShellController extends GetxController {
     final isRejected =
         storage.readBool(AppConstants.keyMerchantRejected) ?? false;
     final canOpenDashboard =
-        !isUnderReview &&
         !isRejected &&
-        MerchantRegistrationController.hasCompletedMandatoryDetails(storage);
+        (isUnderReview ||
+            (storage.readBool(AppConstants.keyOnboardingComplete) ?? false) ||
+            MerchantRegistrationController.hasCompletedMandatoryDetails(
+              storage,
+            ));
     if (canOpenDashboard) return;
 
     isRedirectingToRegistration.value = true;

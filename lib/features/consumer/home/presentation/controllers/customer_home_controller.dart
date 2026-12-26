@@ -282,22 +282,22 @@ class CustomerHomeController extends GetxController {
     final isGenericCurrentLocation =
         trimmedLabel != null &&
         trimmedLabel.toLowerCase() == 'current location';
+    final hasSpecificLocationLabel =
+        trimmedLabel != null &&
+        trimmedLabel.isNotEmpty &&
+        !isGenericCurrentLocation;
     final labelMatchesRemembered =
-        trimmedLabel == null ||
-        trimmedLabel.isEmpty ||
-        isGenericCurrentLocation ||
-        rememberedLabel == null ||
-        rememberedLabel.isEmpty ||
-        trimmedLabel.toLowerCase() == rememberedLabel.toLowerCase();
+        !hasSpecificLocationLabel ||
+        (rememberedLabel != null &&
+            rememberedLabel.isNotEmpty &&
+            trimmedLabel.toLowerCase() == rememberedLabel.toLowerCase());
 
     final saved = locationService.rememberedCoordinates;
     if (saved != null && labelMatchesRemembered) {
       return saved;
     }
 
-    if (!labelMatchesRemembered &&
-        trimmedLabel.isNotEmpty &&
-        !isGenericCurrentLocation) {
+    if (hasSpecificLocationLabel) {
       final geocoded = await locationService.resolveCoordinatesForAddress(
         trimmedLabel,
       );

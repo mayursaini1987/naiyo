@@ -26,7 +26,8 @@ class BookingRequest {
     required this.timeSlot,
     required this.totalAmount,
     this.totalMinutes = 45,
-    this.isPrepaid = true,
+    this.isPrepaid = false,
+    this.paymentMethod,
     this.status = BookingRequestStatus.pending,
     this.address = '',
     this.imageAsset = '',
@@ -51,6 +52,7 @@ class BookingRequest {
   final double totalAmount;
   final int totalMinutes;
   final bool isPrepaid;
+  final String? paymentMethod;
   final BookingRequestStatus status;
   final String address;
   final String imageAsset;
@@ -123,7 +125,10 @@ class BookingRequest {
         json['totalMinutes'] ?? json['total_minutes'] ?? json['durationMinutes'],
         45,
       ),
-      isPrepaid: parseJsonBool(json['isPrepaid'] ?? json['is_prepaid'], true),
+      isPrepaid: parseJsonBool(json['isPrepaid'] ?? json['is_prepaid'], false),
+      paymentMethod: parseJsonNullableString(
+        json['paymentMethod'] ?? json['payment_method'],
+      ),
       status: status,
       address: parseJsonString(json['address']),
       imageAsset: parseJsonString(
@@ -174,6 +179,7 @@ class BookingRequest {
       'totalAmount': totalAmount,
       'totalMinutes': totalMinutes,
       'isPrepaid': isPrepaid,
+      if (paymentMethod != null) 'paymentMethod': paymentMethod,
       'status': status.name,
       'address': address,
       'imageAsset': imageAsset,
@@ -200,6 +206,7 @@ class BookingRequest {
     double? totalAmount,
     int? totalMinutes,
     bool? isPrepaid,
+    String? paymentMethod,
     BookingRequestStatus? status,
     String? address,
     String? imageAsset,
@@ -226,6 +233,7 @@ class BookingRequest {
       totalAmount: totalAmount ?? this.totalAmount,
       totalMinutes: totalMinutes ?? this.totalMinutes,
       isPrepaid: isPrepaid ?? this.isPrepaid,
+      paymentMethod: paymentMethod ?? this.paymentMethod,
       status: status ?? this.status,
       address: address ?? this.address,
       imageAsset: imageAsset ?? this.imageAsset,

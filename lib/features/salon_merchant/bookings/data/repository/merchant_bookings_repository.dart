@@ -1,6 +1,9 @@
 import 'package:naiyo/core/utils/result.dart';
 import 'package:naiyo/features/salon_merchant/bookings/data/models/merchant_booking.dart';
 import 'package:naiyo/features/salon_merchant/bookings/data/models/studio_service_pricing.dart';
+import 'package:naiyo/features/salon_merchant/bookings/data/models/walk_in_client_lookup.dart';
+import 'package:naiyo/features/salon_merchant/staff_services/data/models/merchant_service_item.dart';
+import 'package:naiyo/features/salon_merchant/staff_services/data/models/merchant_staff_member.dart';
 import 'package:naiyo/features/shared/service_catalog/data/models/service_catalog.dart';
 
 /// Contract for loading salon bookings, approving consumer booking requests,
@@ -27,6 +30,10 @@ abstract interface class MerchantBookingsRepository {
 
   Future<Result<ServiceCatalog>> getServiceCatalog();
 
+  Future<Result<List<MerchantServiceItem>>> getServices();
+
+  Future<Result<List<MerchantStaffMember>>> getStaff();
+
   Future<Result<StudioServicePricing>> getStudioServicePrice({
     String? studioId,
     required String serviceId,
@@ -43,8 +50,12 @@ abstract interface class MerchantBookingsRepository {
     required double price,
   });
 
+  Future<Result<WalkInClientLookup>> getClientByPhoneNumber(String phoneNumber);
+
   Future<Result<MerchantBooking>> createWalkInBooking({
     required String customerName,
+    String? customerPhone,
+    String? clientType,
     required String serviceName,
     required String barberName,
     required double price,

@@ -108,14 +108,10 @@ class MerchantRegistrationView extends GetView<MerchantRegistrationController> {
               subtitle: _businessSubtitle(bp, hasBusiness),
               isDone: hasBusiness,
               isNextAction: !isSubmittedReview && activeTab == 0,
-              actionLabel: isSubmittedReview
-                  ? ''
-                  : hasBusiness
+              actionLabel: hasBusiness
                   ? 'Edit'
                   : (activeTab == 0 ? 'Start' : 'Add'),
-              onTap: isSubmittedReview
-                  ? null
-                  : () => _openShopSetup(initialStep: 0),
+              onTap: () => _openShopSetup(initialStep: 0),
             ),
             MandatoryStepSpec(
               icon: Icons.location_on_outlined,
@@ -123,14 +119,10 @@ class MerchantRegistrationView extends GetView<MerchantRegistrationController> {
               subtitle: _locationSubtitle(loc, hasLocation),
               isDone: hasLocation,
               isNextAction: !isSubmittedReview && activeTab == 1,
-              actionLabel: isSubmittedReview
-                  ? ''
-                  : hasLocation
+              actionLabel: hasLocation
                   ? 'Edit'
                   : (activeTab == 1 ? 'Add Pin' : 'Add'),
-              onTap: isSubmittedReview
-                  ? null
-                  : () => _openShopSetup(initialStep: 1),
+              onTap: () => _openShopSetup(initialStep: 1),
             ),
             MandatoryStepSpec(
               icon: Icons.photo_library_outlined,
@@ -138,14 +130,10 @@ class MerchantRegistrationView extends GetView<MerchantRegistrationController> {
               subtitle: _mediaSubtitle(media, hasBanners),
               isDone: hasBanners,
               isNextAction: !isSubmittedReview && activeTab == 2,
-              actionLabel: isSubmittedReview
-                  ? ''
-                  : hasBanners
+              actionLabel: hasBanners
                   ? 'Edit'
                   : (activeTab == 2 ? 'Add Photos' : 'Add'),
-              onTap: isSubmittedReview
-                  ? null
-                  : () => _openShopSetup(initialStep: 2),
+              onTap: () => _openShopSetup(initialStep: 2),
             ),
           ];
 
@@ -158,14 +146,10 @@ class MerchantRegistrationView extends GetView<MerchantRegistrationController> {
                   : 'PAN, GST/Exempt & Shop Act',
               isDone: hasCompliance,
               isNextAction: !isSubmittedReview && activeTab == 3,
-              actionLabel: isSubmittedReview
-                  ? ''
-                  : hasCompliance
+              actionLabel: hasCompliance
                   ? 'Edit'
                   : (activeTab == 3 ? 'Add Tax' : 'Add'),
-              onTap: isSubmittedReview
-                  ? null
-                  : () => _openShopSetup(initialStep: 3),
+              onTap: () => _openShopSetup(initialStep: 3),
             ),
             MandatoryStepSpec(
               icon: Icons.account_balance_outlined,
@@ -175,14 +159,10 @@ class MerchantRegistrationView extends GetView<MerchantRegistrationController> {
                   : 'Bank account, IFSC & owner ID',
               isDone: hasBankingAndKyc,
               isNextAction: !isSubmittedReview && activeTab == 4,
-              actionLabel: isSubmittedReview
-                  ? ''
-                  : hasBankingAndKyc
+              actionLabel: hasBankingAndKyc
                   ? 'Edit'
                   : (activeTab == 4 ? 'Add KYC' : 'Add'),
-              onTap: isSubmittedReview
-                  ? null
-                  : () => _openShopSetup(initialStep: 4),
+              onTap: () => _openShopSetup(initialStep: 4),
             ),
           ];
 
@@ -194,6 +174,13 @@ class MerchantRegistrationView extends GetView<MerchantRegistrationController> {
                 isSubmittedReview: isSubmittedReview,
                 isRejectedReview: isRejectedReview,
                 isVerified: isVerified,
+                onBack: () {
+                  if (Navigator.of(context).canPop()) {
+                    Get.back<void>();
+                  } else {
+                    controller.proceedToDashboard();
+                  }
+                },
                 onLogout: controller.signOut,
               ),
               Expanded(
@@ -290,9 +277,12 @@ class MerchantRegistrationView extends GetView<MerchantRegistrationController> {
               _OverviewFooterDock(
                 isUnderReview: isSubmittedReview,
                 isRejectedReview: isRejectedReview,
+                isCompleted: isVerified || isSubmittedReview,
                 nextRequiredTab: activeTab,
                 onPrimaryTap: isRejectedReview
                     ? () => _openShopSetup(initialStep: firstDeclinedTab ?? 2)
+                    : (isSubmittedReview || isVerified)
+                    ? () => _openShopSetup(initialStep: 0)
                     : (activeTab != null
                           ? () => _openShopSetup(initialStep: activeTab)
                           : controller.proceedToDashboard),
@@ -517,6 +507,7 @@ class _OverviewHeader extends StatelessWidget {
     required this.isSubmittedReview,
     required this.isRejectedReview,
     required this.isVerified,
+    required this.onBack,
     required this.onLogout,
   });
 
@@ -525,6 +516,7 @@ class _OverviewHeader extends StatelessWidget {
   final bool isSubmittedReview;
   final bool isRejectedReview;
   final bool isVerified;
+  final VoidCallback onBack;
   final VoidCallback onLogout;
 
   @override
@@ -565,10 +557,10 @@ class _OverviewHeader extends StatelessWidget {
           Row(
             children: [
               Tooltip(
-                message: 'Log out',
+                message: isVerified ? 'Back' : 'Log out',
                 child: Semantics(
                   button: true,
-                  label: 'Log out',
+                  label: isVerified ? 'Back' : 'Log out',
                   child: Material(
                     color: AppColorConstants.cardSurface,
                     shape: const CircleBorder(
@@ -576,12 +568,14 @@ class _OverviewHeader extends StatelessWidget {
                     ),
                     child: InkWell(
                       customBorder: const CircleBorder(),
-                      onTap: onLogout,
+                      onTap: isVerified ? onBack : onLogout,
                       child: SizedBox(
                         width: 38.r,
                         height: 38.r,
                         child: Icon(
-                          Icons.close_rounded,
+                          isVerified
+                              ? Icons.arrow_back_rounded
+                              : Icons.close_rounded,
                           size: 20.r,
                           color: AppColorConstants.textPrimary,
                         ),
@@ -638,17 +632,21 @@ class _OverviewFooterDock extends StatelessWidget {
   const _OverviewFooterDock({
     required this.isUnderReview,
     required this.isRejectedReview,
+    required this.isCompleted,
     required this.nextRequiredTab,
     required this.onPrimaryTap,
   });
 
   final bool isUnderReview;
   final bool isRejectedReview;
+  final bool isCompleted;
   final int? nextRequiredTab;
   final VoidCallback onPrimaryTap;
 
   String get _primaryLabel => isRejectedReview
       ? 'Fix Declined Documents'
+      : (isCompleted || isUnderReview)
+      ? 'Update'
       : switch (nextRequiredTab) {
           0 => 'Start Business Setup (Tab 1)',
           1 => 'Add Salon Address (Tab 2)',
@@ -666,55 +664,32 @@ class _OverviewFooterDock extends StatelessWidget {
         color: AppColorConstants.white,
         border: Border(top: BorderSide(color: AppColorConstants.dividerWarm)),
       ),
-      child: isUnderReview
-          ? Semantics(
-              container: true,
-              liveRegion: true,
-              label: 'Under Review',
-              child: Container(
-                width: double.infinity,
-                height: 48.h,
-                alignment: Alignment.center,
-                decoration: BoxDecoration(
-                  color: AppColorConstants.warning.withValues(alpha: 0.14),
-                  borderRadius: BorderRadius.circular(24.r),
-                ),
-                child: Text(
-                  'Under Review',
-                  style: TextStyle(
-                    fontSize: AppFontSizes.body.sp,
-                    fontWeight: FontWeight.w700,
-                    color: AppColorConstants.warning,
-                  ),
-                ),
-              ),
-            )
-          : ElevatedButton(
-              onPressed: onPrimaryTap,
-              style: ElevatedButton.styleFrom(
-                backgroundColor: AppColorConstants.primary,
-                foregroundColor: AppColorConstants.white,
-                minimumSize: Size.fromHeight(48.h),
-                elevation: 0,
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(24.r),
-                ),
-              ),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Flexible(
-                    child: Text(
-                      _primaryLabel,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                  ),
-                  SizedBox(width: 6.w),
-                  Icon(Icons.arrow_forward_rounded, size: 18.r),
-                ],
+      child: ElevatedButton(
+        onPressed: onPrimaryTap,
+        style: ElevatedButton.styleFrom(
+          backgroundColor: AppColorConstants.primary,
+          foregroundColor: AppColorConstants.white,
+          minimumSize: Size.fromHeight(48.h),
+          elevation: 0,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(24.r),
+          ),
+        ),
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Flexible(
+              child: Text(
+                _primaryLabel,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
               ),
             ),
+            SizedBox(width: 6.w),
+            Icon(Icons.arrow_forward_rounded, size: 18.r),
+          ],
+        ),
+      ),
     );
   }
 }

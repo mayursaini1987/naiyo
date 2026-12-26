@@ -229,8 +229,33 @@ final class CustomerBookingRepositoryImpl implements CustomerBookingRepository {
     return offDays;
   }
 
+  static String _toIsoDate(DateTime dt) {
+    final month = dt.month.toString().padLeft(2, '0');
+    final day = dt.day.toString().padLeft(2, '0');
+    return '${dt.year}-$month-$day';
+  }
+
+  static bool _isPastIsoDate(String? isoDate) {
+    if (isoDate == null || isoDate.trim().isEmpty) return false;
+    final parsed = DateTime.tryParse(isoDate.trim());
+    if (parsed == null) return false;
+    final now = DateTime.now();
+    final today = DateTime(now.year, now.month, now.day);
+    return DateTime(parsed.year, parsed.month, parsed.day).isBefore(today);
+  }
+
+  static bool _isPastTimeOnDate(String slot, String? isoDate) {
+    final now = DateTime.now();
+    final todayIso = _toIsoDate(now);
+    if (isoDate != null && isoDate.trim() != todayIso) return false;
+    final minutes = _parseTimeToMinutes(slot);
+    if (minutes == null) return false;
+    return minutes <= (now.hour * 60 + now.minute);
+  }
+
   static List<BookingDateOptionModel> _upcomingDates({
     Set<int> weeklyOffWeekdays = const {},
+    List<String> dailySlots = const [],
   }) {
     const weekdays = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
     const months = [
@@ -252,6 +277,12 @@ final class CustomerBookingRepositoryImpl implements CustomerBookingRepository {
     for (var offset = 0; offset < 14 && results.length < 5; offset++) {
       final dt = today.add(Duration(days: offset));
       if (weeklyOffWeekdays.contains(dt.weekday)) continue;
+      if (offset == 0 && dailySlots.isNotEmpty) {
+        final hasFutureSlot = dailySlots.any(
+          (slot) => !_isPastTimeOnDate(slot, _toIsoDate(dt)),
+        );
+        if (!hasFutureSlot) continue;
+      }
       final dayLabel = weekdays[dt.weekday - 1];
       final monthLabel = months[dt.month - 1];
       results.add(
@@ -260,12 +291,13 @@ final class CustomerBookingRepositoryImpl implements CustomerBookingRepository {
           topLabel: dayLabel,
           dateLabel: '${dt.day}',
           fullDateLabel: '$dayLabel, $monthLabel ${dt.day}',
+          isoDate: _toIsoDate(dt),
         ),
       );
     }
     if (results.isNotEmpty) return results;
     return List.generate(5, (offset) {
-      final dt = today.add(Duration(days: offset));
+      final dt = today.add(Duration(days: offset + 1));
       final dayLabel = weekdays[dt.weekday - 1];
       final monthLabel = months[dt.month - 1];
       return BookingDateOptionModel(
@@ -273,6 +305,7 @@ final class CustomerBookingRepositoryImpl implements CustomerBookingRepository {
         topLabel: dayLabel,
         dateLabel: '${dt.day}',
         fullDateLabel: '$dayLabel, $monthLabel ${dt.day}',
+        isoDate: _toIsoDate(dt),
       );
     });
   }
@@ -342,10 +375,17 @@ final class CustomerBookingRepositoryImpl implements CustomerBookingRepository {
               .toList();
 
           final weeklyOffWeekdays = _parseWeeklyOffWeekdays(data);
+          var timeSlots = _resolveTimeSlots(data);
           var resolvedDates = _upcomingDates(
             weeklyOffWeekdays: weeklyOffWeekdays,
+            dailySlots: timeSlots,
           );
-          var timeSlots = _resolveTimeSlots(data);
+          if (resolvedDates.isNotEmpty &&
+              resolvedDates.first.isoDate == _toIsoDate(DateTime.now())) {
+            timeSlots = timeSlots
+                .where((slot) => !_isPastTimeOnDate(slot, resolvedDates.first.isoDate))
+                .toList();
+          }
           var slotOptions = const <BookingTimeSlotOptionModel>[];
           String? selectedDateIso;
           String? nextAvailableLabel;
@@ -366,6 +406,7 @@ final class CustomerBookingRepositoryImpl implements CustomerBookingRepository {
                         Map<String, dynamic>.from(item),
                       ),
                     )
+                    .where((d) => !_isPastIsoDate(d.isoDate))
                     .toList();
                 if (parsedDates.isNotEmpty) {
                   resolvedDates = parsedDates;
@@ -381,7 +422,7 @@ final class CustomerBookingRepositoryImpl implements CustomerBookingRepository {
                         Map<String, dynamic>.from(item),
                       ),
                     )
-                    .where((s) => s.time.isNotEmpty)
+                    .where((s) => s.time.isNotEmpty && !s.isPast)
                     .toList();
                 if (parsedSlots.isNotEmpty) {
                   slotOptions = parsedSlots;
@@ -607,8 +648,6 @@ final class CustomerBookingRepositoryImpl implements CustomerBookingRepository {
           'timeSlot': timeSlot,
           'totalAmount': totalAmount,
           'totalMinutes': totalMinutes,
-          if (paymentMethod != null && paymentMethod.trim().isNotEmpty)
-            'paymentMethod': paymentMethod.trim(),
           if (promoCode != null && promoCode.trim().isNotEmpty)
             'promoCode': promoCode.trim(),
         },
@@ -620,6 +659,13 @@ final class CustomerBookingRepositoryImpl implements CustomerBookingRepository {
           final parsed = CustomerBookingItem.fromJson({
             ...data,
             if (data['status'] == null) 'status': 'pending',
+            if (data['isPaid'] == null &&
+                data['is_paid'] == null &&
+                data['isPrepaid'] == null &&
+                data['is_prepaid'] == null &&
+                data['paymentStatus'] == null &&
+                data['payment_status'] == null)
+              'isPaid': false,
           });
           return Success(parsed);
         },
@@ -648,7 +694,7 @@ final class CustomerBookingRepositoryImpl implements CustomerBookingRepository {
         timeSlot: timeSlot,
         totalAmount: totalAmount,
         totalMinutes: totalMinutes,
-        isPrepaid: true,
+        isPrepaid: false,
         status: BookingRequestStatus.pending,
         address: '142 Mercer St, SoHo, New York',
         imageAsset: 'assets/images/home/studio_maison_noir.jpg',
@@ -764,6 +810,8 @@ final class CustomerBookingRepositoryImpl implements CustomerBookingRepository {
       proposedTimeSlot: request.proposedTimeSlot,
       merchantNote: request.merchantNote,
       cancelReason: request.declineReason,
+      isPaid: request.isPrepaid,
+      paymentMethod: request.paymentMethod,
     );
   }
 
@@ -949,6 +997,99 @@ final class CustomerBookingRepositoryImpl implements CustomerBookingRepository {
       return Success(updated);
     } catch (e) {
       return ResultError(ServerFailure('Failed to cancel booking: $e'));
+    }
+  }
+
+  @override
+  Future<Result<CustomerBookingItem>> payForBooking({
+    required String bookingId,
+    required String paymentMethod,
+    String? promoCode,
+  }) async {
+    final normalizedMethod = paymentMethod.trim();
+    if (normalizedMethod.isEmpty) {
+      return const ResultError(
+        ValidationFailure('Please select a payment method.'),
+      );
+    }
+
+    final api = _api;
+    if (api != null) {
+      final response = await api.post(
+        ApiEndpoints.bookingsConfirm,
+        body: {
+          'bookingId': bookingId,
+          'paymentMethod': normalizedMethod,
+          if (promoCode != null && promoCode.trim().isNotEmpty)
+            'promoCode': promoCode.trim(),
+        },
+      );
+      return response.fold(
+        onFailure: ResultError.new,
+        onSuccess: (envelope) {
+          final data = extractApiMap(envelope);
+          return Success(
+            CustomerBookingItem.fromJson({
+              ...data,
+              if (data['status'] == null) 'status': 'upcoming',
+              if (data['isPaid'] == null &&
+                  data['is_paid'] == null &&
+                  data['paymentStatus'] == null &&
+                  data['payment_status'] == null)
+                'isPaid': true,
+              if (data['paymentMethod'] == null &&
+                  data['payment_method'] == null)
+                'paymentMethod': normalizedMethod,
+            }),
+          );
+        },
+      );
+    }
+
+    try {
+      final stored = _requestStore.findByLookup(bookingId);
+      if (stored != null) {
+        if (stored.status != BookingRequestStatus.accepted) {
+          return const ResultError(
+            ValidationFailure(
+              'Payment can only be completed after the salon confirms your booking.',
+            ),
+          );
+        }
+        final updatedRequest = _requestStore.update(
+          stored.id,
+          (request) => request.copyWith(
+            isPrepaid: true,
+            paymentMethod: normalizedMethod,
+          ),
+        );
+        if (updatedRequest != null) {
+          final item = _mapRequestToItem(updatedRequest);
+          _upsertLocalBooking(item);
+          return Success(item);
+        }
+      }
+
+      final idx = _bookings.indexWhere((b) => b.id == bookingId);
+      if (idx == -1) {
+        return const ResultError(ServerFailure('Booking not found'));
+      }
+      final current = _bookings[idx];
+      if (current.status != CustomerBookingStatus.upcoming) {
+        return const ResultError(
+          ValidationFailure(
+            'Payment can only be completed after the salon confirms your booking.',
+          ),
+        );
+      }
+      final updated = current.copyWith(
+        isPaid: true,
+        paymentMethod: normalizedMethod,
+      );
+      _bookings[idx] = updated;
+      return Success(updated);
+    } catch (e) {
+      return ResultError(ServerFailure('Failed to complete payment: $e'));
     }
   }
 }

@@ -129,11 +129,12 @@ class AuthController extends GetxController {
   bool get _shouldSkipMerchantRegistration {
     if (!Get.isRegistered<StorageService>()) return false;
     final storage = Get.find<StorageService>();
-    if ((storage.readBool(AppConstants.keyMerchantUnderReview) ?? false) ||
-        (storage.readBool(AppConstants.keyMerchantRejected) ?? false)) {
+    if (storage.readBool(AppConstants.keyMerchantRejected) ?? false) {
       return false;
     }
-    return MerchantRegistrationController.hasCompletedMandatoryDetails(storage);
+    return (storage.readBool(AppConstants.keyMerchantUnderReview) ?? false) ||
+        (storage.readBool(AppConstants.keyOnboardingComplete) ?? false) ||
+        MerchantRegistrationController.hasCompletedMandatoryDetails(storage);
   }
 
   String get _merchantLandingRoute => _shouldSkipMerchantRegistration
@@ -304,7 +305,16 @@ class AuthController extends GetxController {
 
     final userCity = user.city?.trim();
     if (userCity != null && userCity.isNotEmpty) {
+      final previousLocation =
+          _currentLocationService.rememberedLocation?.trim();
+      final locationChanged =
+          previousLocation == null ||
+          previousLocation.isEmpty ||
+          previousLocation.toLowerCase() != userCity.toLowerCase();
       cityController.text = userCity;
+      if (locationChanged) {
+        await _currentLocationService.clearRememberedCoordinates();
+      }
       await _currentLocationService.rememberLocation(userCity);
     } else {
       _restoreRememberedLocation();
@@ -323,9 +333,23 @@ class AuthController extends GetxController {
     }
     _restoreRememberedDemographics();
 
-    if (user.role == UserRole.merchant &&
-        (user.isMerchantProfileUnderReview || user.isMerchantProfileRejected)) {
+    if (user.role == UserRole.merchant && user.isMerchantProfileRejected) {
       Get.offAllNamed(AppRoutes.merchantRegistration);
+      return;
+    }
+
+    if (user.role == UserRole.merchant &&
+        (user.isMerchantProfileUnderReview || user.isOnboardingComplete)) {
+      final storage = _storage;
+      if (storage != null) {
+        await storage.writeBool(
+          MerchantRegistrationController.mandatoryDetailsCompleteStorageKey(
+            storage,
+          ),
+          true,
+        );
+      }
+      Get.offAllNamed(AppRoutes.merchantShell);
       return;
     }
 
@@ -1006,6 +1030,13 @@ class AuthController extends GetxController {
         !_currentLocationService.skipPlatformChannel) {
       return;
     }
+    final activeLocation = cityController.text.trim().isNotEmpty
+        ? cityController.text.trim()
+        : (_currentLocationService.rememberedLocation?.trim() ?? '');
+    if (activeLocation.isNotEmpty &&
+        activeLocation.toLowerCase() != 'current location') {
+      return;
+    }
     try {
       await _currentLocationService.getCurrentCoordinates();
     } catch (_) {
@@ -1149,10 +1180,23 @@ class AuthController extends GetxController {
     String location, {
     LocationCoordinates? coordinates,
   }) {
+    final trimmedLocation = location.trim();
+    final rememberedLocation =
+        _currentLocationService.rememberedLocation?.trim();
+    final coordinatesMatchLocation =
+        coordinates != null ||
+        trimmedLocation.isEmpty ||
+        trimmedLocation.toLowerCase() == 'current location' ||
+        (rememberedLocation != null &&
+            rememberedLocation.isNotEmpty &&
+            rememberedLocation.toLowerCase() == trimmedLocation.toLowerCase());
     final resolvedCoords =
-        coordinates ?? _currentLocationService.rememberedCoordinates;
+        coordinates ??
+        (coordinatesMatchLocation
+            ? _currentLocationService.rememberedCoordinates
+            : null);
     return <String, dynamic>{
-      'location': location,
+      'location': trimmedLocation,
       if (resolvedCoords != null) 'latitude': resolvedCoords.latitude,
       if (resolvedCoords != null) 'longitude': resolvedCoords.longitude,
     };

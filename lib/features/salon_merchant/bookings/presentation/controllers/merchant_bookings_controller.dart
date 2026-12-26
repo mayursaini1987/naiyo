@@ -4,8 +4,11 @@ import 'package:get/get.dart';
 import 'package:naiyo/features/salon_merchant/bookings/data/models/merchant_booking.dart';
 import 'package:naiyo/features/salon_merchant/bookings/data/models/merchant_booking_status.dart';
 import 'package:naiyo/features/salon_merchant/bookings/data/models/studio_service_pricing.dart';
+import 'package:naiyo/features/salon_merchant/bookings/data/models/walk_in_client_lookup.dart';
 import 'package:naiyo/features/salon_merchant/bookings/data/repository/merchant_bookings_repository.dart';
 import 'package:naiyo/features/salon_merchant/dashboard/presentation/controllers/merchant_dashboard_controller.dart';
+import 'package:naiyo/features/salon_merchant/staff_services/data/models/merchant_service_item.dart';
+import 'package:naiyo/features/salon_merchant/staff_services/data/models/merchant_staff_member.dart';
 import 'package:naiyo/features/shared/service_catalog/data/models/service_catalog.dart';
 
 /// GetX Controller managing Salon Merchant Bookings tabs, live chair timer, and QR check-in/out.
@@ -207,6 +210,22 @@ class MerchantBookingsController extends GetxController {
     );
   }
 
+  Future<List<MerchantServiceItem>> loadServices() async {
+    final result = await _repository.getServices();
+    return result.fold(
+      onFailure: (failure) => throw StateError(failure.message),
+      onSuccess: (services) => services,
+    );
+  }
+
+  Future<List<MerchantStaffMember>> loadStaff() async {
+    final result = await _repository.getStaff();
+    return result.fold(
+      onFailure: (failure) => throw StateError(failure.message),
+      onSuccess: (staff) => staff,
+    );
+  }
+
   Future<StudioServicePricing> loadServicePrice({
     required String serviceId,
   }) async {
@@ -231,8 +250,18 @@ class MerchantBookingsController extends GetxController {
     return studioId;
   }
 
+  Future<WalkInClientLookup> findClientByPhoneNumber(String phoneNumber) async {
+    final result = await _repository.getClientByPhoneNumber(phoneNumber);
+    return result.fold(
+      onFailure: (failure) => throw StateError(failure.message),
+      onSuccess: (lookup) => lookup,
+    );
+  }
+
   Future<bool> createWalkInBooking({
     required String customerName,
+    String? customerPhone,
+    String? clientType,
     required String serviceName,
     required String barberName,
     required double price,
@@ -244,6 +273,8 @@ class MerchantBookingsController extends GetxController {
     errorMessage.value = null;
     final result = await _repository.createWalkInBooking(
       customerName: customerName,
+      customerPhone: customerPhone,
+      clientType: clientType,
       serviceName: serviceName,
       barberName: barberName,
       price: price,

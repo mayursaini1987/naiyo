@@ -25,12 +25,15 @@ final class SplashRepositoryImpl implements SplashRepository {
           MerchantRegistrationController.hasCompletedMandatoryDetails(_storage);
 
       if (role == 'merchant') {
-        if ((_storage.readBool(AppConstants.keyMerchantUnderReview) ?? false) ||
-            (_storage.readBool(AppConstants.keyMerchantRejected) ?? false)) {
+        if (_storage.readBool(AppConstants.keyMerchantRejected) ?? false) {
           return const Success(SessionDestination.merchantRegistration);
         }
+        final isCompleted =
+            onboardingDone ||
+            (_storage.readBool(AppConstants.keyMerchantUnderReview) ?? false) ||
+            (_storage.readBool(AppConstants.keyOnboardingComplete) ?? false);
         return Success(
-          onboardingDone
+          isCompleted
               ? SessionDestination.merchantDashboard
               : SessionDestination.merchantRegistration,
         );

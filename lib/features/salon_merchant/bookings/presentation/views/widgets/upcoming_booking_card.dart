@@ -82,13 +82,17 @@ class UpcomingBookingCard extends StatelessWidget {
             children: [
               Expanded(
                 child: Text(
-                  booking.isPrepaid ? 'Prepaid · Confirmed' : 'Pay at Studio',
+                  booking.isPrepaid
+                      ? 'Prepaid · Confirmed'
+                      : 'Confirmed · Payment Due',
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
                     fontSize: AppFontSizes.caption.sp,
                     fontWeight: FontWeight.w600,
-                    color: AppColorConstants.verifiedGreen,
+                    color: booking.isPrepaid
+                        ? AppColorConstants.verifiedGreen
+                        : AppColorConstants.warning,
                   ),
                 ),
               ),

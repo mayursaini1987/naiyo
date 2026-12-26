@@ -4,6 +4,8 @@ import 'package:get/get.dart';
 import 'package:naiyo/app/routes/app_routes.dart';
 import 'package:naiyo/core/constants/app_color_constants.dart';
 import 'package:naiyo/core/widgets/app_toast.dart';
+import 'package:naiyo/features/salon_merchant/bookings/presentation/controllers/merchant_bookings_controller.dart';
+import 'package:naiyo/features/salon_merchant/bookings/presentation/views/widgets/walk_in_booking_sheet.dart';
 import 'package:naiyo/features/salon_merchant/dashboard/presentation/controllers/merchant_dashboard_controller.dart';
 import 'package:naiyo/features/salon_merchant/dashboard/presentation/views/widgets/merchant_header_bar.dart';
 import 'package:naiyo/features/salon_merchant/dashboard/presentation/views/widgets/staff_availability_card.dart';
@@ -105,6 +107,10 @@ class MerchantDashboardView extends GetView<MerchantDashboardController> {
                       _showError('Unable to update studio availability.');
                     }
                   },
+                ),
+                SizedBox(height: 12.h),
+                _WalkInQuickActionCard(
+                  onTap: () => _openWalkInSheet(context),
                 ),
                 SizedBox(height: 22.h),
                 Row(
@@ -228,8 +234,82 @@ class MerchantDashboardView extends GetView<MerchantDashboardController> {
     );
   }
 
+  void _openWalkInSheet(BuildContext context) {
+    if (!Get.isRegistered<MerchantBookingsController>()) return;
+    showWalkInBookingSheet(context, Get.find<MerchantBookingsController>());
+  }
+
   void _showError(String fallback) {
     final msg = controller.errorMessage.value;
     AppToast.error((msg != null && msg.isNotEmpty) ? msg : fallback);
+  }
+}
+
+class _WalkInQuickActionCard extends StatelessWidget {
+  const _WalkInQuickActionCard({required this.onTap});
+
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Material(
+      color: AppColorConstants.cardSurface,
+      borderRadius: BorderRadius.circular(24.r),
+      child: InkWell(
+        key: const Key('dashboard_add_walk_in_button'),
+        borderRadius: BorderRadius.circular(24.r),
+        onTap: onTap,
+        child: Padding(
+          padding: EdgeInsets.symmetric(horizontal: 18.w, vertical: 14.h),
+          child: Row(
+            children: [
+              Container(
+                width: 42.r,
+                height: 42.r,
+                decoration: BoxDecoration(
+                  color: AppColorConstants.primary.withValues(alpha: 0.12),
+                  shape: BoxShape.circle,
+                ),
+                child: Icon(
+                  Icons.person_add_alt_1_rounded,
+                  size: 20.r,
+                  color: AppColorConstants.primary,
+                ),
+              ),
+              SizedBox(width: 14.w),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'Add Walk-In',
+                      style: TextStyle(
+                        fontSize: AppFontSizes.body.sp,
+                        fontWeight: FontWeight.w700,
+                        color: AppColorConstants.textPrimary,
+                      ),
+                    ),
+                    SizedBox(height: 2.h),
+                    Text(
+                      'Quickly add a walk-in client to upcoming',
+                      style: TextStyle(
+                        fontSize: AppFontSizes.caption.sp,
+                        color: AppColorConstants.textSecondary,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              SizedBox(width: 8.w),
+              Icon(
+                Icons.arrow_forward_ios_rounded,
+                size: 16.r,
+                color: AppColorConstants.textSecondary,
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
   }
 }
