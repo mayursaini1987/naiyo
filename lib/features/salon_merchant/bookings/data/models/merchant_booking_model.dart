@@ -8,6 +8,7 @@ class MerchantBookingModel extends MerchantBooking {
     required super.bookingCode,
     required super.customerName,
     required super.serviceName,
+    super.serviceCategory,
     required super.barberName,
     required super.timeLabel,
     required super.price,
@@ -64,6 +65,12 @@ class MerchantBookingModel extends MerchantBooking {
       ),
       serviceName: parseJsonString(
         json['serviceName'] ?? json['service_name'],
+      ),
+      serviceCategory: parseJsonNullableString(
+        json['serviceCategory'] ??
+            json['service_category'] ??
+            json['serviceType'] ??
+            json['service_type'],
       ),
       barberName: parseJsonString(
         json['barberName'] ?? json['barber_name'],

@@ -61,6 +61,10 @@ abstract final class ApiEndpoints {
   static const String notifications = '/notifications';
   static const String notificationsMarkRead = '/notifications/mark_read';
   static const String notificationsMarkAllRead = '/notifications/mark_all_read';
+  static const String notificationsRegisterToken =
+      '/notifications/register_token';
+  static const String notificationsUnregisterToken =
+      '/notifications/unregister_token';
 
   // Merchant Dashboard, Insights, Registration, Account
   static const String dashboard = '/dashboard';

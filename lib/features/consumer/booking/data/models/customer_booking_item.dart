@@ -21,6 +21,7 @@ class CustomerBookingItem {
     required this.address,
     required this.imageAsset,
     required this.serviceName,
+    this.serviceCategory,
     required this.barberName,
     required this.dateLabel,
     required this.timeSlot,
@@ -43,6 +44,7 @@ class CustomerBookingItem {
   final String address;
   final String imageAsset;
   final String serviceName;
+  final String? serviceCategory;
   final String barberName;
   final String dateLabel;
   final String timeSlot;
@@ -145,6 +147,12 @@ class CustomerBookingItem {
       imageAsset: rawImage,
       serviceName:
           parseJsonString(json['serviceName'] ?? json['service_name']),
+      serviceCategory: parseJsonNullableString(
+        json['serviceCategory'] ??
+            json['service_category'] ??
+            json['serviceType'] ??
+            json['service_type'],
+      ),
       barberName: parseJsonString(
         json['barberName'] ?? json['barber_name'],
         'Any barber',
@@ -201,6 +209,7 @@ class CustomerBookingItem {
       address: address,
       imageAsset: imageAsset,
       serviceName: serviceName,
+      serviceCategory: serviceCategory,
       barberName: barberName,
       dateLabel: dateLabel ?? this.dateLabel,
       timeSlot: timeSlot ?? this.timeSlot,

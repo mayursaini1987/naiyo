@@ -230,6 +230,8 @@ class CustomerBookingCard extends StatelessWidget {
               ),
             ],
           ),
+          SizedBox(height: 12.h),
+          _BookingRequestSummary(booking: booking),
           if (isTimeProposed && booking.hasProposedTime) ...[
             SizedBox(height: 12.h),
             Container(
@@ -529,6 +531,105 @@ class _RemindMeSwitch extends StatelessWidget {
           ),
         ),
       ),
+    );
+  }
+}
+
+class _BookingRequestSummary extends StatelessWidget {
+  const _BookingRequestSummary({required this.booking});
+
+  final CustomerBookingItem booking;
+
+  @override
+  Widget build(BuildContext context) {
+    final isPendingOrProposal = booking.isPendingApproval;
+    final hasCategory =
+        booking.serviceCategory != null &&
+        booking.serviceCategory!.trim().isNotEmpty &&
+        booking.serviceCategory!.trim().toLowerCase() !=
+            booking.serviceName.trim().toLowerCase();
+    final serviceDisplay = booking.serviceName.trim().isNotEmpty
+        ? (hasCategory
+            ? '${booking.serviceName} (${booking.serviceCategory!.trim()})'
+            : booking.serviceName)
+        : (hasCategory ? booking.serviceCategory!.trim() : 'Salon Service');
+    final dateAndTime = booking.dateTimeLabel.trim().isNotEmpty
+        ? booking.dateTimeLabel
+        : [booking.dateLabel, booking.timeSlot]
+            .where((s) => s.trim().isNotEmpty)
+            .join(' - ');
+    final amountLabel = isPendingOrProposal
+        ? 'Estimated Total'
+        : (booking.needsPayment ? 'Amount Due' : 'Total Amount');
+
+    return Container(
+      padding: EdgeInsets.all(12.r),
+      decoration: BoxDecoration(
+        color: AppColorConstants.surface,
+        borderRadius: BorderRadius.circular(12.r),
+        border: Border.all(
+          color: AppColorConstants.border.withValues(alpha: 0.6),
+        ),
+      ),
+      child: Column(
+        children: [
+          _SummaryRow(label: 'Service', value: serviceDisplay),
+          if (dateAndTime.isNotEmpty) ...[
+            SizedBox(height: 6.h),
+            _SummaryRow(label: 'Date & Time', value: dateAndTime),
+          ],
+          SizedBox(height: 6.h),
+          _SummaryRow(
+            label: amountLabel,
+            value: '₹${booking.totalAmount.toStringAsFixed(0)}',
+            emphasizeValue: true,
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _SummaryRow extends StatelessWidget {
+  const _SummaryRow({
+    required this.label,
+    required this.value,
+    this.emphasizeValue = false,
+  });
+
+  final String label;
+  final String value;
+  final bool emphasizeValue;
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          label,
+          style: TextStyle(
+            fontSize: AppFontSizes.caption.sp,
+            color: AppColorConstants.textSecondary,
+          ),
+        ),
+        SizedBox(width: 12.w),
+        Expanded(
+          child: Text(
+            value,
+            textAlign: TextAlign.end,
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
+            style: TextStyle(
+              fontSize: AppFontSizes.caption.sp,
+              fontWeight: emphasizeValue ? FontWeight.w700 : FontWeight.w600,
+              color: emphasizeValue
+                  ? AppColorConstants.primary
+                  : AppColorConstants.textPrimary,
+            ),
+          ),
+        ),
+      ],
     );
   }
 }

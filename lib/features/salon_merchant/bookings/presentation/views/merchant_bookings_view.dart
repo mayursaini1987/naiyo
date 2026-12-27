@@ -77,9 +77,13 @@ class _MerchantBookingsViewState extends State<MerchantBookingsView> {
             );
           }
 
-          return ListView(
-            padding: EdgeInsets.fromLTRB(18.w, 12.h, 18.w, 28.h),
-            children: [
+          return RefreshIndicator(
+            color: AppColorConstants.primary,
+            onRefresh: _controller.loadBookings,
+            child: ListView(
+              physics: const AlwaysScrollableScrollPhysics(),
+              padding: EdgeInsets.fromLTRB(18.w, 12.h, 18.w, 28.h),
+              children: [
               Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -170,6 +174,7 @@ class _MerchantBookingsViewState extends State<MerchantBookingsView> {
               SizedBox(height: 18.h),
               ..._buildTabBody(context),
             ],
+            ),
           );
         }),
       ),

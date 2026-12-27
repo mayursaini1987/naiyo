@@ -22,13 +22,21 @@ class BookingRequestCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final hasProposal = booking.hasProposedTime;
+    final accentColor =
+        hasProposal ? AppColorConstants.primary : AppColorConstants.warning;
+    final badgeBg = hasProposal
+        ? AppColorConstants.secondaryContainer
+        : const Color(0xFFFFF3E0);
+
     return Container(
       padding: EdgeInsets.all(18.r),
       decoration: BoxDecoration(
         color: AppColorConstants.cardSurface,
         borderRadius: BorderRadius.circular(24.r),
         border: Border.all(
-          color: AppColorConstants.warning.withValues(alpha: 0.35),
+          color: accentColor.withValues(alpha: hasProposal ? 0.5 : 0.35),
+          width: hasProposal ? 1.4 : 1,
         ),
       ),
       child: Column(
@@ -37,20 +45,31 @@ class BookingRequestCard extends StatelessWidget {
           Row(
             children: [
               Container(
-                padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 4.h),
+                padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 5.h),
                 decoration: BoxDecoration(
-                  color: const Color(0xFFFFF3E0),
+                  color: badgeBg,
                   borderRadius: BorderRadius.circular(12.r),
                 ),
-                child: Text(
-                  booking.hasProposedTime
-                      ? 'New time proposed'
-                      : 'Booking request',
-                  style: TextStyle(
-                    fontSize: AppFontSizes.caption.sp,
-                    fontWeight: FontWeight.w600,
-                    color: AppColorConstants.warning,
-                  ),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Icon(
+                      hasProposal
+                          ? Icons.schedule_send_rounded
+                          : Icons.notifications_active_outlined,
+                      size: 14.r,
+                      color: accentColor,
+                    ),
+                    SizedBox(width: 5.w),
+                    Text(
+                      hasProposal ? 'Reschedule proposed' : 'Booking request',
+                      style: TextStyle(
+                        fontSize: AppFontSizes.caption.sp,
+                        fontWeight: FontWeight.w600,
+                        color: accentColor,
+                      ),
+                    ),
+                  ],
                 ),
               ),
               const Spacer(),
@@ -66,85 +85,117 @@ class BookingRequestCard extends StatelessWidget {
           ),
           SizedBox(height: 12.h),
           Text(
-            booking.timeLabel,
+            booking.customerName,
+            style: TextStyle(
+              fontSize: AppFontSizes.body.sp,
+              fontWeight: FontWeight.w700,
+              color: AppColorConstants.textPrimary,
+            ),
+          ),
+          SizedBox(height: 2.h),
+          Text(
+            'Stylist: ${booking.barberName}',
             style: TextStyle(
               fontSize: AppFontSizes.caption.sp,
               color: AppColorConstants.textSecondary,
             ),
           ),
-          SizedBox(height: 4.h),
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      booking.customerName,
-                      style: TextStyle(
-                        fontSize: AppFontSizes.body.sp,
-                        fontWeight: FontWeight.w700,
-                        color: AppColorConstants.textPrimary,
-                      ),
-                    ),
-                    SizedBox(height: 2.h),
-                    Text(
-                      '${booking.serviceName} · ${booking.barberName}',
-                      style: TextStyle(
-                        fontSize: AppFontSizes.body.sp,
-                        color: AppColorConstants.textSecondary,
-                      ),
-                    ),
-                  ],
-                ),
+          SizedBox(height: 12.h),
+          Container(
+            padding: EdgeInsets.all(12.r),
+            decoration: BoxDecoration(
+              color: AppColorConstants.surface,
+              borderRadius: BorderRadius.circular(14.r),
+              border: Border.all(
+                color: AppColorConstants.border.withValues(alpha: 0.6),
               ),
-              SizedBox(width: 12.w),
-              Text(
-                '₹${booking.price.toStringAsFixed(0)}',
-                style: TextStyle(
-                  fontSize: AppFontSizes.body.sp,
-                  fontWeight: FontWeight.w700,
-                  color: AppColorConstants.textPrimary,
+            ),
+            child: Column(
+              children: [
+                _RequestDetailRow(
+                  label: 'Service',
+                  value: booking.serviceCategory != null &&
+                          booking.serviceCategory!.trim().isNotEmpty &&
+                          booking.serviceCategory!.trim().toLowerCase() !=
+                              booking.serviceName.trim().toLowerCase()
+                      ? '${booking.serviceName} (${booking.serviceCategory!.trim()})'
+                      : booking.serviceName,
                 ),
-              ),
-            ],
+                SizedBox(height: 6.h),
+                _RequestDetailRow(
+                  label: hasProposal ? 'Original Date & Time' : 'Date & Time',
+                  value: booking.timeLabel,
+                ),
+                SizedBox(height: 6.h),
+                _RequestDetailRow(
+                  label: 'Total Amount',
+                  value: '₹${booking.price.toStringAsFixed(0)}',
+                  emphasizeValue: true,
+                ),
+              ],
+            ),
           ),
-          if (booking.hasProposedTime) ...[
+          if (hasProposal) ...[
             SizedBox(height: 12.h),
             Container(
+              width: double.infinity,
               padding: EdgeInsets.all(12.r),
               decoration: BoxDecoration(
                 color: AppColorConstants.secondaryContainer,
                 borderRadius: BorderRadius.circular(14.r),
+                border: Border.all(
+                  color: AppColorConstants.primary.withValues(alpha: 0.25),
+                ),
               ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
+                  Row(
+                    children: [
+                      Icon(
+                        Icons.event_repeat_rounded,
+                        size: 16.r,
+                        color: AppColorConstants.primary,
+                      ),
+                      SizedBox(width: 6.w),
+                      Expanded(
+                        child: Text(
+                          'New schedule proposed',
+                          style: TextStyle(
+                            fontSize: AppFontSizes.caption.sp,
+                            fontWeight: FontWeight.w700,
+                            color: AppColorConstants.primary,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                  SizedBox(height: 6.h),
                   Text(
-                    'Proposed time: ${booking.proposedTimeLabel}',
+                    'Proposed slot: ${booking.proposedTimeLabel}',
                     style: TextStyle(
-                      fontSize: AppFontSizes.caption.sp,
+                      fontSize: AppFontSizes.body.sp,
                       fontWeight: FontWeight.w600,
-                      color: AppColorConstants.primary,
+                      color: AppColorConstants.textPrimary,
                     ),
                   ),
                   if (booking.merchantNote != null &&
                       booking.merchantNote!.trim().isNotEmpty) ...[
                     SizedBox(height: 4.h),
                     Text(
-                      booking.merchantNote!,
+                      'Note: ${booking.merchantNote!}',
                       style: TextStyle(
                         fontSize: AppFontSizes.caption.sp,
                         color: AppColorConstants.textSecondary,
                       ),
                     ),
                   ],
-                  SizedBox(height: 4.h),
+                  SizedBox(height: 6.h),
                   Text(
-                    'Waiting for the consumer to accept or decline.',
+                    'Awaiting response from ${booking.customerName} to accept or decline.',
                     style: TextStyle(
                       fontSize: AppFontSizes.caption.sp,
+                      fontWeight: FontWeight.w500,
                       color: AppColorConstants.textSecondary,
                     ),
                   ),
@@ -155,65 +206,169 @@ class BookingRequestCard extends StatelessWidget {
           SizedBox(height: 14.h),
           const Divider(height: 1, color: AppColorConstants.border),
           SizedBox(height: 12.h),
-          Row(
-            children: [
-              Expanded(
-                child: OutlinedButton(
-                  onPressed: onReject,
-                  style: OutlinedButton.styleFrom(
-                    foregroundColor: AppColorConstants.error,
-                    side: BorderSide(color: AppColorConstants.error),
-                    shape: const StadiumBorder(),
-                    minimumSize: Size.fromHeight(40.h),
-                    padding: EdgeInsets.symmetric(horizontal: 8.w),
-                    textStyle: TextStyle(
-                      fontSize: AppFontSizes.caption.sp,
-                      fontWeight: FontWeight.w600,
+          if (hasProposal) ...[
+            Row(
+              children: [
+                Expanded(
+                  child: OutlinedButton(
+                    onPressed: onReject,
+                    style: OutlinedButton.styleFrom(
+                      foregroundColor: AppColorConstants.error,
+                      side: BorderSide(color: AppColorConstants.error),
+                      shape: const StadiumBorder(),
+                      minimumSize: Size.fromHeight(40.h),
+                      padding: EdgeInsets.symmetric(horizontal: 8.w),
+                      textStyle: TextStyle(
+                        fontSize: AppFontSizes.caption.sp,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                    child: const Text('Cancel Request'),
+                  ),
+                ),
+                SizedBox(width: 10.w),
+                Expanded(
+                  child: ElevatedButton.icon(
+                    onPressed: onProposeNewTime,
+                    icon: Icon(Icons.edit_calendar_rounded, size: 16.r),
+                    label: const Text('Update Proposal'),
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: AppColorConstants.primary,
+                      foregroundColor: AppColorConstants.white,
+                      elevation: 0,
+                      shape: const StadiumBorder(),
+                      minimumSize: Size.fromHeight(40.h),
+                      padding: EdgeInsets.symmetric(horizontal: 8.w),
+                      textStyle: TextStyle(
+                        fontSize: AppFontSizes.caption.sp,
+                        fontWeight: FontWeight.w600,
+                      ),
                     ),
                   ),
-                  child: const Text('Reject'),
                 ),
-              ),
-              SizedBox(width: 10.w),
-              Expanded(
-                child: ElevatedButton(
-                  onPressed: onAccept,
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: AppColorConstants.primary,
-                    foregroundColor: AppColorConstants.white,
-                    elevation: 0,
-                    shape: const StadiumBorder(),
-                    minimumSize: Size.fromHeight(40.h),
-                    padding: EdgeInsets.symmetric(horizontal: 8.w),
-                    textStyle: TextStyle(
-                      fontSize: AppFontSizes.caption.sp,
-                      fontWeight: FontWeight.w600,
-                    ),
+              ],
+            ),
+            SizedBox(height: 6.h),
+            SizedBox(
+              width: double.infinity,
+              child: TextButton(
+                onPressed: onAccept,
+                style: TextButton.styleFrom(
+                  foregroundColor: AppColorConstants.primary,
+                  minimumSize: Size.fromHeight(36.h),
+                  textStyle: TextStyle(
+                    fontSize: AppFontSizes.caption.sp,
+                    fontWeight: FontWeight.w600,
                   ),
-                  child: const Text('Accept'),
                 ),
+                child: const Text('Accept Original Time Instead'),
               ),
-            ],
-          ),
-          SizedBox(height: 6.h),
-          SizedBox(
-            width: double.infinity,
-            child: TextButton.icon(
-              onPressed: onProposeNewTime,
-              icon: Icon(Icons.schedule_rounded, size: 16.r),
-              label: const Text('Propose New Time'),
-              style: TextButton.styleFrom(
-                foregroundColor: AppColorConstants.primary,
-                minimumSize: Size.fromHeight(38.h),
-                textStyle: TextStyle(
-                  fontSize: AppFontSizes.caption.sp,
-                  fontWeight: FontWeight.w600,
+            ),
+          ] else ...[
+            Row(
+              children: [
+                Expanded(
+                  child: OutlinedButton(
+                    onPressed: onReject,
+                    style: OutlinedButton.styleFrom(
+                      foregroundColor: AppColorConstants.error,
+                      side: BorderSide(color: AppColorConstants.error),
+                      shape: const StadiumBorder(),
+                      minimumSize: Size.fromHeight(40.h),
+                      padding: EdgeInsets.symmetric(horizontal: 8.w),
+                      textStyle: TextStyle(
+                        fontSize: AppFontSizes.caption.sp,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                    child: const Text('Reject'),
+                  ),
+                ),
+                SizedBox(width: 10.w),
+                Expanded(
+                  child: ElevatedButton(
+                    onPressed: onAccept,
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: AppColorConstants.primary,
+                      foregroundColor: AppColorConstants.white,
+                      elevation: 0,
+                      shape: const StadiumBorder(),
+                      minimumSize: Size.fromHeight(40.h),
+                      padding: EdgeInsets.symmetric(horizontal: 8.w),
+                      textStyle: TextStyle(
+                        fontSize: AppFontSizes.caption.sp,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                    child: const Text('Accept'),
+                  ),
+                ),
+              ],
+            ),
+            SizedBox(height: 6.h),
+            SizedBox(
+              width: double.infinity,
+              child: TextButton.icon(
+                onPressed: onProposeNewTime,
+                icon: Icon(Icons.schedule_rounded, size: 16.r),
+                label: const Text('Propose New Time'),
+                style: TextButton.styleFrom(
+                  foregroundColor: AppColorConstants.primary,
+                  minimumSize: Size.fromHeight(38.h),
+                  textStyle: TextStyle(
+                    fontSize: AppFontSizes.caption.sp,
+                    fontWeight: FontWeight.w600,
+                  ),
                 ),
               ),
             ),
-          ),
+          ],
         ],
       ),
+    );
+  }
+}
+
+class _RequestDetailRow extends StatelessWidget {
+  const _RequestDetailRow({
+    required this.label,
+    required this.value,
+    this.emphasizeValue = false,
+  });
+
+  final String label;
+  final String value;
+  final bool emphasizeValue;
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          label,
+          style: TextStyle(
+            fontSize: AppFontSizes.caption.sp,
+            color: AppColorConstants.textSecondary,
+          ),
+        ),
+        SizedBox(width: 12.w),
+        Expanded(
+          child: Text(
+            value,
+            textAlign: TextAlign.end,
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
+            style: TextStyle(
+              fontSize: AppFontSizes.caption.sp,
+              fontWeight: emphasizeValue ? FontWeight.w700 : FontWeight.w600,
+              color: emphasizeValue
+                  ? AppColorConstants.primary
+                  : AppColorConstants.textPrimary,
+            ),
+          ),
+        ),
+      ],
     );
   }
 }

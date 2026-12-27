@@ -68,6 +68,9 @@ class MerchantBookingsController extends GetxController {
 
   void selectTab(MerchantBookingsTab tab) {
     selectedTab.value = tab;
+    if (!isLoading.value) {
+      loadBookings();
+    }
   }
 
   void startTicker() {
@@ -143,7 +146,15 @@ class MerchantBookingsController extends GetxController {
     result.fold(
       onFailure: (failure) => errorMessage.value = failure.message,
       onSuccess: (updated) {
-        _replaceBooking(updated);
+        final effective = updated.hasProposedTime
+            ? updated
+            : updated.copyWith(
+                proposedDateLabel: dateLabel,
+                proposedTimeSlot: timeSlot,
+                merchantNote: note,
+              );
+        _replaceBooking(effective);
+        bookings.refresh();
         ok = true;
       },
     );

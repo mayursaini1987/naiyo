@@ -282,12 +282,13 @@ class CustomerBookingsView extends GetView<CustomerBookingsController> {
 
     showModalBottomSheet<void>(
       context: context,
+      isScrollControlled: true,
       backgroundColor: AppColorConstants.white,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(24.r)),
       ),
       builder: (sheetCtx) => SafeArea(
-        child: Padding(
+        child: SingleChildScrollView(
           padding: EdgeInsets.fromLTRB(22.w, 20.h, 22.w, 24.h),
           child: Column(
             mainAxisSize: MainAxisSize.min,
@@ -319,6 +320,16 @@ class CustomerBookingsView extends GetView<CustomerBookingsController> {
                 child: Column(
                   children: [
                     _DetailRow(label: 'Booking ID', value: booking.serviceId),
+                    SizedBox(height: 6.h),
+                    _DetailRow(
+                      label: 'Service',
+                      value: booking.serviceCategory != null &&
+                              booking.serviceCategory!.trim().isNotEmpty &&
+                              booking.serviceCategory!.trim().toLowerCase() !=
+                                  booking.serviceName.trim().toLowerCase()
+                          ? '${booking.serviceName} (${booking.serviceCategory!.trim()})'
+                          : booking.serviceName,
+                    ),
                     SizedBox(height: 6.h),
                     _DetailRow(label: 'Date & Time', value: booking.dateTimeLabel),
                     SizedBox(height: 6.h),

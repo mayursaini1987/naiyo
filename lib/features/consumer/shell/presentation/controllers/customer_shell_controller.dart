@@ -1,4 +1,5 @@
 import 'package:get/get.dart';
+import 'package:naiyo/core/services/push_notification_service.dart';
 
 /// Manages the active bottom navigation tab for the Consumer module.
 class CustomerShellController extends GetxController {
@@ -7,6 +8,9 @@ class CustomerShellController extends GetxController {
   @override
   void onInit() {
     super.onInit();
+    if (Get.isRegistered<PushNotificationService>()) {
+      Get.find<PushNotificationService>().syncTokenWithBackend();
+    }
     final args = Get.arguments;
     if (args is Map && args['tabIndex'] is int) {
       final index = args['tabIndex'] as int;

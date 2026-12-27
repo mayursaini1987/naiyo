@@ -7,6 +7,7 @@ class MerchantBooking {
     required this.bookingCode,
     required this.customerName,
     required this.serviceName,
+    this.serviceCategory,
     required this.barberName,
     required this.timeLabel,
     required this.price,
@@ -25,6 +26,7 @@ class MerchantBooking {
   final String bookingCode;
   final String customerName;
   final String serviceName;
+  final String? serviceCategory;
   final String barberName;
   final String timeLabel;
   final double price;
@@ -71,6 +73,7 @@ class MerchantBooking {
       bookingCode: bookingCode,
       customerName: customerName,
       serviceName: serviceName ?? this.serviceName,
+      serviceCategory: serviceCategory,
       barberName: barberName ?? this.barberName,
       timeLabel: timeLabel,
       price: price ?? this.price,
