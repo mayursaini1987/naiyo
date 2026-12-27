@@ -9,6 +9,24 @@ enum BookingRequestStatus {
   cancelled,
 }
 
+/// Returns true when a booking has no specific stylist selected ("Any").
+bool isAnyStylistSelection(String? barberName, {String? barberId}) {
+  if (barberId != null && barberId.trim().isNotEmpty) return false;
+  final normalized = (barberName ?? '').trim().toLowerCase();
+  return normalized.isEmpty ||
+      normalized == 'any' ||
+      normalized == 'any barber' ||
+      normalized == 'any stylist' ||
+      normalized == 'any available' ||
+      normalized == 'any available stylist';
+}
+
+/// Formats a stylist name for display, normalizing unassigned values to "Any".
+String formatStylistDisplayName(String? barberName, {String? barberId}) {
+  if (isAnyStylistSelection(barberName, barberId: barberId)) return 'Any';
+  return barberName!.trim();
+}
+
 /// Booking request shared between the consumer booking flow and the salon
 /// owner's booking approval queue.
 class BookingRequest {
@@ -116,7 +134,7 @@ class BookingRequest {
       barberId: parseJsonString(json['barberId'] ?? json['barber_id']),
       barberName: parseJsonString(
         json['barberName'] ?? json['barber_name'],
-        'Any barber',
+        'Any',
       ),
       dateLabel: rawDateLabel,
       timeSlot: rawTimeSlot,

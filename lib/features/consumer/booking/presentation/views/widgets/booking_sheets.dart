@@ -7,6 +7,7 @@ import 'package:naiyo/core/constants/app_font_sizes.dart';
 import 'package:naiyo/features/consumer/booking/presentation/controllers/customer_booking_controller.dart';
 import 'package:naiyo/features/consumer/booking/presentation/views/widgets/price_breakdown_card.dart';
 import 'package:naiyo/features/consumer/booking/presentation/views/widgets/service_option_card.dart';
+import 'package:naiyo/features/shared/bookings/presentation/widgets/booking_services_row.dart';
 
 /// Opens the Service Summary & Service Switcher modal sheet.
 void showServiceSummarySheet(
@@ -208,8 +209,7 @@ class _BookingCheckoutSheet extends StatelessWidget {
           if (options == null ||
               service == null ||
               date == null ||
-              slot == null ||
-              barber == null) {
+              slot == null) {
             return const SizedBox.shrink();
           }
 
@@ -268,10 +268,15 @@ class _BookingCheckoutSheet extends StatelessWidget {
                         ),
                       ),
                       SizedBox(height: 6.h),
-                      _SummaryInfoLine(
-                        icon: Icons.content_cut_rounded,
-                        text:
-                            '${controller.selectedServicesSummary} · ${controller.totalDurationMinutes} min',
+                      BookingServicesInlineLine(
+                        services: controller.selectedServices.isNotEmpty
+                            ? controller.selectedServices
+                                  .map((s) => s.name)
+                                  .toList(growable: false)
+                            : parseBookingServiceNames(
+                                controller.selectedServicesSummary,
+                              ),
+                        durationSuffix: '${controller.totalDurationMinutes} min',
                       ),
                       SizedBox(height: 4.h),
                       _SummaryInfoLine(
@@ -281,7 +286,7 @@ class _BookingCheckoutSheet extends StatelessWidget {
                       SizedBox(height: 4.h),
                       _SummaryInfoLine(
                         icon: Icons.person_outline_rounded,
-                        text: 'Stylist: ${barber.name}',
+                        text: 'Stylist: ${(barber?.id.trim().isNotEmpty ?? false) ? barber!.name : 'Any'}',
                       ),
                     ],
                   ),

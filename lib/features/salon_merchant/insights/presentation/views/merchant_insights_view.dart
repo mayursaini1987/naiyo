@@ -8,6 +8,7 @@ import 'package:naiyo/features/salon_merchant/insights/data/models/insights_peri
 import 'package:naiyo/features/salon_merchant/insights/data/models/studio_insights.dart';
 import 'package:naiyo/features/salon_merchant/insights/presentation/controllers/merchant_insights_controller.dart';
 import 'package:naiyo/features/salon_merchant/insights/presentation/views/widgets/bookings_bar_chart_card.dart';
+import 'package:naiyo/features/salon_merchant/insights/presentation/views/widgets/hourly_bookings_chart_card.dart';
 import 'package:naiyo/features/salon_merchant/insights/presentation/views/widgets/insights_kpi_row.dart';
 import 'package:naiyo/features/salon_merchant/insights/presentation/views/widgets/insights_period_tabs.dart';
 import 'package:naiyo/features/salon_merchant/insights/presentation/views/widgets/insights_suggestions_section.dart';
@@ -120,7 +121,9 @@ class MerchantInsightsView extends GetView<MerchantInsightsController> {
         child: Obx(() {
           if (controller.isLoading.value && controller.insights.value == null) {
             return const Center(
-              child: CircularProgressIndicator(color: AppColorConstants.primary),
+              child: CircularProgressIndicator(
+                color: AppColorConstants.primary,
+              ),
             );
           }
 
@@ -153,6 +156,10 @@ class MerchantInsightsView extends GetView<MerchantInsightsController> {
               ),
             );
           }
+
+          final isHourlyChart =
+              insights.period == InsightsPeriod.daily ||
+              insights.chartTitle.toLowerCase().contains('hour');
 
           return ListView(
             padding: EdgeInsets.fromLTRB(18.w, 14.h, 18.w, 28.h),
@@ -265,12 +272,20 @@ class MerchantInsightsView extends GetView<MerchantInsightsController> {
               SizedBox(height: 14.h),
               InsightsKpiRow(insights: insights),
               SizedBox(height: 14.h),
-              BookingsBarChartCard(
-                key: ValueKey(insights.period),
-                title: insights.chartTitle,
-                dateRangeLabel: insights.dateRangeLabel,
-                bars: insights.bars,
-              ),
+              if (isHourlyChart)
+                HourlyBookingsChartCard(
+                  key: ValueKey(insights.period),
+                  title: insights.chartTitle,
+                  dateRangeLabel: insights.dateRangeLabel,
+                  bars: insights.bars,
+                )
+              else
+                BookingsBarChartCard(
+                  key: ValueKey(insights.period),
+                  title: insights.chartTitle,
+                  dateRangeLabel: insights.dateRangeLabel,
+                  bars: insights.bars,
+                ),
               SizedBox(height: 20.h),
               InsightsSuggestionsSection(
                 insights: insights,

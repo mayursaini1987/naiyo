@@ -16,6 +16,7 @@ import 'package:naiyo/features/consumer/home/data/models/salon_studio.dart';
 import 'package:naiyo/features/consumer/home/data/models/salon_studio_model.dart';
 import 'package:naiyo/features/consumer/home/data/models/studio_category.dart';
 import 'package:naiyo/features/consumer/home/data/models/studio_details.dart';
+import 'package:naiyo/features/consumer/home/data/models/studio_review.dart';
 import 'package:naiyo/features/consumer/home/data/repository/customer_home_repository.dart';
 
 final class CustomerHomeRepositoryImpl implements CustomerHomeRepository {
@@ -647,6 +648,42 @@ final class CustomerHomeRepositoryImpl implements CustomerHomeRepository {
             specialty: 'Editorial Cut',
           ),
         ],
+      ),
+    );
+  }
+
+  @override
+  Future<Result<StudioReview>> submitStudioReview({
+    required String studioId,
+    required int rating,
+    required String comment,
+  }) async {
+    final trimmedComment = comment.trim();
+    final api = _api;
+    if (api != null) {
+      final response = await api.post(
+        ApiEndpoints.serviceSessionFeedback,
+        body: {
+          'studioId': studioId,
+          'rating': rating,
+          'comment': trimmedComment,
+        },
+      );
+      return response.fold(
+        onFailure: ResultError.new,
+        onSuccess: (envelope) =>
+            Success(StudioReview.fromJson(extractApiMap(envelope))),
+      );
+    }
+
+    return Success(
+      StudioReview(
+        id: 'local_review_${DateTime.now().microsecondsSinceEpoch}',
+        author: 'You',
+        rating: rating,
+        comment: trimmedComment,
+        dateLabel: 'Just now',
+        createdAt: DateTime.now(),
       ),
     );
   }

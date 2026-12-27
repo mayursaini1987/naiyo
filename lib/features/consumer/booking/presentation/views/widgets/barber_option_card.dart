@@ -20,7 +20,18 @@ class BarberOptionCard extends StatelessWidget {
   final bool isSelected;
   final VoidCallback onTap;
 
-  Widget _buildAvatar(String avatarPath) {
+  Widget _buildAvatar(String avatarPath, {bool isAny = false}) {
+    if (isAny) {
+      return Container(
+        color: AppColorConstants.secondaryContainer,
+        alignment: Alignment.center,
+        child: Icon(
+          Icons.groups_rounded,
+          size: 32.r,
+          color: AppColorConstants.primary,
+        ),
+      );
+    }
     if (avatarPath.isEmpty) {
       return _StylistAvatarFallback(name: barber.name);
     }
@@ -57,6 +68,8 @@ class BarberOptionCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isAny =
+        barber.id.trim().isEmpty && barber.name.trim().toLowerCase() == 'any';
     final avatarPath = barber.avatarUrl?.trim() ?? '';
     final roleText = (barber.roleDesignation?.trim().isNotEmpty == true)
         ? barber.roleDesignation!.trim()
@@ -107,7 +120,7 @@ class BarberOptionCard extends StatelessWidget {
                       ),
                     ),
                     child: ClipOval(
-                      child: _buildAvatar(avatarPath),
+                      child: _buildAvatar(avatarPath, isAny: isAny),
                     ),
                   ),
                   if (isSelected)
@@ -160,32 +173,34 @@ class BarberOptionCard extends StatelessWidget {
                   ),
                 ),
               ],
-              SizedBox(height: 3.h),
-              FittedBox(
-                fit: BoxFit.scaleDown,
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    if (hasRating) ...[
-                      Icon(
-                        Icons.star_rounded,
-                        size: 14.r,
-                        color: AppColorConstants.accent,
+              if (!isAny) ...[
+                SizedBox(height: 3.h),
+                FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      if (hasRating) ...[
+                        Icon(
+                          Icons.star_rounded,
+                          size: 14.r,
+                          color: AppColorConstants.accent,
+                        ),
+                        SizedBox(width: 3.w),
+                      ],
+                      Text(
+                        ratingLabel,
+                        style: TextStyle(
+                          fontSize: AppFontSizes.caption.sp,
+                          color: AppColorConstants.textSecondary,
+                          fontWeight: FontWeight.w500,
+                        ),
                       ),
-                      SizedBox(width: 3.w),
                     ],
-                    Text(
-                      ratingLabel,
-                      style: TextStyle(
-                        fontSize: AppFontSizes.caption.sp,
-                        color: AppColorConstants.textSecondary,
-                        fontWeight: FontWeight.w500,
-                      ),
-                    ),
-                  ],
+                  ),
                 ),
-              ),
+              ],
             ],
           ),
         ),

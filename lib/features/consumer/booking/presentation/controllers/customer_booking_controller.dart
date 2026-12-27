@@ -22,6 +22,14 @@ class CustomerBookingController extends GetxController {
 
   final CustomerBookingRepository _repository;
 
+  static const BarberProfile anyBarber = BarberProfile(
+    id: '',
+    name: 'Any',
+    rating: 0.0,
+    availableSlot: '',
+    roleDesignation: 'No preference',
+  );
+
   static const List<String> paymentMethods = [
     'Apple Pay',
     'Visa •••• 4242',
@@ -218,6 +226,7 @@ class CustomerBookingController extends GetxController {
       options.value = null;
       selectedServices.clear();
       selectedService.value = null;
+      selectedBarber.value = anyBarber;
     }
 
     await loadBookingOptions(
@@ -341,9 +350,7 @@ class CustomerBookingController extends GetxController {
               ? loaded.timeSlots[1]
               : loaded.timeSlots.first;
         }
-        if (loaded.barbers.isNotEmpty) {
-          selectedBarber.value = loaded.barbers.first;
-        }
+        selectedBarber.value = anyBarber;
       },
     );
   }
@@ -389,7 +396,16 @@ class CustomerBookingController extends GetxController {
     selectedBarber.value = barber;
     _refreshAvailabilityForSelection(
       dateIso: selectedDate.value?.isoDate,
-      staffId: barber.id,
+      staffId: barber.id.trim().isNotEmpty ? barber.id : null,
+    );
+  }
+
+  void clearBarber() {
+    if (selectedBarber.value?.id.isEmpty ?? true) return;
+    selectedBarber.value = anyBarber;
+    _refreshAvailabilityForSelection(
+      dateIso: selectedDate.value?.isoDate,
+      staffId: null,
     );
   }
 
@@ -570,8 +586,7 @@ class CustomerBookingController extends GetxController {
     if (currentOptions == null ||
         service == null ||
         date == null ||
-        timeSlot == null ||
-        barber == null) {
+        timeSlot == null) {
       return false;
     }
 
@@ -586,8 +601,8 @@ class CustomerBookingController extends GetxController {
       serviceName: selectedServicesSummary,
       dateLabel: date.ticketLabel,
       timeSlot: timeSlot,
-      barberId: barber.id,
-      barberName: barber.name,
+      barberId: (barber?.id.trim().isNotEmpty ?? false) ? barber!.id : '',
+      barberName: (barber?.id.trim().isNotEmpty ?? false) ? barber!.name : 'Any',
       totalAmount: totalUpfront,
       totalMinutes: totalDurationMinutes,
       promoCode: appliedPromoCode.value,

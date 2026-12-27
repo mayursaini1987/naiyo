@@ -12,7 +12,13 @@ abstract interface class MerchantBookingsRepository {
   Future<Result<List<MerchantBooking>>> getBookings();
 
   /// Accepts a pending consumer booking request so it becomes an upcoming booking.
-  Future<Result<MerchantBooking>> acceptBooking(String bookingId);
+  /// When the request has no specific stylist ("Any"), [barberId] and/or
+  /// [barberName] must be provided to assign one.
+  Future<Result<MerchantBooking>> acceptBooking(
+    String bookingId, {
+    String? barberId,
+    String? barberName,
+  });
 
   /// Rejects a pending consumer booking request.
   Future<Result<MerchantBooking>> rejectBooking({

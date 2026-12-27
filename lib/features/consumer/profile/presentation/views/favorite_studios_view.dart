@@ -29,11 +29,18 @@ class FavoriteStudiosView extends StatelessWidget {
             : Obx(() {
                 final studios = homeController.feed.value?.studios ?? const [];
                 final favoriteStudios = studios
-                    .where((s) => homeController.favoriteStudioIds.contains(s.id))
+                    .where(
+                      (s) => homeController.favoriteStudioIds.contains(s.id),
+                    )
                     .toList();
-                final favoriteTreatments = homeController.favoriteTreatmentIds;
+                final favoriteOffers = homeController.homeOffers
+                    .where(
+                      (offer) =>
+                          homeController.favoriteOfferIds.contains(offer.id),
+                    )
+                    .toList();
 
-                if (favoriteStudios.isEmpty && favoriteTreatments.isEmpty) {
+                if (favoriteStudios.isEmpty && favoriteOffers.isEmpty) {
                   return Center(
                     child: Padding(
                       padding: EdgeInsets.all(24.r),
@@ -64,7 +71,7 @@ class FavoriteStudiosView extends StatelessWidget {
                           ),
                           SizedBox(height: 6.h),
                           Text(
-                            'Tap the heart icon on any salon or treatment to save it here for quick booking.',
+                            'Tap the heart icon on any salon or offer to save it here for quick booking.',
                             textAlign: TextAlign.center,
                             style: TextStyle(
                               fontSize: AppFontSizes.body.sp,
@@ -95,7 +102,8 @@ class FavoriteStudiosView extends StatelessWidget {
                           padding: EdgeInsets.only(bottom: 14.h),
                           child: StudioCard(
                             studio: studio,
-                            activeCategory: homeController.filter.value.category,
+                            activeCategory:
+                                homeController.filter.value.category,
                             onTap: () => Get.toNamed<void>(
                               AppRoutes.customerSalonDetail,
                               arguments: studio,
@@ -108,10 +116,10 @@ class FavoriteStudiosView extends StatelessWidget {
                         ),
                       ),
                     ],
-                    if (favoriteTreatments.isNotEmpty) ...[
+                    if (favoriteOffers.isNotEmpty) ...[
                       SizedBox(height: 8.h),
                       Text(
-                        'Saved Treatments (${favoriteTreatments.length})',
+                        'Saved Offers (${favoriteOffers.length})',
                         style: TextStyle(
                           fontSize: AppFontSizes.heading.sp,
                           fontWeight: FontWeight.w700,
@@ -119,8 +127,8 @@ class FavoriteStudiosView extends StatelessWidget {
                         ),
                       ),
                       SizedBox(height: 10.h),
-                      ...favoriteTreatments.map(
-                        (id) => Container(
+                      ...favoriteOffers.map(
+                        (offer) => Container(
                           margin: EdgeInsets.only(bottom: 10.h),
                           padding: EdgeInsets.all(14.r),
                           decoration: BoxDecoration(
@@ -138,7 +146,7 @@ class FavoriteStudiosView extends StatelessWidget {
                               SizedBox(width: 12.w),
                               Expanded(
                                 child: Text(
-                                  id.replaceFirst('treatment_', '').replaceAll('_', ' ').toUpperCase(),
+                                  offer.title,
                                   style: TextStyle(
                                     fontSize: AppFontSizes.body.sp,
                                     fontWeight: FontWeight.w600,
@@ -147,8 +155,8 @@ class FavoriteStudiosView extends StatelessWidget {
                                 ),
                               ),
                               TextButton(
-                                onPressed: () =>
-                                    homeController.toggleFavoriteTreatment(id),
+                                onPressed: () => homeController
+                                    .toggleFavoriteOffer(offer.id),
                                 child: const Text('Remove'),
                               ),
                             ],

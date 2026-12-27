@@ -63,6 +63,7 @@ void main() {
     expect(find.text('5:30 PM'), findsOneWidget);
 
     expect(find.text('Choose Stylist'), findsOneWidget);
+    expect(find.text('Optional'), findsOneWidget);
     expect(find.text('Julien M.'), findsOneWidget);
     expect(find.text('Master Barber'), findsOneWidget);
     expect(find.text('Elena V.'), findsOneWidget);
@@ -72,6 +73,23 @@ void main() {
     expect(find.text('4.9 (42 reviews)'), findsOneWidget);
     expect(find.text('4.8 (36 reviews)'), findsOneWidget);
     expect(find.text('4.9 (29 reviews)'), findsOneWidget);
+
+    // Choose Stylist is rendered before Select Date and Select Time.
+    expect(
+      tester.getTopLeft(find.text('Choose Stylist')).dy,
+      lessThan(tester.getTopLeft(find.text('Select Date')).dy),
+    );
+    expect(
+      tester.getTopLeft(find.text('Select Date')).dy,
+      lessThan(tester.getTopLeft(find.text('Select Time')).dy),
+    );
+
+    // No barber is selected by default.
+    final barberCards = tester.widgetList<BarberOptionCard>(
+      find.byType(BarberOptionCard),
+    );
+    expect(barberCards.isNotEmpty, isTrue);
+    expect(barberCards.every((card) => !card.isSelected), isTrue);
 
     expect(find.text('Request Booking'), findsOneWidget);
     expect(find.text('Home'), findsOneWidget);
@@ -163,17 +181,18 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Book Appointment'), findsOneWidget);
+    expect(find.text('Choose Stylist'), findsOneWidget);
     expect(tester.takeException(), isNull);
 
     final verticalScroll = find.byWidgetPredicate(
       (w) => w is Scrollable && w.axisDirection == AxisDirection.down,
     );
     await tester.scrollUntilVisible(
-      find.text('Choose Stylist'),
+      find.text('Select Date'),
       150,
       scrollable: verticalScroll,
     );
-    expect(find.text('Choose Stylist'), findsOneWidget);
+    expect(find.text('Select Date'), findsOneWidget);
     expect(tester.takeException(), isNull);
 
     await tester.scrollUntilVisible(
@@ -387,5 +406,42 @@ void main() {
     expect(find.textContaining('32 reviews'), findsNothing);
     expect(find.textContaining('4.8'), findsNothing);
     expect(find.byType(Image), findsNothing);
+  });
+
+  testWidgets('Consumer can book without selecting a stylist and can deselect a chosen stylist',
+      (WidgetTester tester) async {
+    setMobileViewport(tester);
+    await tester.pumpWidget(buildApp(AppRoutes.customerBooking));
+    await tester.pumpAndSettle();
+
+    // Select and then deselect a stylist using the Clear action.
+    await tester.tap(find.text('Elena V.'));
+    await tester.pumpAndSettle();
+    expect(find.text('Clear'), findsOneWidget);
+    await tester.tap(find.text('Clear'));
+    await tester.pumpAndSettle();
+    expect(find.text('Optional'), findsOneWidget);
+
+    // Select and then deselect by tapping the same stylist again.
+    await tester.tap(find.text('Julien M.'));
+    await tester.pumpAndSettle();
+    expect(find.text('Clear'), findsOneWidget);
+    await tester.tap(find.text('Julien M.'));
+    await tester.pumpAndSettle();
+    expect(find.text('Optional'), findsOneWidget);
+
+    // Submit booking request without choosing any stylist.
+    await tester.ensureVisible(find.text('Request Booking'));
+    await tester.tap(find.text('Request Booking'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Review & Send Request'), findsOneWidget);
+    expect(find.text('Stylist: Any Available Stylist'), findsOneWidget);
+
+    await tester.ensureVisible(find.text('Send Booking Request'));
+    await tester.tap(find.text('Send Booking Request'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Request Sent!'), findsOneWidget);
   });
 }

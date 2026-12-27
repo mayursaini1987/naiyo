@@ -8,8 +8,12 @@ class MerchantBooking {
     required this.customerName,
     required this.serviceName,
     this.serviceCategory,
+    this.barberId,
     required this.barberName,
     required this.timeLabel,
+    this.dateLabel,
+    this.timeSlot,
+    this.scheduledAt,
     required this.price,
     required this.status,
     this.chairLabel,
@@ -27,8 +31,12 @@ class MerchantBooking {
   final String customerName;
   final String serviceName;
   final String? serviceCategory;
+  final String? barberId;
   final String barberName;
   final String timeLabel;
+  final String? dateLabel;
+  final String? timeSlot;
+  final DateTime? scheduledAt;
   final double price;
   final MerchantBookingStatus status;
   final String? chairLabel;
@@ -57,7 +65,11 @@ class MerchantBooking {
 
   MerchantBooking copyWith({
     String? serviceName,
+    String? barberId,
     String? barberName,
+    String? dateLabel,
+    String? timeSlot,
+    DateTime? scheduledAt,
     double? price,
     MerchantBookingStatus? status,
     String? chairLabel,
@@ -74,8 +86,12 @@ class MerchantBooking {
       customerName: customerName,
       serviceName: serviceName ?? this.serviceName,
       serviceCategory: serviceCategory,
+      barberId: barberId ?? this.barberId,
       barberName: barberName ?? this.barberName,
       timeLabel: timeLabel,
+      dateLabel: dateLabel ?? this.dateLabel,
+      timeSlot: timeSlot ?? this.timeSlot,
+      scheduledAt: scheduledAt ?? this.scheduledAt,
       price: price ?? this.price,
       status: status ?? this.status,
       chairLabel: chairLabel ?? this.chairLabel,

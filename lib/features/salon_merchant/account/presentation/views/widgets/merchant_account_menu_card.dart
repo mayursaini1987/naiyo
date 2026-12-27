@@ -27,6 +27,14 @@ class MerchantAccountMenuCard extends StatelessWidget {
       decoration: BoxDecoration(
         color: AppColorConstants.cardSurface,
         borderRadius: BorderRadius.circular(24.r),
+        border: Border.all(color: AppColorConstants.border),
+        boxShadow: const [
+          BoxShadow(
+            color: AppColorConstants.shadowLight,
+            blurRadius: 10,
+            offset: Offset(0, 4),
+          ),
+        ],
       ),
       clipBehavior: Clip.antiAlias,
       child: Column(

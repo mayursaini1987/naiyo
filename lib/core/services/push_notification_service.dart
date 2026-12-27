@@ -12,6 +12,7 @@ import 'package:naiyo/core/network/api_endpoints.dart';
 import 'package:naiyo/core/services/storage_service.dart';
 import 'package:naiyo/features/consumer/booking/presentation/controllers/customer_bookings_controller.dart';
 import 'package:naiyo/features/salon_merchant/bookings/presentation/controllers/merchant_bookings_controller.dart';
+import 'package:naiyo/features/shared/notifications/presentation/controllers/notifications_controller.dart';
 
 /// Top-level background handler required by firebase_messaging.
 @pragma('vm:entry-point')
@@ -173,7 +174,7 @@ class PushNotificationService extends GetxService {
   }
 
   Future<void> _handleForegroundMessage(RemoteMessage message) async {
-    _refreshActiveBookings();
+    _refreshActiveBookings(message: message);
 
     final notification = message.notification;
     if (notification == null) return;
@@ -205,15 +206,26 @@ class PushNotificationService extends GetxService {
   }
 
   void _handleMessageOpened(RemoteMessage message) {
-    _refreshActiveBookings();
+    _refreshActiveBookings(message: message);
   }
 
-  void _refreshActiveBookings() {
+  void _refreshActiveBookings({RemoteMessage? message}) {
     if (Get.isRegistered<MerchantBookingsController>()) {
       Get.find<MerchantBookingsController>().loadBookings();
     }
     if (Get.isRegistered<CustomerBookingsController>()) {
-      Get.find<CustomerBookingsController>().loadBookings();
+      final customerBookings = Get.find<CustomerBookingsController>();
+      if (message != null) {
+        customerBookings.applyPushUpdate(
+          message.data,
+          title: message.notification?.title,
+          body: message.notification?.body,
+        );
+      }
+      customerBookings.loadBookings();
+    }
+    if (Get.isRegistered<NotificationsController>()) {
+      Get.find<NotificationsController>().loadNotifications();
     }
   }
 

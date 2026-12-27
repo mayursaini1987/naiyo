@@ -11,12 +11,14 @@ import 'package:naiyo/core/services/storage_service.dart';
 import 'package:naiyo/core/utils/profile_validators.dart';
 import 'package:naiyo/features/consumer/home/data/models/home_feed.dart';
 import 'package:naiyo/features/consumer/home/data/models/location_suggestion.dart';
+import 'package:naiyo/features/consumer/home/data/models/offer_showcase.dart';
+import 'package:naiyo/features/consumer/home/data/models/promo_offer.dart';
 import 'package:naiyo/features/consumer/home/data/models/salon_service_price.dart';
 import 'package:naiyo/features/consumer/home/data/models/salon_studio.dart';
 import 'package:naiyo/features/consumer/home/data/models/studio_category.dart';
 import 'package:naiyo/features/consumer/home/data/models/studio_details.dart';
 import 'package:naiyo/features/consumer/home/data/models/studio_filter.dart';
-import 'package:naiyo/features/consumer/home/data/models/treatment_showcase.dart';
+import 'package:naiyo/features/consumer/home/data/models/studio_review.dart';
 import 'package:naiyo/features/consumer/home/data/repository/customer_home_repository.dart';
 
 /// GetX Controller for Consumer Home discovery, location selection, search, and category filtering.
@@ -54,67 +56,9 @@ class CustomerHomeController extends GetxController {
   final RxnString studioDetailsError = RxnString();
   final RxInt heroVariationIndex = 0.obs;
   final RxSet<String> favoriteStudioIds = <String>{}.obs;
-  final Rx<TreatmentCategory> selectedTreatmentCategory =
-      TreatmentCategory.popular.obs;
-  final RxSet<String> favoriteTreatmentIds = <String>{}.obs;
+  final Rx<OfferAudience> selectedOfferAudience = OfferAudience.all.obs;
+  final RxSet<String> favoriteOfferIds = <String>{}.obs;
   bool _hasLoadedOnce = false;
-
-  static const List<TreatmentShowcaseItem> _treatmentCatalog = [
-    TreatmentShowcaseItem(
-      id: 'treatment_acne',
-      title: 'Acne\nTreatment',
-      subtitle: 'Clear, calm &\nhealthy skin',
-      imagePath: 'assets/images/home/treatment_acne.jpg',
-      category: TreatmentCategory.skinCare,
-      backdropColor: Color(0xFF3154B5),
-      studioCategory: StudioCategory.hotTowel,
-    ),
-    TreatmentShowcaseItem(
-      id: 'treatment_botanical_facial',
-      title: 'Botanical\nGlow Facial',
-      subtitle: 'Deep hydration &\nradiant finish',
-      imagePath: 'assets/images/home/studio_atelier_lumiere.jpg',
-      category: TreatmentCategory.skinCare,
-      backdropColor: Color(0xFF234EE0),
-      studioCategory: StudioCategory.hotTowel,
-    ),
-    TreatmentShowcaseItem(
-      id: 'treatment_precision_fade',
-      title: 'Precision\nHair & Fade',
-      subtitle: 'Tailored cuts &\nscalp care',
-      imagePath: 'assets/images/home/service_haircut_fade.jpg',
-      category: TreatmentCategory.hairCare,
-      backdropColor: Color(0xFF142454),
-      studioCategory: StudioCategory.haircutAndFade,
-    ),
-    TreatmentShowcaseItem(
-      id: 'treatment_hot_towel',
-      title: 'Hot Towel\nSpa Ritual',
-      subtitle: 'Steam therapy &\nsoothing finish',
-      imagePath: 'assets/images/home/offer_hot_towel.jpg',
-      category: TreatmentCategory.treatments,
-      backdropColor: Color(0xFF1D43C2),
-      studioCategory: StudioCategory.hotTowel,
-    ),
-    TreatmentShowcaseItem(
-      id: 'treatment_beard_sculpt',
-      title: 'Signature\nBeard Care',
-      subtitle: 'Sharp lines &\nconditioning oil',
-      imagePath: 'assets/images/home/service_beard_ritual.jpg',
-      category: TreatmentCategory.hairCare,
-      backdropColor: Color(0xFF193279),
-      studioCategory: StudioCategory.beardRitual,
-    ),
-    TreatmentShowcaseItem(
-      id: 'treatment_scalp_detox',
-      title: 'Scalp Detox\nTherapy',
-      subtitle: 'Purifying mist &\nmassage ritual',
-      imagePath: 'assets/images/home/studio_maison_noir.jpg',
-      category: TreatmentCategory.treatments,
-      backdropColor: Color(0xFF2D54CC),
-      studioCategory: StudioCategory.all,
-    ),
-  ];
 
   @override
   void onInit() {
@@ -156,8 +100,8 @@ class CustomerHomeController extends GetxController {
       }
     }
     if (Get.isRegistered<CurrentLocationService>()) {
-      final inMemory =
-          Get.find<CurrentLocationService>().rememberedLocation?.trim();
+      final inMemory = Get.find<CurrentLocationService>().rememberedLocation
+          ?.trim();
       if (inMemory != null && inMemory.isNotEmpty) return inMemory;
     }
     if (Get.isRegistered<StorageService>()) {
@@ -192,7 +136,8 @@ class CustomerHomeController extends GetxController {
     );
     if (seq != _loadFeedSeq || isClosed) return;
 
-    final targetLocation = (resolvedLocation != null && resolvedLocation.isNotEmpty)
+    final targetLocation =
+        (resolvedLocation != null && resolvedLocation.isNotEmpty)
         ? resolvedLocation
         : selectedLocation.value;
 
@@ -215,6 +160,9 @@ class CustomerHomeController extends GetxController {
         }
         studioDetailsCache.clear();
         feed.value = loadedFeed;
+        if (!availableOfferAudiences.contains(selectedOfferAudience.value)) {
+          selectedOfferAudience.value = OfferAudience.all;
+        }
         _applyFilters();
         unawaited(_loadCardPrices(loadedFeed.studios, seq));
       },
@@ -231,24 +179,31 @@ class CustomerHomeController extends GetxController {
   }
 
   Future<void> _loadCardPrices(List<SalonStudio> studios, int seq) async {
-    final pending = studios.where((studio) =>
-        studio.id.isNotEmpty && studio.servicePrices.isEmpty &&
-        !studioDetailsCache.containsKey(studio.id)).toList();
+    final pending = studios
+        .where(
+          (studio) =>
+              studio.id.isNotEmpty &&
+              studio.servicePrices.isEmpty &&
+              !studioDetailsCache.containsKey(studio.id),
+        )
+        .toList();
     // Limit concurrent detail requests when search results omit services.
     for (var i = 0; i < pending.length; i += 4) {
       if (isClosed || seq != _loadFeedSeq) return;
-      await Future.wait(pending.skip(i).take(4).map((studio) async {
-        try {
-          final result = await _repository.getStudioDetails(studio.id);
-          if (isClosed || seq != _loadFeedSeq) return;
-          result.fold(
-            onFailure: (_) {},
-            onSuccess: (details) => studioDetailsCache[studio.id] = details,
-          );
-        } catch (_) {
-          // A failed price lookup should not prevent other cards from loading.
-        }
-      }));
+      await Future.wait(
+        pending.skip(i).take(4).map((studio) async {
+          try {
+            final result = await _repository.getStudioDetails(studio.id);
+            if (isClosed || seq != _loadFeedSeq) return;
+            result.fold(
+              onFailure: (_) {},
+              onSuccess: (details) => studioDetailsCache[studio.id] = details,
+            );
+          } catch (_) {
+            // A failed price lookup should not prevent other cards from loading.
+          }
+        }),
+      );
     }
   }
 
@@ -387,10 +342,7 @@ class CustomerHomeController extends GetxController {
     );
   }
 
-  Future<void> _executeLocationSearch(
-    String query, {
-    required int seq,
-  }) async {
+  Future<void> _executeLocationSearch(String query, {required int seq}) async {
     final result = await _repository.searchLocations(query);
     if (seq != _locationSearchSeq || isClosed) return;
     isSearchingLocations.value = false;
@@ -435,7 +387,9 @@ class CustomerHomeController extends GetxController {
           locationService?.rememberedCoordinates != null) {
         nextCoordinates = locationService!.rememberedCoordinates;
       } else {
-        final resolved = await _repository.resolveLocationCoordinates(suggestion);
+        final resolved = await _repository.resolveLocationCoordinates(
+          suggestion,
+        );
         String? resolveFailure;
         resolved.fold(
           onFailure: (failure) => resolveFailure = failure.message,
@@ -545,6 +499,39 @@ class CustomerHomeController extends GetxController {
     );
   }
 
+  Future<StudioReview?> submitStudioReview({
+    required String studioId,
+    required int rating,
+    required String comment,
+  }) async {
+    if (studioId.trim().isEmpty) return null;
+    studioDetailsError.value = null;
+
+    final result = await _repository.submitStudioReview(
+      studioId: studioId,
+      rating: rating,
+      comment: comment,
+    );
+
+    StudioReview? submitted;
+    result.fold(
+      onFailure: (failure) => studioDetailsError.value = failure.message,
+      onSuccess: (review) {
+        submitted = review;
+        final details = studioDetailsCache[studioId];
+        if (details != null) {
+          final existing = details.reviews
+              .where((item) => item.id.isEmpty || item.id != review.id)
+              .toList();
+          studioDetailsCache[studioId] = details.copyWith(
+            reviews: [review, ...existing],
+          );
+        }
+      },
+    );
+    return submitted;
+  }
+
   Future<void> useCurrentLocation() async {
     isDetectingLocation.value = true;
     locationErrorMessage.value = null;
@@ -587,8 +574,7 @@ class CustomerHomeController extends GetxController {
       locationErrorMessage.value =
           'Turn on Location Services on your device and try again.';
     } catch (_) {
-      locationErrorMessage.value =
-          'Could not detect your location. Check location settings and try again.';
+      locationErrorMessage.value = 'Could not detect your location. Check location settings and try again.';
     } finally {
       isDetectingLocation.value = false;
     }
@@ -610,38 +596,47 @@ class CustomerHomeController extends GetxController {
     }
   }
 
-  List<TreatmentShowcaseItem> get visibleTreatments {
-    final active = selectedTreatmentCategory.value;
-    if (active == TreatmentCategory.popular) {
-      return _treatmentCatalog.take(4).toList();
-    }
-    return _treatmentCatalog
-        .where((item) => item.category == active)
-        .toList();
+  List<PromoOffer> get homeOffers => feed.value?.offers ?? const <PromoOffer>[];
+
+  /// Audience tabs with at least one matching offer, collapsing to "All" when
+  /// every offer belongs to a single audience.
+  List<OfferAudience> get availableOfferAudiences {
+    final offers = homeOffers;
+    if (offers.isEmpty) return const <OfferAudience>[];
+    final scopes = <OfferAudience>[
+      for (final audience in const <OfferAudience>[
+        OfferAudience.global,
+        OfferAudience.nearby,
+        OfferAudience.personal,
+      ])
+        if (offers.any(audience.matches)) audience,
+    ];
+    if (scopes.length <= 1) return const <OfferAudience>[OfferAudience.all];
+    return <OfferAudience>[OfferAudience.all, ...scopes];
   }
 
-  void selectTreatmentCategory(TreatmentCategory category) {
-    selectedTreatmentCategory.value = category;
+  List<PromoOffer> get visibleOffers {
+    final offers = homeOffers;
+    final active = selectedOfferAudience.value;
+    if (active == OfferAudience.all) return offers;
+    return offers.where(active.matches).toList();
   }
 
-  void toggleFavoriteTreatment(String treatmentId) {
-    if (favoriteTreatmentIds.contains(treatmentId)) {
-      favoriteTreatmentIds.remove(treatmentId);
+  void selectOfferAudience(OfferAudience audience) {
+    selectedOfferAudience.value = audience;
+  }
+
+  void toggleFavoriteOffer(String offerId) {
+    if (favoriteOfferIds.contains(offerId)) {
+      favoriteOfferIds.remove(offerId);
     } else {
-      favoriteTreatmentIds.add(treatmentId);
+      favoriteOfferIds.add(offerId);
     }
   }
 
-  SalonStudio? resolveStudioForTreatment(TreatmentShowcaseItem item) {
+  SalonStudio? resolveStudioForOffer(PromoOffer offer) {
     final studios = feed.value?.studios ?? const <SalonStudio>[];
     if (studios.isEmpty) return null;
-    if (item.studioCategory != StudioCategory.all) {
-      for (final studio in studios) {
-        if (studio.categories.contains(item.studioCategory)) {
-          return studio;
-        }
-      }
-    }
     return studios.first;
   }
 
@@ -690,10 +685,7 @@ class CustomerHomeController extends GetxController {
   }
 
   void resetExtraFilters() {
-    filter.value = filter.value.copyWith(
-      minRating: 0.0,
-      onlyOpenNow: false,
-    );
+    filter.value = filter.value.copyWith(minRating: 0.0, onlyOpenNow: false);
     _applyFilters();
   }
 
@@ -703,13 +695,13 @@ class CustomerHomeController extends GetxController {
     final query = active.query.trim().toLowerCase();
 
     final filtered = allStudios.where((studio) {
-      final matchesCategory = active.category == StudioCategory.all ||
+      final matchesCategory =
+          active.category == StudioCategory.all ||
           studio.categories.contains(active.category);
-      final matchesQuery = query.isEmpty ||
+      final matchesQuery =
+          query.isEmpty ||
           studio.name.toLowerCase().contains(query) ||
-          studio.categories.any(
-            (c) => c.label.toLowerCase().contains(query),
-          );
+          studio.categories.any((c) => c.label.toLowerCase().contains(query));
       final matchesRating = studio.rating >= active.minRating;
       final matchesOpen = !active.onlyOpenNow || studio.isOpenNow;
 

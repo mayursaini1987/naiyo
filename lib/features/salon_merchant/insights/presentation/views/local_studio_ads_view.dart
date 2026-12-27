@@ -49,6 +49,14 @@ class _LocalStudioAdsViewState extends State<LocalStudioAdsView> {
               decoration: BoxDecoration(
                 color: AppColorConstants.cardSurface,
                 borderRadius: BorderRadius.circular(24.r),
+                border: Border.all(color: AppColorConstants.border),
+                boxShadow: const [
+                  BoxShadow(
+                    color: AppColorConstants.shadowLight,
+                    blurRadius: 10,
+                    offset: Offset(0, 4),
+                  ),
+                ],
               ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,

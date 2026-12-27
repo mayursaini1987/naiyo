@@ -23,8 +23,8 @@ import 'package:naiyo/features/consumer/home/data/models/studio_category.dart';
 import 'package:naiyo/features/consumer/home/presentation/controllers/customer_home_controller.dart';
 import 'package:naiyo/features/consumer/home/presentation/views/widgets/category_chips_row.dart';
 import 'package:naiyo/features/consumer/home/presentation/views/widgets/featured_offer_card.dart';
+import 'package:naiyo/features/consumer/home/presentation/views/widgets/offer_showcase_section.dart';
 import 'package:naiyo/features/consumer/home/presentation/views/widgets/studio_card.dart';
-import 'package:naiyo/features/consumer/home/presentation/views/widgets/treatment_showcase_section.dart';
 
 void main() {
   tearDown(Get.reset);
@@ -44,7 +44,7 @@ void main() {
     );
   }
 
-  testWidgets('Consumer Home renders top bar, treatment showcase, studios, and nav bar',
+  testWidgets('Consumer Home renders top bar, studios, and nav bar without hardcoded offers',
       (WidgetTester tester) async {
     await tester.pumpWidget(buildCustomerHomeApp());
     await tester.pumpAndSettle();
@@ -53,13 +53,9 @@ void main() {
     expect(find.text('SoHo, New York'), findsOneWidget);
     expect(find.byType(CategoryChipsRow), findsNothing);
     expect(find.byType(FeaturedOfferCard), findsNothing);
-
-    expect(find.byType(TreatmentShowcaseSection), findsOneWidget);
-    expect(find.text('Popular'), findsOneWidget);
-    expect(find.text('Skin Care'), findsOneWidget);
-    expect(find.text('Hair Care'), findsOneWidget);
-    expect(find.text('Treatments'), findsOneWidget);
-    expect(find.text('Acne\nTreatment'), findsOneWidget);
+    expect(find.byType(OfferShowcaseSection), findsNothing);
+    expect(find.text('Offers for you'), findsNothing);
+    expect(find.text('Acne\nTreatment'), findsNothing);
 
     final verticalScrollable = find.byWidgetPredicate(
       (w) => w is Scrollable && w.axisDirection == AxisDirection.down,
@@ -203,8 +199,8 @@ void main() {
     await tester.tap(find.text('Golden Avenue'));
     await tester.pumpAndSettle();
 
-    expect(find.byType(TreatmentShowcaseSection), findsOneWidget);
     expect(find.text('Golden Avenue'), findsOneWidget);
+    expect(find.text('Nearby Studios'), findsOneWidget);
 
     // Re-open and tap Use my current location
     await tester.tap(find.text('Golden Avenue'));
@@ -212,7 +208,7 @@ void main() {
     await tester.tap(find.text('Use my current location'));
     await tester.pumpAndSettle();
 
-    expect(find.byType(TreatmentShowcaseSection), findsOneWidget);
+    expect(find.text('Nearby Studios'), findsOneWidget);
     expect(find.text('SoHo, New York'), findsOneWidget);
   });
 
@@ -313,32 +309,145 @@ void main() {
   });
 
   testWidgets(
-      'Treatment showcase section supports category tabs, carousel swipe, favorite toggle, and Book Now',
+      'Home offers showcase renders admin offers, filters audience, favorites, and opens booking',
       (WidgetTester tester) async {
     tester.view.physicalSize = const Size(412, 920);
     tester.view.devicePixelRatio = 1.0;
     addTearDown(tester.view.reset);
 
-    await tester.pumpWidget(buildCustomerHomeApp());
+    final storage = InMemoryStorageService();
+    await storage.writeString(AppConstants.keyUserLatitude, '26.9124');
+    await storage.writeString(AppConstants.keyUserLongitude, '75.7873');
+    await storage.writeString(AppConstants.keyUserLocation, 'Jaipur');
+
+    final dio = Dio()
+      ..httpClientAdapter = _HomeMockDioAdapter((options, requestBody) async {
+        final path = options.uri.path.replaceFirst('/naiyo_backend/api', '');
+
+        switch (path) {
+          case ApiEndpoints.home:
+            return _homeJsonEnvelope({
+              'currentLocation': 'Jaipur',
+              'openStudiosCount': 1,
+              'featuredOffer': const <String, dynamic>{},
+              'studios': const <Map<String, dynamic>>[],
+            });
+          case ApiEndpoints.offers:
+            return _homeJsonEnvelope({
+              'location': 'Jaipur',
+              'offers': [
+                {
+                  'id': 'offer_glow',
+                  'title': 'Festive Glow',
+                  'subtitle': 'Flat 30% off all services',
+                  'discountLabel': '30% OFF',
+                  'promoCode': 'GLOW30',
+                  'targetScope': 'global',
+                  'isGlobal': true,
+                  'location': null,
+                  'imageUrl': '',
+                },
+                {
+                  'id': 'offer_acne',
+                  'title': 'Acne Treatment',
+                  'subtitle': 'Clear, calm & healthy skin',
+                  'discountLabel': '20% OFF',
+                  'promoCode': 'SKIN20',
+                  'targetScope': 'location',
+                  'isGlobal': false,
+                  'location': 'Jaipur',
+                  'imageUrl': '',
+                },
+              ],
+            });
+          case ApiEndpoints.studios:
+            if (options.method == 'GET') {
+              return _homeJsonEnvelope({
+                'id': 'st-1',
+                'name': 'Maison Noir Grooming',
+                'services': const <Map<String, dynamic>>[],
+              });
+            }
+            return _homeJsonEnvelope([
+              {
+                'id': 'st-1',
+                'name': 'Maison Noir Grooming',
+                'address': '142 Mercer St, SoHo, New York',
+                'city': 'Jaipur',
+                'rating': 4.9,
+                'is_verified': 1,
+                'is_accepting_bookings': 1,
+                'starting_price': 40,
+              },
+            ]);
+          default:
+            return _homeJsonEnvelope(const <String, dynamic>{});
+        }
+      });
+
+    final apiClient = DioApiClient(
+      storageService: storage,
+      baseUrl: 'http://localhost/naiyo_backend/api',
+      dio: dio,
+    );
+
+    await tester.pumpWidget(
+      ScreenUtilInit(
+        designSize: const Size(412, 920),
+        minTextAdapt: true,
+        splitScreenMode: true,
+        fontSizeResolver: FontSizeResolvers.radius,
+        builder: (_, _) => GetMaterialApp(
+          theme: AppTheme.light,
+          initialBinding: InitialBinding(),
+          initialRoute: AppRoutes.customerShell,
+          getPages: AppPages.routes,
+          onInit: () {
+            Get.replace<StorageService>(storage);
+            Get.replace<PermissionService>(
+              DefaultPermissionService(
+                storageService: storage,
+                skipPlatformChannel: true,
+              ),
+            );
+            Get.replace<CurrentLocationService>(
+              CurrentLocationService(
+                storageService: storage,
+                skipPlatformChannel: true,
+              ),
+            );
+            Get.put<ApiClient>(apiClient, permanent: true);
+          },
+        ),
+      ),
+    );
     await tester.pumpAndSettle();
 
-    final showcase = find.byType(TreatmentShowcaseSection);
+    expect(find.text('Offers for you'), findsOneWidget);
+    final showcase = find.byType(OfferShowcaseSection);
     expect(showcase, findsOneWidget);
 
-    // Initial Popular tab displays Acne Treatment first
+    // First admin offer is displayed with title, subtitle, and promo code.
     expect(
-      find.descendant(of: showcase, matching: find.text('Acne\nTreatment')),
+      find.descendant(of: showcase, matching: find.text('Festive Glow')),
       findsOneWidget,
     );
     expect(
       find.descendant(
         of: showcase,
-        matching: find.text('Clear, calm &\nhealthy skin'),
+        matching: find.text('Flat 30% off all services'),
       ),
       findsOneWidget,
     );
+    expect(find.text('GLOW30'), findsOneWidget);
 
-    // Swipe carousel to reveal the second Popular slide
+    // Audience tabs are derived from the loaded admin offers.
+    expect(find.text('All'), findsOneWidget);
+    expect(find.text('Global'), findsOneWidget);
+    expect(find.text('Nearby'), findsOneWidget);
+    expect(find.text('Personal'), findsNothing);
+
+    // Swipe carousel to the second admin offer (location-targeted).
     final showcasePageView = find.descendant(
       of: showcase,
       matching: find.byType(PageView),
@@ -346,53 +455,35 @@ void main() {
     await tester.drag(showcasePageView, const Offset(-380, 0));
     await tester.pumpAndSettle();
     expect(
-      find.descendant(
-        of: showcase,
-        matching: find.text('Botanical\nGlow Facial'),
-      ),
+      find.descendant(of: showcase, matching: find.text('Acne Treatment')),
       findsOneWidget,
     );
+    expect(find.text('SKIN20'), findsOneWidget);
 
-    // Switch to Hair Care tab
-    await tester.ensureVisible(find.text('Hair Care'));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Hair Care'));
+    // Filter to Global offers -> only Festive Glow remains.
+    await tester.tap(find.text('Global'));
     await tester.pumpAndSettle();
     expect(
-      find.descendant(
-        of: showcase,
-        matching: find.text('Precision\nHair & Fade'),
-      ),
+      find.descendant(of: showcase, matching: find.text('Festive Glow')),
       findsOneWidget,
     );
+    expect(
+      find.descendant(of: showcase, matching: find.text('Acne Treatment')),
+      findsNothing,
+    );
 
-    // Switch to Treatments tab
-    await tester.ensureVisible(find.text('Treatments'));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Treatments'));
+    // Switch to Nearby -> location-targeted offer from admin is shown.
+    await tester.tap(find.text('Nearby'));
     await tester.pumpAndSettle();
     expect(
-      find.descendant(
-        of: showcase,
-        matching: find.text('Hot Towel\nSpa Ritual'),
-      ),
+      find.descendant(of: showcase, matching: find.text('Acne Treatment')),
       findsOneWidget,
     );
 
-    // Switch back to Popular tab -> resets to Acne Treatment
-    await tester.ensureVisible(find.text('Popular'));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Popular'));
-    await tester.pumpAndSettle();
-    expect(
-      find.descendant(of: showcase, matching: find.text('Acne\nTreatment')),
-      findsOneWidget,
-    );
-
-    // Toggle favorite heart on treatment card
+    // Toggle favorite heart on offer card.
     final favTooltip = find.descendant(
       of: showcase,
-      matching: find.byTooltip('Favorite treatment'),
+      matching: find.byTooltip('Favorite offer'),
     );
     expect(favTooltip, findsOneWidget);
     await tester.tap(favTooltip);
@@ -404,16 +495,16 @@ void main() {
       ),
       findsOneWidget,
     );
+    expect(Get.find<CustomerHomeController>().favoriteOfferIds, contains('offer_acne'));
 
-    // Tap Book Now on treatment card -> opens CustomerBookingView
+    // Book Now on the offer card opens the consumer booking route.
     final bookNowBtn = find.descendant(
       of: showcase,
       matching: find.text('Book Now'),
     );
     await tester.tap(bookNowBtn);
     await tester.pumpAndSettle();
-    expect(find.text('Book Appointment'), findsOneWidget);
-    expect(find.text('Maison Noir Grooming'), findsOneWidget);
+    expect(Get.currentRoute, AppRoutes.customerBooking);
   });
 
   testWidgets(

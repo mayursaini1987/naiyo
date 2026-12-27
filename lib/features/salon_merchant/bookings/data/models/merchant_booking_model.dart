@@ -9,8 +9,12 @@ class MerchantBookingModel extends MerchantBooking {
     required super.customerName,
     required super.serviceName,
     super.serviceCategory,
+    super.barberId,
     required super.barberName,
     required super.timeLabel,
+    super.dateLabel,
+    super.timeSlot,
+    super.scheduledAt,
     required super.price,
     required super.status,
     super.chairLabel,
@@ -72,13 +76,28 @@ class MerchantBookingModel extends MerchantBooking {
             json['serviceType'] ??
             json['service_type'],
       ),
+      barberId: parseJsonNullableString(
+        json['barberId'] ??
+            json['barber_id'] ??
+            json['staffId'] ??
+            json['staff_id'],
+      ),
       barberName: parseJsonString(
         json['barberName'] ?? json['barber_name'],
-        'Any barber',
+        'Any',
       ),
       timeLabel: parseJsonString(
         json['timeLabel'] ?? json['dateTimeLabel'] ?? json['timeSlot'],
       ),
+      dateLabel: parseJsonNullableString(
+        json['dateLabel'] ?? json['date_label'],
+      ),
+      timeSlot: parseJsonNullableString(
+        json['timeSlot'] ?? json['time_slot'],
+      ),
+      scheduledAt: DateTime.tryParse(
+        parseJsonString(json['scheduledAt'] ?? json['scheduled_at']),
+      )?.toLocal(),
       price: parseJsonDouble(json['price'] ?? json['totalAmount']),
       status: status,
       chairLabel: (json['chairLabel'] ?? json['chair_label']) as String?,

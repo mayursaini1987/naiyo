@@ -155,7 +155,7 @@ class CustomerBookingItem {
       ),
       barberName: parseJsonString(
         json['barberName'] ?? json['barber_name'],
-        'Any barber',
+        'Any',
       ),
       dateLabel: dateLabel,
       timeSlot: timeSlot,
@@ -163,10 +163,16 @@ class CustomerBookingItem {
       remindMe: parseJsonBool(json['remindMe'] ?? json['remind_me']),
       status: parsedStatus,
       proposedDateLabel: parseJsonNullableString(
-        json['proposedDateLabel'] ?? json['proposed_date_label'],
+        json['proposedDateLabel'] ??
+            json['proposed_date_label'] ??
+            json['newDateLabel'] ??
+            json['new_date_label'],
       ),
       proposedTimeSlot: parseJsonNullableString(
-        json['proposedTimeSlot'] ?? json['proposed_time_slot'],
+        json['proposedTimeSlot'] ??
+            json['proposed_time_slot'] ??
+            json['newTimeSlot'] ??
+            json['new_time_slot'],
       ),
       merchantNote: parseJsonNullableString(
         json['merchantNote'] ?? json['merchant_note'] ?? json['note'],
@@ -187,6 +193,7 @@ class CustomerBookingItem {
   }
 
   CustomerBookingItem copyWith({
+    String? barberName,
     String? dateLabel,
     String? timeSlot,
     String? dateTimeLabel,
@@ -210,7 +217,7 @@ class CustomerBookingItem {
       imageAsset: imageAsset,
       serviceName: serviceName,
       serviceCategory: serviceCategory,
-      barberName: barberName,
+      barberName: barberName ?? this.barberName,
       dateLabel: dateLabel ?? this.dateLabel,
       timeSlot: timeSlot ?? this.timeSlot,
       totalAmount: totalAmount,

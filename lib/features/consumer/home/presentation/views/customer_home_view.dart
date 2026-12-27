@@ -6,10 +6,9 @@ import 'package:naiyo/core/constants/app_color_constants.dart';
 import 'package:naiyo/features/consumer/home/presentation/controllers/customer_home_controller.dart';
 import 'package:naiyo/features/consumer/home/presentation/views/widgets/home_search_bar.dart';
 import 'package:naiyo/features/consumer/home/presentation/views/widgets/home_top_bar.dart';
-import 'package:naiyo/features/consumer/home/presentation/views/widgets/featured_offer_carousel.dart';
+import 'package:naiyo/features/consumer/home/presentation/views/widgets/offer_showcase_section.dart';
 import 'package:naiyo/features/consumer/home/presentation/views/widgets/studio_card.dart';
 import 'package:naiyo/features/consumer/home/presentation/views/widgets/studio_filter_sheet.dart';
-import 'package:naiyo/features/consumer/home/presentation/views/widgets/treatment_showcase_section.dart';
 import 'package:naiyo/features/consumer/shell/presentation/controllers/customer_shell_controller.dart';
 import 'package:naiyo/core/constants/app_font_sizes.dart';
 
@@ -25,7 +24,9 @@ class CustomerHomeView extends GetView<CustomerHomeController> {
         child: Obx(() {
           if (controller.isLoading.value && controller.feed.value == null) {
             return const Center(
-              child: CircularProgressIndicator(color: AppColorConstants.primary),
+              child: CircularProgressIndicator(
+                color: AppColorConstants.primary,
+              ),
             );
           }
 
@@ -69,9 +70,8 @@ class CustomerHomeView extends GetView<CustomerHomeController> {
 
           return RefreshIndicator(
             color: AppColorConstants.primary,
-            onRefresh: () => controller.loadHomeFeed(
-              location: feed.currentLocation,
-            ),
+            onRefresh: () =>
+                controller.loadHomeFeed(location: feed.currentLocation),
             child: ListView(
               padding: EdgeInsets.fromLTRB(18.w, 10.h, 18.w, 24.h),
               children: [
@@ -93,7 +93,8 @@ class CustomerHomeView extends GetView<CustomerHomeController> {
                 HomeSearchBar(
                   controller: controller.searchController,
                   suggestions: controller.searchSuggestions.toList(),
-                  hasActiveFilters: controller.filter.value.hasActiveExtraFilters,
+                  hasActiveFilters:
+                      controller.filter.value.hasActiveExtraFilters,
                   onChanged: controller.onSearchChanged,
                   onClear: controller.clearSearch,
                   onSuggestionTap: controller.applySuggestion,
@@ -145,20 +146,19 @@ class CustomerHomeView extends GetView<CustomerHomeController> {
                     ),
                   ),
                   SizedBox(height: 12.h),
-                  FeaturedOfferCarousel(offers: feed.offers),
-                ],
-                SizedBox(height: 18.h),
-                TreatmentShowcaseSection(
-                  selectedCategory: controller.selectedTreatmentCategory.value,
-                  items: controller.visibleTreatments,
-                  favoriteIds: controller.favoriteTreatmentIds.toSet(),
-                  onSelectCategory: controller.selectTreatmentCategory,
-                  onToggleFavorite: controller.toggleFavoriteTreatment,
-                  onBookNow: (item) => Get.toNamed(
-                    AppRoutes.customerBooking,
-                    arguments: controller.resolveStudioForTreatment(item),
+                  OfferShowcaseSection(
+                    offers: controller.visibleOffers,
+                    availableAudiences: controller.availableOfferAudiences,
+                    selectedAudience: controller.selectedOfferAudience.value,
+                    favoriteIds: controller.favoriteOfferIds.toSet(),
+                    onSelectAudience: controller.selectOfferAudience,
+                    onToggleFavorite: controller.toggleFavoriteOffer,
+                    onBookNow: (offer) => Get.toNamed(
+                      AppRoutes.customerBooking,
+                      arguments: controller.resolveStudioForOffer(offer),
+                    ),
                   ),
-                ),
+                ],
                 SizedBox(height: 22.h),
                 Row(
                   crossAxisAlignment: CrossAxisAlignment.baseline,
@@ -194,6 +194,14 @@ class CustomerHomeView extends GetView<CustomerHomeController> {
                     decoration: BoxDecoration(
                       color: AppColorConstants.cardSurface,
                       borderRadius: BorderRadius.circular(24.r),
+                      border: Border.all(color: AppColorConstants.border),
+                      boxShadow: const [
+                        BoxShadow(
+                          color: AppColorConstants.shadowLight,
+                          blurRadius: 10,
+                          offset: Offset(0, 4),
+                        ),
+                      ],
                     ),
                     child: Text(
                       'No studios match your current search or filters.',

@@ -29,6 +29,7 @@ class CustomerBookingBinding extends Bindings {
         () => CustomerBookingController(
           repository: Get.find<CustomerBookingRepository>(),
         ),
+        fenix: true,
       );
     }
     if (!Get.isRegistered<CustomerBookingsController>()) {
@@ -36,6 +37,7 @@ class CustomerBookingBinding extends Bindings {
         () => CustomerBookingsController(
           repository: Get.find<CustomerBookingRepository>(),
         ),
+        fenix: true,
       );
     }
   }

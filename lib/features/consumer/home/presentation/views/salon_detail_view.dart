@@ -5,12 +5,12 @@ import 'package:get/get.dart';
 import 'package:naiyo/app/routes/app_routes.dart';
 import 'package:naiyo/core/constants/app_color_constants.dart';
 import 'package:naiyo/core/constants/app_font_sizes.dart';
-import 'package:naiyo/core/widgets/dummy_data_banner.dart';
 import 'package:naiyo/features/consumer/booking/data/models/barber_profile.dart';
 import 'package:naiyo/features/consumer/booking/data/models/salon_service_item.dart';
 import 'package:naiyo/features/consumer/home/data/models/salon_studio.dart';
 import 'package:naiyo/features/consumer/home/data/models/studio_category.dart';
 import 'package:naiyo/features/consumer/home/data/models/studio_details.dart';
+import 'package:naiyo/features/consumer/home/data/models/studio_review.dart';
 import 'package:naiyo/features/consumer/home/presentation/controllers/customer_home_controller.dart';
 import 'package:naiyo/features/consumer/home/presentation/views/widgets/grouped_services_accordion.dart';
 import 'package:naiyo/features/consumer/home/presentation/views/widgets/home_banner_image.dart';
@@ -36,20 +36,7 @@ class _SalonDetailViewState extends State<SalonDetailView> {
   String? _requestedStudioId;
   final Map<String, SalonServiceItem> _selectedServicesById =
       <String, SalonServiceItem>{};
-  final List<_SalonReview> _reviews = [
-    const _SalonReview(
-      author: 'Rohan K.',
-      rating: 5,
-      comment: 'Cleanest fade in SoHo and zero wait time with Chair Sync.',
-      dateLabel: '2 days ago',
-    ),
-    const _SalonReview(
-      author: 'Daniel B.',
-      rating: 5,
-      comment: 'Hot towel beard ritual was super relaxing. Worth every rupee.',
-      dateLabel: 'Last week',
-    ),
-  ];
+  final List<StudioReview> _localReviews = <StudioReview>[];
 
   @override
   void initState() {
@@ -157,6 +144,7 @@ class _SalonDetailViewState extends State<SalonDetailView> {
     final details = _resolveStudioDetails(baseStudio);
     final studio = baseStudio;
     final services = details?.services ?? const <SalonServiceItem>[];
+    final reviews = <StudioReview>[..._localReviews, ...?details?.reviews];
     final barbers =
         details?.barbers ??
         const [
@@ -289,14 +277,15 @@ class _SalonDetailViewState extends State<SalonDetailView> {
                               ),
                             ),
                             SizedBox(width: 3.w),
-                            reviewLabel.isNotEmpty ?
-                            Text(
-                              reviewLabel,
-                              style: TextStyle(
-                                fontSize: AppFontSizes.caption.sp,
-                                color: AppColorConstants.textSecondary,
-                              ),
-                            ):SizedBox(),
+                            reviewLabel.isNotEmpty
+                                ? Text(
+                                    reviewLabel,
+                                    style: TextStyle(
+                                      fontSize: AppFontSizes.caption.sp,
+                                      color: AppColorConstants.textSecondary,
+                                    ),
+                                  )
+                                : SizedBox(),
                           ],
                         ),
                       ],
@@ -399,9 +388,9 @@ class _SalonDetailViewState extends State<SalonDetailView> {
                     else if (details == null &&
                         Get.isRegistered<CustomerHomeController>() &&
                         (Get.find<CustomerHomeController>()
-                                .studioDetailsError
-                                .value ??
-                            '')
+                                    .studioDetailsError
+                                    .value ??
+                                '')
                             .isNotEmpty)
                       Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
@@ -490,7 +479,8 @@ class _SalonDetailViewState extends State<SalonDetailView> {
                           ),
                         ),
                         TextButton(
-                          onPressed: () => _openWriteReviewSheet(context),
+                          onPressed: () =>
+                              _openWriteReviewSheet(context, studio.id),
                           child: Text(
                             'Write Review',
                             style: TextStyle(
@@ -503,63 +493,83 @@ class _SalonDetailViewState extends State<SalonDetailView> {
                       ],
                     ),
                     SizedBox(height: 6.h),
-                    const DummyDataBanner(
-                      compact: true,
-                      reason: 'No studio reviews API endpoint available.',
-                    ),
-                    SizedBox(height: 10.h),
-                    ..._reviews.map(
-                      (review) => Container(
-                        margin: EdgeInsets.only(bottom: 10.h),
+                    if (reviews.isEmpty)
+                      Container(
+                        width: double.infinity,
                         padding: EdgeInsets.all(14.r),
                         decoration: BoxDecoration(
                           color: AppColorConstants.surface,
                           borderRadius: BorderRadius.circular(18.r),
                         ),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Row(
-                              children: [
+                        child: Text(
+                          'No reviews yet. Be the first to share your experience.',
+                          style: TextStyle(
+                            fontSize: AppFontSizes.body.sp,
+                            color: AppColorConstants.textSecondary,
+                          ),
+                        ),
+                      )
+                    else
+                      ...reviews.map(
+                        (review) => Container(
+                          margin: EdgeInsets.only(bottom: 10.h),
+                          padding: EdgeInsets.all(14.r),
+                          decoration: BoxDecoration(
+                            color: AppColorConstants.surface,
+                            borderRadius: BorderRadius.circular(18.r),
+                          ),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Row(
+                                children: [
+                                  Expanded(
+                                    child: Text(
+                                      review.author,
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: TextStyle(
+                                        fontSize: AppFontSizes.body.sp,
+                                        fontWeight: FontWeight.w700,
+                                        color: AppColorConstants.textPrimary,
+                                      ),
+                                    ),
+                                  ),
+                                  SizedBox(width: 6.w),
+                                  Text(
+                                    '${review.rating}★',
+                                    style: TextStyle(
+                                      fontSize: AppFontSizes.caption.sp,
+                                      fontWeight: FontWeight.w700,
+                                      color: AppColorConstants.accent,
+                                    ),
+                                  ),
+                                  if (review.dateLabel.trim().isNotEmpty) ...[
+                                    SizedBox(width: 12.w),
+                                    Text(
+                                      review.dateLabel,
+                                      style: TextStyle(
+                                        fontSize: AppFontSizes.caption.sp,
+                                        color: AppColorConstants.textSecondary,
+                                      ),
+                                    ),
+                                  ],
+                                ],
+                              ),
+                              if (review.comment.trim().isNotEmpty) ...[
+                                SizedBox(height: 4.h),
                                 Text(
-                                  review.author,
+                                  review.comment,
                                   style: TextStyle(
                                     fontSize: AppFontSizes.body.sp,
-                                    fontWeight: FontWeight.w700,
-                                    color: AppColorConstants.textPrimary,
-                                  ),
-                                ),
-                                SizedBox(width: 6.w),
-                                Text(
-                                  '${review.rating}★',
-                                  style: TextStyle(
-                                    fontSize: AppFontSizes.caption.sp,
-                                    fontWeight: FontWeight.w700,
-                                    color: AppColorConstants.accent,
-                                  ),
-                                ),
-                                const Spacer(),
-                                Text(
-                                  review.dateLabel,
-                                  style: TextStyle(
-                                    fontSize: AppFontSizes.caption.sp,
                                     color: AppColorConstants.textSecondary,
                                   ),
                                 ),
                               ],
-                            ),
-                            SizedBox(height: 4.h),
-                            Text(
-                              review.comment,
-                              style: TextStyle(
-                                fontSize: AppFontSizes.body.sp,
-                                color: AppColorConstants.textSecondary,
-                              ),
-                            ),
-                          ],
+                            ],
+                          ),
                         ),
                       ),
-                    ),
                     SizedBox(height: 12.h),
                   ],
                 ),
@@ -894,7 +904,7 @@ class _SalonDetailViewState extends State<SalonDetailView> {
     );
   }
 
-  void _openWriteReviewSheet(BuildContext context) {
+  void _openWriteReviewSheet(BuildContext context, String studioId) {
     showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
@@ -904,21 +914,58 @@ class _SalonDetailViewState extends State<SalonDetailView> {
       ),
       builder: (_) => _WriteReviewSheet(
         onSubmit: (int rating, String comment) {
-          if (!mounted) return;
-          setState(() {
-            _reviews.insert(
-              0,
-              _SalonReview(
-                author: 'You',
-                rating: rating,
-                comment: comment,
-                dateLabel: 'Just now',
-              ),
-            );
-          });
+          _submitReview(studioId, rating, comment);
         },
       ),
     );
+  }
+
+  Future<void> _submitReview(
+    String studioId,
+    int rating,
+    String comment,
+  ) async {
+    if (Get.isRegistered<CustomerHomeController>()) {
+      final controller = Get.find<CustomerHomeController>();
+      final submitted = await controller.submitStudioReview(
+        studioId: studioId,
+        rating: rating,
+        comment: comment,
+      );
+      if (!mounted) return;
+      if (submitted == null) {
+        ScaffoldMessenger.of(context)
+          ..hideCurrentSnackBar()
+          ..showSnackBar(
+            SnackBar(
+              content: Text(
+                controller.studioDetailsError.value ??
+                    'Could not submit your review. Please try again.',
+              ),
+            ),
+          );
+        return;
+      }
+      if (controller.studioDetailsCache[studioId] == null) {
+        setState(() => _localReviews.insert(0, submitted));
+      }
+      return;
+    }
+
+    if (!mounted) return;
+    setState(() {
+      _localReviews.insert(
+        0,
+        StudioReview(
+          id: 'local_review_${DateTime.now().microsecondsSinceEpoch}',
+          author: 'You',
+          rating: rating,
+          comment: comment.trim(),
+          dateLabel: 'Just now',
+          createdAt: DateTime.now(),
+        ),
+      );
+    });
   }
 }
 
@@ -1017,20 +1064,6 @@ class _WriteReviewSheetState extends State<_WriteReviewSheet> {
       ),
     );
   }
-}
-
-class _SalonReview {
-  const _SalonReview({
-    required this.author,
-    required this.rating,
-    required this.comment,
-    required this.dateLabel,
-  });
-
-  final String author;
-  final int rating;
-  final String comment;
-  final String dateLabel;
 }
 
 class _BarberMiniCard extends StatelessWidget {

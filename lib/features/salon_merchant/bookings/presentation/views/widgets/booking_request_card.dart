@@ -3,6 +3,8 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:naiyo/core/constants/app_color_constants.dart';
 import 'package:naiyo/core/constants/app_font_sizes.dart';
 import 'package:naiyo/features/salon_merchant/bookings/data/models/merchant_booking.dart';
+import 'package:naiyo/features/shared/bookings/data/models/booking_request.dart';
+import 'package:naiyo/features/shared/bookings/presentation/widgets/booking_services_row.dart';
 
 /// Card for a pending consumer booking request with Accept, Reject, and
 /// Propose New Time actions for the salon owner.
@@ -23,6 +25,8 @@ class BookingRequestCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final hasProposal = booking.hasProposedTime;
+    final needsStylist = isAnyStylistSelection(booking.barberName);
+    final displayStylist = formatStylistDisplayName(booking.barberName);
     final accentColor =
         hasProposal ? AppColorConstants.primary : AppColorConstants.warning;
     final badgeBg = hasProposal
@@ -44,35 +48,41 @@ class BookingRequestCard extends StatelessWidget {
         children: [
           Row(
             children: [
-              Container(
-                padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 5.h),
-                decoration: BoxDecoration(
-                  color: badgeBg,
-                  borderRadius: BorderRadius.circular(12.r),
-                ),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Icon(
-                      hasProposal
-                          ? Icons.schedule_send_rounded
-                          : Icons.notifications_active_outlined,
-                      size: 14.r,
-                      color: accentColor,
-                    ),
-                    SizedBox(width: 5.w),
-                    Text(
-                      hasProposal ? 'Reschedule proposed' : 'Booking request',
-                      style: TextStyle(
-                        fontSize: AppFontSizes.caption.sp,
-                        fontWeight: FontWeight.w600,
+              Flexible(
+                child: Container(
+                  padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 5.h),
+                  decoration: BoxDecoration(
+                    color: badgeBg,
+                    borderRadius: BorderRadius.circular(12.r),
+                  ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Icon(
+                        hasProposal
+                            ? Icons.schedule_send_rounded
+                            : Icons.notifications_active_outlined,
+                        size: 14.r,
                         color: accentColor,
                       ),
-                    ),
-                  ],
+                      SizedBox(width: 5.w),
+                      Flexible(
+                        child: Text(
+                          hasProposal ? 'Reschedule proposed' : 'Booking request',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            fontSize: AppFontSizes.caption.sp,
+                            fontWeight: FontWeight.w600,
+                            color: accentColor,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
               ),
-              const Spacer(),
+              SizedBox(width: 8.w),
               Text(
                 booking.bookingCode,
                 style: TextStyle(
@@ -93,12 +103,38 @@ class BookingRequestCard extends StatelessWidget {
             ),
           ),
           SizedBox(height: 2.h),
-          Text(
-            'Stylist: ${booking.barberName}',
-            style: TextStyle(
-              fontSize: AppFontSizes.caption.sp,
-              color: AppColorConstants.textSecondary,
-            ),
+          Wrap(
+            crossAxisAlignment: WrapCrossAlignment.center,
+            spacing: 8.w,
+            runSpacing: 4.h,
+            children: [
+              Text(
+                'Stylist: $displayStylist',
+                style: TextStyle(
+                  fontSize: AppFontSizes.caption.sp,
+                  fontWeight: needsStylist ? FontWeight.w600 : FontWeight.w400,
+                  color: needsStylist
+                      ? AppColorConstants.warning
+                      : AppColorConstants.textSecondary,
+                ),
+              ),
+              if (needsStylist)
+                Container(
+                  padding: EdgeInsets.symmetric(horizontal: 8.w, vertical: 2.h),
+                  decoration: BoxDecoration(
+                    color: const Color(0xFFFFF3E0),
+                    borderRadius: BorderRadius.circular(10.r),
+                  ),
+                  child: Text(
+                    'Assign required',
+                    style: TextStyle(
+                      fontSize: 10.sp,
+                      fontWeight: FontWeight.w600,
+                      color: AppColorConstants.warning,
+                    ),
+                  ),
+                ),
+            ],
           ),
           SizedBox(height: 12.h),
           Container(
@@ -112,14 +148,10 @@ class BookingRequestCard extends StatelessWidget {
             ),
             child: Column(
               children: [
-                _RequestDetailRow(
-                  label: 'Service',
-                  value: booking.serviceCategory != null &&
-                          booking.serviceCategory!.trim().isNotEmpty &&
-                          booking.serviceCategory!.trim().toLowerCase() !=
-                              booking.serviceName.trim().toLowerCase()
-                      ? '${booking.serviceName} (${booking.serviceCategory!.trim()})'
-                      : booking.serviceName,
+                BookingServicesRow(
+                  serviceName: booking.serviceName,
+                  serviceCategory: booking.serviceCategory,
+                  bookingCode: booking.bookingCode,
                 ),
                 SizedBox(height: 6.h),
                 _RequestDetailRow(
@@ -261,7 +293,11 @@ class BookingRequestCard extends StatelessWidget {
                     fontWeight: FontWeight.w600,
                   ),
                 ),
-                child: const Text('Accept Original Time Instead'),
+                child: Text(
+                  needsStylist
+                      ? 'Assign & Accept Original Time'
+                      : 'Accept Original Time Instead',
+                ),
               ),
             ),
           ] else ...[
@@ -300,7 +336,7 @@ class BookingRequestCard extends StatelessWidget {
                         fontWeight: FontWeight.w600,
                       ),
                     ),
-                    child: const Text('Accept'),
+                    child: Text(needsStylist ? 'Assign & Accept' : 'Accept'),
                   ),
                 ),
               ],

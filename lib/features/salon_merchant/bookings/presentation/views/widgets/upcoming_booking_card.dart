@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:naiyo/core/constants/app_color_constants.dart';
 import 'package:naiyo/features/salon_merchant/bookings/data/models/merchant_booking.dart';
+import 'package:naiyo/features/shared/bookings/data/models/booking_request.dart';
 import 'package:naiyo/core/constants/app_font_sizes.dart';
 
 /// Card for an upcoming arrival with Prepaid status and Scan Chair QR CTA.
@@ -26,6 +27,14 @@ class UpcomingBookingCard extends StatelessWidget {
       decoration: BoxDecoration(
         color: AppColorConstants.cardSurface,
         borderRadius: BorderRadius.circular(24.r),
+        border: Border.all(color: AppColorConstants.border),
+        boxShadow: const [
+          BoxShadow(
+            color: AppColorConstants.shadowLight,
+            blurRadius: 10,
+            offset: Offset(0, 4),
+          ),
+        ],
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -55,7 +64,7 @@ class UpcomingBookingCard extends StatelessWidget {
                     ),
                     SizedBox(height: 2.h),
                     Text(
-                      '${booking.serviceName} · ${booking.barberName}',
+                      '${booking.serviceName} · ${formatStylistDisplayName(booking.barberName)}',
                       style: TextStyle(
                         fontSize: AppFontSizes.body.sp,
                         color: AppColorConstants.textSecondary,

@@ -1,5 +1,6 @@
 import 'package:get/get.dart';
 import 'package:naiyo/core/services/push_notification_service.dart';
+import 'package:naiyo/features/consumer/booking/presentation/controllers/customer_bookings_controller.dart';
 
 /// Manages the active bottom navigation tab for the Consumer module.
 class CustomerShellController extends GetxController {
@@ -22,5 +23,8 @@ class CustomerShellController extends GetxController {
 
   void changeTab(int index) {
     currentIndex.value = index;
+    if (index == 2 && Get.isRegistered<CustomerBookingsController>()) {
+      Get.find<CustomerBookingsController>().loadBookings();
+    }
   }
 }

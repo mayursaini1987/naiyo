@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:get/get.dart';
+import 'package:naiyo/features/consumer/booking/presentation/controllers/customer_bookings_controller.dart';
 import 'package:naiyo/features/salon_merchant/bookings/data/models/merchant_booking.dart';
 import 'package:naiyo/features/salon_merchant/bookings/data/models/merchant_booking_status.dart';
 import 'package:naiyo/features/salon_merchant/bookings/data/models/studio_service_pricing.dart';
@@ -95,14 +96,25 @@ class MerchantBookingsController extends GetxController {
     _ticker = null;
   }
 
-  Future<bool> acceptBooking(String bookingId) async {
+  Future<bool> acceptBooking(
+    String bookingId, {
+    String? barberId,
+    String? barberName,
+  }) async {
     errorMessage.value = null;
-    final result = await _repository.acceptBooking(bookingId);
+    final result = await _repository.acceptBooking(
+      bookingId,
+      barberId: barberId,
+      barberName: barberName,
+    );
     var ok = false;
     result.fold(
       onFailure: (failure) => errorMessage.value = failure.message,
       onSuccess: (updated) {
         _replaceBooking(updated);
+        if (Get.isRegistered<CustomerBookingsController>()) {
+          Get.find<CustomerBookingsController>().loadBookings();
+        }
         ok = true;
       },
     );
@@ -234,6 +246,19 @@ class MerchantBookingsController extends GetxController {
     return result.fold(
       onFailure: (failure) => throw StateError(failure.message),
       onSuccess: (staff) => staff,
+    );
+  }
+
+  /// Fetches the latest bookings from the repository/database and refreshes
+  /// the observable [bookings] list.
+  Future<List<MerchantBooking>> fetchLatestBookings() async {
+    final result = await _repository.getBookings();
+    return result.fold(
+      onFailure: (failure) => throw StateError(failure.message),
+      onSuccess: (items) {
+        bookings.assignAll(items);
+        return items;
+      },
     );
   }
 

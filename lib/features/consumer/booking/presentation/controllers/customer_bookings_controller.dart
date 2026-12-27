@@ -4,7 +4,8 @@ import 'package:naiyo/features/consumer/booking/data/models/customer_booking_ite
 import 'package:naiyo/features/consumer/booking/data/repository/customer_booking_repository.dart';
 
 /// Manages the consumer Bookings screen tabs, search, reminder toggles, and cancellations.
-class CustomerBookingsController extends GetxController {
+class CustomerBookingsController extends GetxController
+    with WidgetsBindingObserver {
   CustomerBookingsController({required this._repository});
 
   final CustomerBookingRepository _repository;
@@ -19,6 +20,7 @@ class CustomerBookingsController extends GetxController {
   final RxnString errorMessage = RxnString();
 
   final TextEditingController searchController = TextEditingController();
+  int _loadGeneration = 0;
 
   List<CustomerBookingItem> get filteredBookings {
     final tab = selectedTab.value;
@@ -44,14 +46,24 @@ class CustomerBookingsController extends GetxController {
   @override
   void onInit() {
     super.onInit();
+    WidgetsBinding.instance.addObserver(this);
     loadBookings();
   }
 
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) {
+      loadBookings();
+    }
+  }
+
   Future<void> loadBookings() async {
+    final generation = ++_loadGeneration;
     isLoading.value = true;
     errorMessage.value = null;
 
     final result = await _repository.getCustomerBookings();
+    if (generation != _loadGeneration || isClosed) return;
     isLoading.value = false;
 
     result.fold(
@@ -60,8 +72,93 @@ class CustomerBookingsController extends GetxController {
     );
   }
 
+  /// Applies an incoming push notification payload immediately so the Bookings
+  /// tab reflects accept, reject/cancel, or new-time-proposal updates without
+  /// waiting for the subsequent server fetch to complete.
+  bool applyPushUpdate(
+    Map<String, dynamic> data, {
+    String? title,
+    String? body,
+  }) {
+    final lookup = _extractBookingLookup(data, title: title, body: body);
+    final nextStatus = _resolveStatusFromPush(data, title: title, body: body);
+    if (nextStatus == null) return false;
+
+    final index = lookup == null ? -1 : _findBookingIndex(lookup);
+    if (index == -1) return false;
+
+    final current = bookings[index];
+    final proposedDate = _readNonEmptyString(data, const [
+      'proposedDateLabel',
+      'proposed_date_label',
+      'newDateLabel',
+      'new_date_label',
+    ]);
+    final proposedTime = _readNonEmptyString(data, const [
+      'proposedTimeSlot',
+      'proposed_time_slot',
+      'newTimeSlot',
+      'new_time_slot',
+    ]);
+    final merchantNote = _readNonEmptyString(data, const [
+      'merchantNote',
+      'merchant_note',
+      'note',
+    ]);
+    final cancelReason = _readNonEmptyString(data, const [
+      'cancelReason',
+      'cancel_reason',
+      'declineReason',
+      'decline_reason',
+      'rejectionReason',
+      'rejection_reason',
+      'reason',
+    ]);
+
+    final assignedBarberName = _readNonEmptyString(data, const [
+      'barberName',
+      'barber_name',
+    ]);
+
+    final updated = switch (nextStatus) {
+      CustomerBookingStatus.upcoming => current.copyWith(
+          status: CustomerBookingStatus.upcoming,
+          barberName: assignedBarberName ?? current.barberName,
+          clearProposal: true,
+        ),
+      CustomerBookingStatus.cancelled => current.copyWith(
+          status: CustomerBookingStatus.cancelled,
+          remindMe: false,
+          clearProposal: true,
+          cancelReason: cancelReason ?? current.cancelReason,
+        ),
+      CustomerBookingStatus.timeProposed => current.copyWith(
+          status: CustomerBookingStatus.timeProposed,
+          proposedDateLabel: proposedDate ?? current.proposedDateLabel,
+          proposedTimeSlot: proposedTime ?? current.proposedTimeSlot,
+          merchantNote: merchantNote ?? current.merchantNote,
+        ),
+      CustomerBookingStatus.completed => current.copyWith(
+          status: CustomerBookingStatus.completed,
+          clearProposal: true,
+        ),
+      CustomerBookingStatus.pending => current.copyWith(
+          status: CustomerBookingStatus.pending,
+        ),
+    };
+
+    // Invalidate any older in-flight GET /bookings response so it cannot
+    // overwrite this newer notification state with stale data.
+    _loadGeneration++;
+    _replaceBooking(updated);
+    return true;
+  }
+
   void selectTab(CustomerBookingStatus tab) {
     selectedTab.value = tab;
+    if (!isLoading.value) {
+      loadBookings();
+    }
   }
 
   void toggleSearch() {
@@ -174,8 +271,114 @@ class CustomerBookingsController extends GetxController {
     );
   }
 
+  int _findBookingIndex(String lookup) {
+    final normalized = lookup.trim();
+    if (normalized.isEmpty) return -1;
+    final clean =
+        normalized.startsWith('#') ? normalized.substring(1) : normalized;
+    return bookings.indexWhere((b) {
+      final code = b.serviceId.trim();
+      final codeWithoutHash = code.startsWith('#') ? code.substring(1) : code;
+      return b.id == normalized ||
+          code.toLowerCase() == normalized.toLowerCase() ||
+          codeWithoutHash.toLowerCase() == clean.toLowerCase();
+    });
+  }
+
+  String? _readNonEmptyString(Map<String, dynamic> data, List<String> keys) {
+    for (final key in keys) {
+      final value = data[key]?.toString().trim();
+      if (value != null && value.isNotEmpty) return value;
+    }
+    return null;
+  }
+
+  String? _extractBookingLookup(
+    Map<String, dynamic> data, {
+    String? title,
+    String? body,
+  }) {
+    final direct = _readNonEmptyString(data, const [
+      'bookingId',
+      'booking_id',
+      'bookingCode',
+      'booking_code',
+      'serviceId',
+      'service_id',
+      'id',
+    ]);
+    if (direct != null) return direct;
+
+    final combined = '${title ?? ''} ${body ?? ''}';
+    final codeMatch = RegExp(r'#([A-Za-z0-9-]+)').firstMatch(combined);
+    return codeMatch?.group(1);
+  }
+
+  CustomerBookingStatus? _resolveStatusFromPush(
+    Map<String, dynamic> data, {
+    String? title,
+    String? body,
+  }) {
+    final rawStatus = _readNonEmptyString(data, const [
+      'status',
+      'bookingStatus',
+      'booking_status',
+      'action',
+      'event',
+      'eventType',
+      'event_type',
+    ])?.toLowerCase();
+
+    if (rawStatus != null) {
+      if (rawStatus.contains('propos') ||
+          rawStatus.contains('reschedul') ||
+          rawStatus.contains('new_time') ||
+          rawStatus.contains('counter')) {
+        return CustomerBookingStatus.timeProposed;
+      }
+      if (rawStatus.contains('reject') ||
+          rawStatus.contains('declin') ||
+          rawStatus.contains('cancel')) {
+        return CustomerBookingStatus.cancelled;
+      }
+      if (rawStatus.contains('accept') ||
+          rawStatus.contains('confirm') ||
+          rawStatus.contains('approv') ||
+          rawStatus == 'upcoming') {
+        return CustomerBookingStatus.upcoming;
+      }
+      if (rawStatus.contains('complet')) {
+        return CustomerBookingStatus.completed;
+      }
+      if (rawStatus.contains('pending') || rawStatus.contains('request')) {
+        return CustomerBookingStatus.pending;
+      }
+    }
+
+    // Fallback when push payloads only carry notification text.
+    final text = '${title ?? ''} ${body ?? ''}'.toLowerCase();
+    if (text.contains('propos') ||
+        text.contains('new time') ||
+        text.contains('offered a new')) {
+      return CustomerBookingStatus.timeProposed;
+    }
+    if (text.contains('rejected') ||
+        text.contains('declined') ||
+        text.contains('cancelled') ||
+        text.contains('canceled')) {
+      return CustomerBookingStatus.cancelled;
+    }
+    if (text.contains('accepted') ||
+        text.contains('confirmed') ||
+        text.contains('approved')) {
+      return CustomerBookingStatus.upcoming;
+    }
+    return null;
+  }
+
   @override
   void onClose() {
+    WidgetsBinding.instance.removeObserver(this);
     searchController.dispose();
     super.onClose();
   }

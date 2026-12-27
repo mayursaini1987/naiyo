@@ -9,6 +9,7 @@ import 'package:naiyo/features/salon_merchant/bookings/data/models/merchant_book
 import 'package:naiyo/features/salon_merchant/bookings/data/models/studio_service_pricing.dart';
 import 'package:naiyo/features/salon_merchant/bookings/data/models/walk_in_client_lookup.dart';
 import 'package:naiyo/features/salon_merchant/bookings/data/repository/merchant_bookings_repository.dart';
+import 'package:naiyo/features/salon_merchant/bookings/data/utils/stylist_assignment_validator.dart';
 import 'package:naiyo/features/salon_merchant/staff_services/data/models/merchant_service_item.dart';
 import 'package:naiyo/features/salon_merchant/staff_services/data/models/merchant_staff_member.dart';
 import 'package:naiyo/features/shared/bookings/data/booking_request_store.dart';
@@ -242,12 +243,23 @@ final class MerchantBookingsRepositoryImpl
   }
 
   @override
-  Future<Result<MerchantBooking>> acceptBooking(String bookingId) async {
+  Future<Result<MerchantBooking>> acceptBooking(
+    String bookingId, {
+    String? barberId,
+    String? barberName,
+  }) async {
+    final cleanBarberId = barberId?.trim() ?? '';
+    final cleanBarberName = barberName?.trim() ?? '';
     final api = _api;
     if (api != null) {
       final response = await api.post(
         ApiEndpoints.bookingsAccept,
-        body: {'bookingId': bookingId},
+        body: {
+          'bookingId': bookingId,
+          if (cleanBarberId.isNotEmpty) 'barberId': cleanBarberId,
+          if (cleanBarberId.isNotEmpty) 'staffId': cleanBarberId,
+          if (cleanBarberName.isNotEmpty) 'barberName': cleanBarberName,
+        },
       );
       return response.fold(
         onFailure: ResultError.new,
@@ -259,10 +271,44 @@ final class MerchantBookingsRepositoryImpl
     try {
       final stored = _requestStore.findByLookup(bookingId);
       if (stored != null) {
+        final effectiveBarberId =
+            cleanBarberId.isNotEmpty ? cleanBarberId : stored.barberId;
+        final effectiveBarberName =
+            cleanBarberName.isNotEmpty ? cleanBarberName : stored.barberName;
+        if (isAnyStylistSelection(
+          effectiveBarberName,
+          barberId: effectiveBarberId,
+        )) {
+          return const ResultError(
+            ValidationFailure(
+              'Please assign a stylist before accepting this booking.',
+            ),
+          );
+        }
+        final targetBooking = _mapRequestToMerchant(stored);
+        final allBookings = _mergedBookings();
+        final validation = StylistAssignmentValidator.validateByIdentity(
+          booking: targetBooking,
+          barberId: effectiveBarberId,
+          barberName: effectiveBarberName,
+          latestStaff: _offlineStaff,
+          latestBookings: allBookings,
+        );
+        if (!validation.isValid) {
+          return ResultError(
+            ValidationFailure(
+              validation.reason ??
+                  'Selected stylist is not available for this date and time.',
+            ),
+          );
+        }
+        final resolvedStaff = validation.resolvedStaff;
         final updated = _requestStore.update(
           stored.id,
           (request) => request.copyWith(
             status: BookingRequestStatus.accepted,
+            barberId: resolvedStaff?.id ?? effectiveBarberId,
+            barberName: resolvedStaff?.name ?? effectiveBarberName,
             clearProposal: true,
             clearDeclineReason: true,
           ),
@@ -287,13 +333,48 @@ final class MerchantBookingsRepositoryImpl
           ValidationFailure('Only pending booking requests can be accepted.'),
         );
       }
+      final effectiveBarberId =
+          cleanBarberId.isNotEmpty ? cleanBarberId : current.barberId;
+      final effectiveBarberName =
+          cleanBarberName.isNotEmpty ? cleanBarberName : current.barberName;
+      if (isAnyStylistSelection(
+        effectiveBarberName,
+        barberId: effectiveBarberId,
+      )) {
+        return const ResultError(
+          ValidationFailure(
+            'Please assign a stylist before accepting this booking.',
+          ),
+        );
+      }
+      final validation = StylistAssignmentValidator.validateByIdentity(
+        booking: current,
+        barberId: effectiveBarberId,
+        barberName: effectiveBarberName,
+        latestStaff: _offlineStaff,
+        latestBookings: _mergedBookings(),
+      );
+      if (!validation.isValid) {
+        return ResultError(
+          ValidationFailure(
+            validation.reason ??
+                'Selected stylist is not available for this date and time.',
+          ),
+        );
+      }
+      final resolvedStaff = validation.resolvedStaff;
       final updated = MerchantBookingModel(
         id: current.id,
         bookingCode: current.bookingCode,
         customerName: current.customerName,
         serviceName: current.serviceName,
-        barberName: current.barberName,
+        serviceCategory: current.serviceCategory,
+        barberId: resolvedStaff?.id ?? effectiveBarberId,
+        barberName: resolvedStaff?.name ?? effectiveBarberName,
         timeLabel: current.timeLabel,
+        dateLabel: current.dateLabel,
+        timeSlot: current.timeSlot,
+        scheduledAt: current.scheduledAt,
         price: current.price,
         status: MerchantBookingStatus.upcoming,
         chairLabel: current.chairLabel,
@@ -923,6 +1004,21 @@ final class MerchantBookingsRepositoryImpl
     }
   }
 
+  List<MerchantBooking> _mergedBookings() {
+    final merged = <String, MerchantBooking>{
+      for (final item in _items) item.id: item,
+    };
+    for (final request in _requestStore.requests) {
+      final existing = merged[request.id];
+      if (existing != null &&
+          existing.status != MerchantBookingStatus.pending) {
+        continue;
+      }
+      merged[request.id] = _mapRequestToMerchant(request);
+    }
+    return List<MerchantBooking>.unmodifiable(merged.values);
+  }
+
   MerchantBooking _mapRequestToMerchant(BookingRequest request) {
     final status = switch (request.status) {
       BookingRequestStatus.pending ||
@@ -938,8 +1034,11 @@ final class MerchantBookingsRepositoryImpl
           : '#${request.bookingCode}',
       customerName: request.customerName,
       serviceName: request.serviceName,
+      barberId: request.barberId.trim().isEmpty ? null : request.barberId.trim(),
       barberName: request.barberName,
       timeLabel: '${request.dateLabel} · ${request.timeSlot}',
+      dateLabel: request.dateLabel,
+      timeSlot: request.timeSlot,
       price: request.totalAmount,
       status: status,
       totalMinutes: request.totalMinutes,

@@ -119,6 +119,113 @@ class _CustomerBookingViewState extends State<CustomerBookingView> {
                           showServiceSummarySheet(context, controller),
                     ),
                     SizedBox(height: 22.h),
+                    Builder(
+                      builder: (_) {
+                        final stylists = [
+                          CustomerBookingController.anyBarber,
+                          ...options.barbers.where(
+                            (b) =>
+                                b.id.trim().isNotEmpty &&
+                                b.name.trim().toLowerCase() != 'any',
+                          ),
+                        ];
+                        final selectedId =
+                            controller.selectedBarber.value?.id ?? '';
+
+                        return Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Row(
+                              children: [
+                                Text(
+                                  'Choose Stylist',
+                                  style: TextStyle(
+                                    fontSize: AppFontSizes.heading.sp,
+                                    fontWeight: FontWeight.w700,
+                                    color: AppColorConstants.textPrimary,
+                                  ),
+                                ),
+                                const Spacer(),
+                                if (selectedId.isNotEmpty)
+                                  GestureDetector(
+                                    onTap: controller.clearBarber,
+                                    child: Text(
+                                      'Clear',
+                                      style: TextStyle(
+                                        fontSize: AppFontSizes.caption.sp,
+                                        fontWeight: FontWeight.w600,
+                                        color: AppColorConstants.primary,
+                                      ),
+                                    ),
+                                  )
+                                else
+                                  Text(
+                                    'Optional',
+                                    style: TextStyle(
+                                      fontSize: AppFontSizes.caption.sp,
+                                      fontWeight: FontWeight.w500,
+                                      color: AppColorConstants.textSecondary,
+                                    ),
+                                  ),
+                              ],
+                            ),
+                            SizedBox(height: 14.h),
+                            if (stylists.length <= 3)
+                              Row(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: stylists.asMap().entries.map((entry) {
+                                  final index = entry.key;
+                                  final barber = entry.value;
+                                  return Expanded(
+                                    child: Padding(
+                                      padding: EdgeInsets.only(
+                                        right: index == stylists.length - 1
+                                            ? 0
+                                            : 10.w,
+                                      ),
+                                      child: BarberOptionCard(
+                                        barber: barber,
+                                        isSelected: barber.id == selectedId,
+                                        onTap: () =>
+                                            controller.selectBarber(barber),
+                                      ),
+                                    ),
+                                  );
+                                }).toList(),
+                              )
+                            else
+                              SingleChildScrollView(
+                                scrollDirection: Axis.horizontal,
+                                clipBehavior: Clip.none,
+                                child: Row(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: stylists.asMap().entries.map((entry) {
+                                    final index = entry.key;
+                                    final barber = entry.value;
+                                    return Padding(
+                                      padding: EdgeInsets.only(
+                                        right: index == stylists.length - 1
+                                            ? 0
+                                            : 12.w,
+                                      ),
+                                      child: SizedBox(
+                                        width: 112.w,
+                                        child: BarberOptionCard(
+                                          barber: barber,
+                                          isSelected: barber.id == selectedId,
+                                          onTap: () =>
+                                              controller.selectBarber(barber),
+                                        ),
+                                      ),
+                                    );
+                                  }).toList(),
+                                ),
+                              ),
+                          ],
+                        );
+                      },
+                    ),
+                    SizedBox(height: 22.h),
                     DateTimeSelector(
                       dates: options.dates,
                       selectedDate: controller.selectedDate.value,
@@ -133,67 +240,6 @@ class _CustomerBookingViewState extends State<CustomerBookingView> {
                       onSelectDate: controller.selectDate,
                       onSelectTimeSlot: controller.selectTimeSlot,
                     ),
-                    SizedBox(height: 22.h),
-                    Text(
-                      'Choose Stylist',
-                      style: TextStyle(
-                        fontSize: AppFontSizes.heading.sp,
-                        fontWeight: FontWeight.w700,
-                        color: AppColorConstants.textPrimary,
-                      ),
-                    ),
-                    SizedBox(height: 14.h),
-                    if (options.barbers.length <= 3)
-                      Row(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: options.barbers.asMap().entries.map((entry) {
-                          final index = entry.key;
-                          final barber = entry.value;
-                          return Expanded(
-                            child: Padding(
-                              padding: EdgeInsets.only(
-                                right: index == options.barbers.length - 1
-                                    ? 0
-                                    : 10.w,
-                              ),
-                              child: BarberOptionCard(
-                                barber: barber,
-                                isSelected: barber.id ==
-                                    controller.selectedBarber.value?.id,
-                                onTap: () => controller.selectBarber(barber),
-                              ),
-                            ),
-                          );
-                        }).toList(),
-                      )
-                    else
-                      SingleChildScrollView(
-                        scrollDirection: Axis.horizontal,
-                        clipBehavior: Clip.none,
-                        child: Row(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: options.barbers.asMap().entries.map((entry) {
-                            final index = entry.key;
-                            final barber = entry.value;
-                            return Padding(
-                              padding: EdgeInsets.only(
-                                right: index == options.barbers.length - 1
-                                    ? 0
-                                    : 12.w,
-                              ),
-                              child: SizedBox(
-                                width: 112.w,
-                                child: BarberOptionCard(
-                                  barber: barber,
-                                  isSelected: barber.id ==
-                                      controller.selectedBarber.value?.id,
-                                  onTap: () => controller.selectBarber(barber),
-                                ),
-                              ),
-                            );
-                          }).toList(),
-                        ),
-                      ),
                     if (controller.appliedPromoCode.value.isNotEmpty) ...[
                       SizedBox(height: 14.h),
                       Container(

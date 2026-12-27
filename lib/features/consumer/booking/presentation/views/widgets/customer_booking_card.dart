@@ -3,6 +3,8 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:naiyo/core/constants/app_color_constants.dart';
 import 'package:naiyo/core/constants/app_font_sizes.dart';
 import 'package:naiyo/features/consumer/booking/data/models/customer_booking_item.dart';
+import 'package:naiyo/features/shared/bookings/data/models/booking_request.dart';
+import 'package:naiyo/features/shared/bookings/presentation/widgets/booking_services_row.dart';
 
 /// Booking card matching the Pending / Time Proposed / Upcoming / Completed /
 /// Cancelled states with date header, Remind me switch, studio thumbnail,
@@ -543,16 +545,6 @@ class _BookingRequestSummary extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isPendingOrProposal = booking.isPendingApproval;
-    final hasCategory =
-        booking.serviceCategory != null &&
-        booking.serviceCategory!.trim().isNotEmpty &&
-        booking.serviceCategory!.trim().toLowerCase() !=
-            booking.serviceName.trim().toLowerCase();
-    final serviceDisplay = booking.serviceName.trim().isNotEmpty
-        ? (hasCategory
-            ? '${booking.serviceName} (${booking.serviceCategory!.trim()})'
-            : booking.serviceName)
-        : (hasCategory ? booking.serviceCategory!.trim() : 'Salon Service');
     final dateAndTime = booking.dateTimeLabel.trim().isNotEmpty
         ? booking.dateTimeLabel
         : [booking.dateLabel, booking.timeSlot]
@@ -573,7 +565,16 @@ class _BookingRequestSummary extends StatelessWidget {
       ),
       child: Column(
         children: [
-          _SummaryRow(label: 'Service', value: serviceDisplay),
+          BookingServicesRow(
+            serviceName: booking.serviceName,
+            serviceCategory: booking.serviceCategory,
+            bookingCode: booking.serviceId,
+          ),
+          SizedBox(height: 6.h),
+          _SummaryRow(
+            label: 'Stylist',
+            value: formatStylistDisplayName(booking.barberName),
+          ),
           if (dateAndTime.isNotEmpty) ...[
             SizedBox(height: 6.h),
             _SummaryRow(label: 'Date & Time', value: dateAndTime),
