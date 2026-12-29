@@ -9,6 +9,7 @@ import 'package:naiyo/features/consumer/booking/data/repository/customer_booking
 import 'package:naiyo/features/consumer/booking/data/repository/customer_booking_repository_impl.dart';
 import 'package:naiyo/features/consumer/booking/presentation/controllers/customer_bookings_controller.dart';
 import 'package:naiyo/features/consumer/booking/presentation/views/customer_bookings_view.dart';
+import 'package:naiyo/features/consumer/booking/presentation/views/widgets/customer_booking_card.dart';
 import 'package:naiyo/features/salon_merchant/bookings/data/models/merchant_booking_status.dart';
 import 'package:naiyo/features/salon_merchant/bookings/data/repository/merchant_bookings_repository_impl.dart';
 import 'package:naiyo/features/shared/bookings/data/booking_request_store.dart';
@@ -220,19 +221,34 @@ void main() {
     );
     await tester.pumpAndSettle();
 
+    final bookingCard = find.byWidgetPredicate(
+      (widget) =>
+          widget is CustomerBookingCard &&
+          widget.booking.serviceName == 'Skin Fade',
+    );
+    expect(bookingCard, findsOneWidget);
+
     expect(find.text('Time Offered'), findsOneWidget);
     expect(find.text('New time offered: Sat, Dec 27 · 3:00 PM'), findsOneWidget);
     expect(find.text('Stylist available then'), findsOneWidget);
     expect(find.text('Decline'), findsOneWidget);
     expect(find.text('Accept New Time'), findsOneWidget);
+    expect(
+      find.descendant(of: bookingCard, matching: find.text('Directions')),
+      findsOneWidget,
+    );
 
     await tester.tap(find.text('Accept New Time'));
     await tester.pumpAndSettle();
 
     expect(find.text('Time Offered'), findsNothing);
-    expect(find.text('Sat, Dec 27 - 3:00 PM'), findsOneWidget);
+    expect(find.text('Sat, Dec 27 - 3:00 PM'), findsWidgets);
     expect(find.text('Payment Due'), findsOneWidget);
     expect(find.text('Pay ₹38'), findsOneWidget);
+    expect(
+      find.descendant(of: bookingCard, matching: find.text('Directions')),
+      findsOneWidget,
+    );
 
     await tester.tap(find.text('Pay ₹38'));
     await tester.pumpAndSettle();
@@ -248,5 +264,15 @@ void main() {
 
     expect(find.text('Payment Due'), findsNothing);
     expect(find.text('View E-Receipt'), findsWidgets);
+    expect(
+      find.descendant(of: bookingCard, matching: find.text('Directions')),
+      findsOneWidget,
+    );
+
+    await tester.tap(
+      find.descendant(of: bookingCard, matching: find.text('Directions')),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('Studio Location'), findsOneWidget);
   });
 }

@@ -1,6 +1,8 @@
 import 'dart:async';
 
 import 'package:get/get.dart';
+import 'package:naiyo/core/services/appointment_reminder_service.dart';
+import 'package:naiyo/core/services/booking_request_sound_service.dart';
 import 'package:naiyo/features/consumer/booking/presentation/controllers/customer_bookings_controller.dart';
 import 'package:naiyo/features/salon_merchant/bookings/data/models/merchant_booking.dart';
 import 'package:naiyo/features/salon_merchant/bookings/data/models/merchant_booking_status.dart';
@@ -14,9 +16,10 @@ import 'package:naiyo/features/shared/service_catalog/data/models/service_catalo
 
 /// GetX Controller managing Salon Merchant Bookings tabs, live chair timer, and QR check-in/out.
 class MerchantBookingsController extends GetxController {
-  MerchantBookingsController({required this._repository});
+  MerchantBookingsController({required this._repository, this._soundService});
 
   final MerchantBookingsRepository _repository;
+  final BookingRequestSoundService? _soundService;
 
   final RxList<MerchantBooking> bookings = <MerchantBooking>[].obs;
   final Rx<MerchantBookingsTab> selectedTab = MerchantBookingsTab.upcoming.obs;
@@ -24,10 +27,12 @@ class MerchantBookingsController extends GetxController {
   final RxnString errorMessage = RxnString();
 
   Timer? _ticker;
+  Worker? _reminderWorker;
+  Set<String> _knownPendingRequestIds = <String>{};
+  bool _hasLoadedBookings = false;
 
-  List<MerchantBooking> get pendingRequests => bookings
-      .where((b) => b.status == MerchantBookingStatus.pending)
-      .toList();
+  List<MerchantBooking> get pendingRequests =>
+      bookings.where((b) => b.status == MerchantBookingStatus.pending).toList();
 
   List<MerchantBooking> get liveBookings =>
       bookings.where((b) => b.status == MerchantBookingStatus.live).toList();
@@ -51,10 +56,15 @@ class MerchantBookingsController extends GetxController {
   @override
   void onInit() {
     super.onInit();
+    _reminderWorker = ever<List<MerchantBooking>>(bookings, (items) {
+      if (Get.isRegistered<AppointmentReminderService>()) {
+        Get.find<AppointmentReminderService>().updateMerchantBookings(items);
+      }
+    });
     loadBookings();
   }
 
-  Future<void> loadBookings() async {
+  Future<void> loadBookings({bool playSoundForNewRequests = true}) async {
     isLoading.value = true;
     errorMessage.value = null;
 
@@ -63,8 +73,41 @@ class MerchantBookingsController extends GetxController {
 
     result.fold(
       onFailure: (failure) => errorMessage.value = failure.message,
-      onSuccess: bookings.assignAll,
+      onSuccess: (items) => _applyBookings(
+        items,
+        playSoundForNewRequests: playSoundForNewRequests,
+      ),
     );
+  }
+
+  void _applyBookings(
+    List<MerchantBooking> items, {
+    required bool playSoundForNewRequests,
+  }) {
+    final pendingIds = items
+        .where((b) => b.status == MerchantBookingStatus.pending)
+        .map((b) => b.id)
+        .toSet();
+    final hasNewPendingRequest =
+        _hasLoadedBookings &&
+        pendingIds.any((id) => !_knownPendingRequestIds.contains(id));
+    _knownPendingRequestIds = pendingIds;
+    _hasLoadedBookings = true;
+    bookings.assignAll(items);
+
+    if (hasNewPendingRequest && playSoundForNewRequests) {
+      _playNewBookingRequestSound();
+    }
+  }
+
+  void _playNewBookingRequestSound() {
+    final service =
+        _soundService ??
+        (Get.isRegistered<BookingRequestSoundService>()
+            ? Get.find<BookingRequestSoundService>()
+            : null);
+    if (service == null) return;
+    unawaited(service.play());
   }
 
   void selectTab(MerchantBookingsTab tab) {
@@ -256,7 +299,7 @@ class MerchantBookingsController extends GetxController {
     return result.fold(
       onFailure: (failure) => throw StateError(failure.message),
       onSuccess: (items) {
-        bookings.assignAll(items);
+        _applyBookings(items, playSoundForNewRequests: false);
         return items;
       },
     );
@@ -357,6 +400,7 @@ class MerchantBookingsController extends GetxController {
 
   @override
   void onClose() {
+    _reminderWorker?.dispose();
     stopTicker();
     super.onClose();
   }

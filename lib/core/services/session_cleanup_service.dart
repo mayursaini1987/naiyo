@@ -3,6 +3,7 @@ import 'package:naiyo/app/routes/app_routes.dart';
 import 'package:naiyo/core/constants/app_constants.dart';
 import 'package:naiyo/core/network/api_client.dart';
 import 'package:naiyo/core/network/api_endpoints.dart';
+import 'package:naiyo/core/services/appointment_reminder_service.dart';
 import 'package:naiyo/core/services/current_location_service.dart';
 import 'package:naiyo/core/services/storage_service.dart';
 import 'package:naiyo/core/utils/auth_logger.dart';
@@ -63,6 +64,7 @@ Future<void> flushSessionAndLocalData({
   await storage.remove(AppConstants.keyUserName);
   await storage.remove(AppConstants.keyUserEmail);
   await storage.remove(AppConstants.keyUserLocation);
+  await storage.remove(AppConstants.keyUserCurrentLocation);
   await storage.remove(AppConstants.keyUserLatitude);
   await storage.remove(AppConstants.keyUserLongitude);
   await storage.remove(AppConstants.keyUserGender);
@@ -111,6 +113,9 @@ Future<void> performLogoutAndResetSession({
     await RememberedCredentialsStorage.clearStoragePreservingRemembered(
       Get.find<StorageService>(),
     );
+  }
+  if (Get.isRegistered<AppointmentReminderService>()) {
+    Get.find<AppointmentReminderService>().clearSession();
   }
   if (Get.isRegistered<CurrentLocationService>()) {
     Get.find<CurrentLocationService>().clearSessionMemory();

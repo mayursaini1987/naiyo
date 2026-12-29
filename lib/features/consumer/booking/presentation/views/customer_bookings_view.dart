@@ -487,25 +487,6 @@ class CustomerBookingsView extends GetView<CustomerBookingsController> {
                 OutlinedButton.icon(
                   onPressed: () {
                     Navigator.of(sheetCtx).pop();
-                    showStudioDirectionsSheet(
-                      context,
-                      studioName: booking.studioName,
-                      address: booking.address,
-                    );
-                  },
-                  icon: Icon(Icons.directions_outlined, size: 18.r),
-                  label: const Text('Directions'),
-                  style: OutlinedButton.styleFrom(
-                    foregroundColor: AppColorConstants.primary,
-                    side: const BorderSide(color: AppColorConstants.primary),
-                    shape: const StadiumBorder(),
-                    minimumSize: Size.fromHeight(46.h),
-                  ),
-                ),
-                SizedBox(height: 10.h),
-                OutlinedButton.icon(
-                  onPressed: () {
-                    Navigator.of(sheetCtx).pop();
                     _openRescheduleSheet(context, booking);
                   },
                   icon: Icon(Icons.schedule_rounded, size: 18.r),
@@ -535,6 +516,25 @@ class CustomerBookingsView extends GetView<CustomerBookingsController> {
                   ),
                   child: const Text('View E-Receipt'),
                 ),
+              SizedBox(height: 10.h),
+              OutlinedButton.icon(
+                onPressed: () {
+                  Navigator.of(sheetCtx).pop();
+                  showStudioDirectionsSheet(
+                    context,
+                    studioName: booking.studioName,
+                    address: booking.address,
+                  );
+                },
+                icon: Icon(Icons.directions_outlined, size: 18.r),
+                label: const Text('Directions'),
+                style: OutlinedButton.styleFrom(
+                  foregroundColor: AppColorConstants.primary,
+                  side: const BorderSide(color: AppColorConstants.primary),
+                  shape: const StadiumBorder(),
+                  minimumSize: Size.fromHeight(46.h),
+                ),
+              ),
             ],
           ),
         ),
@@ -712,8 +712,8 @@ class CustomerBookingsView extends GetView<CustomerBookingsController> {
                       ? SizedBox(
                           width: 22.r,
                           height: 22.r,
-                          child: const CircularProgressIndicator(
-                            strokeWidth: 2.2,
+                          child: CircularProgressIndicator(
+                            strokeWidth: 2.2.r,
                             color: AppColorConstants.white,
                           ),
                         )

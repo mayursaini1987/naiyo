@@ -181,7 +181,7 @@ class AuthSocialDivider extends StatelessWidget {
         Expanded(
           child: Divider(
             color: AuthViewPalette.borderGrey,
-            thickness: 1,
+            thickness: 1.r,
             indent: 24.w,
           ),
         ),
@@ -198,7 +198,7 @@ class AuthSocialDivider extends StatelessWidget {
         Expanded(
           child: Divider(
             color: AuthViewPalette.borderGrey,
-            thickness: 1,
+            thickness: 1.r,
             endIndent: 24.w,
           ),
         ),

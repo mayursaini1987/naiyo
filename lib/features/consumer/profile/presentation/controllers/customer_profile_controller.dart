@@ -1,5 +1,4 @@
 import 'package:get/get.dart';
-import 'package:naiyo/core/services/current_location_service.dart';
 import 'package:naiyo/core/services/profile_photo_picker_service.dart';
 import 'package:naiyo/core/services/session_cleanup_service.dart';
 import 'package:naiyo/features/consumer/home/presentation/controllers/customer_home_controller.dart';
@@ -65,9 +64,7 @@ class CustomerProfileController extends GetxController {
       removeProfilePhoto: removeProfilePhoto,
     );
 
-    final previousLocation = profile.value?.location.trim();
     var ok = false;
-    late String nextLocation;
     result.fold(
       onFailure: (failure) => errorMessage.value = failure.message,
       onSuccess: (updated) {
@@ -75,65 +72,23 @@ class CustomerProfileController extends GetxController {
         if (Get.isRegistered<CustomerHomeController>()) {
           Get.find<CustomerHomeController>().updateUserGender(updated.gender);
         }
-        nextLocation = updated.location.trim();
         ok = true;
       },
     );
-    if (ok &&
-        nextLocation.isNotEmpty &&
-        previousLocation?.toLowerCase() != nextLocation.toLowerCase()) {
-      if (Get.isRegistered<CurrentLocationService>()) {
-        final locationService = Get.find<CurrentLocationService>();
-        await locationService.rememberLocation(nextLocation);
-        final resolved = await locationService.resolveCoordinatesForAddress(
-          nextLocation,
-        );
-        if (resolved == null) {
-          await locationService.clearRememberedCoordinates();
-        }
-      }
-      if (Get.isRegistered<CustomerHomeController>()) {
-        final homeController = Get.find<CustomerHomeController>();
-        homeController.selectedLocation.value = nextLocation;
-        await homeController.loadHomeFeed(location: nextLocation);
-      }
-    }
     return ok;
   }
 
   Future<bool> selectPaymentMethod(String method) async {
     errorMessage.value = null;
     final result = await _repository.updatePaymentMethod(method);
-    final previousLocation = profile.value?.location.trim();
     var ok = false;
-    late String nextLocation;
     result.fold(
       onFailure: (failure) => errorMessage.value = failure.message,
       onSuccess: (updated) {
         profile.value = updated;
-        nextLocation = updated.location.trim();
         ok = true;
       },
     );
-    if (ok &&
-        nextLocation.isNotEmpty &&
-        previousLocation?.toLowerCase() != nextLocation.toLowerCase()) {
-      if (Get.isRegistered<CurrentLocationService>()) {
-        final locationService = Get.find<CurrentLocationService>();
-        await locationService.rememberLocation(nextLocation);
-        final resolved = await locationService.resolveCoordinatesForAddress(
-          nextLocation,
-        );
-        if (resolved == null) {
-          await locationService.clearRememberedCoordinates();
-        }
-      }
-      if (Get.isRegistered<CustomerHomeController>()) {
-        final homeController = Get.find<CustomerHomeController>();
-        homeController.selectedLocation.value = nextLocation;
-        await homeController.loadHomeFeed(location: nextLocation);
-      }
-    }
     return ok;
   }
 

@@ -26,8 +26,8 @@ class CustomerBottomNavBar extends StatelessWidget {
       decoration: BoxDecoration(
         color: AppColorConstants.cardSurface,
         borderRadius: borderRadius,
-        border: const Border(
-          top: BorderSide(color: AppColorConstants.border, width: 1),
+        border: Border(
+          top: BorderSide(color: AppColorConstants.border, width: 1.r),
         ),
         boxShadow: roundedTop
             ? [

@@ -50,7 +50,7 @@ class ShopSetupStepLocation extends StatelessWidget {
               ? SizedBox(
                   width: 16.r,
                   height: 16.r,
-                  child: const CircularProgressIndicator(strokeWidth: 2),
+                  child: CircularProgressIndicator(strokeWidth: 2.r),
                 )
               : const Icon(Icons.my_location_rounded),
           label: Text(

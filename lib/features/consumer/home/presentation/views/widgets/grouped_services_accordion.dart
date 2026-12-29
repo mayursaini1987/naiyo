@@ -329,7 +329,7 @@ class _ServiceGroupCard extends StatelessWidget {
             borderRadius: BorderRadius.circular(14.r),
             border: Border.all(
               color: borderColor,
-              width: 1,
+              width: 1.r,
             ),
           ),
           child: Row(
@@ -414,7 +414,7 @@ class _ServiceGroupCard extends StatelessWidget {
                       borderRadius: BorderRadius.circular(20.r),
                       border: Border.all(
                         color: _GroupedServicesAccordionState._selectedBlue,
-                        width: 1,
+                        width: 1.r,
                       ),
                     ),
                     child: Row(

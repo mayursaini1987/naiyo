@@ -61,8 +61,8 @@ class BookingsSegmentedTabs extends StatelessWidget {
         boxShadow: [
           BoxShadow(
             color: AppColorConstants.espresso.withValues(alpha: 0.05),
-            blurRadius: 12,
-            offset: Offset(0, 4),
+            blurRadius: 12.r,
+            offset: Offset(0, 4.h),
           ),
         ],
       ),
@@ -97,8 +97,8 @@ class BookingsSegmentedTabs extends StatelessWidget {
                           color: AppColorConstants.primary.withValues(
                             alpha: 0.28,
                           ),
-                          blurRadius: 10,
-                          offset: Offset(0, 4),
+                          blurRadius: 10.r,
+                          offset: Offset(0, 4.h),
                         ),
                       ],
                     ),

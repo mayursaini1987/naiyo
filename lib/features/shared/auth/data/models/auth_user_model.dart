@@ -12,6 +12,7 @@ class AuthUserModel extends AuthUser {
     super.name,
     super.email,
     super.city,
+    super.currentLocation,
     super.gender,
     super.age,
     super.profilePhotoUrl,
@@ -41,8 +42,7 @@ class AuthUserModel extends AuthUser {
             reviewStatus == 'submitted');
     final isMerchantProfileRejected =
         role == UserRole.merchant &&
-        (parseJsonBool(review['isRejected']) ||
-            reviewStatus == 'rejected');
+        (parseJsonBool(review['isRejected']) || reviewStatus == 'rejected');
 
     return AuthUserModel(
       id: json['id'] as String? ?? '',
@@ -52,6 +52,8 @@ class AuthUserModel extends AuthUser {
       name: json['name'] as String?,
       email: json['email'] as String?,
       city: (json['city'] ?? json['location']) as String?,
+      currentLocation:
+          (json['currentLocation'] ?? json['current_location']) as String?,
       gender: ProfileValidators.normalizeGender(json['gender'] as String?),
       age: ProfileValidators.parseValidAge(json['age']),
       profilePhotoUrl:
@@ -70,6 +72,7 @@ class AuthUserModel extends AuthUser {
       'name': name,
       'email': email,
       'city': city,
+      'currentLocation': currentLocation,
       'gender': gender,
       'age': age,
       'profilePhotoUrl': profilePhotoUrl,

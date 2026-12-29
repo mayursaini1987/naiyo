@@ -26,11 +26,11 @@ class ReferEarnCard extends StatelessWidget {
         color: AppColorConstants.cardSurface,
         borderRadius: BorderRadius.circular(24.r),
         border: Border.all(color: AppColorConstants.border),
-        boxShadow: const [
+        boxShadow: [
           BoxShadow(
             color: AppColorConstants.shadowLight,
-            blurRadius: 10,
-            offset: Offset(0, 4),
+            blurRadius: 10.r,
+            offset: Offset(0, 4.h),
           ),
         ],
       ),
@@ -71,7 +71,7 @@ class ReferEarnCard extends StatelessWidget {
                     style: TextStyle(
                       fontSize: AppFontSizes.body.sp,
                       fontWeight: FontWeight.w700,
-                      letterSpacing: 0.6,
+                      letterSpacing: 0.6.sp,
                       color: AppColorConstants.textPrimary,
                     ),
                   ),

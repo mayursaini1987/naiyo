@@ -628,16 +628,23 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Nearby Studios'), findsOneWidget);
+    expect(find.text('SoHo, New York'), findsOneWidget);
     expect(studioSearchBodies.length, 1);
     expect(find.text('₹275'), findsOneWidget);
     expect(find.text('₹425'), findsNothing);
     expect(studioSearchBodies.first['action'], 'search');
     expect(studioSearchBodies.first.containsKey('location'), isFalse);
-    expect(studioSearchBodies.first['latitude'], 26.9124);
-    expect(studioSearchBodies.first['longitude'], 75.7873);
+    // Login detects the current device location instead of using the profile city.
+    expect(studioSearchBodies.first['latitude'], 40.7233);
+    expect(studioSearchBodies.first['longitude'], -74.003);
+    expect(storage.readString(AppConstants.keyUserLocation), 'Jaipur');
+    expect(
+      storage.readString(AppConstants.keyUserCurrentLocation),
+      'SoHo, New York',
+    );
 
     // Selecting another location updates coordinates and re-queries studios by lat/lng only.
-    await tester.tap(find.text('Jaipur'));
+    await tester.tap(find.text('SoHo, New York'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Golden Avenue'));
     await tester.pumpAndSettle();
@@ -646,7 +653,13 @@ void main() {
     expect(studioSearchBodies.last.containsKey('location'), isFalse);
     expect(studioSearchBodies.last['latitude'], 43.9106);
     expect(studioSearchBodies.last['longitude'], -69.8206);
-    expect(find.text('Golden Coast Cuts'), findsOneWidget);
+    expect(find.text('Golden Coast Cuts'), findsWidgets);
+    // Selecting a new current location does not overwrite the profile city.
+    expect(storage.readString(AppConstants.keyUserLocation), 'Jaipur');
+    expect(
+      storage.readString(AppConstants.keyUserCurrentLocation),
+      'Golden Avenue',
+    );
   });
 
   testWidgets(
@@ -1252,12 +1265,21 @@ void main() {
     await tester.tap(find.widgetWithText(ElevatedButton, 'Sign In'));
     await tester.pumpAndSettle();
 
-    expect(find.text('Jaipur'), findsOneWidget);
+    // Login detects the current device location, replacing stale Bengaluru
+    // coordinates and staying separate from the profile city (Jaipur).
+    expect(find.text('SoHo, New York'), findsOneWidget);
     expect(find.text('Jaipur Royal Blade'), findsWidgets);
     expect(find.text('Bengaluru Fade Lab'), findsNothing);
     expect(studioSearchBodies.length, 1);
-    expect(studioSearchBodies.first['latitude'], 26.9124);
-    expect(studioSearchBodies.first['longitude'], 75.7873);
+    expect(studioSearchBodies.first['latitude'], 40.7233);
+    expect(studioSearchBodies.first['longitude'], -74.003);
+    expect(storage.readString(AppConstants.keyUserLocation), 'Jaipur');
+    expect(
+      storage.readString(AppConstants.keyUserCurrentLocation),
+      'SoHo, New York',
+    );
+    expect(storage.readString(AppConstants.keyUserLatitude), '40.7233');
+    expect(storage.readString(AppConstants.keyUserLongitude), '-74.003');
   });
 }
 

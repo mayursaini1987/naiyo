@@ -130,8 +130,8 @@ class DateTimeSelector extends StatelessWidget {
               SizedBox(
                 width: 14.r,
                 height: 14.r,
-                child: const CircularProgressIndicator(
-                  strokeWidth: 2,
+                child: CircularProgressIndicator(
+                  strokeWidth: 2.r,
                   color: AppColorConstants.primary,
                 ),
               ),

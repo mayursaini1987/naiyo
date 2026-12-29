@@ -41,10 +41,10 @@ class MerchantShellView extends GetView<MerchantShellController> {
           ],
         ),
         bottomNavigationBar: Container(
-          decoration: const BoxDecoration(
+          decoration: BoxDecoration(
             color: AppColorConstants.cardSurface,
             border: Border(
-              top: BorderSide(color: AppColorConstants.border, width: 1),
+              top: BorderSide(color: AppColorConstants.border, width: 1.r),
             ),
           ),
           child: BottomNavigationBar(

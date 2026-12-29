@@ -22,11 +22,11 @@ class SessionQrCard extends StatelessWidget {
         color: AppColorConstants.cardSurface,
         borderRadius: BorderRadius.circular(24.r),
         border: Border.all(color: AppColorConstants.border),
-        boxShadow: const [
+        boxShadow: [
           BoxShadow(
             color: AppColorConstants.shadowLight,
-            blurRadius: 10,
-            offset: Offset(0, 4),
+            blurRadius: 10.r,
+            offset: Offset(0, 4.h),
           ),
         ],
       ),
@@ -78,7 +78,7 @@ class SessionQrCard extends StatelessWidget {
             style: TextStyle(
               fontSize: AppFontSizes.caption.sp,
               fontWeight: FontWeight.w700,
-              letterSpacing: 1.2,
+              letterSpacing: 1.2.sp,
               color: AppColorConstants.textPrimary,
             ),
           ),
@@ -118,8 +118,8 @@ class _ChairSyncQrPainter extends CustomPainter {
         if (inCenterBadge) {
           canvas.drawRRect(
             RRect.fromRectAndRadius(
-              Rect.fromLTWH(5 * cell + 1, 5 * cell + 1, cell * 3 - 2, cell * 3 - 2),
-              const Radius.circular(4),
+              Rect.fromLTWH(5 * cell + 1.r, 5 * cell + 1.r, cell * 3 - 2.r, cell * 3 - 2.r),
+              Radius.circular(4.r),
             ),
             greenPaint,
           );
@@ -133,7 +133,7 @@ class _ChairSyncQrPainter extends CustomPainter {
 
         if (isFinder || isModule) {
           canvas.drawRect(
-            Rect.fromLTWH(c * cell + 0.6, r * cell + 0.6, cell - 1.2, cell - 1.2),
+            Rect.fromLTWH(c * cell + 0.6.r, r * cell + 0.6.r, cell - 1.2.r, cell - 1.2.r),
             darkPaint,
           );
         }

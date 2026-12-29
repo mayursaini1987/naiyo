@@ -2,6 +2,7 @@
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
 import 'package:naiyo/core/constants/app_color_constants.dart';
+import 'package:naiyo/core/services/booking_request_popup_coordinator.dart';
 import 'package:naiyo/core/utils/arrival_date_time_utils.dart';
 import 'package:naiyo/core/widgets/app_toast.dart';
 import 'package:naiyo/features/salon_merchant/bookings/data/models/merchant_booking.dart';
@@ -35,6 +36,11 @@ class _MerchantBookingsViewState extends State<MerchantBookingsView> {
     super.initState();
     _controller = Get.find<MerchantBookingsController>();
     _controller.startTicker();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (Get.isRegistered<BookingRequestPopupCoordinator>()) {
+        Get.find<BookingRequestPopupCoordinator>().flushDeferredEvent();
+      }
+    });
   }
 
   @override
@@ -514,11 +520,11 @@ class _EmptyBookingsCard extends StatelessWidget {
         color: AppColorConstants.cardSurface,
         borderRadius: BorderRadius.circular(24.r),
         border: Border.all(color: AppColorConstants.border),
-        boxShadow: const [
+        boxShadow: [
           BoxShadow(
             color: AppColorConstants.shadowLight,
-            blurRadius: 10,
-            offset: Offset(0, 4),
+            blurRadius: 10.r,
+            offset: Offset(0, 4.h),
           ),
         ],
       ),
@@ -1345,8 +1351,8 @@ class _AssignStylistSheetState extends State<_AssignStylistSheet> {
                     ? SizedBox(
                         width: 20.r,
                         height: 20.r,
-                        child: const CircularProgressIndicator(
-                          strokeWidth: 2,
+                        child: CircularProgressIndicator(
+                          strokeWidth: 2.r,
                           color: AppColorConstants.white,
                         ),
                       )

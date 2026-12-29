@@ -61,7 +61,7 @@ class BookingHeaderBar extends StatelessWidget {
                     fontSize: AppFontSizes.heading.sp,
                     fontWeight: FontWeight.w700,
                     color: AppColorConstants.textPrimary,
-                    letterSpacing: -0.2,
+                    letterSpacing: -0.2.sp,
                   ),
                 ),
                 SizedBox(height: 2.h),

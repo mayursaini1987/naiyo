@@ -48,9 +48,9 @@ class StaffAvailabilityCard extends StatelessWidget {
                 onToggle: () => onToggleStaff(staff[i].id),
               ),
               if (i < staff.length - 1)
-                const Divider(height: 1, color: AppColorConstants.border),
+                Divider(height: 1.h, color: AppColorConstants.border),
             ],
-          const Divider(height: 1, color: AppColorConstants.border),
+          Divider(height: 1.h, color: AppColorConstants.border),
           Material(
             color: AppColorConstants.transparent,
             child: InkWell(

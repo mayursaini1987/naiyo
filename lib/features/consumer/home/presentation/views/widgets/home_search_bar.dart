@@ -127,8 +127,8 @@ class HomeSearchBar extends StatelessWidget {
               shrinkWrap: true,
               physics: const NeverScrollableScrollPhysics(),
               itemCount: suggestions.length,
-              separatorBuilder: (_, _) => const Divider(
-                height: 1,
+              separatorBuilder: (_, _) => Divider(
+                height: 1.h,
                 color: AppColorConstants.border,
               ),
               itemBuilder: (context, index) {

@@ -872,10 +872,9 @@ final class CustomerHomeRepositoryImpl implements CustomerHomeRepository {
           forceRefresh: true,
         );
         final coords = locationService.rememberedCoordinates;
-        final city = options.firstWhere(
-          (option) => option.category == 'City',
-          orElse: () => options.last,
-        );
+        final city =
+            CurrentLocationService.pickCurrentLocationOption(options) ??
+            options.last;
         return Success(
           LocationSuggestion(
             id: 'current_gps',

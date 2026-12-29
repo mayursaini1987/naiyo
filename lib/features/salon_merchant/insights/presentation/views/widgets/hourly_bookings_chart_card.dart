@@ -55,11 +55,11 @@ class _HourlyBookingsChartCardState extends State<HourlyBookingsChartCard> {
         color: AppColorConstants.cardSurface,
         borderRadius: BorderRadius.circular(24.r),
         border: Border.all(color: AppColorConstants.border),
-        boxShadow: const [
+        boxShadow: [
           BoxShadow(
             color: AppColorConstants.shadowLight,
-            blurRadius: 10,
-            offset: Offset(0, 4),
+            blurRadius: 10.r,
+            offset: Offset(0, 4.h),
           ),
         ],
       ),
@@ -645,7 +645,7 @@ class _HourlyAreaChartPainter extends CustomPainter {
   void _paintGrid(Canvas canvas) {
     final gridPaint = Paint()
       ..color = gridColor
-      ..strokeWidth = 1;
+      ..strokeWidth = 1.r;
 
     for (final y in [plotRect.top, plotRect.center.dy, plotRect.bottom]) {
       canvas.drawLine(
@@ -669,7 +669,7 @@ class _HourlyAreaChartPainter extends CustomPainter {
       );
       canvas.drawCircle(
         offsets.first,
-        2.5,
+        2.5.r,
         Paint()..color = AppColorConstants.primary,
       );
       return;
@@ -704,7 +704,7 @@ class _HourlyAreaChartPainter extends CustomPainter {
     final strokePaint = Paint()
       ..color = AppColorConstants.primary
       ..style = PaintingStyle.stroke
-      ..strokeWidth = 2.6
+      ..strokeWidth = 2.6.r
       ..strokeCap = StrokeCap.round
       ..strokeJoin = StrokeJoin.round;
     canvas.drawPath(curvePath, strokePaint);
@@ -770,7 +770,7 @@ class _HourlyAreaChartPainter extends CustomPainter {
       Paint()
         ..color = AppColorConstants.primary
         ..style = PaintingStyle.stroke
-        ..strokeWidth = 2.6,
+        ..strokeWidth = 2.6.r,
     );
   }
 
@@ -778,10 +778,10 @@ class _HourlyAreaChartPainter extends CustomPainter {
     if (to.dy <= from.dy) return;
     final paint = Paint()
       ..color = AppColorConstants.primary.withValues(alpha: 0.35)
-      ..strokeWidth = 1.2
+      ..strokeWidth = 1.2.r
       ..strokeCap = StrokeCap.round;
-    const dashLength = 4.0;
-    const gapLength = 4.0;
+    final dashLength = 4.r;
+    final gapLength = 4.r;
     var y = from.dy;
     while (y < to.dy) {
       final endY = math.min(y + dashLength, to.dy);

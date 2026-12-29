@@ -25,11 +25,11 @@ class MerchantWalletCard extends StatelessWidget {
         color: AppColorConstants.cardSurface,
         borderRadius: BorderRadius.circular(24.r),
         border: Border.all(color: AppColorConstants.border),
-        boxShadow: const [
+        boxShadow: [
           BoxShadow(
             color: AppColorConstants.shadowLight,
-            blurRadius: 10,
-            offset: Offset(0, 4),
+            blurRadius: 10.r,
+            offset: Offset(0, 4.h),
           ),
         ],
       ),
@@ -92,7 +92,7 @@ class MerchantWalletCard extends StatelessWidget {
             ),
           ),
           SizedBox(height: 16.h),
-          const Divider(height: 1, color: AppColorConstants.border),
+          Divider(height: 1.h, color: AppColorConstants.border),
           SizedBox(height: 14.h),
           Row(
             children: [

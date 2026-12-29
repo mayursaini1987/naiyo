@@ -105,6 +105,13 @@ class CustomerHomeController extends GetxController {
       if (inMemory != null && inMemory.isNotEmpty) return inMemory;
     }
     if (Get.isRegistered<StorageService>()) {
+      final storedCurrent = Get.find<StorageService>()
+          .readString(AppConstants.keyUserCurrentLocation)
+          ?.trim();
+      if (storedCurrent != null && storedCurrent.isNotEmpty) {
+        return storedCurrent;
+      }
+      // Fallback to the profile city only when no current location is stored.
       final stored = Get.find<StorageService>()
           .readString(AppConstants.keyUserLocation)
           ?.trim();
@@ -291,10 +298,9 @@ class CustomerHomeController extends GetxController {
         if (selectedLocation.value == null ||
             selectedLocation.value!.trim().isEmpty) {
           final options = await locationService.getCurrentLocationOptions();
-          final city = options.firstWhere(
-            (option) => option.category == 'City',
-            orElse: () => options.last,
-          );
+          final city =
+              CurrentLocationService.pickCurrentLocationOption(options) ??
+              options.last;
           selectedLocation.value = city.value;
           await locationService.rememberLocation(city.value);
         }
@@ -411,12 +417,6 @@ class CustomerHomeController extends GetxController {
 
       await locationService?.rememberLocation(suggestion.displayLabel);
       selectedLocation.value = suggestion.displayLabel;
-      if (Get.isRegistered<StorageService>()) {
-        await Get.find<StorageService>().writeString(
-          AppConstants.keyUserLocation,
-          suggestion.displayLabel,
-        );
-      }
       if (searchController.text.isNotEmpty || filter.value.query.isNotEmpty) {
         searchController.clear();
         searchSuggestions.clear();
@@ -555,10 +555,9 @@ class CustomerHomeController extends GetxController {
         forceRefresh: true,
       );
       final options = await locationService.getCurrentLocationOptions();
-      final city = options.firstWhere(
-        (option) => option.category == 'City',
-        orElse: () => options.last,
-      );
+      final city =
+          CurrentLocationService.pickCurrentLocationOption(options) ??
+          options.last;
       await selectLocation(
         LocationSuggestion(
           id: 'current_gps',

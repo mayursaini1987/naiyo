@@ -544,8 +544,8 @@ class _LocationPickerSheetState extends State<_LocationPickerSheet> {
           ),
           if (_isSearchingPlaces || _isResolvingPlace) ...[
             SizedBox(height: 8.h),
-            const LinearProgressIndicator(
-              minHeight: 2,
+            LinearProgressIndicator(
+              minHeight: 2.r,
               color: AppColorConstants.primary,
               backgroundColor: AppColorConstants.border,
             ),

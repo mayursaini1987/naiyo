@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:naiyo/core/services/appointment_reminder_service.dart';
 import 'package:naiyo/features/consumer/booking/data/models/customer_booking_item.dart';
 import 'package:naiyo/features/consumer/booking/data/repository/customer_booking_repository.dart';
 
@@ -21,6 +22,7 @@ class CustomerBookingsController extends GetxController
 
   final TextEditingController searchController = TextEditingController();
   int _loadGeneration = 0;
+  Worker? _reminderWorker;
 
   List<CustomerBookingItem> get filteredBookings {
     final tab = selectedTab.value;
@@ -47,6 +49,11 @@ class CustomerBookingsController extends GetxController
   void onInit() {
     super.onInit();
     WidgetsBinding.instance.addObserver(this);
+    _reminderWorker = ever<List<CustomerBookingItem>>(bookings, (items) {
+      if (Get.isRegistered<AppointmentReminderService>()) {
+        Get.find<AppointmentReminderService>().updateCustomerBookings(items);
+      }
+    });
     loadBookings();
   }
 
@@ -378,6 +385,7 @@ class CustomerBookingsController extends GetxController
 
   @override
   void onClose() {
+    _reminderWorker?.dispose();
     WidgetsBinding.instance.removeObserver(this);
     searchController.dispose();
     super.onClose();

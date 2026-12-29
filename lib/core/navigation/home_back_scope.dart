@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 /// Handles back at a tab shell. Routes pushed above the shell pop normally.
 class HomeBackScope extends StatefulWidget {
@@ -83,9 +84,9 @@ class _HomeBackScopeState extends State<HomeBackScope> {
 
     final prompt = OverlayEntry(
       builder: (context) => Positioned(
-        left: 24,
-        right: 24,
-        bottom: 24,
+        left: 24.w,
+        right: 24.w,
+        bottom: 24.h,
         child: IgnorePointer(
           child: SafeArea(
             top: false,
@@ -94,10 +95,10 @@ class _HomeBackScopeState extends State<HomeBackScope> {
                 liveRegion: true,
                 child: Material(
                   color: const Color(0xFF323232),
-                  borderRadius: BorderRadius.circular(24),
-                  child: const Padding(
-                    padding: EdgeInsets.symmetric(horizontal: 20, vertical: 12),
-                    child: Text(
+                  borderRadius: BorderRadius.circular(24.r),
+                  child: Padding(
+                    padding: EdgeInsets.symmetric(horizontal: 20.w, vertical: 12.h),
+                    child: const Text(
                       'Press back again to exit',
                       style: TextStyle(color: Colors.white),
                     ),

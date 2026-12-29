@@ -69,11 +69,11 @@ class MerchantServicesView extends GetView<MerchantStaffServicesController> {
                   color: AppColorConstants.cardSurface,
                   borderRadius: BorderRadius.circular(22.r),
                   border: Border.all(color: AppColorConstants.border),
-                  boxShadow: const [
+                  boxShadow: [
                     BoxShadow(
                       color: AppColorConstants.shadowLight,
-                      blurRadius: 10,
-                      offset: Offset(0, 4),
+                      blurRadius: 10.r,
+                      offset: Offset(0, 4.h),
                     ),
                   ],
                 ),
@@ -659,11 +659,11 @@ class _ServiceCatalogCard extends StatelessWidget {
         color: AppColorConstants.cardSurface,
         borderRadius: BorderRadius.circular(22.r),
         border: Border.all(color: AppColorConstants.border),
-        boxShadow: const [
+        boxShadow: [
           BoxShadow(
             color: AppColorConstants.shadowLight,
-            blurRadius: 10,
-            offset: Offset(0, 4),
+            blurRadius: 10.r,
+            offset: Offset(0, 4.h),
           ),
         ],
       ),

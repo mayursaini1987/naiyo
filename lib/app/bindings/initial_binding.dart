@@ -3,6 +3,10 @@ import 'package:flutter/widgets.dart';
 import 'package:get/get.dart';
 import 'package:naiyo/core/network/api_client.dart';
 import 'package:naiyo/core/network/dio_api_client.dart';
+import 'package:naiyo/core/services/appointment_reminder_service.dart';
+import 'package:naiyo/core/services/booking_request_overlay_service.dart';
+import 'package:naiyo/core/services/booking_request_popup_coordinator.dart';
+import 'package:naiyo/core/services/booking_request_sound_service.dart';
 import 'package:naiyo/core/services/current_location_service.dart';
 import 'package:naiyo/core/services/google_places_service.dart';
 import 'package:naiyo/core/services/permission_service.dart';
@@ -61,6 +65,36 @@ class InitialBinding extends Bindings {
         permanent: true,
       );
     }
+    // Periodic reminder polling is skipped in widget tests so fake-async
+    // timers are not left pending when the test tree is disposed.
+    if (!Get.isRegistered<AppointmentReminderService>() &&
+        !_isWidgetTestBinding) {
+      Get.put<AppointmentReminderService>(
+        AppointmentReminderService(storageService: storage),
+        permanent: true,
+      );
+    }
+    if (!Get.isRegistered<BookingRequestSoundService>()) {
+      Get.put<BookingRequestSoundService>(
+        BookingRequestSoundService(),
+        permanent: true,
+      );
+    }
+    if (!Get.isRegistered<BookingRequestOverlayService>()) {
+      Get.put<BookingRequestOverlayService>(
+        BookingRequestOverlayService(),
+        permanent: true,
+      );
+    }
+    if (!Get.isRegistered<BookingRequestPopupCoordinator>() &&
+        !_isWidgetTestBinding) {
+      Get.put<BookingRequestPopupCoordinator>(
+        BookingRequestPopupCoordinator(
+          overlayService: Get.find<BookingRequestOverlayService>(),
+        ),
+        permanent: true,
+      );
+    }
     // Skip auto-registering live HTTP transport inside widget tests unless a test injects one.
     if (!Get.isRegistered<ApiClient>() && !_isWidgetTestBinding) {
       Get.put<ApiClient>(
@@ -94,6 +128,9 @@ class InitialBinding extends Bindings {
         PushNotificationService(
           storageService: storage,
           apiClient: Get.isRegistered<ApiClient>() ? Get.find<ApiClient>() : null,
+          popupCoordinator: Get.isRegistered<BookingRequestPopupCoordinator>()
+              ? Get.find<BookingRequestPopupCoordinator>()
+              : null,
         ),
         permanent: true,
       );

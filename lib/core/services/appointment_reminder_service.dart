@@ -1,0 +1,446 @@
+import 'dart:async';
+import 'dart:convert';
+
+import 'package:flutter/widgets.dart';
+import 'package:get/get.dart';
+import 'package:naiyo/core/constants/app_constants.dart';
+import 'package:naiyo/core/services/storage_service.dart';
+import 'package:naiyo/core/widgets/upcoming_appointment_popup.dart';
+import 'package:naiyo/features/consumer/booking/data/models/customer_booking_item.dart';
+import 'package:naiyo/features/consumer/booking/presentation/controllers/customer_bookings_controller.dart';
+import 'package:naiyo/features/consumer/shell/presentation/controllers/customer_shell_controller.dart';
+import 'package:naiyo/features/salon_merchant/bookings/data/models/merchant_booking.dart';
+import 'package:naiyo/features/salon_merchant/bookings/data/models/merchant_booking_status.dart';
+import 'package:naiyo/features/salon_merchant/bookings/presentation/controllers/merchant_bookings_controller.dart';
+import 'package:naiyo/features/salon_merchant/shell/presentation/controllers/merchant_shell_controller.dart';
+
+/// Watches upcoming appointments for both consumer and merchant accounts and
+/// shows a detail popup 15 minutes before the next appointment starts.
+class AppointmentReminderService extends GetxService
+    with WidgetsBindingObserver {
+  AppointmentReminderService({
+    StorageService? storageService,
+    DateTime Function()? nowProvider,
+    this.onShowPopup,
+  }) : _storage = storageService,
+       _now = nowProvider ?? DateTime.now;
+
+  static const Duration reminderLeadTime = Duration(minutes: 15);
+  static const Duration checkInterval = Duration(seconds: 30);
+  static const String _storageKeyShownIds = 'naiyo_shown_appointment_reminders';
+  static const int _maxStoredKeys = 100;
+
+  final StorageService? _storage;
+  final DateTime Function() _now;
+  final void Function(UpcomingAppointmentDetails details)? onShowPopup;
+
+  final Set<String> _shownKeys = <String>{};
+  List<CustomerBookingItem> _customerBookings = const <CustomerBookingItem>[];
+  List<MerchantBooking> _merchantBookings = const <MerchantBooking>[];
+
+  Timer? _timer;
+  bool _isMonitoring = false;
+  bool _isPopupOpen = false;
+  bool _loadedShownKeys = false;
+  bool _observerAttached = false;
+
+  /// Starts periodic monitoring for the active session.
+  void startMonitoring() {
+    _loadShownKeys();
+    if (!_observerAttached) {
+      WidgetsBinding.instance.addObserver(this);
+      _observerAttached = true;
+    }
+    if (_isMonitoring) {
+      checkAndShowReminder();
+      return;
+    }
+    _isMonitoring = true;
+    _timer?.cancel();
+    _timer = Timer.periodic(checkInterval, (_) => checkAndShowReminder());
+    _refreshFromRegisteredControllers();
+    checkAndShowReminder();
+  }
+
+  /// Stops monitoring and clears cached bookings (call on logout).
+  void clearSession() {
+    _timer?.cancel();
+    _timer = null;
+    _isMonitoring = false;
+    _isPopupOpen = false;
+    _customerBookings = const <CustomerBookingItem>[];
+    _merchantBookings = const <MerchantBooking>[];
+    _shownKeys.clear();
+    _loadedShownKeys = false;
+  }
+
+  /// Replaces cached consumer bookings and evaluates whether a reminder is due.
+  void updateCustomerBookings(List<CustomerBookingItem> bookings) {
+    _customerBookings = List<CustomerBookingItem>.unmodifiable(bookings);
+    checkAndShowReminder();
+  }
+
+  /// Replaces cached merchant bookings and evaluates whether a reminder is due.
+  void updateMerchantBookings(List<MerchantBooking> bookings) {
+    _merchantBookings = List<MerchantBooking>.unmodifiable(bookings);
+    checkAndShowReminder();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) {
+      _refreshFromRegisteredControllers();
+      checkAndShowReminder();
+    }
+  }
+
+  void _refreshFromRegisteredControllers() {
+    if (Get.isRegistered<CustomerBookingsController>()) {
+      final controller = Get.find<CustomerBookingsController>();
+      if (controller.bookings.isNotEmpty) {
+        _customerBookings = List<CustomerBookingItem>.unmodifiable(
+          controller.bookings,
+        );
+      } else if (!controller.isLoading.value) {
+        unawaited(controller.loadBookings());
+      }
+    }
+    if (Get.isRegistered<MerchantBookingsController>()) {
+      final controller = Get.find<MerchantBookingsController>();
+      if (controller.bookings.isNotEmpty) {
+        _merchantBookings = List<MerchantBooking>.unmodifiable(
+          controller.bookings,
+        );
+      } else if (!controller.isLoading.value) {
+        unawaited(controller.loadBookings());
+      }
+    }
+  }
+
+  /// Returns the earliest upcoming appointment whose start time is within
+  /// `(now, now + 15 minutes]` and has not yet been shown.
+  UpcomingAppointmentDetails? findNextDueAppointment({
+    DateTime? referenceTime,
+    bool? isMerchantOverride,
+  }) {
+    _loadShownKeys();
+    final now = referenceTime ?? _now();
+    final isMerchant =
+        isMerchantOverride ??
+        (_storage?.readString(AppConstants.keyUserRole) == 'merchant');
+
+    final candidates = <UpcomingAppointmentDetails>[];
+
+    if (isMerchant) {
+      for (final booking in _merchantBookings) {
+        if (booking.status != MerchantBookingStatus.upcoming) continue;
+        final start = parseBookingStartTime(
+          scheduledAt: booking.scheduledAt,
+          dateLabel: booking.dateLabel,
+          timeSlot: booking.timeSlot,
+          dateTimeLabel: booking.timeLabel,
+          referenceTime: now,
+        );
+        if (start == null) continue;
+        if (!_isWithinReminderWindow(start, now)) continue;
+        final details = UpcomingAppointmentDetails.fromMerchantBooking(
+          booking,
+          start,
+        );
+        if (_shownKeys.contains(details.reminderKey)) continue;
+        candidates.add(details);
+      }
+    } else {
+      for (final booking in _customerBookings) {
+        if (booking.status != CustomerBookingStatus.upcoming) continue;
+        final start = parseBookingStartTime(
+          scheduledAt: booking.scheduledAt,
+          dateLabel: booking.dateLabel,
+          timeSlot: booking.timeSlot,
+          dateTimeLabel: booking.dateTimeLabel,
+          referenceTime: now,
+        );
+        if (start == null) continue;
+        if (!_isWithinReminderWindow(start, now)) continue;
+        final details = UpcomingAppointmentDetails.fromCustomerBooking(
+          booking,
+          start,
+        );
+        if (_shownKeys.contains(details.reminderKey)) continue;
+        candidates.add(details);
+      }
+    }
+
+    if (candidates.isEmpty) return null;
+    candidates.sort((a, b) => a.scheduledAt.compareTo(b.scheduledAt));
+    return candidates.first;
+  }
+
+  /// Evaluates the next due appointment and displays the popup if one is ready.
+  bool checkAndShowReminder() {
+    if (_isPopupOpen) return false;
+
+    final next = findNextDueAppointment();
+    if (next == null) return false;
+
+    final customHandler = onShowPopup;
+    if (customHandler != null) {
+      _markShown(next.reminderKey);
+      customHandler(next);
+      return true;
+    }
+
+    if (Get.context == null) return false;
+
+    _isPopupOpen = true;
+    _markShown(next.reminderKey);
+    Get.dialog<void>(
+      UpcomingAppointmentPopup(
+        appointment: next,
+        now: _now(),
+        onDismiss: () {
+          if (Get.isDialogOpen ?? false) Get.back<void>();
+        },
+        onViewBookings: () {
+          if (Get.isDialogOpen ?? false) Get.back<void>();
+          if (next.isMerchant) {
+            if (Get.isRegistered<MerchantShellController>()) {
+              Get.find<MerchantShellController>().changeTab(1);
+            }
+          } else {
+            if (Get.isRegistered<CustomerShellController>()) {
+              Get.find<CustomerShellController>().changeTab(2);
+            }
+          }
+        },
+      ),
+      barrierDismissible: true,
+    ).whenComplete(() {
+      _isPopupOpen = false;
+    });
+    return true;
+  }
+
+  static bool _isWithinReminderWindow(DateTime start, DateTime now) {
+    final remaining = start.difference(now);
+    return !remaining.isNegative &&
+        remaining > Duration.zero &&
+        remaining <= reminderLeadTime;
+  }
+
+  void _loadShownKeys() {
+    if (_loadedShownKeys) return;
+    _loadedShownKeys = true;
+    final raw = _storage?.readString(_storageKeyShownIds);
+    if (raw == null || raw.trim().isEmpty) return;
+    try {
+      final decoded = jsonDecode(raw);
+      if (decoded is List) {
+        _shownKeys.addAll(decoded.map((e) => e.toString()));
+      }
+    } catch (_) {
+      // Ignore corrupted local cache.
+    }
+  }
+
+  void _markShown(String key) {
+    _shownKeys.add(key);
+    final storage = _storage;
+    if (storage == null) return;
+    final list = _shownKeys.toList();
+    final trimmed = list.length > _maxStoredKeys
+        ? list.sublist(list.length - _maxStoredKeys)
+        : list;
+    unawaited(storage.writeString(_storageKeyShownIds, jsonEncode(trimmed)));
+  }
+
+  /// Resolves an appointment start [DateTime] in local time from [scheduledAt]
+  /// or by parsing [dateLabel]/[timeSlot]/[dateTimeLabel].
+  static DateTime? parseBookingStartTime({
+    DateTime? scheduledAt,
+    String? dateLabel,
+    String? timeSlot,
+    String? dateTimeLabel,
+    DateTime? referenceTime,
+  }) {
+    if (scheduledAt != null) {
+      return scheduledAt.toLocal();
+    }
+
+    final now = referenceTime ?? DateTime.now();
+    var rawDate = (dateLabel ?? '').trim();
+    var rawTime = (timeSlot ?? '').trim();
+    final combined = (dateTimeLabel ?? '').trim();
+
+    if ((rawDate.isEmpty || rawTime.isEmpty) && combined.isNotEmpty) {
+      final parts = combined.split(RegExp(r'\s*(?:-|·|•)\s*'));
+      if (parts.length >= 2) {
+        if (rawDate.isEmpty) rawDate = parts.first.trim();
+        if (rawTime.isEmpty) rawTime = parts[1].trim();
+      }
+    }
+
+    if (rawDate.isEmpty || rawTime.isEmpty) return null;
+
+    final parsedDate = _parseDateLabel(rawDate, now);
+    final parsedMinutes = _parseTimeToMinutes(rawTime);
+    if (parsedDate == null || parsedMinutes == null) return null;
+
+    return DateTime(
+      parsedDate.year,
+      parsedDate.month,
+      parsedDate.day,
+      parsedMinutes ~/ 60,
+      parsedMinutes % 60,
+    );
+  }
+
+  static DateTime? _parseDateLabel(String raw, DateTime now) {
+    final lower = raw.trim().toLowerCase();
+    if (lower == 'today') {
+      return DateTime(now.year, now.month, now.day);
+    }
+    if (lower == 'tomorrow') {
+      final t = DateTime(now.year, now.month, now.day);
+      return t.add(const Duration(days: 1));
+    }
+
+    final isoMatch = RegExp(r'^(\d{4})-(\d{2})-(\d{2})').firstMatch(raw.trim());
+    if (isoMatch != null) {
+      final year = int.tryParse(isoMatch.group(1)!);
+      final month = int.tryParse(isoMatch.group(2)!);
+      final day = int.tryParse(isoMatch.group(3)!);
+      if (year != null && month != null && day != null) {
+        return DateTime(year, month, day);
+      }
+    }
+
+    // Strip leading weekday names like "Mon, " or "Monday, "
+    final cleaned = raw
+        .trim()
+        .replaceFirst(RegExp(r'^[A-Za-z]+,\s*'), '')
+        .replaceAll(',', '')
+        .trim();
+
+    const monthMap = <String, int>{
+      'jan': 1,
+      'january': 1,
+      'feb': 2,
+      'february': 2,
+      'mar': 3,
+      'march': 3,
+      'apr': 4,
+      'april': 4,
+      'may': 5,
+      'jun': 6,
+      'june': 6,
+      'jul': 7,
+      'july': 7,
+      'aug': 8,
+      'august': 8,
+      'sep': 9,
+      'sept': 9,
+      'september': 9,
+      'oct': 10,
+      'october': 10,
+      'nov': 11,
+      'november': 11,
+      'dec': 12,
+      'december': 12,
+    };
+
+    // Match "28 Dec 2026" or "28 Dec"
+    final dmyMatch = RegExp(
+      r'^(\d{1,2})\s+([A-Za-z]+)(?:\s+(\d{4}))?$',
+    ).firstMatch(cleaned);
+    if (dmyMatch != null) {
+      final day = int.tryParse(dmyMatch.group(1)!);
+      final month = monthMap[dmyMatch.group(2)!.toLowerCase()];
+      final explicitYear = dmyMatch.group(3) != null
+          ? int.tryParse(dmyMatch.group(3)!)
+          : null;
+      if (day != null && month != null) {
+        return _resolveYear(month, day, explicitYear, now);
+      }
+    }
+
+    // Match "Dec 28 2026" or "Dec 28"
+    final mdyMatch = RegExp(
+      r'^([A-Za-z]+)\s+(\d{1,2})(?:\s+(\d{4}))?$',
+    ).firstMatch(cleaned);
+    if (mdyMatch != null) {
+      final month = monthMap[mdyMatch.group(1)!.toLowerCase()];
+      final day = int.tryParse(mdyMatch.group(2)!);
+      final explicitYear = mdyMatch.group(3) != null
+          ? int.tryParse(mdyMatch.group(3)!)
+          : null;
+      if (day != null && month != null) {
+        return _resolveYear(month, day, explicitYear, now);
+      }
+    }
+
+    return null;
+  }
+
+  static DateTime _resolveYear(
+    int month,
+    int day,
+    int? explicitYear,
+    DateTime now,
+  ) {
+    if (explicitYear != null) {
+      return DateTime(explicitYear, month, day);
+    }
+    var candidate = DateTime(now.year, month, day);
+    final threshold = DateTime(now.year, now.month, now.day).subtract(
+      const Duration(days: 30),
+    );
+    if (candidate.isBefore(threshold)) {
+      candidate = DateTime(now.year + 1, month, day);
+    }
+    return candidate;
+  }
+
+  static int? _parseTimeToMinutes(String raw) {
+    final trimmed = raw.trim().toUpperCase();
+    final ampmMatch = RegExp(
+      r'^(\d{1,2})(?::(\d{2}))?\s*(AM|PM)$',
+    ).firstMatch(trimmed);
+    if (ampmMatch != null) {
+      var hour = int.parse(ampmMatch.group(1)!);
+      final minute = ampmMatch.group(2) != null
+          ? int.parse(ampmMatch.group(2)!)
+          : 0;
+      final period = ampmMatch.group(3)!;
+      if (hour < 1 || hour > 12 || minute < 0 || minute > 59) return null;
+      if (period == 'AM') {
+        hour = hour == 12 ? 0 : hour;
+      } else {
+        hour = hour == 12 ? 12 : hour + 12;
+      }
+      return hour * 60 + minute;
+    }
+
+    final h24Match = RegExp(r'^(\d{1,2}):(\d{2})(?::\d{2})?$').firstMatch(
+      trimmed,
+    );
+    if (h24Match != null) {
+      final hour = int.parse(h24Match.group(1)!);
+      final minute = int.parse(h24Match.group(2)!);
+      if (hour < 0 || hour > 23 || minute < 0 || minute > 59) return null;
+      return hour * 60 + minute;
+    }
+    return null;
+  }
+
+  @override
+  void onClose() {
+    _timer?.cancel();
+    _timer = null;
+    if (_observerAttached) {
+      WidgetsBinding.instance.removeObserver(this);
+      _observerAttached = false;
+    }
+    super.onClose();
+  }
+}

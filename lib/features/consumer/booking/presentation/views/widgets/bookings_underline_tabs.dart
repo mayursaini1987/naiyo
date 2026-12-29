@@ -42,7 +42,7 @@ class BookingsUnderlineTabs extends StatelessWidget {
             ],
           ),
         ),
-        const Divider(height: 1, thickness: 1, color: AppColorConstants.border),
+        Divider(height: 1.h, thickness: 1.r, color: AppColorConstants.border),
       ],
     );
   }

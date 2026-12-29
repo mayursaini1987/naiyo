@@ -98,7 +98,7 @@ class CustomerBookingCard extends StatelessWidget {
             ],
           ),
           SizedBox(height: 12.h),
-          const Divider(height: 1, color: AppColorConstants.border),
+          Divider(height: 1.h, color: AppColorConstants.border),
           SizedBox(height: 14.h),
           Row(
             crossAxisAlignment: CrossAxisAlignment.center,
@@ -157,7 +157,7 @@ class CustomerBookingCard extends StatelessWidget {
                             ),
                           ),
                         ),
-                        if (isUpcoming && onDirections != null) ...[
+                        if (onDirections != null) ...[
                           SizedBox(width: 6.w),
                           InkWell(
                             onTap: onDirections,

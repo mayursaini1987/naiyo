@@ -236,7 +236,7 @@ class BookingRequestCard extends StatelessWidget {
             ),
           ],
           SizedBox(height: 14.h),
-          const Divider(height: 1, color: AppColorConstants.border),
+          Divider(height: 1.h, color: AppColorConstants.border),
           SizedBox(height: 12.h),
           if (hasProposal) ...[
             Row(

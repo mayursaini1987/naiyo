@@ -28,11 +28,11 @@ class MerchantAccountMenuCard extends StatelessWidget {
         color: AppColorConstants.cardSurface,
         borderRadius: BorderRadius.circular(24.r),
         border: Border.all(color: AppColorConstants.border),
-        boxShadow: const [
+        boxShadow: [
           BoxShadow(
             color: AppColorConstants.shadowLight,
-            blurRadius: 10,
-            offset: Offset(0, 4),
+            blurRadius: 10.r,
+            offset: Offset(0, 4.h),
           ),
         ],
       ),
@@ -46,7 +46,7 @@ class MerchantAccountMenuCard extends StatelessWidget {
               subtitle: 'View & edit registration & KYC',
               onTap: onStudioDetails!,
             ),
-            const Divider(height: 1, color: AppColorConstants.border),
+            Divider(height: 1.h, color: AppColorConstants.border),
           ],
           _MenuRow(
             icon: Icons.workspace_premium_outlined,
@@ -54,21 +54,21 @@ class MerchantAccountMenuCard extends StatelessWidget {
             subtitle: 'Boost ranking & studio ads',
             onTap: onPartnerMembership,
           ),
-          const Divider(height: 1, color: AppColorConstants.border),
+          Divider(height: 1.h, color: AppColorConstants.border),
           _MenuRow(
             icon: Icons.card_giftcard_outlined,
             title: 'Refer & Earn',
             subtitle: 'Invite fellow salon merchants',
             onTap: onReferAndEarn,
           ),
-          const Divider(height: 1, color: AppColorConstants.border),
+          Divider(height: 1.h, color: AppColorConstants.border),
           _MenuRow(
             icon: Icons.storefront_outlined,
             title: 'Add Shop',
             subtitle: 'Register another branch',
             onTap: onAddShop,
           ),
-          const Divider(height: 1, color: AppColorConstants.border),
+          Divider(height: 1.h, color: AppColorConstants.border),
           _MenuRow(
             icon: Icons.help_outline_rounded,
             title: 'Help & Policies',

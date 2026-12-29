@@ -93,7 +93,7 @@ class _LandingBrandBar extends StatelessWidget {
                 style: TextStyle(
                   fontSize: AppFontSizes.heading.sp,
                   fontWeight: FontWeight.w900,
-                  letterSpacing: 3.0,
+                  letterSpacing: 3.0.sp,
                   color: AppColorConstants.espresso,
                 ),
               ),
@@ -111,12 +111,12 @@ class _LandingBrandBar extends StatelessWidget {
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  const DecoratedBox(
-                    decoration: BoxDecoration(
+                  DecoratedBox(
+                    decoration: const BoxDecoration(
                       color: AppColorConstants.verifiedGreen,
                       shape: BoxShape.circle,
                     ),
-                    child: SizedBox(width: 7, height: 7),
+                    child: SizedBox(width: 7.w, height: 7.h),
                   ),
                   SizedBox(width: 6.w),
                   Flexible(

@@ -702,6 +702,7 @@ final class AuthRepositoryImpl implements AuthRepository {
         name: name.trim(),
         email: resolvedEmail,
         city: city?.trim(),
+        currentLocation: sessionUser.currentLocation,
         gender: normalizedGender,
         age: validAge,
         profilePhotoUrl: (effectivePhoto != null && effectivePhoto.isNotEmpty)
@@ -785,6 +786,15 @@ final class AuthRepositoryImpl implements AuthRepository {
         user.city!.trim(),
       );
     }
+    final currentLocation = user.currentLocation?.trim();
+    if (currentLocation != null && currentLocation.isNotEmpty) {
+      await _storage.writeString(
+        AppConstants.keyUserCurrentLocation,
+        currentLocation,
+      );
+    } else {
+      await _storage.remove(AppConstants.keyUserCurrentLocation);
+    }
     if (user.gender != null && user.gender!.trim().isNotEmpty) {
       await _storage.writeString(
         AppConstants.keyUserGender,
@@ -830,6 +840,7 @@ final class AuthRepositoryImpl implements AuthRepository {
       name: _storage.readString(AppConstants.keyUserName),
       email: _storage.readString(AppConstants.keyUserEmail),
       city: _storage.readString(AppConstants.keyUserLocation),
+      currentLocation: _storage.readString(AppConstants.keyUserCurrentLocation),
       gender: ProfileValidators.normalizeGender(
         _storage.readString(AppConstants.keyUserGender),
       ),

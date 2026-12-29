@@ -71,11 +71,11 @@ class MerchantStaffView extends GetView<MerchantStaffServicesController> {
                   color: AppColorConstants.cardSurface,
                   borderRadius: BorderRadius.circular(22.r),
                   border: Border.all(color: AppColorConstants.border),
-                  boxShadow: const [
+                  boxShadow: [
                     BoxShadow(
                       color: AppColorConstants.shadowLight,
-                      blurRadius: 10,
-                      offset: Offset(0, 4),
+                      blurRadius: 10.r,
+                      offset: Offset(0, 4.h),
                     ),
                   ],
                 ),
@@ -475,7 +475,7 @@ class _StaffEditorSheetState extends State<_StaffEditorSheet> {
                     }
                   }),
                 ),
-                const Divider(height: 1, color: AppColorConstants.border),
+                Divider(height: 1.h, color: AppColorConstants.border),
                 ...widget.categories.map(
                   (category) => CheckboxListTile(
                     dense: true,
@@ -787,11 +787,11 @@ class _StaffRosterCard extends StatelessWidget {
         color: AppColorConstants.cardSurface,
         borderRadius: BorderRadius.circular(22.r),
         border: Border.all(color: AppColorConstants.border),
-        boxShadow: const [
+        boxShadow: [
           BoxShadow(
             color: AppColorConstants.shadowLight,
-            blurRadius: 10,
-            offset: Offset(0, 4),
+            blurRadius: 10.r,
+            offset: Offset(0, 4.h),
           ),
         ],
       ),
@@ -872,7 +872,7 @@ class _StaffRosterCard extends StatelessWidget {
             ],
           ),
           SizedBox(height: 10.h),
-          const Divider(height: 1, color: AppColorConstants.border),
+          Divider(height: 1.h, color: AppColorConstants.border),
           SizedBox(height: 10.h),
           Row(
             children: [

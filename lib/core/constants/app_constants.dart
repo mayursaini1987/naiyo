@@ -21,6 +21,7 @@ abstract final class AppConstants {
   static const String keyUserEmail = 'user_email';
   static const String keyUserPhone = 'user_phone';
   static const String keyUserLocation = 'user_location';
+  static const String keyUserCurrentLocation = 'user_current_location';
   static const String keyUserLatitude = 'user_latitude';
   static const String keyUserLongitude = 'user_longitude';
   static const String keyUserGender = 'user_gender';

@@ -34,6 +34,8 @@ class CustomerBookingItem {
     this.cancelReason,
     this.isPaid = true,
     this.paymentMethod,
+    this.scheduledAt,
+    this.totalMinutes,
   });
 
   final String id;
@@ -57,6 +59,8 @@ class CustomerBookingItem {
   final String? cancelReason;
   final bool isPaid;
   final String? paymentMethod;
+  final DateTime? scheduledAt;
+  final int? totalMinutes;
 
   /// True when the merchant has confirmed the booking and payment is still due.
   bool get needsPayment =>
@@ -189,7 +193,21 @@ class CustomerBookingItem {
       paymentMethod: parseJsonNullableString(
         json['paymentMethod'] ?? json['payment_method'],
       ),
+      scheduledAt: DateTime.tryParse(
+        parseJsonString(json['scheduledAt'] ?? json['scheduled_at']),
+      )?.toLocal(),
+      totalMinutes: _parseOptionalPositiveInt(
+        json['totalMinutes'] ??
+            json['total_minutes'] ??
+            json['durationMinutes'] ??
+            json['duration_minutes'],
+      ),
     );
+  }
+
+  static int? _parseOptionalPositiveInt(dynamic raw) {
+    final parsed = parseJsonInt(raw);
+    return parsed > 0 ? parsed : null;
   }
 
   CustomerBookingItem copyWith({
@@ -205,6 +223,8 @@ class CustomerBookingItem {
     String? cancelReason,
     bool? isPaid,
     String? paymentMethod,
+    DateTime? scheduledAt,
+    int? totalMinutes,
     bool clearProposal = false,
   }) {
     return CustomerBookingItem(
@@ -233,6 +253,8 @@ class CustomerBookingItem {
       cancelReason: cancelReason ?? this.cancelReason,
       isPaid: isPaid ?? this.isPaid,
       paymentMethod: paymentMethod ?? this.paymentMethod,
+      scheduledAt: scheduledAt ?? this.scheduledAt,
+      totalMinutes: totalMinutes ?? this.totalMinutes,
     );
   }
 

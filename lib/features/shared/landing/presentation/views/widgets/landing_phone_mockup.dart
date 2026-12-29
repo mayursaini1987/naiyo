@@ -912,7 +912,7 @@ class _MockupStudioCard extends StatelessWidget {
                   ),
                 ),
                 SizedBox(height: 10.r),
-                const Divider(height: 1, color: AppColorConstants.border),
+                Divider(height: 1.h, color: AppColorConstants.border),
                 SizedBox(height: 10.r),
                 Row(
                   children: [

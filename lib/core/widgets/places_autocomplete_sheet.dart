@@ -47,7 +47,7 @@ class PlacesPredictionsList extends StatelessWidget {
                 style: TextStyle(
                   fontSize: AppFontSizes.caption.sp,
                   fontWeight: FontWeight.w600,
-                  letterSpacing: 0.7,
+                  letterSpacing: 0.7.sp,
                   color: AppColorConstants.textSecondary,
                 ),
               ),
@@ -68,7 +68,7 @@ class PlacesPredictionsList extends StatelessWidget {
           physics: shrinkWrap ? const NeverScrollableScrollPhysics() : null,
           itemCount: suggestions.length,
           separatorBuilder: (_, _) =>
-              const Divider(height: 1, color: AppColorConstants.border),
+              Divider(height: 1.h, color: AppColorConstants.border),
           itemBuilder: (context, index) {
             final item = suggestions[index];
             return InkWell(
@@ -349,8 +349,8 @@ class _PlacesAddressSearchSheetState extends State<_PlacesAddressSearchSheet> {
               ),
               if (_isSearching || _isResolving) ...[
                 SizedBox(height: 8.h),
-                const LinearProgressIndicator(
-                  minHeight: 2,
+                LinearProgressIndicator(
+                  minHeight: 2.r,
                   color: AppColorConstants.primary,
                   backgroundColor: AppColorConstants.border,
                 ),

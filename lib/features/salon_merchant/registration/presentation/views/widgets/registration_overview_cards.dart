@@ -122,7 +122,7 @@ class OverviewSectionHeader extends StatelessWidget {
             style: TextStyle(
               fontSize: AppFontSizes.caption.sp,
               fontWeight: FontWeight.w700,
-              letterSpacing: 0.4,
+              letterSpacing: 0.4.sp,
               color: AppColorConstants.espresso,
             ),
           ),
@@ -151,11 +151,11 @@ class MandatoryStepsCard extends StatelessWidget {
           color: AppColorConstants.primary.withValues(alpha: 0.35),
           width: 1.4.r,
         ),
-        boxShadow: const [
+        boxShadow: [
           BoxShadow(
             color: AppColorConstants.shadowLight,
-            blurRadius: 16,
-            offset: Offset(0, 6),
+            blurRadius: 16.r,
+            offset: Offset(0, 6.h),
           ),
         ],
       ),

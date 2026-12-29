@@ -454,7 +454,7 @@ class _PromoCodeBadge extends StatelessWidget {
                     style: TextStyle(
                       fontSize: AppFontSizes.caption.sp,
                       fontWeight: FontWeight.w700,
-                      letterSpacing: 0.3,
+                      letterSpacing: 0.3.sp,
                       color: AppColorConstants.white,
                     ),
                   ),

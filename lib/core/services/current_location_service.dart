@@ -30,10 +30,7 @@ class LocationCoordinates {
 
 /// A single reverse-geocoded location option presented to the user.
 class DetectedLocationOption {
-  const DetectedLocationOption({
-    required this.category,
-    required this.value,
-  });
+  const DetectedLocationOption({required this.category, required this.value});
 
   /// Granularity label such as `Street`, `Area`, `Locality`, or `City`.
   final String category;
@@ -72,13 +69,16 @@ class CurrentLocationService {
         longitude <= 180;
   }
 
-  /// Returns the active location currently held in memory or persistent storage.
+  /// Returns the active search location (user's current location) held in
+  /// memory or persistent storage. This is kept separate from the profile city.
   String? get rememberedLocation {
     final inMemory = _rememberedLocation?.trim();
     if (inMemory != null && inMemory.isNotEmpty) {
       return inMemory;
     }
-    final stored = _storage?.readString(AppConstants.keyUserLocation)?.trim();
+    final stored = _storage
+        ?.readString(AppConstants.keyUserCurrentLocation)
+        ?.trim();
     if (stored != null && stored.isNotEmpty) {
       _rememberedLocation = stored;
       return stored;
@@ -86,12 +86,12 @@ class CurrentLocationService {
     return null;
   }
 
-  /// Stores the chosen location in memory and syncs it to persistent storage.
+  /// Stores the chosen current location in memory and syncs it to persistent storage.
   Future<void> rememberLocation(String location) async {
     final trimmed = location.trim();
     if (trimmed.isEmpty) return;
     _rememberedLocation = trimmed;
-    await _storage?.writeString(AppConstants.keyUserLocation, trimmed);
+    await _storage?.writeString(AppConstants.keyUserCurrentLocation, trimmed);
   }
 
   /// Most recently saved GPS coordinates, if available.
@@ -183,14 +183,10 @@ class CurrentLocationService {
   Future<List<DetectedLocationOption>> getCurrentLocationOptions({
     bool forceRefresh = false,
   }) async {
-    if (!forceRefresh &&
-        _cachedOptions != null &&
-        _cachedOptions!.isNotEmpty) {
+    if (!forceRefresh && _cachedOptions != null && _cachedOptions!.isNotEmpty) {
       return _cachedOptions!;
     }
-    final coordinates = await getCurrentCoordinates(
-      forceRefresh: forceRefresh,
-    );
+    final coordinates = await getCurrentCoordinates(forceRefresh: forceRefresh);
     if (skipPlatformChannel && _geocoding == null) {
       _cachedOptions = const [
         DetectedLocationOption(category: 'City', value: 'SoHo, New York'),
@@ -261,6 +257,31 @@ class CurrentLocationService {
     return options.last.value;
   }
 
+  /// Picks the most useful human-readable label from reverse-geocoded options.
+  /// Prefers the local area/neighborhood so searches target a specific locality.
+  static DetectedLocationOption? pickCurrentLocationOption(
+    List<DetectedLocationOption> options,
+  ) {
+    if (options.isEmpty) return null;
+    for (final category in const ['Area', 'Locality', 'City', 'Street']) {
+      for (final option in options) {
+        if (option.category == category) return option;
+      }
+    }
+    return options.first;
+  }
+
+  /// Resolves device coordinates and reverse-geocodes them into the user's
+  /// current location label. When available, both coordinates and label are
+  /// persisted for salon searches.
+  Future<DetectedLocationOption?> detectAndRememberCurrentLocation() async {
+    final options = await getCurrentLocationOptions(forceRefresh: true);
+    final selected = pickCurrentLocationOption(options);
+    if (selected == null) return null;
+    await rememberLocation(selected.value);
+    return selected;
+  }
+
   /// Extracts deduplicated Street, Area, Locality, and City choices from [placemarks].
   static List<DetectedLocationOption> buildOptionsFromPlacemarks(
     List<Placemark> placemarks,
@@ -280,11 +301,12 @@ class CurrentLocationService {
       final thoroughfare = _cleanPart(placemark.thoroughfare);
       final subThoroughfare = _cleanPart(placemark.subThoroughfare);
       final streetFallback = _extractStreetName(placemark.street);
-      final streetCandidate = (thoroughfare != null &&
+      final streetCandidate =
+          (thoroughfare != null &&
               subThoroughfare != null &&
-              !thoroughfare
-                  .toLowerCase()
-                  .contains(subThoroughfare.toLowerCase()))
+              !thoroughfare.toLowerCase().contains(
+                subThoroughfare.toLowerCase(),
+              ))
           ? '$subThoroughfare $thoroughfare'
           : (thoroughfare ?? streetFallback);
 

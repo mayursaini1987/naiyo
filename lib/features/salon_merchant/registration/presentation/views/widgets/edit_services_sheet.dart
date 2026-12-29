@@ -215,8 +215,8 @@ class _EditServicesSheetState extends State<EditServicesSheet> {
                   ? SizedBox(
                       width: 20.r,
                       height: 20.r,
-                      child: const CircularProgressIndicator(
-                        strokeWidth: 2,
+                      child: CircularProgressIndicator(
+                        strokeWidth: 2.r,
                         color: AppColorConstants.white,
                       ),
                     )

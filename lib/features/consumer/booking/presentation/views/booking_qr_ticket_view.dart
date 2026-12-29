@@ -43,11 +43,11 @@ class BookingQrTicketView extends GetView<CustomerBookingController> {
                     color: AppColorConstants.cardSurface,
                     borderRadius: BorderRadius.circular(26.r),
                     border: Border.all(color: AppColorConstants.border),
-                    boxShadow: const [
+                    boxShadow: [
                       BoxShadow(
                         color: AppColorConstants.shadowLight,
-                        blurRadius: 10,
-                        offset: Offset(0, 4),
+                        blurRadius: 10.r,
+                        offset: Offset(0, 4.h),
                       ),
                     ],
                   ),
@@ -113,7 +113,7 @@ class BookingQrTicketView extends GetView<CustomerBookingController> {
                         ),
                       ),
                       SizedBox(height: 18.h),
-                      const Divider(height: 1, color: AppColorConstants.border),
+                      Divider(height: 1.h, color: AppColorConstants.border),
                       SizedBox(height: 14.h),
                       _TicketRow(label: 'Service', value: ticket.serviceName),
                       SizedBox(height: 8.h),
@@ -257,8 +257,8 @@ class _QrTicketPainter extends CustomPainter {
         if (isFinderBorder || isDataModule) {
           canvas.drawRRect(
             RRect.fromRectAndRadius(
-              Rect.fromLTWH(c * cell + 0.8, r * cell + 0.8, cell - 1.6, cell - 1.6),
-              const Radius.circular(1.5),
+              Rect.fromLTWH(c * cell + 0.8.r, r * cell + 0.8.r, cell - 1.6.r, cell - 1.6.r),
+              Radius.circular(1.5.r),
             ),
             paint,
           );

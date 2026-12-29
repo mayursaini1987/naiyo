@@ -9,6 +9,9 @@ import 'package:get/get.dart';
 import 'package:naiyo/core/constants/app_constants.dart';
 import 'package:naiyo/core/network/api_client.dart';
 import 'package:naiyo/core/network/api_endpoints.dart';
+import 'package:naiyo/core/services/booking_request_overlay_service.dart';
+import 'package:naiyo/core/services/booking_request_popup_coordinator.dart';
+import 'package:naiyo/core/services/booking_request_sound_service.dart';
 import 'package:naiyo/core/services/storage_service.dart';
 import 'package:naiyo/features/consumer/booking/presentation/controllers/customer_bookings_controller.dart';
 import 'package:naiyo/features/salon_merchant/bookings/presentation/controllers/merchant_bookings_controller.dart';
@@ -30,6 +33,8 @@ class PushNotificationService extends GetxService {
   PushNotificationService({
     required StorageService storageService,
     ApiClient? apiClient,
+    this._soundService,
+    this._popupCoordinator,
   }) : _storage = storageService,
        _api = apiClient;
 
@@ -37,6 +42,11 @@ class PushNotificationService extends GetxService {
   static const String androidChannelName = 'Booking Updates';
   static const String androidChannelDescription =
       'Notifications for booking requests, schedule proposals, and confirmations.';
+
+  static const String bookingRequestChannelId = 'naiyo_booking_requests';
+  static const String bookingRequestChannelName = 'New Booking Requests';
+  static const String bookingRequestChannelDescription =
+      'Alerts the merchant with a custom tone when a new booking request arrives.';
 
   static const AndroidNotificationChannel _androidChannel =
       AndroidNotificationChannel(
@@ -46,8 +56,22 @@ class PushNotificationService extends GetxService {
         importance: Importance.high,
       );
 
+  static const AndroidNotificationChannel _bookingRequestChannel =
+      AndroidNotificationChannel(
+        bookingRequestChannelId,
+        bookingRequestChannelName,
+        description: bookingRequestChannelDescription,
+        importance: Importance.high,
+        playSound: true,
+        sound: RawResourceAndroidNotificationSound(
+          BookingRequestSoundService.soundResourceName,
+        ),
+      );
+
   final StorageService _storage;
   final ApiClient? _api;
+  final BookingRequestSoundService? _soundService;
+  final BookingRequestPopupCoordinator? _popupCoordinator;
   final FlutterLocalNotificationsPlugin _localNotifications =
       FlutterLocalNotificationsPlugin();
 
@@ -66,11 +90,7 @@ class PushNotificationService extends GetxService {
       FirebaseMessaging.onBackgroundMessage(firebaseMessagingBackgroundHandler);
 
       final messaging = FirebaseMessaging.instance;
-      await messaging.requestPermission(
-        alert: true,
-        badge: true,
-        sound: true,
-      );
+      await messaging.requestPermission(alert: true, badge: true, sound: true);
 
       await messaging.setForegroundNotificationPresentationOptions(
         alert: true,
@@ -87,6 +107,12 @@ class PushNotificationService extends GetxService {
         ),
         onDidReceiveNotificationResponse: (response) {
           _refreshActiveBookings();
+          final payload = BookingRequestNotificationPayload.fromJsonString(
+            response.payload,
+          );
+          if (payload != null) {
+            unawaited(_openBookingRequestPopupFromTap(payload));
+          }
         },
       );
 
@@ -95,6 +121,7 @@ class PushNotificationService extends GetxService {
             AndroidFlutterLocalNotificationsPlugin
           >();
       await androidPlugin?.createNotificationChannel(_androidChannel);
+      await androidPlugin?.createNotificationChannel(_bookingRequestChannel);
 
       _foregroundSub = FirebaseMessaging.onMessage.listen(
         _handleForegroundMessage,
@@ -109,6 +136,18 @@ class PushNotificationService extends GetxService {
       final initialMessage = await messaging.getInitialMessage();
       if (initialMessage != null) {
         _handleMessageOpened(initialMessage);
+      }
+
+      // Handle cold start from a local notification tap in the tray.
+      final launchDetails = await _localNotifications
+          .getNotificationAppLaunchDetails();
+      if (launchDetails?.didNotificationLaunchApp ?? false) {
+        final payload = BookingRequestNotificationPayload.fromJsonString(
+          launchDetails?.notificationResponse?.payload,
+        );
+        if (payload != null) {
+          unawaited(_openBookingRequestPopupFromTap(payload));
+        }
       }
 
       await syncTokenWithBackend();
@@ -158,10 +197,7 @@ class PushNotificationService extends GetxService {
     final platform = Platform.isIOS ? 'ios' : 'android';
     final result = await api.post(
       ApiEndpoints.notificationsRegisterToken,
-      body: {
-        'token': token,
-        'platform': platform,
-      },
+      body: {'token': token, 'platform': platform},
     );
     result.fold(
       onFailure: (failure) {
@@ -174,10 +210,28 @@ class PushNotificationService extends GetxService {
   }
 
   Future<void> _handleForegroundMessage(RemoteMessage message) async {
-    _refreshActiveBookings(message: message);
+    final isNewBookingRequest = _isMerchantNewBookingRequest(message);
+    final bookingPayload = isNewBookingRequest
+        ? BookingRequestNotificationPayload.fromRemoteMessage(message)
+        : null;
+    // The local notification (or the explicit tone for data-only messages)
+    // already alerts the merchant, so suppress a duplicate in-app sound.
+    _refreshActiveBookings(
+      message: message,
+      suppressMerchantSound: isNewBookingRequest,
+    );
+
+    if (bookingPayload != null) {
+      unawaited(_handleForegroundBookingRequestPopup(bookingPayload));
+    }
 
     final notification = message.notification;
-    if (notification == null) return;
+    if (notification == null) {
+      if (isNewBookingRequest) {
+        await _playBookingRequestSound();
+      }
+      return;
+    }
 
     final title = notification.title ?? 'NAIYO';
     final body = notification.body ?? '';
@@ -188,12 +242,20 @@ class PushNotificationService extends GetxService {
       body: body,
       notificationDetails: NotificationDetails(
         android: AndroidNotificationDetails(
-          androidChannelId,
-          androidChannelName,
-          channelDescription: androidChannelDescription,
+          isNewBookingRequest ? bookingRequestChannelId : androidChannelId,
+          isNewBookingRequest ? bookingRequestChannelName : androidChannelName,
+          channelDescription: isNewBookingRequest
+              ? bookingRequestChannelDescription
+              : androidChannelDescription,
           importance: Importance.high,
           priority: Priority.high,
           icon: '@mipmap/ic_launcher',
+          playSound: true,
+          sound: isNewBookingRequest
+              ? const RawResourceAndroidNotificationSound(
+                  BookingRequestSoundService.soundResourceName,
+                )
+              : null,
         ),
         iOS: const DarwinNotificationDetails(
           presentAlert: true,
@@ -201,17 +263,127 @@ class PushNotificationService extends GetxService {
           presentSound: true,
         ),
       ),
-      payload: message.data['targetRoute']?.toString(),
+      payload: bookingPayload?.toJsonString() ??
+          message.data['targetRoute']?.toString(),
     );
   }
 
-  void _handleMessageOpened(RemoteMessage message) {
-    _refreshActiveBookings(message: message);
+  bool _isMerchantNewBookingRequest(RemoteMessage message) {
+    final role = _storage
+        .readString(AppConstants.keyUserRole)
+        ?.trim()
+        .toLowerCase();
+    if (role != null && role.isNotEmpty && role != 'merchant') return false;
+
+    final data = message.data;
+    final rawValues = <String>[
+      for (final key in const [
+        'event',
+        'eventType',
+        'event_type',
+        'type',
+        'notificationType',
+        'notification_type',
+        'action',
+        'status',
+        'bookingStatus',
+        'booking_status',
+      ])
+        if (data[key] != null) data[key].toString().trim().toLowerCase(),
+    ].where((value) => value.isNotEmpty).toList();
+
+    bool isNonNewRequestStatus(String value) {
+      return value.contains('accept') ||
+          value.contains('reject') ||
+          value.contains('declin') ||
+          value.contains('cancel') ||
+          value.contains('propos') ||
+          value.contains('reschedul') ||
+          value.contains('confirm') ||
+          value.contains('complet') ||
+          value.contains('paid') ||
+          value.contains('payment');
+    }
+
+    if (rawValues.any(isNonNewRequestStatus)) return false;
+    if (rawValues.any(
+      (value) =>
+          value.contains('booking_request') ||
+          value.contains('new_booking') ||
+          value.contains('newbooking') ||
+          value.contains('request_received') ||
+          value.contains('booking_created') ||
+          value == 'booking_requested' ||
+          value == 'new_request' ||
+          value == 'pending' ||
+          value == 'request',
+    )) {
+      return true;
+    }
+
+    final title = (message.notification?.title ?? data['title'] ?? '')
+        .toString()
+        .toLowerCase();
+    final body = (message.notification?.body ?? data['body'] ?? '')
+        .toString()
+        .toLowerCase();
+    final text = '$title $body';
+    final nonNewText = RegExp(
+      r'\b(accepted|rejected|declined|cancelled|canceled|proposed|rescheduled|completed|confirmed|paid)\b',
+    );
+    if (nonNewText.hasMatch(text)) return false;
+    return text.contains('new booking') ||
+        ((text.contains('booking') || text.contains('appointment')) &&
+            text.contains('request') &&
+            (text.contains('new') || text.contains('received')));
   }
 
-  void _refreshActiveBookings({RemoteMessage? message}) {
+  Future<void> _playBookingRequestSound() async {
+    final service =
+        _soundService ??
+        (Get.isRegistered<BookingRequestSoundService>()
+            ? Get.find<BookingRequestSoundService>()
+            : null);
+    if (service == null) return;
+    await service.play();
+  }
+
+  BookingRequestPopupCoordinator? get _resolvedPopupCoordinator =>
+      _popupCoordinator ??
+      (Get.isRegistered<BookingRequestPopupCoordinator>()
+          ? Get.find<BookingRequestPopupCoordinator>()
+          : null);
+
+  Future<void> _handleForegroundBookingRequestPopup(
+    BookingRequestNotificationPayload payload,
+  ) async {
+    await _resolvedPopupCoordinator?.handleForegroundBookingRequest(payload);
+  }
+
+  Future<void> _openBookingRequestPopupFromTap(
+    BookingRequestNotificationPayload payload,
+  ) async {
+    await _resolvedPopupCoordinator?.openFromNotificationTap(payload);
+  }
+
+  void _handleMessageOpened(RemoteMessage message) {
+    _refreshActiveBookings(message: message, suppressMerchantSound: true);
+    if (_isMerchantNewBookingRequest(message)) {
+      final payload = BookingRequestNotificationPayload.fromRemoteMessage(
+        message,
+      );
+      unawaited(_openBookingRequestPopupFromTap(payload));
+    }
+  }
+
+  void _refreshActiveBookings({
+    RemoteMessage? message,
+    bool suppressMerchantSound = false,
+  }) {
     if (Get.isRegistered<MerchantBookingsController>()) {
-      Get.find<MerchantBookingsController>().loadBookings();
+      Get.find<MerchantBookingsController>().loadBookings(
+        playSoundForNewRequests: !suppressMerchantSound,
+      );
     }
     if (Get.isRegistered<CustomerBookingsController>()) {
       final customerBookings = Get.find<CustomerBookingsController>();

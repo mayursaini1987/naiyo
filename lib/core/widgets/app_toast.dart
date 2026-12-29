@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
 import 'package:naiyo/core/constants/app_color_constants.dart';
 
@@ -28,8 +29,8 @@ abstract final class AppToast {
       message: cleanMessage,
       snackPosition: SnackPosition.BOTTOM,
       duration: const Duration(seconds: 3),
-      margin: const EdgeInsets.all(16),
-      borderRadius: 12,
+      margin: EdgeInsets.all(16.r),
+      borderRadius: 12.r,
       backgroundColor: backgroundColor,
       icon: Icon(icon, color: AppColorConstants.white),
       shouldIconPulse: false,

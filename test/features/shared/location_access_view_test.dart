@@ -299,7 +299,10 @@ void main() {
             Get.replace<StorageService>(storage);
             Get.replace<PermissionService>(_GrantedLocationPermissionService());
             Get.replace<CurrentLocationService>(
-              CurrentLocationService(storageService: storage),
+              CurrentLocationService(
+                storageService: storage,
+                skipPlatformChannel: true,
+              ),
             );
           },
         ),
@@ -313,8 +316,15 @@ void main() {
     expect(find.text('Enable Permissions'), findsNothing);
     expect(find.text('Your Details'), findsNothing);
     expect(find.text('What is Your Location?'), findsNothing);
-    expect(find.text('Indiranagar'), findsOneWidget);
+    // Login detects the current device location and keeps it separate from the
+    // remembered profile city (Indiranagar).
+    expect(find.text('SoHo, New York'), findsOneWidget);
     expect(find.text('Current Location'), findsOneWidget);
+    expect(storage.readString(AppConstants.keyUserLocation), 'Indiranagar');
+    expect(
+      storage.readString(AppConstants.keyUserCurrentLocation),
+      'SoHo, New York',
+    );
   });
 
   testWidgets(

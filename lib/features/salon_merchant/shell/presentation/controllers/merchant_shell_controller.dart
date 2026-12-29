@@ -2,6 +2,7 @@ import 'package:flutter/widgets.dart';
 import 'package:get/get.dart';
 import 'package:naiyo/app/routes/app_routes.dart';
 import 'package:naiyo/core/constants/app_constants.dart';
+import 'package:naiyo/core/services/appointment_reminder_service.dart';
 import 'package:naiyo/core/services/push_notification_service.dart';
 import 'package:naiyo/core/services/storage_service.dart';
 import 'package:naiyo/features/salon_merchant/bookings/presentation/controllers/merchant_bookings_controller.dart';
@@ -34,7 +35,12 @@ class MerchantShellController extends GetxController {
             MerchantRegistrationController.hasCompletedMandatoryDetails(
               storage,
             ));
-    if (canOpenDashboard) return;
+    if (canOpenDashboard) {
+      if (Get.isRegistered<AppointmentReminderService>()) {
+        Get.find<AppointmentReminderService>().startMonitoring();
+      }
+      return;
+    }
 
     isRedirectingToRegistration.value = true;
     WidgetsBinding.instance.addPostFrameCallback((_) {

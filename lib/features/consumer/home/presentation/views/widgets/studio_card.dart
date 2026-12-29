@@ -88,7 +88,7 @@ class _StudioCardState extends State<StudioCard> {
               borderRadius: BorderRadius.circular(26.r),
               border: Border.all(
                 color: AppColorConstants.white,
-                width: 1.5,
+                width: 1.5.r,
               ),
               boxShadow: [
                 BoxShadow(
@@ -142,7 +142,7 @@ class _StudioCardState extends State<StudioCard> {
                         ],
                       ),
                       SizedBox(height: 14.h),
-                      const Divider(height: 1, color: AppColorConstants.border),
+                      Divider(height: 1.h, color: AppColorConstants.border),
                       SizedBox(height: 14.h),
                       Row(
                         children: [

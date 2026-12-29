@@ -388,7 +388,7 @@ class _BookingCheckoutSheet extends StatelessWidget {
                   ),
                 ],
                 SizedBox(height: 8.h),
-                const Divider(height: 1, color: AppColorConstants.border),
+                Divider(height: 1.h, color: AppColorConstants.border),
                 SwitchListTile.adaptive(
                   contentPadding: EdgeInsets.zero,
                   value: controller.useNaiyoCoins.value,
@@ -448,8 +448,8 @@ class _BookingCheckoutSheet extends StatelessWidget {
                       ? SizedBox(
                           width: 22.r,
                           height: 22.r,
-                          child: const CircularProgressIndicator(
-                            strokeWidth: 2.2,
+                          child: CircularProgressIndicator(
+                            strokeWidth: 2.2.r,
                             color: AppColorConstants.white,
                           ),
                         )

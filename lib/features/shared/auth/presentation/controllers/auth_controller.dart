@@ -242,18 +242,12 @@ class AuthController extends GetxController {
 
   void _restoreRememberedLocation() {
     if (cityController.text.trim().isNotEmpty) return;
-    final remembered = _currentLocationService.rememberedLocation;
-    if (remembered != null && remembered.isNotEmpty) {
-      cityController.text = remembered;
-      return;
-    }
     if (Get.isRegistered<StorageService>()) {
       final stored = Get.find<StorageService>()
           .readString(AppConstants.keyUserLocation)
           ?.trim();
       if (stored != null && stored.isNotEmpty) {
         cityController.text = stored;
-        _currentLocationService.rememberLocation(stored);
       }
     }
   }
@@ -290,8 +284,8 @@ class AuthController extends GetxController {
       emailController.text = user.email!.trim();
     } else if (clearDummyEmailWhenMissing || clearRememberedEmailWhenMissing) {
       final currentEmail = emailController.text.trim();
-      final rememberedEmail =
-          RememberedCredentialsStorage.read(_storage)?.email;
+      final rememberedEmail = RememberedCredentialsStorage.read(_storage)
+          ?.email;
       final matchesDummy =
           clearDummyEmailWhenMissing && currentEmail == dummyLoginEmail;
       final matchesRemembered =
@@ -305,20 +299,23 @@ class AuthController extends GetxController {
 
     final userCity = user.city?.trim();
     if (userCity != null && userCity.isNotEmpty) {
-      final previousLocation =
-          _currentLocationService.rememberedLocation?.trim();
-      final locationChanged =
-          previousLocation == null ||
-          previousLocation.isEmpty ||
-          previousLocation.toLowerCase() != userCity.toLowerCase();
       cityController.text = userCity;
-      if (locationChanged) {
-        await _currentLocationService.clearRememberedCoordinates();
-      }
-      await _currentLocationService.rememberLocation(userCity);
     } else {
       _restoreRememberedLocation();
     }
+
+    // On every login, detect the user's current location and keep it separate
+    // from the profile's saved city. Home salon searches use this location.
+    final currentLocation = await _resolveLoginCurrentLocation(
+      profileCityFallback: cityController.text.trim(),
+    );
+    if (currentLocation != null && currentLocation.trim().isNotEmpty) {
+      await _storage?.writeString(
+        AppConstants.keyUserCurrentLocation,
+        currentLocation.trim(),
+      );
+    }
+    final resolvedUser = user.copyWith(currentLocation: currentLocation);
 
     final normalizedGender = ProfileValidators.normalizeGender(user.gender);
     if (normalizedGender != null) {
@@ -372,12 +369,14 @@ class AuthController extends GetxController {
       await _syncCompletedConsumerProfileIfNeeded();
       offAll = true;
       nextRoute = AppRoutes.customerShell;
-      routeArgs = _customerHomeLocationArgs(cityController.text.trim());
+      routeArgs = _customerHomeLocationArgs(
+        resolvedUser.currentLocation ?? cityController.text.trim(),
+      );
     }
 
     logAuth(
       logTag,
-      '$actionLabel | userId=${user.id}, name=${user.name}, email=${user.email}, role=${user.role.storageValue}, permissionsGranted=$hasAllPermissions, location=${cityController.text.trim()} -> $nextRoute',
+      '$actionLabel | userId=${user.id}, name=${user.name}, email=${user.email}, role=${user.role.storageValue}, permissionsGranted=$hasAllPermissions, currentLocation=${resolvedUser.currentLocation}, profileCity=${cityController.text.trim()} -> $nextRoute',
     );
 
     if (offAll) {
@@ -1030,18 +1029,65 @@ class AuthController extends GetxController {
         !_currentLocationService.skipPlatformChannel) {
       return;
     }
-    final activeLocation = cityController.text.trim().isNotEmpty
-        ? cityController.text.trim()
-        : (_currentLocationService.rememberedLocation?.trim() ?? '');
-    if (activeLocation.isNotEmpty &&
-        activeLocation.toLowerCase() != 'current location') {
-      return;
-    }
     try {
-      await _currentLocationService.getCurrentCoordinates();
+      await _currentLocationService.detectAndRememberCurrentLocation();
     } catch (_) {
       // Non-fatal: Home will resolve or prompt for location if GPS is unavailable.
     }
+  }
+
+  Future<void> _writeProfileCity(String location) async {
+    final trimmed = location.trim();
+    final storage = _storage;
+    if (trimmed.isEmpty || storage == null) return;
+    await storage.writeString(AppConstants.keyUserLocation, trimmed);
+  }
+
+  /// Resolves the user's current device location on login, falling back to the
+  /// profile city when GPS/reverse-geocoding is unavailable.
+  Future<String?> _resolveLoginCurrentLocation({
+    String? profileCityFallback,
+  }) async {
+    final previousCurrent = _currentLocationService.rememberedLocation?.trim();
+    final fallbackProfile = profileCityFallback?.trim();
+    final fallback = (fallbackProfile != null && fallbackProfile.isNotEmpty)
+        ? fallbackProfile
+        : (previousCurrent != null && previousCurrent.isNotEmpty
+              ? previousCurrent
+              : null);
+
+    try {
+      final detected = await _currentLocationService
+          .detectAndRememberCurrentLocation();
+      final label = detected?.value.trim();
+      if (label != null && label.isNotEmpty) {
+        return label;
+      }
+    } catch (_) {
+      // Fall through to a remembered/profile location when detection fails.
+    }
+
+    if (fallback == null) return null;
+    final previousLabel = previousCurrent;
+    final changed =
+        previousLabel == null ||
+        previousLabel.isEmpty ||
+        previousLabel.toLowerCase() != fallback.toLowerCase();
+    if (changed) {
+      await _currentLocationService.clearRememberedCoordinates();
+    }
+    await _currentLocationService.rememberLocation(fallback);
+    return fallback;
+  }
+
+  Future<String?> _ensureCurrentLocationForSession({
+    String? fallbackLocation,
+  }) async {
+    final remembered = _currentLocationService.rememberedLocation?.trim();
+    if (remembered != null && remembered.isNotEmpty) {
+      return remembered;
+    }
+    return _resolveLoginCurrentLocation(profileCityFallback: fallbackLocation);
   }
 
   /// Requests location permission and returns multiple reverse-geocoded choices.
@@ -1095,10 +1141,9 @@ class AuthController extends GetxController {
     final options = await detectCurrentLocationOptions();
     if (options == null || options.isEmpty) return;
 
-    final preferred = options.firstWhere(
-      (option) => option.category == 'City',
-      orElse: () => options.last,
-    );
+    final preferred =
+        CurrentLocationService.pickCurrentLocationOption(options) ??
+        options.last;
     await _completeLocationSelection(
       preferred.value,
       returnResult: returnResult,
@@ -1135,19 +1180,20 @@ class AuthController extends GetxController {
     LocationCoordinates? coordinates,
   }) async {
     cityController.text = location;
-    if (coordinates != null) {
-      await _currentLocationService.rememberCoordinates(coordinates);
-    } else if (!preserveGpsCoordinates) {
-      final resolved = await _currentLocationService
-          .resolveCoordinatesForAddress(location);
-      if (resolved == null) {
-        await _currentLocationService.clearRememberedCoordinates();
+    await _writeProfileCity(location);
+    if (!returnResult) {
+      if (coordinates != null) {
+        await _currentLocationService.rememberCoordinates(coordinates);
+      } else if (!preserveGpsCoordinates) {
+        final resolved = await _currentLocationService
+            .resolveCoordinatesForAddress(location);
+        if (resolved == null) {
+          await _currentLocationService.clearRememberedCoordinates();
+        }
       }
-    }
-    await _currentLocationService.rememberLocation(location);
-    if (Get.isRegistered<StorageService>()) {
-      await Get.find<StorageService>().writeString(
-        AppConstants.keyUserLocation,
+      await _currentLocationService.rememberLocation(location);
+      await _storage?.writeString(
+        AppConstants.keyUserCurrentLocation,
         location,
       );
     }
@@ -1181,8 +1227,8 @@ class AuthController extends GetxController {
     LocationCoordinates? coordinates,
   }) {
     final trimmedLocation = location.trim();
-    final rememberedLocation =
-        _currentLocationService.rememberedLocation?.trim();
+    final rememberedLocation = _currentLocationService.rememberedLocation
+        ?.trim();
     final coordinatesMatchLocation =
         coordinates != null ||
         trimmedLocation.isEmpty ||
@@ -1228,10 +1274,15 @@ class AuthController extends GetxController {
   Future<void> _navigateCompletedConsumerToHome() async {
     isLoading.value = true;
     await _syncCompletedConsumerProfileIfNeeded();
+    final currentLocation = await _ensureCurrentLocationForSession(
+      fallbackLocation: cityController.text.trim(),
+    );
     isLoading.value = false;
     Get.offAllNamed(
       AppRoutes.customerShell,
-      arguments: _customerHomeLocationArgs(cityController.text.trim()),
+      arguments: _customerHomeLocationArgs(
+        currentLocation ?? cityController.text.trim(),
+      ),
     );
   }
 
@@ -1247,7 +1298,7 @@ class AuthController extends GetxController {
     final validAge = ProfileValidators.parseValidAge(ageController.text)!;
     final location = cityController.text.trim();
     if (location.isNotEmpty) {
-      await _currentLocationService.rememberLocation(location);
+      await _writeProfileCity(location);
     }
     final result = await _repository.completeProfile(
       name: nameController.text.trim(),
@@ -1302,20 +1353,10 @@ class AuthController extends GetxController {
     isLoading.value = true;
     final name = nameController.text.trim();
     final location = cityController.text.trim();
-    final previousLocation = _currentLocationService.rememberedLocation?.trim();
-    final locationChanged =
-        previousLocation != null &&
-        previousLocation.isNotEmpty &&
-        previousLocation.toLowerCase() != location.toLowerCase();
-    await _currentLocationService.rememberLocation(location);
-    if (_currentLocationService.rememberedCoordinates == null ||
-        locationChanged) {
-      final resolved = await _currentLocationService
-          .resolveCoordinatesForAddress(location);
-      if (resolved == null && locationChanged) {
-        await _currentLocationService.clearRememberedCoordinates();
-      }
-    }
+    await _writeProfileCity(location);
+    final currentLocation = await _ensureCurrentLocationForSession(
+      fallbackLocation: location,
+    );
     final result = await _repository.completeProfile(
       name: name,
       email: _profileEmailArg(),
@@ -1328,7 +1369,7 @@ class AuthController extends GetxController {
     );
 
     isLoading.value = false;
-    final routeArgs = _customerHomeLocationArgs(location);
+    final routeArgs = _customerHomeLocationArgs(currentLocation ?? location);
     result.fold(
       onFailure: (failure) {
         errorMessage.value = failure.message;

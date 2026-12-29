@@ -26,7 +26,7 @@ class DummyDataBanner extends StatelessWidget {
         borderRadius: BorderRadius.circular(14.r),
         border: Border.all(
           color: const Color(0xFFD32F2F),
-          width: 2,
+          width: 2.r,
         ),
       ),
       child: Column(
@@ -38,7 +38,7 @@ class DummyDataBanner extends StatelessWidget {
             style: TextStyle(
               fontSize: compact ? 18.sp : 24.sp,
               fontWeight: FontWeight.w900,
-              letterSpacing: 1.5,
+              letterSpacing: 1.5.sp,
               color: const Color(0xFFB71C1C),
             ),
           ),

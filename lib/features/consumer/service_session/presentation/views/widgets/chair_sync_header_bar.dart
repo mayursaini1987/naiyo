@@ -106,7 +106,7 @@ class ChairSyncHeaderBar extends StatelessWidget {
             ],
           ),
         ),
-        const Divider(height: 1, color: AppColorConstants.border),
+        Divider(height: 1.h, color: AppColorConstants.border),
       ],
     );
   }

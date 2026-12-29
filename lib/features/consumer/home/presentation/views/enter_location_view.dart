@@ -38,13 +38,13 @@ class EnterLocationView extends GetView<CustomerHomeController> {
                   onTap: controller.useCurrentLocation,
                 ),
               ),
-              const Divider(height: 1, color: AppColorConstants.border),
+              Divider(height: 1.h, color: AppColorConstants.border),
               Obx(() {
                 final isBusy = controller.isSearchingLocations.value ||
                     controller.isResolvingLocation.value;
                 if (!isBusy) return const SizedBox.shrink();
-                return const LinearProgressIndicator(
-                  minHeight: 2,
+                return LinearProgressIndicator(
+                  minHeight: 2.r,
                   color: AppColorConstants.primary,
                   backgroundColor: AppColorConstants.border,
                 );
@@ -72,7 +72,7 @@ class EnterLocationView extends GetView<CustomerHomeController> {
                       style: TextStyle(
                         fontSize: AppFontSizes.caption.sp,
                         fontWeight: FontWeight.w500,
-                        letterSpacing: 0.9,
+                        letterSpacing: 0.9.sp,
                         color: AppColorConstants.textSecondary,
                       ),
                     ),
@@ -308,8 +308,8 @@ class _CurrentLocationButton extends StatelessWidget {
               SizedBox(
                 width: 20.r,
                 height: 20.r,
-                child: const CircularProgressIndicator(
-                  strokeWidth: 2,
+                child: CircularProgressIndicator(
+                  strokeWidth: 2.r,
                   color: AppColorConstants.primary,
                 ),
               )

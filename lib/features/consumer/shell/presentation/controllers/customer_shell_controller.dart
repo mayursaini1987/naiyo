@@ -1,4 +1,5 @@
 import 'package:get/get.dart';
+import 'package:naiyo/core/services/appointment_reminder_service.dart';
 import 'package:naiyo/core/services/push_notification_service.dart';
 import 'package:naiyo/features/consumer/booking/presentation/controllers/customer_bookings_controller.dart';
 
@@ -11,6 +12,9 @@ class CustomerShellController extends GetxController {
     super.onInit();
     if (Get.isRegistered<PushNotificationService>()) {
       Get.find<PushNotificationService>().syncTokenWithBackend();
+    }
+    if (Get.isRegistered<AppointmentReminderService>()) {
+      Get.find<AppointmentReminderService>().startMonitoring();
     }
     final args = Get.arguments;
     if (args is Map && args['tabIndex'] is int) {

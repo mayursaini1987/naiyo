@@ -669,8 +669,8 @@ class _WalkInBookingSheetState extends State<WalkInBookingSheet> {
                         ? SizedBox(
                             width: 18.r,
                             height: 18.r,
-                            child: const CircularProgressIndicator(
-                              strokeWidth: 2,
+                            child: CircularProgressIndicator(
+                              strokeWidth: 2.r,
                               color: AppColorConstants.white,
                             ),
                           )

@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:geocoding/geocoding.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:naiyo/core/constants/app_constants.dart';
 import 'package:naiyo/core/errors/failures.dart';
@@ -9,6 +10,7 @@ import 'package:naiyo/core/services/permission_service.dart';
 import 'package:naiyo/core/services/profile_photo_picker_service.dart';
 import 'package:naiyo/core/services/storage_service.dart';
 import 'package:naiyo/core/utils/result.dart';
+import 'package:naiyo/features/shared/auth/data/models/auth_user_model.dart';
 import 'package:naiyo/features/shared/auth/data/models/user_role.dart';
 import 'package:naiyo/features/shared/auth/data/repository/auth_repository.dart';
 import 'package:naiyo/features/shared/auth/data/repository/auth_repository_impl.dart';
@@ -425,21 +427,70 @@ void main() {
       );
     });
 
-    test('CurrentLocationService keeps selected location in memory and storage',
+    test(
+        'CurrentLocationService keeps selected location in memory and current-location storage only',
         () async {
       final locationService = CurrentLocationService(storageService: storage);
       expect(locationService.rememberedLocation, isNull);
 
+      await storage.writeString(AppConstants.keyUserLocation, 'Jaipur');
       await locationService.rememberLocation('Indiranagar, Bengaluru');
       expect(locationService.rememberedLocation, 'Indiranagar, Bengaluru');
+      expect(
+        storage.readString(AppConstants.keyUserCurrentLocation),
+        'Indiranagar, Bengaluru',
+      );
+      // The profile city key is not overwritten by current-location updates.
+      expect(storage.readString(AppConstants.keyUserLocation), 'Jaipur');
 
       // A new service backed by the same storage restores location immediately.
       final nextService = CurrentLocationService(storageService: storage);
       expect(nextService.rememberedLocation, 'Indiranagar, Bengaluru');
 
       locationService.clearSessionMemory();
-      await storage.remove(AppConstants.keyUserLocation);
+      await storage.remove(AppConstants.keyUserCurrentLocation);
       expect(locationService.rememberedLocation, isNull);
+    });
+
+    test('AuthUser keeps currentLocation separate from profile city in JSON',
+        () {
+      final user = AuthUserModel.fromJson({
+        'id': 'u-1',
+        'phoneNumber': '9876543210',
+        'role': 'consumer',
+        'city': 'Jaipur',
+        'current_location': 'Vijay Nagar',
+      });
+
+      expect(user.city, 'Jaipur');
+      expect(user.currentLocation, 'Vijay Nagar');
+
+      final json = user.toJson();
+      expect(json['city'], 'Jaipur');
+      expect(json['currentLocation'], 'Vijay Nagar');
+      expect(user.copyWith(currentLocation: 'Malviya Nagar').city, 'Jaipur');
+      expect(
+        user.copyWith(currentLocation: 'Malviya Nagar').currentLocation,
+        'Malviya Nagar',
+      );
+    });
+
+    test('pickCurrentLocationOption prefers the local area label', () {
+      final options = CurrentLocationService.buildOptionsFromPlacemarks([
+        const Placemark(
+          thoroughfare: 'JLN Marg',
+          subThoroughfare: '14',
+          subLocality: 'Vijay Nagar',
+          locality: 'Jaipur',
+          subAdministrativeArea: 'Jaipur',
+          administrativeArea: 'Rajasthan',
+        ),
+      ]);
+
+      expect(
+        CurrentLocationService.pickCurrentLocationOption(options)?.value,
+        'Vijay Nagar',
+      );
     });
 
     test(

@@ -236,6 +236,7 @@ void main() {
     expect(storage.readString(AppConstants.keyUserEmail), isNull);
     expect(storage.readString(AppConstants.keyUserPhone), isNull);
     expect(storage.readString(AppConstants.keyUserLocation), isNull);
+    expect(storage.readString(AppConstants.keyUserCurrentLocation), isNull);
     expect(storage.readString(AppConstants.keyUserLatitude), isNull);
     expect(storage.readString(AppConstants.keyUserLongitude), isNull);
     expect(storage.readString(AppConstants.keyUserGender), isNull);
