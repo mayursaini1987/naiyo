@@ -35,6 +35,11 @@ class CustomerBookingsController extends GetxController
             item.status == CustomerBookingStatus.pending ||
             item.status == CustomerBookingStatus.timeProposed;
         if (!awaitingOrUpcoming) return false;
+      } else if (tab == CustomerBookingStatus.cancelled) {
+        final isCancelledOrNoShow =
+            item.status == CustomerBookingStatus.cancelled ||
+            item.status == CustomerBookingStatus.noShow;
+        if (!isCancelledOrNoShow) return false;
       } else if (item.status != tab) {
         return false;
       }
@@ -138,6 +143,14 @@ class CustomerBookingsController extends GetxController
           remindMe: false,
           clearProposal: true,
           cancelReason: cancelReason ?? current.cancelReason,
+        ),
+      CustomerBookingStatus.noShow => current.copyWith(
+          status: CustomerBookingStatus.noShow,
+          remindMe: false,
+          clearProposal: true,
+          cancelReason: cancelReason ?? current.cancelReason,
+          noShowMarkedAt: DateTime.now(),
+          attendanceStatus: 'no_show',
         ),
       CustomerBookingStatus.timeProposed => current.copyWith(
           status: CustomerBookingStatus.timeProposed,

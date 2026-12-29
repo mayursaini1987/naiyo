@@ -118,6 +118,88 @@ class UpcomingAppointmentDetails {
       isPaid: item.isPrepaid,
     );
   }
+
+  /// Parses an FCM / local notification payload sent by the server-side
+  /// 15-minute booking reminder trigger.
+  static UpcomingAppointmentDetails? fromPushData(
+    Map<String, dynamic> data, {
+    bool? isMerchantFallback,
+    DateTime? referenceTime,
+  }) {
+    String str(List<String> keys) {
+      for (final key in keys) {
+        final raw = data[key];
+        if (raw != null) {
+          final trimmed = raw.toString().trim();
+          if (trimmed.isNotEmpty) return trimmed;
+        }
+      }
+      return '';
+    }
+
+    final id = str(const ['bookingId', 'booking_id', 'id']);
+    final bookingCode = str(const ['bookingCode', 'booking_code', 'code']);
+    if (id.isEmpty && bookingCode.isEmpty) return null;
+
+    final roleStr = str(const ['role']).toLowerCase();
+    final isMerchant = roleStr == 'merchant'
+        ? true
+        : (roleStr == 'consumer' ? false : (isMerchantFallback ?? false));
+
+    final rawScheduledAt = str(const ['scheduledAt', 'scheduled_at']);
+    DateTime? scheduledAt = rawScheduledAt.isNotEmpty
+        ? DateTime.tryParse(rawScheduledAt)?.toLocal()
+        : null;
+    if (scheduledAt == null) {
+      final minsRaw = str(const ['minutesRemaining', 'minutes_remaining']);
+      final mins = int.tryParse(minsRaw);
+      final ref = referenceTime ?? DateTime.now();
+      scheduledAt = mins != null && mins > 0
+          ? ref.add(Duration(minutes: mins))
+          : ref.add(const Duration(minutes: 15));
+    }
+
+    final amountRaw = str(const ['totalAmount', 'price', 'amount']);
+    final totalAmount = double.tryParse(amountRaw) ?? 0.0;
+
+    final paidRaw = str(const ['isPaid', 'isPrepaid', 'is_paid', 'is_prepaid'])
+        .toLowerCase();
+    final isPaid = paidRaw == '1' || paidRaw == 'true' || paidRaw == 'yes';
+
+    final durationRaw = str(const ['durationMinutes', 'totalMinutes']);
+    final durationMinutes = int.tryParse(durationRaw);
+
+    final serviceCategory = str(const ['serviceCategory', 'service_category']);
+    final studioName = str(const ['studioName', 'studio_name']);
+    final customerName = str(const ['customerName', 'customer_name']);
+    final dateLabel = str(const ['dateLabel', 'date_label']);
+    final timeSlot = str(const ['timeSlot', 'time_slot']);
+    final address = str(const ['address']);
+    final chairLabel = str(const ['chairLabel', 'chair_label']);
+    final paymentMethod = str(const ['paymentMethod', 'payment_method']);
+
+    return UpcomingAppointmentDetails(
+      id: id.isNotEmpty ? id : bookingCode,
+      bookingCode: bookingCode.isNotEmpty ? bookingCode : id,
+      isMerchant: isMerchant,
+      scheduledAt: scheduledAt,
+      studioName: studioName.isNotEmpty ? studioName : null,
+      customerName: customerName.isNotEmpty ? customerName : null,
+      serviceName: str(const ['serviceName', 'service_name']),
+      serviceCategory: serviceCategory.isNotEmpty ? serviceCategory : null,
+      barberName: str(const ['barberName', 'barber_name']),
+      dateLabel: dateLabel.isNotEmpty ? dateLabel : null,
+      timeSlot: timeSlot.isNotEmpty ? timeSlot : null,
+      durationMinutes: (durationMinutes != null && durationMinutes > 0)
+          ? durationMinutes
+          : null,
+      address: address.isNotEmpty ? address : null,
+      chairLabel: chairLabel.isNotEmpty ? chairLabel : null,
+      totalAmount: totalAmount,
+      isPaid: isPaid,
+      paymentMethod: paymentMethod.isNotEmpty ? paymentMethod : null,
+    );
+  }
 }
 
 /// Modal popup shown 15 minutes before the next appointment starts, displaying

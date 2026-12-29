@@ -8,6 +8,7 @@ enum CustomerBookingStatus {
   upcoming,
   completed,
   cancelled,
+  noShow,
 }
 
 /// Consumer booking entry displayed in the Upcoming, Completed, or Cancelled tabs.
@@ -36,6 +37,11 @@ class CustomerBookingItem {
     this.paymentMethod,
     this.scheduledAt,
     this.totalMinutes,
+    this.qrScannedAt,
+    this.qrScannedBy,
+    this.isQrScanned = false,
+    this.noShowMarkedAt,
+    this.attendanceStatus,
   });
 
   final String id;
@@ -61,6 +67,11 @@ class CustomerBookingItem {
   final String? paymentMethod;
   final DateTime? scheduledAt;
   final int? totalMinutes;
+  final DateTime? qrScannedAt;
+  final String? qrScannedBy;
+  final bool isQrScanned;
+  final DateTime? noShowMarkedAt;
+  final String? attendanceStatus;
 
   /// True when the merchant has confirmed the booking and payment is still due.
   bool get needsPayment =>
@@ -91,6 +102,7 @@ class CustomerBookingItem {
       'counter_proposed' ||
       'new_time_proposed' => CustomerBookingStatus.timeProposed,
       'completed' => CustomerBookingStatus.completed,
+      'no_show' || 'noshow' || 'no-show' => CustomerBookingStatus.noShow,
       'cancelled' ||
       'canceled' ||
       'rejected' ||
@@ -202,6 +214,24 @@ class CustomerBookingItem {
             json['durationMinutes'] ??
             json['duration_minutes'],
       ),
+      qrScannedAt: DateTime.tryParse(
+        parseJsonString(json['qrScannedAt'] ?? json['qr_scanned_at']),
+      )?.toLocal(),
+      qrScannedBy: parseJsonNullableString(
+        json['qrScannedBy'] ?? json['qr_scanned_by'],
+      ),
+      isQrScanned: parseJsonBool(
+        json['isQrScanned'] ?? json['is_qr_scanned'],
+        parsedStatus == CustomerBookingStatus.completed ||
+            parseJsonString(json['qrScannedAt'] ?? json['qr_scanned_at'])
+                .isNotEmpty,
+      ),
+      noShowMarkedAt: DateTime.tryParse(
+        parseJsonString(json['noShowMarkedAt'] ?? json['no_show_marked_at']),
+      )?.toLocal(),
+      attendanceStatus: parseJsonNullableString(
+        json['attendanceStatus'] ?? json['attendance_status'],
+      ),
     );
   }
 
@@ -225,6 +255,11 @@ class CustomerBookingItem {
     String? paymentMethod,
     DateTime? scheduledAt,
     int? totalMinutes,
+    DateTime? qrScannedAt,
+    String? qrScannedBy,
+    bool? isQrScanned,
+    DateTime? noShowMarkedAt,
+    String? attendanceStatus,
     bool clearProposal = false,
   }) {
     return CustomerBookingItem(
@@ -255,6 +290,11 @@ class CustomerBookingItem {
       paymentMethod: paymentMethod ?? this.paymentMethod,
       scheduledAt: scheduledAt ?? this.scheduledAt,
       totalMinutes: totalMinutes ?? this.totalMinutes,
+      qrScannedAt: qrScannedAt ?? this.qrScannedAt,
+      qrScannedBy: qrScannedBy ?? this.qrScannedBy,
+      isQrScanned: isQrScanned ?? this.isQrScanned,
+      noShowMarkedAt: noShowMarkedAt ?? this.noShowMarkedAt,
+      attendanceStatus: attendanceStatus ?? this.attendanceStatus,
     );
   }
 

@@ -3,6 +3,7 @@ import 'package:naiyo/core/errors/failures.dart';
 import 'package:naiyo/core/network/api_client.dart';
 import 'package:naiyo/core/network/api_endpoints.dart';
 import 'package:naiyo/core/utils/result.dart';
+import 'package:naiyo/features/salon_merchant/registration/data/models/studio_onboarding_details.dart';
 import 'package:naiyo/features/salon_merchant/staff_services/data/models/merchant_service_item.dart';
 import 'package:naiyo/features/salon_merchant/staff_services/data/models/merchant_staff_member.dart';
 import 'package:naiyo/features/salon_merchant/staff_services/data/models/staff_role_designation.dart';
@@ -15,6 +16,8 @@ final class MerchantStaffServicesRepositoryImpl
     : _api = apiClient;
 
   final ApiClient? _api;
+  static const String _defaultSalonShiftLabel = '09:30 AM – 09:30 PM';
+  String? _lastSalonShiftLabel;
 
   static final ServiceCatalog _offlineServiceCatalog = ServiceCatalog.fromNames(
     const [
@@ -181,6 +184,40 @@ final class MerchantStaffServicesRepositoryImpl
   }
 
   @override
+  Future<Result<String>> getSalonShiftLabel() async {
+    final api = _api;
+    if (api == null) {
+      _lastSalonShiftLabel = _defaultSalonShiftLabel;
+      return const Success(_defaultSalonShiftLabel);
+    }
+
+    final response = await api.get(ApiEndpoints.registration);
+    return response.fold(
+      onFailure: ResultError.new,
+      onSuccess: (envelope) {
+        final data = extractApiMap(envelope);
+        final rawOnboarding = data['onboardingDetails'];
+        final rawBusinessProfile = rawOnboarding is Map
+            ? rawOnboarding['businessProfile']
+            : data['businessProfile'];
+        if (rawBusinessProfile is! Map) {
+          return const Success(_defaultSalonShiftLabel);
+        }
+        final profile = StudioBusinessProfile.fromJson(
+          Map<String, dynamic>.from(rawBusinessProfile),
+        );
+        final open = profile.openingTime.trim();
+        final close = profile.closingTime.trim();
+        final label = (open.isNotEmpty && close.isNotEmpty)
+            ? '$open – $close'
+            : _defaultSalonShiftLabel;
+        _lastSalonShiftLabel = label;
+        return Success(label);
+      },
+    );
+  }
+
+  @override
   Future<Result<MerchantStaffMember>> addStaff({
     String? id,
     required String name,
@@ -218,7 +255,7 @@ final class MerchantStaffServicesRepositoryImpl
     final resolvedRoleName = selectedRole?.name ?? cleanRoleDesignation;
     final cleanSpecialty = specialty.trim();
     final cleanShiftLabel = shiftLabel.trim().isEmpty
-        ? '10:00 AM – 7:00 PM'
+        ? (_lastSalonShiftLabel ?? _defaultSalonShiftLabel)
         : shiftLabel.trim();
 
     String? photoUrl;

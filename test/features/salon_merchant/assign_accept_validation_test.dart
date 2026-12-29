@@ -120,6 +120,12 @@ class _FakeBookingsRepository implements MerchantBookingsRepository {
     required String barberName,
     required double price,
   }) async => const ResultError(ServerFailure('unused'));
+
+  @override
+  Future<Result<MerchantBooking>> markNoShow({required String bookingId, String reason = 'Marked as No-Show (no QR scan)'}) {
+    // TODO: implement markNoShow
+    throw UnimplementedError();
+  }
 }
 
 MerchantStaffMember _staff({

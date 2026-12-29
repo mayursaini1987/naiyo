@@ -162,23 +162,46 @@ data class BookingRequestPayload(
                 "serviceId",
                 "service_id",
             ).ifBlank { if (bookingId.isNotBlank()) "#$bookingId" else "NEW" }
-            val customerName = firstNonBlank(
+            val rawCustomerName = firstNonBlank(
                 data,
                 "customerName",
                 "customer_name",
+                "customerFullName",
+                "customer_full_name",
                 "clientName",
                 "client_name",
                 "userName",
                 "user_name",
+                "userFullName",
+                "user_full_name",
+                "bookedBy",
+                "booked_by",
+                "guestName",
+                "guest_name",
                 "customer",
-            ).ifBlank { "New Client" }
-            val serviceName = firstNonBlank(
+                "name",
+            )
+            val customerName = if (rawCustomerName.equals("new client", ignoreCase = true)) {
+                ""
+            } else {
+                rawCustomerName
+            }
+            val rawServiceName = firstNonBlank(
                 data,
                 "serviceName",
                 "service_name",
                 "services",
                 "service",
-            ).ifBlank { body.ifBlank { "Booking request" } }
+            )
+            val trimmedBody = body.trim()
+            val serviceName = if (
+                rawServiceName.equals("booking request", ignoreCase = true) ||
+                (trimmedBody.isNotEmpty() && rawServiceName == trimmedBody)
+            ) {
+                ""
+            } else {
+                rawServiceName
+            }
             val serviceCategory = firstNonBlank(
                 data,
                 "serviceCategory",
@@ -199,6 +222,10 @@ data class BookingRequestPayload(
                 "date_label",
                 "bookingDate",
                 "booking_date",
+                "scheduledDate",
+                "scheduled_date",
+                "appointmentDate",
+                "appointment_date",
                 "date",
             )
             val timeSlot = firstNonBlank(
@@ -207,10 +234,16 @@ data class BookingRequestPayload(
                 "time_slot",
                 "bookingTime",
                 "booking_time",
+                "scheduledTime",
+                "scheduled_time",
+                "appointmentTime",
+                "appointment_time",
+                "startTime",
+                "start_time",
                 "slot",
                 "time",
             )
-            val timeLabel = firstNonBlank(
+            val rawTimeLabel = firstNonBlank(
                 data,
                 "timeLabel",
                 "time_label",
@@ -218,7 +251,18 @@ data class BookingRequestPayload(
                 "date_time_label",
                 "scheduledLabel",
                 "scheduled_label",
+                "scheduledAt",
+                "scheduled_at",
+                "dateTime",
+                "date_time",
+                "appointmentDateTime",
+                "appointment_date_time",
             )
+            val timeLabel = if (rawTimeLabel.equals("see details", ignoreCase = true)) {
+                ""
+            } else {
+                rawTimeLabel
+            }
             val priceRaw = firstNonBlank(
                 data,
                 "price",
@@ -228,21 +272,92 @@ data class BookingRequestPayload(
             ).replace("₹", "").replace(",", "").trim()
             val price = priceRaw.toDoubleOrNull() ?: 0.0
 
+            val parsedBody = parseRequestBody(body)
+            val resolvedCustomerName = customerName.ifBlank { parsedBody.customerName }
+                .ifBlank { "New Client" }
+            val resolvedServiceName = serviceName.ifBlank { parsedBody.serviceName }
+                .ifBlank { body.trim().ifBlank { "Booking request" } }
+            val resolvedTimeLabel = timeLabel.ifBlank {
+                if (dateLabel.isBlank() && timeSlot.isBlank()) parsedBody.timeLabel else ""
+            }
+            val resolvedPrice = if (price > 0.0) price else parsedBody.price
+
             return BookingRequestPayload(
                 bookingId = bookingId,
                 bookingCode = bookingCode,
-                customerName = customerName,
-                serviceName = serviceName,
+                customerName = resolvedCustomerName,
+                serviceName = resolvedServiceName,
                 serviceCategory = serviceCategory,
                 barberName = barberName,
                 dateLabel = dateLabel,
                 timeSlot = timeSlot,
-                timeLabel = timeLabel,
-                price = price,
+                timeLabel = resolvedTimeLabel,
+                price = resolvedPrice,
                 title = title,
                 body = body,
                 rawDataJson = rawDataJson,
             )
+        }
+
+        private data class ParsedRequestBody(
+            val customerName: String = "",
+            val serviceName: String = "",
+            val timeLabel: String = "",
+            val price: Double = 0.0,
+        )
+
+        private fun parseRequestBody(rawBody: String): ParsedRequestBody {
+            val trimmed = rawBody.trim()
+            if (trimmed.isEmpty()) return ParsedRequestBody()
+
+            val priceRegex = Regex(
+                """(?:total\s*(?:amount)?\s*[:\-]?\s*)?(?:₹|rs\.?|inr)\s*([\d,]+(?:\.\d+)?)""",
+                RegexOption.IGNORE_CASE,
+            )
+            val stripRegex = Regex(
+                """\s*(?:[·•|,\-–—]\s*)?(?:total\b|amount\b|₹|rs\.?\s*\d|inr\s*\d).*$""",
+                setOf(RegexOption.IGNORE_CASE, RegexOption.DOT_MATCHES_ALL),
+            )
+
+            fun extractPrice(segment: String): Double =
+                priceRegex.find(segment)
+                    ?.groupValues
+                    ?.getOrNull(1)
+                    ?.replace(",", "")
+                    ?.toDoubleOrNull() ?: 0.0
+
+            val primaryRegex = Regex(
+                """^(.+?)\s+(?:has\s+)?(?:requested|booked)\s+(.+?)\s+(?:on|for)\s+(.+?)(?:\.\s+.*|\.)?$""",
+                setOf(RegexOption.IGNORE_CASE, RegexOption.DOT_MATCHES_ALL),
+            )
+            primaryRegex.find(trimmed)?.let { match ->
+                val rawSchedule = match.groupValues[3].trim()
+                return ParsedRequestBody(
+                    customerName = match.groupValues[1].trim(),
+                    serviceName = match.groupValues[2].trim(),
+                    timeLabel = rawSchedule.replaceFirst(stripRegex, "").trim(),
+                    price = extractPrice(rawSchedule),
+                )
+            }
+
+            val fromRegex = Regex(
+                """^(?:new\s+booking(?:\s+request)?\s+)?from\s+(.+?)(?:\s+for\s+(.+?))?(?:\s+on\s+(.+?))?(?:\.\s+.*|\.)?$""",
+                setOf(RegexOption.IGNORE_CASE, RegexOption.DOT_MATCHES_ALL),
+            )
+            fromRegex.find(trimmed)?.let { match ->
+                val rawService = match.groupValues[2].trim()
+                val rawSchedule = match.groupValues[3].trim()
+                val schedulePrice = if (rawSchedule.isNotEmpty()) extractPrice(rawSchedule) else 0.0
+                val servicePrice = if (rawService.isNotEmpty()) extractPrice(rawService) else 0.0
+                return ParsedRequestBody(
+                    customerName = match.groupValues[1].trim(),
+                    serviceName = if (rawService.isNotEmpty()) rawService.replaceFirst(stripRegex, "").trim() else "",
+                    timeLabel = if (rawSchedule.isNotEmpty()) rawSchedule.replaceFirst(stripRegex, "").trim() else "",
+                    price = if (schedulePrice > 0.0) schedulePrice else servicePrice,
+                )
+            }
+
+            return ParsedRequestBody()
         }
 
         fun isMerchantNewBookingRequest(

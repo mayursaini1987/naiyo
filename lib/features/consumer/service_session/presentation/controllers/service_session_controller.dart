@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:get/get.dart';
 import 'package:naiyo/features/consumer/booking/data/models/booking_ticket.dart';
+import 'package:naiyo/features/consumer/booking/presentation/controllers/customer_bookings_controller.dart';
 import 'package:naiyo/features/consumer/rewards/presentation/controllers/customer_rewards_controller.dart';
 import 'package:naiyo/features/consumer/service_session/data/models/service_session.dart';
 import 'package:naiyo/features/consumer/service_session/data/repository/service_session_repository.dart';
@@ -16,6 +17,7 @@ class CustomerServiceSessionController extends GetxController {
   final RxInt selectedRating = 4.obs;
   final RxBool feedbackSubmitted = false.obs;
   final RxBool isLoading = false.obs;
+  final RxBool isCheckingIn = false.obs;
   final RxBool isSubmittingFeedback = false.obs;
   final RxnString errorMessage = RxnString();
 
@@ -99,6 +101,43 @@ class CustomerServiceSessionController extends GetxController {
     final mins = (seconds ~/ 60).toString().padLeft(2, '0');
     final secs = (seconds % 60).toString().padLeft(2, '0');
     return '$mins : $secs';
+  }
+
+  Future<bool> checkInByQr({String? qrPayload, String? chairLabel}) async {
+    final current = session.value;
+    if (current == null || isCheckingIn.value) return false;
+
+    errorMessage.value = null;
+    isCheckingIn.value = true;
+    final result = await _repository.checkInByQr(
+      bookingId: current.bookingId,
+      qrPayload: qrPayload ?? current.qrPayload,
+      chairLabel: chairLabel ?? current.chairLabel,
+    );
+    isCheckingIn.value = false;
+
+    var ok = false;
+    result.fold(
+      onFailure: (failure) => errorMessage.value = failure.message,
+      onSuccess: (updated) {
+        session.value = current.copyWith(
+          isInChair: true,
+          isQrScanned: true,
+          qrScannedAt: updated.qrScannedAt ?? DateTime.now(),
+          qrScannedBy: updated.qrScannedBy ?? 'consumer',
+          attendanceStatus: 'checked_in',
+          remainingSeconds: updated.remainingSeconds > 0
+              ? updated.remainingSeconds
+              : current.remainingSeconds,
+        );
+        startTicker();
+        if (Get.isRegistered<CustomerBookingsController>()) {
+          Get.find<CustomerBookingsController>().loadBookings();
+        }
+        ok = true;
+      },
+    );
+    return ok;
   }
 
   void setRating(int stars) {

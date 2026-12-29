@@ -109,15 +109,17 @@ class BookingRequestPopupCoordinator extends GetxService {
       return false;
     }
 
-    if (_openDedupKey == payload.dedupKey && (Get.isDialogOpen ?? false)) {
+    final enrichedPayload = _enrichPayloadFromBookings(payload);
+    if (_openDedupKey == enrichedPayload.dedupKey &&
+        (Get.isDialogOpen ?? false)) {
       return false;
     }
 
-    _openDedupKey = payload.dedupKey;
+    _openDedupKey = enrichedPayload.dedupKey;
     unawaited(
       Get.dialog<void>(
         BookingRequestPopup(
-          payload: payload,
+          payload: enrichedPayload,
           showOverlayPermissionHint: showOverlayPermissionHint,
           onEnableOverlayPermission: () {
             unawaited(_overlayService.requestOverlayPermission());
@@ -127,25 +129,98 @@ class BookingRequestPopupCoordinator extends GetxService {
           },
           onAccept: () {
             if (Get.isDialogOpen ?? false) Get.back<void>();
-            unawaited(_executeAccept(payload));
+            unawaited(_executeAccept(enrichedPayload));
           },
           onReject: () {
             if (Get.isDialogOpen ?? false) Get.back<void>();
-            unawaited(_executeReject(payload));
+            unawaited(_executeReject(enrichedPayload));
           },
           onProposeNewTime: () {
             if (Get.isDialogOpen ?? false) Get.back<void>();
-            unawaited(_openRequestsTabAndFocus(payload));
+            unawaited(_openRequestsTabAndFocus(enrichedPayload));
           },
         ),
         barrierDismissible: true,
       ).whenComplete(() {
-        if (_openDedupKey == payload.dedupKey) {
+        if (_openDedupKey == enrichedPayload.dedupKey) {
           _openDedupKey = null;
         }
       }),
     );
     return true;
+  }
+
+  BookingRequestNotificationPayload _enrichPayloadFromBookings(
+    BookingRequestNotificationPayload payload,
+  ) {
+    if (!Get.isRegistered<MerchantBookingsController>()) return payload;
+    final bookings = Get.find<MerchantBookingsController>().bookings;
+    final id = payload.bookingId.trim();
+    final code = payload.bookingCode.trim();
+    final customer = payload.customerName.trim().toLowerCase();
+    final service = payload.serviceName.trim().toLowerCase();
+
+    MerchantBooking? matched;
+    for (final item in bookings) {
+      if ((id.isNotEmpty && item.id == id) ||
+          (code.isNotEmpty && code != 'NEW' && item.bookingCode == code)) {
+        matched = item;
+        break;
+      }
+    }
+    if (matched == null &&
+        customer.isNotEmpty &&
+        customer != 'new client' &&
+        service.isNotEmpty &&
+        service != 'booking request') {
+      for (final item in bookings) {
+        if (item.customerName.trim().toLowerCase() == customer &&
+            item.serviceName.trim().toLowerCase() == service) {
+          matched = item;
+          break;
+        }
+      }
+    }
+    if (matched == null) return payload;
+
+    final hasRealCustomer =
+        payload.customerName.trim().isNotEmpty &&
+        payload.customerName.trim().toLowerCase() != 'new client';
+    final hasRealService =
+        payload.serviceName.trim().isNotEmpty &&
+        payload.serviceName.trim().toLowerCase() != 'booking request' &&
+        payload.serviceName.trim() != payload.body.trim();
+    final hasRealTime = payload.displayTimeLabel != 'See details';
+
+    return BookingRequestNotificationPayload(
+      bookingId: payload.bookingId.trim().isNotEmpty
+          ? payload.bookingId
+          : matched.id,
+      bookingCode:
+          (payload.bookingCode.trim().isNotEmpty &&
+              payload.bookingCode.trim() != 'NEW')
+          ? payload.bookingCode
+          : matched.bookingCode,
+      customerName: hasRealCustomer
+          ? payload.customerName
+          : matched.customerName,
+      serviceName: hasRealService ? payload.serviceName : matched.serviceName,
+      serviceCategory: payload.serviceCategory.trim().isNotEmpty
+          ? payload.serviceCategory
+          : (matched.serviceCategory ?? ''),
+      barberName: payload.barberName.trim().isNotEmpty
+          ? payload.barberName
+          : matched.barberName,
+      dateLabel: hasRealTime
+          ? payload.dateLabel
+          : (matched.dateLabel ?? ''),
+      timeSlot: hasRealTime ? payload.timeSlot : (matched.timeSlot ?? ''),
+      timeLabel: hasRealTime ? payload.timeLabel : matched.timeLabel,
+      price: payload.price > 0 ? payload.price : matched.price,
+      title: payload.title,
+      body: payload.body,
+      rawDataJson: payload.rawDataJson,
+    );
   }
 
   Future<void> _executeAccept(BookingRequestNotificationPayload payload) async {

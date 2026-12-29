@@ -24,9 +24,11 @@ class MerchantStaffServicesController extends GetxController {
   final RxnString errorMessage = RxnString();
   final RxnString catalogErrorMessage = RxnString();
   final RxnString roleCatalogErrorMessage = RxnString();
+  final RxnString salonShiftLabel = RxnString();
 
   bool _roleCatalogLoaded = false;
   Future<void>? _roleCatalogRequest;
+  Future<void>? _salonHoursRequest;
 
   int get onFloorCount => staff.where((s) => s.isOnFloor).length;
   int get activeServicesCount => services.where((s) => s.isActive).length;
@@ -42,11 +44,13 @@ class MerchantStaffServicesController extends GetxController {
     errorMessage.value = null;
     catalogErrorMessage.value = null;
     final roleCatalogLoad = loadStaffRoleDesignations();
+    final salonHoursLoad = loadSalonShiftLabel();
 
     final staffResult = await _repository.getStaff();
     final servicesResult = await _repository.getServices();
     final serviceCatalogResult = await _repository.getServiceCatalog();
     await roleCatalogLoad;
+    await salonHoursLoad;
     final catalogErrors = <String>[];
 
     isLoading.value = false;
@@ -69,6 +73,38 @@ class MerchantStaffServicesController extends GetxController {
     catalogErrorMessage.value = catalogErrors.isEmpty
         ? null
         : catalogErrors.join(' ');
+  }
+
+  Future<void> loadSalonShiftLabel({bool forceRefresh = false}) {
+    if (!forceRefresh && (salonShiftLabel.value?.trim().isNotEmpty ?? false)) {
+      return Future<void>.value();
+    }
+    final pending = _salonHoursRequest;
+    if (pending != null) return pending;
+
+    final request = _fetchSalonShiftLabel();
+    _salonHoursRequest = request;
+    return request.whenComplete(() {
+      if (identical(_salonHoursRequest, request)) {
+        _salonHoursRequest = null;
+      }
+    });
+  }
+
+  Future<void> _fetchSalonShiftLabel() async {
+    try {
+      final result = await _repository.getSalonShiftLabel();
+      result.fold(
+        onFailure: (_) {},
+        onSuccess: (label) {
+          if (label.trim().isNotEmpty) {
+            salonShiftLabel.value = label.trim();
+          }
+        },
+      );
+    } catch (_) {
+      // Keep existing/default shift label if salon hours cannot be fetched.
+    }
   }
 
   Future<void> loadStaffRoleDesignations({bool forceRefresh = false}) {

@@ -14,6 +14,10 @@ class ServiceSessionModel extends ServiceSession {
     required super.remainingSeconds,
     required super.qrPayload,
     super.isInChair,
+    super.qrScannedAt,
+    super.qrScannedBy,
+    super.isQrScanned,
+    super.attendanceStatus,
   });
 
   factory ServiceSessionModel.fromJson(Map<String, dynamic> json) {
@@ -34,6 +38,21 @@ class ServiceSessionModel extends ServiceSession {
         'NAIYO|$bookingId|CHAIR_SYNC',
       ),
       isInChair: parseJsonBool(json['isInChair'], true),
+      qrScannedAt: DateTime.tryParse(
+        parseJsonString(json['qrScannedAt'] ?? json['qr_scanned_at']),
+      )?.toLocal(),
+      qrScannedBy: parseJsonNullableString(
+        json['qrScannedBy'] ?? json['qr_scanned_by'],
+      ),
+      isQrScanned: parseJsonBool(
+        json['isQrScanned'] ?? json['is_qr_scanned'],
+        parseJsonBool(json['isInChair'], false) ||
+            parseJsonString(json['qrScannedAt'] ?? json['qr_scanned_at'])
+                .isNotEmpty,
+      ),
+      attendanceStatus: parseJsonNullableString(
+        json['attendanceStatus'] ?? json['attendance_status'],
+      ),
     );
   }
 }

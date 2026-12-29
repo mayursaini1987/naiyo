@@ -215,21 +215,39 @@ class BookingRequestNotificationPayload {
     final bookingCode = rawCode.isNotEmpty
         ? rawCode
         : (bookingId.isNotEmpty ? '#$bookingId' : 'NEW');
-    final customerName = firstNonBlank(const [
+    final rawCustomerName = firstNonBlank(const [
       'customerName',
       'customer_name',
+      'customerFullName',
+      'customer_full_name',
       'clientName',
       'client_name',
       'userName',
       'user_name',
+      'userFullName',
+      'user_full_name',
+      'bookedBy',
+      'booked_by',
+      'guestName',
+      'guest_name',
       'customer',
+      'name',
     ]);
-    final serviceName = firstNonBlank(const [
+    final customerName = rawCustomerName.toLowerCase() == 'new client'
+        ? ''
+        : rawCustomerName;
+    final rawServiceName = firstNonBlank(const [
       'serviceName',
       'service_name',
       'services',
       'service',
     ]);
+    final trimmedBody = body.trim();
+    final serviceName =
+        (rawServiceName.toLowerCase() == 'booking request' ||
+            (trimmedBody.isNotEmpty && rawServiceName == trimmedBody))
+        ? ''
+        : rawServiceName;
     final serviceCategory = firstNonBlank(const [
       'serviceCategory',
       'service_category',
@@ -247,6 +265,10 @@ class BookingRequestNotificationPayload {
       'date_label',
       'bookingDate',
       'booking_date',
+      'scheduledDate',
+      'scheduled_date',
+      'appointmentDate',
+      'appointment_date',
       'date',
     ]);
     final timeSlot = firstNonBlank(const [
@@ -254,17 +276,32 @@ class BookingRequestNotificationPayload {
       'time_slot',
       'bookingTime',
       'booking_time',
+      'scheduledTime',
+      'scheduled_time',
+      'appointmentTime',
+      'appointment_time',
+      'startTime',
+      'start_time',
       'slot',
       'time',
     ]);
-    final timeLabel = firstNonBlank(const [
+    final rawTimeLabel = firstNonBlank(const [
       'timeLabel',
       'time_label',
       'dateTimeLabel',
       'date_time_label',
       'scheduledLabel',
       'scheduled_label',
+      'scheduledAt',
+      'scheduled_at',
+      'dateTime',
+      'date_time',
+      'appointmentDateTime',
+      'appointment_date_time',
     ]);
+    final timeLabel = rawTimeLabel.toLowerCase() == 'see details'
+        ? ''
+        : rawTimeLabel;
     final priceRaw = firstNonBlank(const [
       'price',
       'totalAmount',
@@ -273,23 +310,124 @@ class BookingRequestNotificationPayload {
     ]).replaceAll('₹', '').replaceAll(',', '').trim();
     final price = double.tryParse(priceRaw) ?? 0;
 
+    final parsedBody = _parseRequestBody(body);
+    final resolvedCustomerName = customerName.isNotEmpty
+        ? customerName
+        : parsedBody.customerName;
+    final resolvedServiceName = serviceName.isNotEmpty
+        ? serviceName
+        : parsedBody.serviceName;
+    final resolvedTimeLabel = timeLabel.isNotEmpty
+        ? timeLabel
+        : ((dateLabel.isEmpty && timeSlot.isEmpty) ? parsedBody.timeLabel : '');
+    final resolvedPrice = price > 0 ? price : parsedBody.price;
+
     return BookingRequestNotificationPayload(
       bookingId: bookingId,
       bookingCode: bookingCode,
-      customerName: customerName.isNotEmpty ? customerName : 'New Client',
-      serviceName: serviceName.isNotEmpty
-          ? serviceName
+      customerName: resolvedCustomerName.isNotEmpty
+          ? resolvedCustomerName
+          : 'New Client',
+      serviceName: resolvedServiceName.isNotEmpty
+          ? resolvedServiceName
           : (body.trim().isNotEmpty ? body.trim() : 'Booking request'),
       serviceCategory: serviceCategory,
       barberName: barberName,
       dateLabel: dateLabel,
       timeSlot: timeSlot,
-      timeLabel: timeLabel,
-      price: price,
+      timeLabel: resolvedTimeLabel,
+      price: resolvedPrice,
       title: title.trim(),
       body: body.trim(),
       rawDataJson: rawDataJson,
     );
+  }
+
+  /// Extracts customer name, service name, appointment date/time, and amount
+  /// from a notification body like:
+  /// "Mayur Saini requested Classic Haircut on Tue, Dec 29 7:30 PM · Total: ₹100"
+  static ({
+    String customerName,
+    String serviceName,
+    String timeLabel,
+    double price,
+  })
+  _parseRequestBody(String rawBody) {
+    final trimmed = rawBody.trim();
+    if (trimmed.isEmpty) {
+      return (customerName: '', serviceName: '', timeLabel: '', price: 0);
+    }
+
+    String extractPriceAndClean(String segment, void Function(double) onPrice) {
+      final priceMatch = RegExp(
+        r'(?:total\s*(?:amount)?\s*[:\-]?\s*)?(?:₹|rs\.?|inr)\s*([\d,]+(?:\.\d+)?)',
+        caseSensitive: false,
+      ).firstMatch(segment);
+      if (priceMatch != null) {
+        onPrice(double.tryParse(priceMatch.group(1)!.replaceAll(',', '')) ?? 0);
+      }
+      // Strip "· Total: ₹100 (...)" / "• ₹100" / "| Rs. 100" so Date & Time only
+      // contains the appointment date and time.
+      return segment
+          .replaceFirst(
+            RegExp(
+              r'\s*(?:[·•|,\-–—]\s*)?(?:total\b|amount\b|₹|rs\.?\s*\d|inr\s*\d).*$',
+              caseSensitive: false,
+              dotAll: true,
+            ),
+            '',
+          )
+          .trim();
+    }
+
+    final primaryMatch = RegExp(
+      r'^(.+?)\s+(?:has\s+)?(?:requested|booked)\s+(.+?)\s+(?:on|for)\s+(.+?)(?:\.\s+.*|\.)?$',
+      caseSensitive: false,
+      dotAll: true,
+    ).firstMatch(trimmed);
+    if (primaryMatch != null) {
+      var parsedPrice = 0.0;
+      final cleanedTimeLabel = extractPriceAndClean(
+        primaryMatch.group(3)?.trim() ?? '',
+        (p) => parsedPrice = p,
+      );
+      return (
+        customerName: primaryMatch.group(1)?.trim() ?? '',
+        serviceName: primaryMatch.group(2)?.trim() ?? '',
+        timeLabel: cleanedTimeLabel,
+        price: parsedPrice,
+      );
+    }
+
+    final fromMatch = RegExp(
+      r'^(?:new\s+booking(?:\s+request)?\s+)?from\s+(.+?)(?:\s+for\s+(.+?))?(?:\s+on\s+(.+?))?(?:\.\s+.*|\.)?$',
+      caseSensitive: false,
+      dotAll: true,
+    ).firstMatch(trimmed);
+    if (fromMatch != null) {
+      var parsedPrice = 0.0;
+      final rawService = fromMatch.group(2)?.trim() ?? '';
+      final rawSchedule = fromMatch.group(3)?.trim() ?? '';
+      final cleanedTimeLabel = rawSchedule.isNotEmpty
+          ? extractPriceAndClean(rawSchedule, (p) => parsedPrice = p)
+          : '';
+      final cleanedService = rawService.isNotEmpty
+          ? extractPriceAndClean(
+              rawService,
+              (p) {
+                if (parsedPrice <= 0) parsedPrice = p;
+              },
+            )
+          : '';
+      return (
+        customerName: fromMatch.group(1)?.trim() ?? '',
+        serviceName: cleanedService,
+        timeLabel: cleanedTimeLabel,
+        price: parsedPrice,
+      );
+    }
+
+    return (customerName: '', serviceName: '', timeLabel: '', price: 0);
   }
 }
 

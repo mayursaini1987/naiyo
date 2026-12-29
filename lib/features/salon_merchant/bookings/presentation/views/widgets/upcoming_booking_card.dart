@@ -13,12 +13,14 @@ class UpcomingBookingCard extends StatelessWidget {
     required this.isPrimaryCta,
     required this.onScanChairQr,
     this.onCancel,
+    this.onNoShow,
   });
 
   final MerchantBooking booking;
   final bool isPrimaryCta;
   final VoidCallback onScanChairQr;
   final VoidCallback? onCancel;
+  final VoidCallback? onNoShow;
 
   @override
   Widget build(BuildContext context) {
@@ -105,22 +107,78 @@ class UpcomingBookingCard extends StatelessWidget {
                   ),
                 ),
               ),
-              if (onCancel != null) ...[
+              if (booking.isQrScanned)
+                Container(
+                  padding: EdgeInsets.symmetric(horizontal: 8.w, vertical: 4.h),
+                  decoration: BoxDecoration(
+                    color: AppColorConstants.verifiedBg,
+                    borderRadius: BorderRadius.circular(12.r),
+                  ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Icon(
+                        Icons.verified_rounded,
+                        size: 13.r,
+                        color: AppColorConstants.verifiedGreen,
+                      ),
+                      SizedBox(width: 4.w),
+                      Text(
+                        'QR Scanned',
+                        style: TextStyle(
+                          fontSize: AppFontSizes.caption.sp,
+                          fontWeight: FontWeight.w600,
+                          color: AppColorConstants.verifiedGreen,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+            ],
+          ),
+          SizedBox(height: 12.h),
+          Wrap(
+            alignment: WrapAlignment.end,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            spacing: 8.w,
+            runSpacing: 8.h,
+            children: [
+              if (onCancel != null)
                 TextButton(
                   onPressed: onCancel,
                   style: TextButton.styleFrom(
                     foregroundColor: AppColorConstants.textSecondary,
-                    minimumSize: Size(0, 34.h),
+                    minimumSize: Size(0, 36.h),
                     tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                     padding: EdgeInsets.symmetric(
-                      horizontal: 8.w,
-                      vertical: 4.h,
+                      horizontal: 10.w,
+                      vertical: 6.h,
                     ),
                   ),
                   child: const Text('Cancel'),
                 ),
-                SizedBox(width: 4.w),
-              ],
+              if (booking.canMarkNoShow && onNoShow != null)
+                OutlinedButton(
+                  onPressed: onNoShow,
+                  style: OutlinedButton.styleFrom(
+                    foregroundColor: AppColorConstants.error,
+                    side: const BorderSide(color: AppColorConstants.error),
+                    minimumSize: Size(0, 36.h),
+                    tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                    padding: EdgeInsets.symmetric(
+                      horizontal: 12.w,
+                      vertical: 6.h,
+                    ),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(20.r),
+                    ),
+                    textStyle: TextStyle(
+                      fontSize: AppFontSizes.caption.sp,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                  child: const Text('No-Show'),
+                ),
               ElevatedButton.icon(
                 onPressed: onScanChairQr,
                 icon: Icon(Icons.qr_code_scanner_rounded, size: 16.r),

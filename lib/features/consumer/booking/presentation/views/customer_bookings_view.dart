@@ -887,7 +887,8 @@ class _EmptyBookingsState extends StatelessWidget {
             CustomerBookingStatus.timeProposed ||
             CustomerBookingStatus.upcoming => 'No upcoming bookings yet.',
             CustomerBookingStatus.completed => 'No completed bookings yet.',
-            CustomerBookingStatus.cancelled => 'No cancelled bookings.',
+            CustomerBookingStatus.cancelled ||
+            CustomerBookingStatus.noShow => 'No cancelled bookings.',
           };
 
     return Center(

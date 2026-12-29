@@ -9,10 +9,18 @@ class SessionQrCard extends StatelessWidget {
     super.key,
     required this.bookingId,
     required this.qrPayload,
+    this.isQrScanned = false,
+    this.isCheckingIn = false,
+    this.qrScannedAt,
+    this.onCheckIn,
   });
 
   final String bookingId;
   final String qrPayload;
+  final bool isQrScanned;
+  final bool isCheckingIn;
+  final DateTime? qrScannedAt;
+  final VoidCallback? onCheckIn;
 
   @override
   Widget build(BuildContext context) {
@@ -82,6 +90,62 @@ class SessionQrCard extends StatelessWidget {
               color: AppColorConstants.textPrimary,
             ),
           ),
+          SizedBox(height: 16.h),
+          if (isQrScanned)
+            Container(
+              padding: EdgeInsets.symmetric(horizontal: 14.w, vertical: 8.h),
+              decoration: BoxDecoration(
+                color: AppColorConstants.verifiedBg,
+                borderRadius: BorderRadius.circular(18.r),
+              ),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Icon(
+                    Icons.verified_rounded,
+                    size: 16.r,
+                    color: AppColorConstants.verifiedGreen,
+                  ),
+                  SizedBox(width: 6.w),
+                  Text(
+                    'QR Scanned · Checked In',
+                    style: TextStyle(
+                      fontSize: AppFontSizes.caption.sp,
+                      fontWeight: FontWeight.w700,
+                      color: AppColorConstants.verifiedGreen,
+                    ),
+                  ),
+                ],
+              ),
+            )
+          else if (onCheckIn != null)
+            SizedBox(
+              width: double.infinity,
+              child: ElevatedButton.icon(
+                onPressed: isCheckingIn ? null : onCheckIn,
+                icon: isCheckingIn
+                    ? SizedBox(
+                        width: 16.r,
+                        height: 16.r,
+                        child: const CircularProgressIndicator(
+                          strokeWidth: 2,
+                          color: AppColorConstants.white,
+                        ),
+                      )
+                    : Icon(Icons.qr_code_scanner_rounded, size: 18.r),
+                label: Text(
+                  isCheckingIn ? 'Checking In...' : 'Scan Chair Pass & Check In',
+                ),
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: AppColorConstants.primary,
+                  foregroundColor: AppColorConstants.white,
+                  minimumSize: Size.fromHeight(46.h),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(24.r),
+                  ),
+                ),
+              ),
+            ),
         ],
       ),
     );

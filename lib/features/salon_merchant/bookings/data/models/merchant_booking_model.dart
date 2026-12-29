@@ -25,6 +25,11 @@ class MerchantBookingModel extends MerchantBooking {
     super.proposedDateLabel,
     super.proposedTimeSlot,
     super.merchantNote,
+    super.qrScannedAt,
+    super.qrScannedBy,
+    super.isQrScanned,
+    super.noShowMarkedAt,
+    super.attendanceStatus,
   });
 
   factory MerchantBookingModel.fromJson(Map<String, dynamic> json) {
@@ -46,6 +51,7 @@ class MerchantBookingModel extends MerchantBooking {
       'upcoming' => MerchantBookingStatus.upcoming,
       'live' => MerchantBookingStatus.live,
       'completed' => MerchantBookingStatus.completed,
+      'no_show' || 'noshow' || 'no-show' => MerchantBookingStatus.noShow,
       'cancelled' ||
       'canceled' ||
       'rejected' ||
@@ -131,6 +137,25 @@ class MerchantBookingModel extends MerchantBooking {
       ),
       merchantNote: parseJsonNullableString(
         json['merchantNote'] ?? json['merchant_note'] ?? json['note'],
+      ),
+      qrScannedAt: DateTime.tryParse(
+        parseJsonString(json['qrScannedAt'] ?? json['qr_scanned_at']),
+      )?.toLocal(),
+      qrScannedBy: parseJsonNullableString(
+        json['qrScannedBy'] ?? json['qr_scanned_by'],
+      ),
+      isQrScanned: parseJsonBool(
+        json['isQrScanned'] ?? json['is_qr_scanned'],
+        status == MerchantBookingStatus.live ||
+            status == MerchantBookingStatus.completed ||
+            parseJsonString(json['qrScannedAt'] ?? json['qr_scanned_at'])
+                .isNotEmpty,
+      ),
+      noShowMarkedAt: DateTime.tryParse(
+        parseJsonString(json['noShowMarkedAt'] ?? json['no_show_marked_at']),
+      )?.toLocal(),
+      attendanceStatus: parseJsonNullableString(
+        json['attendanceStatus'] ?? json['attendance_status'],
       ),
     );
   }

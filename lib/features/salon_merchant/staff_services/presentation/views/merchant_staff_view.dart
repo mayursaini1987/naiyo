@@ -166,7 +166,10 @@ class MerchantStaffView extends GetView<MerchantStaffServicesController> {
     BuildContext context, {
     MerchantStaffMember? existing,
   }) async {
-    await controller.loadStaffRoleDesignations();
+    await Future.wait<void>([
+      controller.loadStaffRoleDesignations(),
+      controller.loadSalonShiftLabel(),
+    ]);
     if (!context.mounted) return;
     if (controller.roleDesignations.isEmpty && existing == null) {
       AppToast.error(
@@ -185,6 +188,7 @@ class MerchantStaffView extends GetView<MerchantStaffServicesController> {
       ),
       builder: (_) => _StaffEditorSheet(
         existing: existing,
+        defaultShiftLabel: controller.salonShiftLabel.value,
         roleOptions: controller.roleDesignations.toList(growable: false),
         categories: controller.serviceCategories.toList(growable: false),
         catalogError: controller.catalogErrorMessage.value,
@@ -228,6 +232,7 @@ class MerchantStaffView extends GetView<MerchantStaffServicesController> {
 class _StaffEditorSheet extends StatefulWidget {
   const _StaffEditorSheet({
     required this.existing,
+    this.defaultShiftLabel,
     required this.roleOptions,
     required this.categories,
     required this.catalogError,
@@ -236,6 +241,7 @@ class _StaffEditorSheet extends StatefulWidget {
   });
 
   final MerchantStaffMember? existing;
+  final String? defaultShiftLabel;
   final List<StaffRoleDesignation> roleOptions;
   final List<ServiceCatalogCategory> categories;
   final String? catalogError;
@@ -332,8 +338,12 @@ class _StaffEditorSheetState extends State<_StaffEditorSheet> {
           .map((category) => category.id)
           .toSet();
     }
+    final salonShift = widget.defaultShiftLabel?.trim() ?? '';
+    final existingShift = existing?.shiftLabel.trim() ?? '';
     _shiftCtrl = TextEditingController(
-      text: existing?.shiftLabel ?? '10:00 AM – 7:00 PM',
+      text: existingShift.isNotEmpty
+          ? existingShift
+          : (salonShift.isNotEmpty ? salonShift : '09:30 AM – 09:30 PM'),
     );
     _expYears = existing?.experienceYears ?? 3;
     _govIdType = existing?.govIdType.trim() ?? '';
@@ -506,8 +516,40 @@ class _StaffEditorSheetState extends State<_StaffEditorSheet> {
               SizedBox(height: 12.h),
               TextField(
                 controller: _shiftCtrl,
-                decoration: const InputDecoration(labelText: 'Shift Hours'),
+                decoration: InputDecoration(
+                  labelText: 'Shift Hours',
+                  helperText:
+                      (widget.defaultShiftLabel?.trim().isNotEmpty ?? false)
+                      ? 'Salon hours: ${widget.defaultShiftLabel!.trim()}'
+                      : null,
+                ),
+                onChanged: (_) => setState(() {}),
               ),
+              if ((widget.defaultShiftLabel?.trim().isNotEmpty ?? false) &&
+                  _shiftCtrl.text.trim() !=
+                      widget.defaultShiftLabel!.trim()) ...[
+                Align(
+                  alignment: Alignment.centerLeft,
+                  child: TextButton.icon(
+                    style: TextButton.styleFrom(
+                      padding: EdgeInsets.symmetric(
+                        horizontal: 4.w,
+                        vertical: 2.h,
+                      ),
+                      minimumSize: Size.zero,
+                      tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                    ),
+                    onPressed: () => setState(
+                      () => _shiftCtrl.text = widget.defaultShiftLabel!.trim(),
+                    ),
+                    icon: Icon(Icons.sync_rounded, size: 16.r),
+                    label: Text(
+                      'Match salon hours (${widget.defaultShiftLabel!.trim()})',
+                      style: TextStyle(fontSize: AppFontSizes.caption.sp),
+                    ),
+                  ),
+                ),
+              ],
               SizedBox(height: 12.h),
               Row(
                 children: [

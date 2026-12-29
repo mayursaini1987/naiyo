@@ -45,8 +45,16 @@ class MerchantBookingsController extends GetxController {
       .where((b) => b.status == MerchantBookingStatus.completed)
       .toList();
 
+  List<MerchantBooking> get noShowBookings => bookings
+      .where((b) => b.status == MerchantBookingStatus.noShow)
+      .toList();
+
   List<MerchantBooking> get cancelledBookings => bookings
-      .where((b) => b.status == MerchantBookingStatus.cancelled)
+      .where(
+        (b) =>
+            b.status == MerchantBookingStatus.cancelled ||
+            b.status == MerchantBookingStatus.noShow,
+      )
       .toList();
 
   int get upcomingTotalCount => liveBookings.length + upcomingArrivals.length;
@@ -387,6 +395,29 @@ class MerchantBookingsController extends GetxController {
       onFailure: (failure) => errorMessage.value = failure.message,
       onSuccess: (updated) {
         _replaceBooking(updated);
+        ok = true;
+      },
+    );
+    return ok;
+  }
+
+  Future<bool> markNoShow({
+    required String bookingId,
+    String reason = 'Marked as No-Show (no QR scan)',
+  }) async {
+    errorMessage.value = null;
+    final result = await _repository.markNoShow(
+      bookingId: bookingId,
+      reason: reason,
+    );
+    var ok = false;
+    result.fold(
+      onFailure: (failure) => errorMessage.value = failure.message,
+      onSuccess: (updated) {
+        _replaceBooking(updated);
+        if (Get.isRegistered<CustomerBookingsController>()) {
+          Get.find<CustomerBookingsController>().loadBookings();
+        }
         ok = true;
       },
     );

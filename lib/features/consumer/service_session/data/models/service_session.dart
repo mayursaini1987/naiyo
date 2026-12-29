@@ -11,6 +11,10 @@ class ServiceSession {
     required this.remainingSeconds,
     required this.qrPayload,
     this.isInChair = true,
+    this.qrScannedAt,
+    this.qrScannedBy,
+    this.isQrScanned = false,
+    this.attendanceStatus,
   });
 
   final String bookingId;
@@ -23,6 +27,10 @@ class ServiceSession {
   final int remainingSeconds;
   final String qrPayload;
   final bool isInChair;
+  final DateTime? qrScannedAt;
+  final String? qrScannedBy;
+  final bool isQrScanned;
+  final String? attendanceStatus;
 
   int get totalSeconds => totalMinutes * 60;
 
@@ -35,6 +43,10 @@ class ServiceSession {
   ServiceSession copyWith({
     int? remainingSeconds,
     bool? isInChair,
+    DateTime? qrScannedAt,
+    String? qrScannedBy,
+    bool? isQrScanned,
+    String? attendanceStatus,
   }) {
     return ServiceSession(
       bookingId: bookingId,
@@ -47,6 +59,10 @@ class ServiceSession {
       remainingSeconds: remainingSeconds ?? this.remainingSeconds,
       qrPayload: qrPayload,
       isInChair: isInChair ?? this.isInChair,
+      qrScannedAt: qrScannedAt ?? this.qrScannedAt,
+      qrScannedBy: qrScannedBy ?? this.qrScannedBy,
+      isQrScanned: isQrScanned ?? this.isQrScanned,
+      attendanceStatus: attendanceStatus ?? this.attendanceStatus,
     );
   }
 }

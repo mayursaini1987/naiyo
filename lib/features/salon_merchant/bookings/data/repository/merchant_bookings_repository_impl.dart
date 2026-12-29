@@ -706,6 +706,10 @@ final class MerchantBookingsRepositoryImpl
         totalMinutes: current.totalMinutes,
         remainingSeconds: current.totalMinutes * 60,
         isPrepaid: current.isPrepaid,
+        qrScannedAt: current.qrScannedAt ?? DateTime.now(),
+        qrScannedBy: current.qrScannedBy ?? 'merchant',
+        isQrScanned: true,
+        attendanceStatus: 'checked_in',
       );
       _items[index] = updated;
       return Success(updated);
@@ -1001,6 +1005,76 @@ final class MerchantBookingsRepositoryImpl
       return Success(updated);
     } catch (e) {
       return ResultError(ServerFailure('Unable to cancel booking: $e'));
+    }
+  }
+
+  @override
+  Future<Result<MerchantBooking>> markNoShow({
+    required String bookingId,
+    String reason = 'Marked as No-Show (no QR scan)',
+  }) async {
+    final resolvedReason = reason.trim().isEmpty
+        ? 'Marked as No-Show (no QR scan)'
+        : reason.trim();
+    final api = _api;
+    if (api != null) {
+      final response = await api.post(
+        ApiEndpoints.bookingsNoShow,
+        body: {
+          'bookingId': bookingId,
+          'reason': resolvedReason,
+        },
+      );
+      return response.fold(
+        onFailure: ResultError.new,
+        onSuccess: (envelope) =>
+            Success(MerchantBookingModel.fromJson(extractApiMap(envelope))),
+      );
+    }
+
+    try {
+      final index = _items.indexWhere(
+        (b) => _matchesBookingLookup(b, bookingId),
+      );
+      if (index == -1) {
+        return const ResultError(ServerFailure('Booking not found.'));
+      }
+      final current = _items[index];
+      if (current.isQrScanned ||
+          current.qrScannedAt != null ||
+          current.status == MerchantBookingStatus.live) {
+        return const ResultError(
+          ValidationFailure(
+            'Cannot mark as no-show after the Chair Pass QR code has been scanned.',
+          ),
+        );
+      }
+      final updated = MerchantBookingModel(
+        id: current.id,
+        bookingCode: current.bookingCode,
+        customerName: current.customerName,
+        serviceName: current.serviceName,
+        serviceCategory: current.serviceCategory,
+        barberId: current.barberId,
+        barberName: current.barberName,
+        timeLabel: current.timeLabel,
+        dateLabel: current.dateLabel,
+        timeSlot: current.timeSlot,
+        scheduledAt: current.scheduledAt,
+        price: current.price,
+        status: MerchantBookingStatus.noShow,
+        chairLabel: current.chairLabel,
+        totalMinutes: current.totalMinutes,
+        remainingSeconds: 0,
+        isPrepaid: current.isPrepaid,
+        cancelReason: resolvedReason,
+        noShowMarkedAt: DateTime.now(),
+        attendanceStatus: 'no_show',
+      );
+      _items[index] = updated;
+      return Success(updated);
+    } catch (e) {
+      return ResultError(ServerFailure('Unable to mark booking as no-show: $e'));
     }
   }
 

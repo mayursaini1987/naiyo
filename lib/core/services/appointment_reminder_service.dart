@@ -183,27 +183,57 @@ class AppointmentReminderService extends GetxService
     final next = findNextDueAppointment();
     if (next == null) return false;
 
+    return showReminderFromDetails(next);
+  }
+
+  /// Displays the reminder popup from a server-pushed FCM data payload.
+  /// Set [force] to `true` when the user explicitly tapped a notification.
+  bool showReminderFromPushData(
+    Map<String, dynamic> data, {
+    bool force = false,
+  }) {
+    final isMerchant =
+        _storage?.readString(AppConstants.keyUserRole) == 'merchant';
+    final details = UpcomingAppointmentDetails.fromPushData(
+      data,
+      isMerchantFallback: isMerchant,
+      referenceTime: _now(),
+    );
+    if (details == null) return false;
+    return showReminderFromDetails(details, force: force);
+  }
+
+  /// Displays the reminder popup for [details], deduplicating against already
+  /// shown reminders unless [force] is `true`.
+  bool showReminderFromDetails(
+    UpcomingAppointmentDetails details, {
+    bool force = false,
+  }) {
+    _loadShownKeys();
+    if (_isPopupOpen) return false;
+    if (!force && _shownKeys.contains(details.reminderKey)) return false;
+
     final customHandler = onShowPopup;
     if (customHandler != null) {
-      _markShown(next.reminderKey);
-      customHandler(next);
+      _markShown(details.reminderKey);
+      customHandler(details);
       return true;
     }
 
     if (Get.context == null) return false;
 
     _isPopupOpen = true;
-    _markShown(next.reminderKey);
+    _markShown(details.reminderKey);
     Get.dialog<void>(
       UpcomingAppointmentPopup(
-        appointment: next,
+        appointment: details,
         now: _now(),
         onDismiss: () {
           if (Get.isDialogOpen ?? false) Get.back<void>();
         },
         onViewBookings: () {
           if (Get.isDialogOpen ?? false) Get.back<void>();
-          if (next.isMerchant) {
+          if (details.isMerchant) {
             if (Get.isRegistered<MerchantShellController>()) {
               Get.find<MerchantShellController>().changeTab(1);
             }

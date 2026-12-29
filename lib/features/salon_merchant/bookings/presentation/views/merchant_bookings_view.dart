@@ -254,6 +254,7 @@ class _MerchantBookingsViewState extends State<MerchantBookingsView> {
                     isEndingSession: false,
                   ),
                   onCancel: () => _confirmCancelBooking(context, entry.value),
+                  onNoShow: () => _confirmNoShowBooking(context, entry.value),
                 ),
               ),
             ),
@@ -501,6 +502,45 @@ class _MerchantBookingsViewState extends State<MerchantBookingsView> {
       } else if (context.mounted) {
         final message =
             _controller.errorMessage.value ?? 'Unable to cancel booking.';
+        AppToast.error(message);
+      }
+    }
+  }
+
+  Future<void> _confirmNoShowBooking(
+    BuildContext context,
+    MerchantBooking booking,
+  ) async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialogCtx) => AlertDialog(
+        title: const Text('Mark as No-Show?'),
+        content: Text(
+          'No Chair Pass QR code was scanned for ${booking.customerName} (${booking.bookingCode}). Mark this appointment as a No-Show?',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(dialogCtx).pop(false),
+            child: const Text('Keep'),
+          ),
+          TextButton(
+            onPressed: () => Navigator.of(dialogCtx).pop(true),
+            style: TextButton.styleFrom(
+              foregroundColor: AppColorConstants.error,
+            ),
+            child: const Text('Mark No-Show'),
+          ),
+        ],
+      ),
+    );
+    if (confirmed == true) {
+      final ok = await _controller.markNoShow(bookingId: booking.id);
+      if (context.mounted && ok) {
+        AppToast.success('${booking.customerName} marked as No-Show.');
+      } else if (context.mounted) {
+        final message =
+            _controller.errorMessage.value ??
+            'Unable to mark booking as no-show.';
         AppToast.error(message);
       }
     }

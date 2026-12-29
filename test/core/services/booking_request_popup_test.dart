@@ -95,6 +95,92 @@ void main() {
       expect(payload.displayStylist, 'Any');
       expect(payload.dedupKey, 'bk_7');
     });
+
+    test('parses customer, service, and date/time from notification body when structured keys are missing', () {
+      final payload = BookingRequestNotificationPayload.fromDataMap(
+        const {},
+        title: 'New Booking Request',
+        body: 'Mayur Saini requested Beard Trimming on Tue, 30 Dec at 4:00 PM.',
+      );
+
+      expect(payload.customerName, 'Mayur Saini');
+      expect(payload.serviceName, 'Beard Trimming');
+      expect(payload.displayTimeLabel, 'Tue, 30 Dec at 4:00 PM');
+      expect(payload.formattedPrice, '—');
+    });
+
+    test('separates total amount from date and time in notification body', () {
+      final payload = BookingRequestNotificationPayload.fromDataMap(
+        const {},
+        title: 'New Booking Request',
+        body:
+            'Mayur Saini requested Classic Haircut on Tue, Dec 29 7:30 PM · Total: ₹100 (Pay at salon)',
+      );
+
+      expect(payload.customerName, 'Mayur Saini');
+      expect(payload.serviceName, 'Classic Haircut');
+      expect(payload.displayTimeLabel, 'Tue, Dec 29 7:30 PM');
+      expect(payload.price, 100);
+      expect(payload.formattedPrice, '₹100');
+    });
+
+    test('replaces placeholder New Client with customer name parsed from body', () {
+      final payload = BookingRequestNotificationPayload.fromDataMap(
+        const {
+          'customerName': 'New Client',
+          'serviceName': 'Booking request',
+          'timeLabel': 'See details',
+        },
+        body:
+            'Mayur Saini requested Classic Haircut on Tue, Dec 29 7:30 PM · Total: ₹100',
+      );
+
+      expect(payload.customerName, 'Mayur Saini');
+      expect(payload.serviceName, 'Classic Haircut');
+      expect(payload.displayTimeLabel, 'Tue, Dec 29 7:30 PM');
+      expect(payload.formattedPrice, '₹100');
+    });
+
+    test('parses customer name from "New booking request from ..." body format', () {
+      final payload = BookingRequestNotificationPayload.fromDataMap(
+        const {},
+        body:
+            'New booking request from Mayur Saini for Classic Haircut on Tue, Dec 29 7:30 PM · Total: ₹100',
+      );
+
+      expect(payload.customerName, 'Mayur Saini');
+      expect(payload.serviceName, 'Classic Haircut');
+      expect(payload.displayTimeLabel, 'Tue, Dec 29 7:30 PM');
+      expect(payload.formattedPrice, '₹100');
+    });
+
+    test('prefers explicit data keys over parsed notification body', () {
+      final payload = BookingRequestNotificationPayload.fromDataMap(
+        const {
+          'customer_name': 'Aarav',
+          'service_name': 'Haircut',
+          'date_label': 'Wed, 31 Dec',
+          'time_slot': '2:30 PM',
+        },
+        body: 'Mayur Saini requested Beard Trimming on Tue, 30 Dec at 4:00 PM',
+      );
+
+      expect(payload.customerName, 'Aarav');
+      expect(payload.serviceName, 'Haircut');
+      expect(payload.displayTimeLabel, 'Wed, 31 Dec · 2:30 PM');
+    });
+
+    test('reads alternate scheduledAt key for displayTimeLabel', () {
+      final payload = BookingRequestNotificationPayload.fromDataMap(
+        const {
+          'customerName': 'Mayur Saini',
+          'serviceName': 'Beard Trimming',
+          'scheduledAt': 'Tue, 30 Dec · 4:00 PM',
+        },
+      );
+
+      expect(payload.displayTimeLabel, 'Tue, 30 Dec · 4:00 PM');
+    });
   });
 
   group('BookingRequestPopup widget', () {

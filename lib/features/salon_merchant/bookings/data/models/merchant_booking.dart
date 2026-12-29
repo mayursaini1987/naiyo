@@ -24,6 +24,11 @@ class MerchantBooking {
     this.proposedDateLabel,
     this.proposedTimeSlot,
     this.merchantNote,
+    this.qrScannedAt,
+    this.qrScannedBy,
+    this.isQrScanned = false,
+    this.noShowMarkedAt,
+    this.attendanceStatus,
   });
 
   final String id;
@@ -49,6 +54,19 @@ class MerchantBooking {
   final String? proposedDateLabel;
   final String? proposedTimeSlot;
   final String? merchantNote;
+
+  /// Chair pass QR check-in / attendance tracking.
+  final DateTime? qrScannedAt;
+  final String? qrScannedBy;
+  final bool isQrScanned;
+  final DateTime? noShowMarkedAt;
+  final String? attendanceStatus;
+
+  /// True when a merchant can mark this booking as a No-Show (no QR scan recorded yet).
+  bool get canMarkNoShow =>
+      status == MerchantBookingStatus.upcoming &&
+      !isQrScanned &&
+      qrScannedAt == null;
 
   bool get hasProposedTime =>
       (proposedDateLabel?.trim().isNotEmpty ?? false) &&
@@ -78,6 +96,11 @@ class MerchantBooking {
     String? proposedDateLabel,
     String? proposedTimeSlot,
     String? merchantNote,
+    DateTime? qrScannedAt,
+    String? qrScannedBy,
+    bool? isQrScanned,
+    DateTime? noShowMarkedAt,
+    String? attendanceStatus,
     bool clearProposal = false,
   }) {
     return MerchantBooking(
@@ -106,6 +129,11 @@ class MerchantBooking {
           ? null
           : (proposedTimeSlot ?? this.proposedTimeSlot),
       merchantNote: clearProposal ? null : (merchantNote ?? this.merchantNote),
+      qrScannedAt: qrScannedAt ?? this.qrScannedAt,
+      qrScannedBy: qrScannedBy ?? this.qrScannedBy,
+      isQrScanned: isQrScanned ?? this.isQrScanned,
+      noShowMarkedAt: noShowMarkedAt ?? this.noShowMarkedAt,
+      attendanceStatus: attendanceStatus ?? this.attendanceStatus,
     );
   }
 }

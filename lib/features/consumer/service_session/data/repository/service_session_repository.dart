@@ -13,6 +13,12 @@ abstract interface class ServiceSessionRepository {
     String? qrPayload,
   });
 
+  Future<Result<ServiceSession>> checkInByQr({
+    required String bookingId,
+    String? qrPayload,
+    String? chairLabel,
+  });
+
   Future<Result<SessionFeedback>> submitFeedback({
     required String bookingId,
     required int rating,

@@ -8,6 +8,7 @@ import 'package:naiyo/features/shared/service_catalog/data/models/service_catalo
 /// Contract for managing salon staff members and the service catalog.
 abstract interface class MerchantStaffServicesRepository {
   Future<Result<List<MerchantStaffMember>>> getStaff();
+  Future<Result<String>> getSalonShiftLabel();
   Future<Result<MerchantStaffMember>> addStaff({
     String? id,
     required String name,

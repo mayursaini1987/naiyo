@@ -82,6 +82,75 @@ final class ServiceSessionRepositoryImpl implements ServiceSessionRepository {
   }
 
   @override
+  Future<Result<ServiceSession>> checkInByQr({
+    required String bookingId,
+    String? qrPayload,
+    String? chairLabel,
+  }) async {
+    final cleanId = bookingId.trim();
+    if (cleanId.isEmpty) {
+      return const ResultError(ValidationFailure('Booking ID is required.'));
+    }
+
+    final api = _api;
+    if (api != null) {
+      final response = await api.post(
+        ApiEndpoints.bookingsCheckIn,
+        body: {
+          'bookingId': cleanId,
+          if (qrPayload != null && qrPayload.trim().isNotEmpty)
+            'qrPayload': qrPayload.trim(),
+          if (chairLabel != null && chairLabel.trim().isNotEmpty)
+            'chairLabel': chairLabel.trim(),
+        },
+      );
+      return response.fold(
+        onFailure: ResultError.new,
+        onSuccess: (envelope) {
+          final map = extractApiMap(envelope);
+          final resolvedCode = (map['bookingCode'] ?? map['id'] ?? cleanId)
+              .toString();
+          return Success(
+            ServiceSessionModel.fromJson({
+              ...map,
+              'bookingCode': resolvedCode,
+              'qrPayload':
+                  map['qrPayload'] ??
+                  qrPayload ??
+                  'NAIYO|$resolvedCode|CHAIR_SYNC',
+              'isInChair': (map['status'] ?? 'live') == 'live',
+              'isQrScanned': true,
+              'qrScannedAt':
+                  map['qrScannedAt'] ?? DateTime.now().toIso8601String(),
+              'qrScannedBy': map['qrScannedBy'] ?? 'consumer',
+              'attendanceStatus': map['attendanceStatus'] ?? 'checked_in',
+            }),
+          );
+        },
+      );
+    }
+
+    return Success(
+      ServiceSessionModel(
+        bookingId: cleanId,
+        serviceName: 'Atelier Cut & Beard',
+        chairLabel: chairLabel ?? 'Chair 02',
+        barberName: 'Julien Moreau',
+        studioName: 'Maison Noir Grooming',
+        paidAmount: 48,
+        totalMinutes: 45,
+        remainingSeconds: 45 * 60,
+        qrPayload: qrPayload ?? 'NAIYO|$cleanId|CHAIR_SYNC',
+        isInChair: true,
+        isQrScanned: true,
+        qrScannedAt: DateTime.now(),
+        qrScannedBy: 'consumer',
+        attendanceStatus: 'checked_in',
+      ),
+    );
+  }
+
+  @override
   Future<Result<SessionFeedback>> submitFeedback({
     required String bookingId,
     required int rating,

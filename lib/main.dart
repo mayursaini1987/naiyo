@@ -48,6 +48,13 @@ class NaiyoApp extends StatelessWidget {
 
   final FirebaseAnalytics? analytics;
 
+  static double _resolveFontSize(num fontSize, ScreenUtil instance) {
+    final scale = instance.scaleWidth < instance.scaleHeight
+        ? instance.scaleWidth
+        : instance.scaleHeight;
+    return fontSize * scale.clamp(0.85, 1.0);
+  }
+
   @override
   Widget build(BuildContext context) {
     final activeAnalytics = analytics;
@@ -55,7 +62,7 @@ class NaiyoApp extends StatelessWidget {
       designSize: const Size(412, 920),
       minTextAdapt: true,
       splitScreenMode: true,
-      fontSizeResolver: FontSizeResolvers.radius,
+      fontSizeResolver: _resolveFontSize,
       builder: (context, child) {
         return GetMaterialApp(
           title: AppConstants.appName,
@@ -64,6 +71,18 @@ class NaiyoApp extends StatelessWidget {
           initialBinding: InitialBinding(),
           initialRoute: AppRoutes.splash,
           getPages: AppPages.routes,
+          builder: (context, child) {
+            final mediaQuery = MediaQuery.of(context);
+            return MediaQuery(
+              data: mediaQuery.copyWith(
+                textScaler: mediaQuery.textScaler.clamp(
+                  minScaleFactor: 0.9,
+                  maxScaleFactor: 1.0,
+                ),
+              ),
+              child: child ?? const SizedBox.shrink(),
+            );
+          },
           navigatorObservers: [
             if (activeAnalytics != null)
               FirebaseAnalyticsObserver(analytics: activeAnalytics),

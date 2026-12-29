@@ -350,7 +350,8 @@ class CustomerBookingCard extends StatelessWidget {
                 ],
               ),
             ),
-          ] else if (booking.status == CustomerBookingStatus.cancelled &&
+          ] else if ((booking.status == CustomerBookingStatus.cancelled ||
+                  booking.status == CustomerBookingStatus.noShow) &&
               booking.cancelReason != null &&
               booking.cancelReason!.trim().isNotEmpty) ...[
             SizedBox(height: 10.h),
@@ -685,6 +686,11 @@ class _StatusBadge extends StatelessWidget {
         'Cancelled',
         AppColorConstants.secondaryContainer,
         AppColorConstants.primary,
+      ),
+      CustomerBookingStatus.noShow => (
+        'No-Show',
+        AppColorConstants.error.withValues(alpha: 0.12),
+        AppColorConstants.error,
       ),
       CustomerBookingStatus.upcoming => (
         'Upcoming',

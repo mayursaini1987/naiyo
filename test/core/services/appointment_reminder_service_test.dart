@@ -312,4 +312,113 @@ void main() {
       expect(find.text('₹2499 · Payment due'), findsOneWidget);
     });
   });
+
+  group('Server-pushed 15-min reminder payload', () {
+    final now = DateTime(2026, 12, 28, 15, 0);
+
+    test('parses consumer and merchant push payloads and deduplicates with local timer', () async {
+      final storage = InMemoryStorageService();
+      await storage.writeString(AppConstants.keyUserRole, 'consumer');
+      final shown = <UpcomingAppointmentDetails>[];
+
+      final service = AppointmentReminderService(
+        storageService: storage,
+        nowProvider: () => now,
+        onShowPopup: shown.add,
+      );
+
+      final scheduledAt = DateTime.utc(2026, 12, 28, 9, 45);
+      final pushData = <String, dynamic>{
+        'event': 'booking_reminder_15m',
+        'role': 'consumer',
+        'bookingId': 'bk-100',
+        'bookingCode': 'NYO-100',
+        'scheduledAt': scheduledAt.toIso8601String(),
+        'studioName': 'Studio Luxe',
+        'serviceName': 'Haircut',
+        'serviceCategory': 'Hair',
+        'barberName': 'Vikram',
+        'dateLabel': '28 Dec 2026',
+        'timeSlot': '03:15 PM',
+        'durationMinutes': '45',
+        'address': '101 High St',
+        'totalAmount': '600.00',
+        'isPaid': '1',
+        'paymentMethod': 'UPI',
+      };
+
+      expect(service.showReminderFromPushData(pushData), isTrue);
+      expect(shown.length, 1);
+      expect(shown.first.id, 'bk-100');
+      expect(shown.first.bookingCode, 'NYO-100');
+      expect(shown.first.isMerchant, isFalse);
+      expect(shown.first.studioName, 'Studio Luxe');
+      expect(shown.first.serviceName, 'Haircut');
+      expect(shown.first.totalAmount, 600);
+      expect(shown.first.isPaid, isTrue);
+
+      // Duplicate push without force is suppressed.
+      expect(service.showReminderFromPushData(pushData), isFalse);
+      expect(shown.length, 1);
+
+      // Explicit notification tap (force: true) re-opens the popup.
+      expect(service.showReminderFromPushData(pushData, force: true), isTrue);
+      expect(shown.length, 2);
+
+      // Local timer update for the exact same booking & time is also deduplicated.
+      service.updateCustomerBookings([
+        CustomerBookingItem(
+          id: 'bk-100',
+          serviceId: 'NYO-100',
+          dateTimeLabel: '28 Dec 2026 - 03:15 PM',
+          studioId: 'st-1',
+          studioName: 'Studio Luxe',
+          address: '101 High St',
+          imageAsset: '',
+          serviceName: 'Haircut',
+          serviceCategory: 'Hair',
+          barberName: 'Vikram',
+          dateLabel: '28 Dec 2026',
+          timeSlot: '03:15 PM',
+          totalAmount: 600,
+          remindMe: true,
+          status: CustomerBookingStatus.upcoming,
+          isPaid: true,
+          paymentMethod: 'UPI',
+          scheduledAt: scheduledAt,
+          totalMinutes: 45,
+        ),
+      ]);
+      expect(shown.length, 2);
+
+      service.onClose();
+    });
+
+    test('parses merchant push payload cleanly', () {
+      final details = UpcomingAppointmentDetails.fromPushData({
+        'event': 'booking_reminder_15m',
+        'role': 'merchant',
+        'bookingId': 'bk-200',
+        'bookingCode': 'NYO-200',
+        'scheduledAt': '2026-12-28T15:15:00+05:30',
+        'customerName': 'Neha Patel',
+        'serviceName': 'Facial',
+        'barberName': 'Priya',
+        'dateLabel': '28 Dec 2026',
+        'timeSlot': '03:15 PM',
+        'durationMinutes': '60',
+        'chairLabel': 'Chair 3',
+        'totalAmount': '1500.00',
+        'isPrepaid': '0',
+      });
+
+      expect(details, isNotNull);
+      expect(details!.isMerchant, isTrue);
+      expect(details.customerName, 'Neha Patel');
+      expect(details.chairLabel, 'Chair 3');
+      expect(details.durationMinutes, 60);
+      expect(details.totalAmount, 1500);
+      expect(details.isPaid, isFalse);
+    });
+  });
 }

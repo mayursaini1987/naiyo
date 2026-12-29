@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:naiyo/core/constants/app_color_constants.dart';
 import 'package:naiyo/features/salon_merchant/bookings/data/models/merchant_booking.dart';
+import 'package:naiyo/features/salon_merchant/bookings/data/models/merchant_booking_status.dart';
 import 'package:naiyo/features/shared/bookings/data/models/booking_request.dart';
 import 'package:naiyo/core/constants/app_font_sizes.dart';
 
@@ -87,16 +88,36 @@ class HistoryBookingCard extends StatelessWidget {
             children: [
               Expanded(
                 child: Text(
-                  booking.cancelReason ?? '${booking.bookingCode} · Completed',
+                  booking.status == MerchantBookingStatus.noShow
+                      ? (booking.cancelReason ?? 'No-Show · QR not scanned')
+                      : (booking.cancelReason ??
+                            '${booking.bookingCode} · Completed'),
                   style: TextStyle(
                     fontSize: AppFontSizes.caption.sp,
                     fontWeight: FontWeight.w600,
-                    color: booking.cancelReason != null
+                    color: booking.status == MerchantBookingStatus.noShow ||
+                            booking.cancelReason != null
                         ? AppColorConstants.error
                         : AppColorConstants.verifiedGreen,
                   ),
                 ),
               ),
+              if (booking.status == MerchantBookingStatus.noShow)
+                Container(
+                  padding: EdgeInsets.symmetric(horizontal: 8.w, vertical: 3.h),
+                  decoration: BoxDecoration(
+                    color: AppColorConstants.error.withValues(alpha: 0.12),
+                    borderRadius: BorderRadius.circular(10.r),
+                  ),
+                  child: Text(
+                    'No-Show',
+                    style: TextStyle(
+                      fontSize: AppFontSizes.caption.sp,
+                      fontWeight: FontWeight.w700,
+                      color: AppColorConstants.error,
+                    ),
+                  ),
+                ),
               if (onEdit != null)
                 TextButton.icon(
                   onPressed: onEdit,

@@ -90,6 +90,10 @@ class _CustomerServiceSessionViewState
                     SessionQrCard(
                       bookingId: activeSession.bookingId,
                       qrPayload: activeSession.qrPayload,
+                      isQrScanned: activeSession.isQrScanned,
+                      isCheckingIn: _controller.isCheckingIn.value,
+                      qrScannedAt: activeSession.qrScannedAt,
+                      onCheckIn: () => _handleQrCheckIn(context),
                     ),
                     SizedBox(height: 16.h),
                     PostSessionFeedbackCard(
@@ -107,6 +111,27 @@ class _CustomerServiceSessionViewState
         }),
       ),
     );
+  }
+
+  Future<void> _handleQrCheckIn(BuildContext context) async {
+    final ok = await _controller.checkInByQr();
+    if (!context.mounted) return;
+    if (ok) {
+      ScaffoldMessenger.of(context)
+        ..hideCurrentSnackBar()
+        ..showSnackBar(
+          const SnackBar(
+            content: Text('Chair Pass QR scanned! Check-in updated.'),
+          ),
+        );
+      return;
+    }
+    final error = _controller.errorMessage.value;
+    if (error != null && error.isNotEmpty) {
+      ScaffoldMessenger.of(context)
+        ..hideCurrentSnackBar()
+        ..showSnackBar(SnackBar(content: Text(error)));
+    }
   }
 
   Future<void> _handleFeedbackSubmit(BuildContext context) async {

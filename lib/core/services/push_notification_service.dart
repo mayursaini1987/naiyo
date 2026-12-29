@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:firebase_core/firebase_core.dart';
@@ -9,6 +10,7 @@ import 'package:get/get.dart';
 import 'package:naiyo/core/constants/app_constants.dart';
 import 'package:naiyo/core/network/api_client.dart';
 import 'package:naiyo/core/network/api_endpoints.dart';
+import 'package:naiyo/core/services/appointment_reminder_service.dart';
 import 'package:naiyo/core/services/booking_request_overlay_service.dart';
 import 'package:naiyo/core/services/booking_request_popup_coordinator.dart';
 import 'package:naiyo/core/services/booking_request_sound_service.dart';
@@ -107,6 +109,9 @@ class PushNotificationService extends GetxService {
         ),
         onDidReceiveNotificationResponse: (response) {
           _refreshActiveBookings();
+          if (_tryOpenReminderFromJsonString(response.payload, force: true)) {
+            return;
+          }
           final payload = BookingRequestNotificationPayload.fromJsonString(
             response.payload,
           );
@@ -142,11 +147,14 @@ class PushNotificationService extends GetxService {
       final launchDetails = await _localNotifications
           .getNotificationAppLaunchDetails();
       if (launchDetails?.didNotificationLaunchApp ?? false) {
-        final payload = BookingRequestNotificationPayload.fromJsonString(
-          launchDetails?.notificationResponse?.payload,
-        );
-        if (payload != null) {
-          unawaited(_openBookingRequestPopupFromTap(payload));
+        final rawPayload = launchDetails?.notificationResponse?.payload;
+        if (!_tryOpenReminderFromJsonString(rawPayload, force: true)) {
+          final payload = BookingRequestNotificationPayload.fromJsonString(
+            rawPayload,
+          );
+          if (payload != null) {
+            unawaited(_openBookingRequestPopupFromTap(payload));
+          }
         }
       }
 
@@ -210,7 +218,9 @@ class PushNotificationService extends GetxService {
   }
 
   Future<void> _handleForegroundMessage(RemoteMessage message) async {
-    final isNewBookingRequest = _isMerchantNewBookingRequest(message);
+    final isReminder = _isBookingReminderMessage(message);
+    final isNewBookingRequest =
+        !isReminder && _isMerchantNewBookingRequest(message);
     final bookingPayload = isNewBookingRequest
         ? BookingRequestNotificationPayload.fromRemoteMessage(message)
         : null;
@@ -218,10 +228,12 @@ class PushNotificationService extends GetxService {
     // already alerts the merchant, so suppress a duplicate in-app sound.
     _refreshActiveBookings(
       message: message,
-      suppressMerchantSound: isNewBookingRequest,
+      suppressMerchantSound: isNewBookingRequest || isReminder,
     );
 
-    if (bookingPayload != null) {
+    if (isReminder) {
+      _showReminderPopupFromData(message.data, force: false);
+    } else if (bookingPayload != null) {
       unawaited(_handleForegroundBookingRequestPopup(bookingPayload));
     }
 
@@ -235,6 +247,11 @@ class PushNotificationService extends GetxService {
 
     final title = notification.title ?? 'NAIYO';
     final body = notification.body ?? '';
+
+    final localPayload = isReminder
+        ? jsonEncode(message.data)
+        : (bookingPayload?.toJsonString() ??
+              message.data['targetRoute']?.toString());
 
     await _localNotifications.show(
       id: notification.hashCode,
@@ -263,9 +280,58 @@ class PushNotificationService extends GetxService {
           presentSound: true,
         ),
       ),
-      payload: bookingPayload?.toJsonString() ??
-          message.data['targetRoute']?.toString(),
+      payload: localPayload,
     );
+  }
+
+  bool _isBookingReminderMessage(RemoteMessage message) {
+    return _isBookingReminderData(message.data);
+  }
+
+  bool _isBookingReminderData(Map<String, dynamic> data) {
+    for (final key in const [
+      'event',
+      'eventType',
+      'event_type',
+      'type',
+      'notificationType',
+      'notification_type',
+    ]) {
+      final value = data[key]?.toString().trim().toLowerCase() ?? '';
+      if (value == 'booking_reminder_15m' ||
+          value.contains('booking_reminder')) {
+        return true;
+      }
+    }
+    return false;
+  }
+
+  void _showReminderPopupFromData(
+    Map<String, dynamic> data, {
+    required bool force,
+  }) {
+    if (!Get.isRegistered<AppointmentReminderService>()) return;
+    Get.find<AppointmentReminderService>().showReminderFromPushData(
+      data,
+      force: force,
+    );
+  }
+
+  bool _tryOpenReminderFromJsonString(String? raw, {required bool force}) {
+    if (raw == null || raw.trim().isEmpty) return false;
+    try {
+      final decoded = jsonDecode(raw);
+      if (decoded is Map) {
+        final map = Map<String, dynamic>.from(decoded);
+        if (_isBookingReminderData(map)) {
+          _showReminderPopupFromData(map, force: force);
+          return true;
+        }
+      }
+    } catch (_) {
+      // Not a JSON reminder payload.
+    }
+    return false;
   }
 
   bool _isMerchantNewBookingRequest(RemoteMessage message) {
@@ -368,6 +434,10 @@ class PushNotificationService extends GetxService {
 
   void _handleMessageOpened(RemoteMessage message) {
     _refreshActiveBookings(message: message, suppressMerchantSound: true);
+    if (_isBookingReminderMessage(message)) {
+      _showReminderPopupFromData(message.data, force: true);
+      return;
+    }
     if (_isMerchantNewBookingRequest(message)) {
       final payload = BookingRequestNotificationPayload.fromRemoteMessage(
         message,

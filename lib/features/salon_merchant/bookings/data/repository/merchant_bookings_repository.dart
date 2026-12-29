@@ -75,4 +75,10 @@ abstract interface class MerchantBookingsRepository {
     required String bookingId,
     required String reason,
   });
+
+  /// Marks an upcoming booking as a no-show when no Chair Pass QR scan occurred.
+  Future<Result<MerchantBooking>> markNoShow({
+    required String bookingId,
+    String reason = 'Marked as No-Show (no QR scan)',
+  });
 }
