@@ -98,12 +98,58 @@ void main() {
       expect(find.text('1 selected'), findsNWidgets(2));
     },
   );
+
+  testWidgets(
+    'shows all services in a single expandable accordion when singleGroupTitle is provided',
+    (WidgetTester tester) async {
+      tester.view.physicalSize = const Size(390, 844);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+
+      await tester.pumpWidget(
+        ScreenUtilInit(
+          designSize: const Size(390, 844),
+          builder: (_, _) => MaterialApp(
+            home: Scaffold(
+              body: _TestHost(
+                services: services,
+                singleGroupTitle: 'All Services',
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      // Single header with total count instead of separate sub-category headers.
+      expect(find.text('All Services'), findsOneWidget);
+      expect(find.text('3 services'), findsOneWidget);
+      expect(find.text('Haircut'), findsNothing);
+      expect(find.text('Beard'), findsNothing);
+
+      // All service rows are visible with their own sub-categories.
+      expect(find.text('Classic Cut'), findsOneWidget);
+      expect(find.text('Skin Fade'), findsOneWidget);
+      expect(find.text('Beard Trim'), findsOneWidget);
+      expect(find.textContaining('Haircut'), findsNWidgets(2));
+      expect(find.textContaining('Beard'), findsAtLeastNWidgets(1));
+
+      // Collapse and expand the single accordion.
+      await tester.tap(find.text('All Services'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('All Services'));
+      await tester.pumpAndSettle();
+      expect(find.text('Beard Trim'), findsOneWidget);
+    },
+  );
 }
 
 class _TestHost extends StatefulWidget {
-  const _TestHost({required this.services});
+  const _TestHost({required this.services, this.singleGroupTitle});
 
   final List<SalonServiceItem> services;
+  final String? singleGroupTitle;
 
   @override
   State<_TestHost> createState() => _TestHostState();
@@ -119,6 +165,7 @@ class _TestHostState extends State<_TestHost> {
       child: GroupedServicesAccordion(
         services: widget.services,
         selectedServiceIds: _selectedIds,
+        singleGroupTitle: widget.singleGroupTitle,
         onToggleService: (service) {
           setState(() {
             if (!_selectedIds.add(service.id)) {

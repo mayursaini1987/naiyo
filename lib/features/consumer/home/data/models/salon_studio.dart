@@ -30,6 +30,7 @@ class SalonStudio {
     this.isOpenNow = true,
     this.imageUrl,
     this.galleryImages = const [],
+    this.sliderImages = const [],
     this.categoryImages = const {},
     this.subtitle = '',
     this.reviewCount = 0,
@@ -43,6 +44,7 @@ class SalonStudio {
     this.openingTime = '',
     this.closingTime = '',
     this.amenities = const [],
+    this.phone = '',
   });
 
   final String id;
@@ -61,6 +63,7 @@ class SalonStudio {
   final bool isOpenNow;
   final String? imageUrl;
   final List<String> galleryImages;
+  final List<String> sliderImages;
   final Map<StudioCategory, String> categoryImages;
   final String subtitle;
   final int reviewCount;
@@ -74,6 +77,7 @@ class SalonStudio {
   final String openingTime;
   final String closingTime;
   final List<String> amenities;
+  final String phone;
 
   /// Returns the Classic Haircut price when present, otherwise the cheapest
   /// service price available for this studio.
@@ -96,6 +100,20 @@ class SalonStudio {
       }
     }
     return cheapest;
+  }
+
+  /// Returns deduplicated slider images (`media_role = 'slider'`).
+  /// Falls back to deduplicated [galleryImages] when [sliderImages] is empty.
+  List<String> get resolvedSliderImages {
+    final source = sliderImages.isNotEmpty ? sliderImages : galleryImages;
+    final ordered = <String>[];
+    for (final item in source) {
+      final trimmed = item.trim();
+      if (trimmed.isNotEmpty && !ordered.contains(trimmed)) {
+        ordered.add(trimmed);
+      }
+    }
+    return ordered;
   }
 
   /// Returns a deduplicated list of images ordered with the most relevant image

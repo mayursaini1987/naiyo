@@ -206,53 +206,114 @@ Future<void> showBookingServicesSheet(
   );
 }
 
-/// Summary row for selected booking services that automatically shows a
-/// `View all` quick-view action whenever the text overflows the available space.
+/// Renders multiple booking services in a vertical column with 1-based
+/// numbering so every requested service is visible without truncation.
+class _NumberedServicesColumn extends StatelessWidget {
+  const _NumberedServicesColumn({
+    required this.services,
+    required this.textStyle,
+    this.alignEnd = false,
+  });
+
+  final List<String> services;
+  final TextStyle textStyle;
+  final bool alignEnd;
+
+  @override
+  Widget build(BuildContext context) {
+    final column = Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        for (var i = 0; i < services.length; i++) ...[
+          if (i > 0) SizedBox(height: 3.h),
+          Row(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                '${i + 1}.',
+                style: textStyle.copyWith(
+                  fontWeight: FontWeight.w700,
+                  color: AppColorConstants.primary,
+                ),
+              ),
+              SizedBox(width: 4.w),
+              Flexible(
+                child: Text(
+                  services[i],
+                  style: textStyle,
+                ),
+              ),
+            ],
+          ),
+        ],
+      ],
+    );
+
+    if (!alignEnd) return column;
+    return Align(
+      alignment: Alignment.topRight,
+      child: column,
+    );
+  }
+}
+
+/// Summary row for selected booking services.
+///
+/// Renders a single service as plain right-aligned text, and multiple services
+/// in a numbered vertical column (one below the other) so all services stay
+/// visible at both consumer and merchant ends.
 class BookingServicesRow extends StatelessWidget {
   const BookingServicesRow({
     super.key,
     required this.serviceName,
     this.serviceCategory,
     this.bookingCode,
+    this.leadingIcon,
+    this.valueStyle,
     this.maxCollapsedLines = 2,
   });
 
   final String serviceName;
   final String? serviceCategory;
   final String? bookingCode;
+  final IconData? leadingIcon;
+  final TextStyle? valueStyle;
   final int maxCollapsedLines;
 
   @override
   Widget build(BuildContext context) {
     final services = parseBookingServiceNames(serviceName);
-    final label = services.length > 1
+    final isMultiple = services.length > 1;
+    final label = isMultiple
         ? 'Services (${services.length})'
         : 'Service';
     final displayValue = formatBookingServiceDisplay(
       serviceName,
       serviceCategory: serviceCategory,
     );
-    final quickViewServices = services.isNotEmpty
-        ? services
-        : <String>[displayValue];
-    final textStyle = TextStyle(
-      fontSize: AppFontSizes.caption.sp,
-      fontWeight: FontWeight.w600,
-      color: AppColorConstants.textPrimary,
-    );
-
-    void openQuickView() {
-      showBookingServicesSheet(
-        context,
-        services: quickViewServices,
-        serviceCategory: serviceCategory,
-        bookingCode: bookingCode,
-      );
-    }
+    final textStyle = valueStyle ??
+        TextStyle(
+          fontSize: AppFontSizes.caption.sp,
+          fontWeight: FontWeight.w600,
+          color: AppColorConstants.textPrimary,
+        );
 
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
+        if (leadingIcon != null) ...[
+          Padding(
+            padding: EdgeInsets.only(top: 1.h),
+            child: Icon(
+              leadingIcon,
+              size: 16.sp,
+              color: AppColorConstants.primary,
+            ),
+          ),
+          SizedBox(width: 8.w),
+        ],
         Text(
           label,
           style: TextStyle(
@@ -262,66 +323,27 @@ class BookingServicesRow extends StatelessWidget {
         ),
         SizedBox(width: 12.w),
         Expanded(
-          child: LayoutBuilder(
-            builder: (context, constraints) {
-              final painter = TextPainter(
-                text: TextSpan(text: displayValue, style: textStyle),
-                maxLines: maxCollapsedLines,
-                textDirection: Directionality.of(context),
-                textScaler: MediaQuery.textScalerOf(context),
-              )..layout(maxWidth: constraints.maxWidth);
-              final isOverflowing = painter.didExceedMaxLines;
-              final showViewAll = isOverflowing;
-
-              return Column(
-                crossAxisAlignment: CrossAxisAlignment.end,
-                children: [
-                  GestureDetector(
-                    onTap: showViewAll ? openQuickView : null,
-                    behavior: HitTestBehavior.opaque,
-                    child: Text(
-                      displayValue,
-                      textAlign: TextAlign.end,
-                      maxLines: maxCollapsedLines,
-                      overflow: TextOverflow.ellipsis,
-                      style: textStyle,
-                    ),
-                  ),
-                  if (showViewAll) ...[
-                    SizedBox(height: 4.h),
-                    InkWell(
-                      onTap: openQuickView,
-                      borderRadius: BorderRadius.circular(8.r),
-                      child: Padding(
-                        padding: EdgeInsets.symmetric(
-                          horizontal: 4.w,
-                          vertical: 2.h,
-                        ),
-                        child: Text(
-                          'View all',
-                          style: TextStyle(
-                            fontSize: AppFontSizes.caption.sp,
-                            fontWeight: FontWeight.w700,
-                            color: AppColorConstants.primary,
-                            decoration: TextDecoration.underline,
-                            decorationColor: AppColorConstants.primary,
-                          ),
-                        ),
-                      ),
-                    ),
-                  ],
-                ],
-              );
-            },
-          ),
+          child: isMultiple
+              ? _NumberedServicesColumn(
+                  services: services,
+                  textStyle: textStyle,
+                  alignEnd: true,
+                )
+              : Text(
+                  displayValue,
+                  textAlign: TextAlign.end,
+                  maxLines: maxCollapsedLines,
+                  overflow: TextOverflow.ellipsis,
+                  style: textStyle,
+                ),
         ),
       ],
     );
   }
 }
 
-/// Inline services summary line with icon and a `View all` quick-view trigger
-/// when the selected services exceed [maxCollapsedLines].
+/// Inline services summary line with icon. Renders a single service inline and
+/// multiple services in a numbered vertical column (one below the other).
 class BookingServicesInlineLine extends StatelessWidget {
   const BookingServicesInlineLine({
     super.key,
@@ -336,23 +358,23 @@ class BookingServicesInlineLine extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final cleanedServices = services
+        .map((s) => s.trim())
+        .where((s) => s.isNotEmpty)
+        .toList(growable: false);
+    final isMultiple = cleanedServices.length > 1;
+    final hasDuration =
+        durationSuffix != null && durationSuffix!.trim().isNotEmpty;
+
     final displayText = [
-      services.join(', '),
-      if (durationSuffix != null && durationSuffix!.trim().isNotEmpty)
-        durationSuffix!.trim(),
+      cleanedServices.join(', '),
+      if (hasDuration) durationSuffix!.trim(),
     ].where((part) => part.isNotEmpty).join(' · ');
 
     final textStyle = TextStyle(
       fontSize: AppFontSizes.body.sp,
       color: AppColorConstants.textSecondary,
     );
-
-    void openQuickView() {
-      showBookingServicesSheet(
-        context,
-        services: services,
-      );
-    }
 
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -367,49 +389,33 @@ class BookingServicesInlineLine extends StatelessWidget {
         ),
         SizedBox(width: 8.w),
         Expanded(
-          child: LayoutBuilder(
-            builder: (context, constraints) {
-              final painter = TextPainter(
-                text: TextSpan(text: displayText, style: textStyle),
-                maxLines: maxCollapsedLines,
-                textDirection: Directionality.of(context),
-                textScaler: MediaQuery.textScalerOf(context),
-              )..layout(maxWidth: constraints.maxWidth);
-              final isOverflowing = painter.didExceedMaxLines;
-
-              return Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    displayText,
-                    maxLines: maxCollapsedLines,
-                    overflow: TextOverflow.ellipsis,
-                    style: textStyle,
-                  ),
-                  if (isOverflowing) ...[
-                    SizedBox(height: 3.h),
-                    InkWell(
-                      onTap: openQuickView,
-                      borderRadius: BorderRadius.circular(8.r),
-                      child: Padding(
-                        padding: EdgeInsets.symmetric(vertical: 1.h),
-                        child: Text(
-                          'View all (${services.length})',
-                          style: TextStyle(
-                            fontSize: AppFontSizes.caption.sp,
-                            fontWeight: FontWeight.w700,
-                            color: AppColorConstants.primary,
-                            decoration: TextDecoration.underline,
-                            decorationColor: AppColorConstants.primary,
-                          ),
+          child: isMultiple
+              ? Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    _NumberedServicesColumn(
+                      services: cleanedServices,
+                      textStyle: textStyle,
+                    ),
+                    if (hasDuration) ...[
+                      SizedBox(height: 3.h),
+                      Text(
+                        durationSuffix!.trim(),
+                        style: TextStyle(
+                          fontSize: AppFontSizes.caption.sp,
+                          color: AppColorConstants.textSecondary,
                         ),
                       ),
-                    ),
+                    ],
                   ],
-                ],
-              );
-            },
-          ),
+                )
+              : Text(
+                  displayText,
+                  maxLines: maxCollapsedLines,
+                  overflow: TextOverflow.ellipsis,
+                  style: textStyle,
+                ),
         ),
       ],
     );

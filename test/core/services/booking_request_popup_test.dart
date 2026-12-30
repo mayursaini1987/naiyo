@@ -2,9 +2,138 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:get/get.dart';
+import 'package:naiyo/core/errors/failures.dart';
 import 'package:naiyo/core/services/booking_request_overlay_service.dart';
 import 'package:naiyo/core/services/booking_request_popup_coordinator.dart';
+import 'package:naiyo/core/utils/result.dart';
 import 'package:naiyo/core/widgets/booking_request_popup.dart';
+import 'package:naiyo/features/salon_merchant/bookings/data/models/merchant_booking.dart';
+import 'package:naiyo/features/salon_merchant/bookings/data/models/merchant_booking_status.dart';
+import 'package:naiyo/features/salon_merchant/bookings/data/models/studio_service_pricing.dart';
+import 'package:naiyo/features/salon_merchant/bookings/data/models/walk_in_client_lookup.dart';
+import 'package:naiyo/features/salon_merchant/bookings/data/repository/merchant_bookings_repository.dart';
+import 'package:naiyo/features/salon_merchant/bookings/presentation/controllers/merchant_bookings_controller.dart';
+import 'package:naiyo/features/salon_merchant/shell/presentation/controllers/merchant_shell_controller.dart';
+import 'package:naiyo/features/salon_merchant/staff_services/data/models/merchant_service_item.dart';
+import 'package:naiyo/features/salon_merchant/staff_services/data/models/merchant_staff_member.dart';
+import 'package:naiyo/features/shared/service_catalog/data/models/service_catalog.dart';
+
+class _FakeBookingsRepository implements MerchantBookingsRepository {
+  _FakeBookingsRepository({
+    required this.staff,
+    required this.bookings,
+  });
+
+  List<MerchantStaffMember> staff;
+  List<MerchantBooking> bookings;
+  String? lastAcceptedBookingId;
+  String? lastAssignedBarberId;
+  String? lastAssignedBarberName;
+  int acceptCallCount = 0;
+
+  @override
+  Future<Result<List<MerchantBooking>>> getBookings() async =>
+      Success(List<MerchantBooking>.unmodifiable(bookings));
+
+  @override
+  Future<Result<List<MerchantStaffMember>>> getStaff() async =>
+      Success(List<MerchantStaffMember>.unmodifiable(staff));
+
+  @override
+  Future<Result<MerchantBooking>> acceptBooking(
+    String bookingId, {
+    String? barberId,
+    String? barberName,
+  }) async {
+    acceptCallCount++;
+    lastAcceptedBookingId = bookingId;
+    lastAssignedBarberId = barberId;
+    lastAssignedBarberName = barberName;
+    final current = bookings.firstWhere((b) => b.id == bookingId);
+    final updated = current.copyWith(
+      status: MerchantBookingStatus.upcoming,
+      barberId: barberId,
+      barberName: barberName,
+    );
+    bookings = bookings.map((b) => b.id == bookingId ? updated : b).toList();
+    return Success(updated);
+  }
+
+  @override
+  Future<Result<MerchantBooking>> cancelBooking({
+    required String bookingId,
+    required String reason,
+  }) async => const ResultError(ServerFailure('unused'));
+
+  @override
+  Future<Result<MerchantBooking>> createWalkInBooking({
+    required String customerName,
+    String? customerPhone,
+    String? clientType,
+    required String serviceName,
+    required String barberName,
+    required double price,
+    DateTime? scheduledAt,
+    required int totalMinutes,
+    String? studioServiceId,
+    String? masterServiceId,
+  }) async => const ResultError(ServerFailure('unused'));
+
+  @override
+  Future<Result<MerchantBooking>> endSessionByQr(String bookingId) async =>
+      const ResultError(ServerFailure('unused'));
+
+  @override
+  Future<Result<WalkInClientLookup>> getClientByPhoneNumber(
+    String phoneNumber,
+  ) async => const ResultError(ServerFailure('unused'));
+
+  @override
+  Future<Result<ServiceCatalog>> getServiceCatalog() async =>
+      const ResultError(ServerFailure('unused'));
+
+  @override
+  Future<Result<List<MerchantServiceItem>>> getServices() async =>
+      const ResultError(ServerFailure('unused'));
+
+  @override
+  Future<Result<StudioServicePricing>> getStudioServicePrice({
+    String? studioId,
+    required String serviceId,
+  }) async => const ResultError(ServerFailure('unused'));
+
+  @override
+  Future<Result<MerchantBooking>> markNoShow({
+    required String bookingId,
+    String reason = 'Marked as No-Show (no QR scan)',
+  }) async => const ResultError(ServerFailure('unused'));
+
+  @override
+  Future<Result<MerchantBooking>> proposeNewTime({
+    required String bookingId,
+    required String dateLabel,
+    required String timeSlot,
+    String? note,
+  }) async => const ResultError(ServerFailure('unused'));
+
+  @override
+  Future<Result<MerchantBooking>> rejectBooking({
+    required String bookingId,
+    String reason = 'Rejected by salon',
+  }) async => const ResultError(ServerFailure('unused'));
+
+  @override
+  Future<Result<MerchantBooking>> startSessionByQr(String bookingId) async =>
+      const ResultError(ServerFailure('unused'));
+
+  @override
+  Future<Result<MerchantBooking>> updateHistoryBooking({
+    required String bookingId,
+    required String serviceName,
+    required String barberName,
+    required double price,
+  }) async => const ResultError(ServerFailure('unused'));
+}
 
 class _FakeBookingRequestOverlayService extends BookingRequestOverlayService {
   _FakeBookingRequestOverlayService({required this.overlayGranted});
@@ -331,6 +460,164 @@ void main() {
         expect(find.text('Propose New Time'), findsOneWidget);
         // Offers non-blocking hint to enable Display Over Other Apps.
         expect(find.text('Allow'), findsOneWidget);
+      },
+    );
+
+    testWidgets(
+      'opens Assign a Stylist sheet on the same screen when tapping Assign & Accept in popup',
+      (tester) async {
+        tester.view.physicalSize = const Size(412, 920);
+        tester.view.devicePixelRatio = 1.0;
+        addTearDown(tester.view.reset);
+
+        final tomorrow = DateTime.now().add(const Duration(days: 1));
+        final futureSlot = DateTime(
+          tomorrow.year,
+          tomorrow.month,
+          tomorrow.day,
+          14,
+          0,
+        );
+        final repo = _FakeBookingsRepository(
+          staff: const [
+            MerchantStaffMember(
+              id: 'st_1',
+              name: 'Rohan Sharma',
+              roleDesignation: 'Senior Stylist',
+              specialty: 'Haircut',
+              experienceYears: 5,
+              rating: 4.9,
+              shiftLabel: '9:00 AM – 9:00 PM',
+              isOnFloor: true,
+              isIdVerified: true,
+              isSelfieVerified: true,
+            ),
+          ],
+          bookings: [
+            MerchantBooking(
+              id: 'bk_201',
+              bookingCode: '#NY-201',
+              customerName: 'Aditi Rao',
+              serviceName: 'Haircut',
+              barberName: 'Any Stylist',
+              timeLabel: 'Tomorrow · 2:00 PM',
+              scheduledAt: futureSlot,
+              price: 400,
+              status: MerchantBookingStatus.pending,
+            ),
+          ],
+        );
+
+        final shell = Get.put(MerchantShellController());
+        shell.currentIndex.value = 0; // Dashboard tab (not Bookings tab 1)
+        Get.put(MerchantBookingsController(repository: repo));
+        final fakeOverlay = _FakeBookingRequestOverlayService(
+          overlayGranted: true,
+        );
+        final coordinator = Get.put(
+          BookingRequestPopupCoordinator(overlayService: fakeOverlay),
+        );
+
+        await tester.pumpWidget(_wrapDialog(const SizedBox.shrink()));
+        await tester.pumpAndSettle();
+
+        final payload = BookingRequestNotificationPayload(
+          bookingId: 'bk_201',
+          bookingCode: '#NY-201',
+          customerName: 'Aditi Rao',
+          serviceName: 'Haircut',
+          barberName: 'Any Stylist',
+          timeLabel: 'Tomorrow · 2:00 PM',
+          price: 400,
+        );
+
+        await coordinator.showPopup(
+          payload,
+          showOverlayPermissionHint: false,
+        );
+        await tester.pumpAndSettle();
+
+        expect(find.text('Assign & Accept'), findsOneWidget);
+        await tester.tap(find.text('Assign & Accept'));
+        await tester.pumpAndSettle();
+
+        // Must stay on the same tab (0), NOT navigate to Bookings tab (1).
+        expect(shell.currentIndex.value, 0);
+        // Stylist assignment sheet must open in place.
+        expect(find.text('Assign a Stylist'), findsOneWidget);
+        expect(find.text('Rohan Sharma'), findsOneWidget);
+
+        await tester.tap(find.text('Rohan Sharma'));
+        await tester.pump();
+        await tester.tap(find.text('Assign & Accept'));
+        await tester.pumpAndSettle();
+
+        expect(repo.acceptCallCount, 1);
+        expect(repo.lastAcceptedBookingId, 'bk_201');
+        expect(repo.lastAssignedBarberId, 'st_1');
+        expect(repo.lastAssignedBarberName, 'Rohan Sharma');
+        expect(shell.currentIndex.value, 0);
+        await tester.pump(const Duration(seconds: 4));
+        await tester.pumpAndSettle();
+      },
+    );
+
+    testWidgets(
+      'accepts directly on the same screen when stylist is already assigned',
+      (tester) async {
+        final repo = _FakeBookingsRepository(
+          staff: const [],
+          bookings: const [
+            MerchantBooking(
+              id: 'bk_202',
+              bookingCode: '#NY-202',
+              customerName: 'Karan Gill',
+              serviceName: 'Beard Trim',
+              barberName: 'Rohan Sharma',
+              timeLabel: 'Today · 5:00 PM',
+              price: 250,
+              status: MerchantBookingStatus.pending,
+            ),
+          ],
+        );
+
+        final shell = Get.put(MerchantShellController());
+        shell.currentIndex.value = 0; // Dashboard tab
+        Get.put(MerchantBookingsController(repository: repo));
+        final fakeOverlay = _FakeBookingRequestOverlayService(
+          overlayGranted: true,
+        );
+        final coordinator = Get.put(
+          BookingRequestPopupCoordinator(overlayService: fakeOverlay),
+        );
+
+        await tester.pumpWidget(_wrapDialog(const SizedBox.shrink()));
+        await tester.pumpAndSettle();
+
+        const payload = BookingRequestNotificationPayload(
+          bookingId: 'bk_202',
+          bookingCode: '#NY-202',
+          customerName: 'Karan Gill',
+          serviceName: 'Beard Trim',
+          barberName: 'Rohan Sharma',
+          timeLabel: 'Today · 5:00 PM',
+          price: 250,
+        );
+
+        await coordinator.showPopup(
+          payload,
+          showOverlayPermissionHint: false,
+        );
+        await tester.pumpAndSettle();
+
+        await tester.tap(find.text('Accept'));
+        await tester.pumpAndSettle();
+
+        expect(repo.acceptCallCount, 1);
+        expect(repo.lastAcceptedBookingId, 'bk_202');
+        expect(shell.currentIndex.value, 0);
+        await tester.pump(const Duration(seconds: 4));
+        await tester.pumpAndSettle();
       },
     );
   });

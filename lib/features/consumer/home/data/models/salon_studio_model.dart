@@ -24,6 +24,7 @@ class SalonStudioModel extends SalonStudio {
     super.isOpenNow,
     super.imageUrl,
     super.galleryImages,
+    super.sliderImages,
     super.categoryImages,
     super.subtitle,
     super.reviewCount,
@@ -37,6 +38,7 @@ class SalonStudioModel extends SalonStudio {
     super.openingTime,
     super.closingTime,
     super.amenities,
+    super.phone,
   });
 
   static List<String> _parseStringList(Object? raw) {
@@ -91,6 +93,15 @@ class SalonStudioModel extends SalonStudio {
     final rawGallery = _parseStringList(
       json['galleryImages'] ?? json['gallery_images'],
     );
+    final rawSliderImages = _parseStringList(
+      json['sliderImages'] ?? json['slider_images'],
+    );
+    final dedupedSliderImages = <String>[];
+    for (final item in rawSliderImages) {
+      if (!dedupedSliderImages.contains(item)) {
+        dedupedSliderImages.add(item);
+      }
+    }
 
     final rawCategoryImages = json['categoryImages'] ?? json['category_images'];
     final parsedCategoryImages = <StudioCategory, String>{};
@@ -178,7 +189,8 @@ class SalonStudioModel extends SalonStudio {
         true,
       ),
       imageUrl: safeImage,
-      galleryImages: rawGallery.isNotEmpty ? rawGallery : [safeImage],
+      galleryImages: rawGallery,
+      sliderImages: dedupedSliderImages,
       categoryImages: parsedCategoryImages,
       subtitle: parseJsonString(
         json['subtitle'],
@@ -202,6 +214,14 @@ class SalonStudioModel extends SalonStudio {
       openingTime: parseJsonString(json['openingTime'] ?? json['opening_time']),
       closingTime: parseJsonString(json['closingTime'] ?? json['closing_time']),
       amenities: rawAmenities,
+      phone: parseJsonString(
+        json['phone'] ??
+            json['phoneNumber'] ??
+            json['phone_number'] ??
+            json['contactNumber'] ??
+            json['contact_number'] ??
+            json['mobile'],
+      ),
     );
   }
 }

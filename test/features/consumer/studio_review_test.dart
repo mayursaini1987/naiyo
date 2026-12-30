@@ -150,14 +150,9 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    final verticalScrollable = find.byWidgetPredicate(
-      (w) => w is Scrollable && w.axisDirection == AxisDirection.down,
-    );
-    await tester.scrollUntilVisible(
-      find.text('Priya S.'),
-      250,
-      scrollable: verticalScrollable,
-    );
+    expect(find.text('Priya S.'), findsNothing);
+    await tester.tap(find.text('Reviews'));
+    await tester.pumpAndSettle();
 
     expect(find.text('Priya S.'), findsOneWidget);
     expect(find.text('Loved the finish.'), findsOneWidget);

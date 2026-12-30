@@ -28,6 +28,8 @@ class SalonServiceItemModel extends SalonServiceItem {
           json['category'],
           json['categoryName'],
           json['category_name'],
+          json['masterCategoryName'],
+          json['master_category_name'],
         ]) ??
         '';
     final resolvedCategory = category.isNotEmpty ? category : 'Studio Service';
@@ -40,6 +42,8 @@ class SalonServiceItemModel extends SalonServiceItem {
           json['subcategory_name'],
           json['subCategoryName'],
           json['sub_category_name'],
+          json['masterSubcategoryName'],
+          json['master_subcategory_name'],
         ]) ??
         '';
     final resolvedImage = parseJsonFirstNonEmptyString([
@@ -81,6 +85,10 @@ class BarberProfileModel extends BarberProfile {
     super.roleDesignation,
     super.specialty,
     super.avatarUrl,
+    super.experienceYears,
+    super.bio,
+    super.isOnFloor,
+    super.isVerified,
   });
 
   factory BarberProfileModel.fromJson(Map<String, dynamic> json) {
@@ -94,6 +102,21 @@ class BarberProfileModel extends BarberProfile {
       json['imageUrl'],
       json['image_url'],
     ]);
+    final rawExperience = json['experienceYears'] ?? json['experience_years'];
+    final experienceYears =
+        rawExperience == null ? null : parseJsonInt(rawExperience, 0);
+    final isIdVerified = parseJsonBool(
+      json['isIdVerified'] ?? json['is_id_verified'],
+      false,
+    );
+    final isSelfieVerified = parseJsonBool(
+      json['isSelfieVerified'] ?? json['is_selfie_verified'],
+      false,
+    );
+    final isVerified = parseJsonBool(
+      json['isVerified'] ?? json['is_verified'],
+      isIdVerified && isSelfieVerified,
+    );
     return BarberProfileModel(
       id: parseJsonString(json['id']),
       name: parseJsonString(json['name']),
@@ -122,6 +145,17 @@ class BarberProfileModel extends BarberProfile {
         json['speciality'],
       ]),
       avatarUrl: avatarUrl,
+      experienceYears: experienceYears,
+      bio: parseJsonFirstNonEmptyString([
+        json['bio'],
+        json['about'],
+        json['description'],
+      ]),
+      isOnFloor: parseJsonBool(
+        json['isOnFloor'] ?? json['is_on_floor'],
+        false,
+      ),
+      isVerified: isVerified,
     );
   }
 }

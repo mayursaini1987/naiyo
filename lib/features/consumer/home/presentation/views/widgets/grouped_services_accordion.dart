@@ -14,11 +14,16 @@ class GroupedServicesAccordion extends StatefulWidget {
     required this.services,
     required this.selectedServiceIds,
     required this.onToggleService,
+    this.singleGroupTitle,
   });
 
   final List<SalonServiceItem> services;
   final Set<String> selectedServiceIds;
   final ValueChanged<SalonServiceItem> onToggleService;
+
+  /// When non-null, all [services] are rendered inside a single expandable
+  /// accordion with this title instead of being segregated by sub-category.
+  final String? singleGroupTitle;
 
   /// Returns the normalized sub-category key used for grouping.
   ///
@@ -57,10 +62,21 @@ class _GroupedServicesAccordionState extends State<GroupedServicesAccordion> {
     _ensureInitialExpansion();
   }
 
+  Map<String, List<SalonServiceItem>> _buildGroupedEntries() {
+    final singleTitle = widget.singleGroupTitle;
+    if (singleTitle != null) {
+      if (widget.services.isEmpty) {
+        return const <String, List<SalonServiceItem>>{};
+      }
+      return <String, List<SalonServiceItem>>{singleTitle: widget.services};
+    }
+    return GroupedServicesAccordion.groupBySubCategory(widget.services);
+  }
+
   @override
   void didUpdateWidget(covariant GroupedServicesAccordion oldWidget) {
     super.didUpdateWidget(oldWidget);
-    final grouped = GroupedServicesAccordion.groupBySubCategory(widget.services);
+    final grouped = _buildGroupedEntries();
     if (grouped.isEmpty) {
       _expandedGroups.clear();
       return;
@@ -74,7 +90,7 @@ class _GroupedServicesAccordionState extends State<GroupedServicesAccordion> {
   }
 
   void _ensureInitialExpansion() {
-    final grouped = GroupedServicesAccordion.groupBySubCategory(widget.services);
+    final grouped = _buildGroupedEntries();
     if (grouped.isNotEmpty && _expandedGroups.isEmpty) {
       _expandedGroups.add(grouped.keys.first);
     }
@@ -88,30 +104,9 @@ class _GroupedServicesAccordionState extends State<GroupedServicesAccordion> {
     });
   }
 
-  static const Color _cardSurface = Color(0xFFF8F9FB);
-  static const Color _cardBorder = Color(0xFFE8ECF4);
-  static const Color _selectedTint = Color(0xFFF0F4FF);
-  static const Color _selectedBlue = Color(0xFF244BCE);
-
-  String? _resolveDescription(SalonServiceItem service, String categoryKey) {
-    final tagline = service.shortTagline.trim();
-    if (tagline.isNotEmpty &&
-        tagline.toLowerCase() != categoryKey.toLowerCase() &&
-        tagline.toLowerCase() != 'studio service') {
-      return tagline;
-    }
-    final fullDesc = service.fullDescription.trim();
-    if (fullDesc.isNotEmpty &&
-        fullDesc.toLowerCase() != categoryKey.toLowerCase() &&
-        fullDesc.toLowerCase() != 'precision grooming service by verified stylists.') {
-      return fullDesc;
-    }
-    return null;
-  }
-
   @override
   Widget build(BuildContext context) {
-    final grouped = GroupedServicesAccordion.groupBySubCategory(widget.services);
+    final grouped = _buildGroupedEntries();
     final entries = grouped.entries.toList(growable: false);
 
     return Column(
@@ -122,7 +117,7 @@ class _GroupedServicesAccordionState extends State<GroupedServicesAccordion> {
             subCategory: entries[i].key,
             items: entries[i].value,
           ),
-          if (i < entries.length - 1) SizedBox(height: 10.h),
+          if (i < entries.length - 1) SizedBox(height: 12.h),
         ],
       ],
     );
@@ -138,7 +133,9 @@ class _GroupedServicesAccordionState extends State<GroupedServicesAccordion> {
         .toList(growable: false);
     final selectedCount = selectedInGroup.length;
     final hasSelection = selectedCount > 0;
-    final countLabel = items.length == 1 ? '1 service' : '${items.length} services';
+    final countLabel = items.length == 1
+        ? '1 service'
+        : '${items.length} services';
     final collapsedSelectionLabel = selectedInGroup
         .map((item) => item.name)
         .join(', ');
@@ -146,23 +143,28 @@ class _GroupedServicesAccordionState extends State<GroupedServicesAccordion> {
     return AnimatedContainer(
       duration: const Duration(milliseconds: 200),
       decoration: BoxDecoration(
-        color: AppColorConstants.surface,
-        borderRadius: BorderRadius.circular(18.r),
+        color: AppColorConstants.cardSurface,
+        borderRadius: BorderRadius.circular(16.r),
         border: Border.all(
           color: hasSelection
               ? AppColorConstants.primary.withValues(alpha: 0.45)
               : AppColorConstants.border,
           width: hasSelection ? 1.2 : 1,
         ),
+        boxShadow: [
+          BoxShadow(
+            color: AppColorConstants.shadowLight,
+            blurRadius: 10.r,
+            offset: Offset(0, 3.h),
+          ),
+        ],
       ),
       clipBehavior: Clip.antiAlias,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Material(
-            color: hasSelection
-                ? AppColorConstants.secondaryContainer.withValues(alpha: 0.35)
-                : AppColorConstants.sandBackground.withValues(alpha: 0.65),
+            color: AppColorConstants.creamBadge,
             child: InkWell(
               onTap: () => _toggleGroup(subCategory),
               child: Padding(
@@ -170,8 +172,8 @@ class _GroupedServicesAccordionState extends State<GroupedServicesAccordion> {
                 child: Row(
                   children: [
                     Container(
-                      width: 34.r,
-                      height: 34.r,
+                      width: 38.r,
+                      height: 38.r,
                       decoration: BoxDecoration(
                         color: hasSelection
                             ? AppColorConstants.primary
@@ -180,13 +182,13 @@ class _GroupedServicesAccordionState extends State<GroupedServicesAccordion> {
                       ),
                       child: Icon(
                         Icons.content_cut_rounded,
-                        size: 16.r,
+                        size: 18.r,
                         color: hasSelection
                             ? AppColorConstants.white
-                            : AppColorConstants.primary,
+                            : AppColorConstants.espresso,
                       ),
                     ),
-                    SizedBox(width: 10.w),
+                    SizedBox(width: 12.w),
                     Expanded(
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
@@ -235,7 +237,7 @@ class _GroupedServicesAccordionState extends State<GroupedServicesAccordion> {
                         child: Text(
                           '$selectedCount selected',
                           style: TextStyle(
-                            fontSize: 10.sp,
+                            fontSize: AppFontSizes.caption.sp,
                             fontWeight: FontWeight.w600,
                             color: AppColorConstants.white,
                           ),
@@ -262,23 +264,28 @@ class _GroupedServicesAccordionState extends State<GroupedServicesAccordion> {
             crossFadeState: isExpanded
                 ? CrossFadeState.showFirst
                 : CrossFadeState.showSecond,
-            firstChild: Padding(
-              padding: EdgeInsets.fromLTRB(12.w, 12.h, 12.w, 12.h),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  for (var i = 0; i < items.length; i++) ...[
-                    _ServiceGroupCard(
-                      service: items[i],
-                      category: subCategory,
-                      description: _resolveDescription(items[i], subCategory),
-                      isSelected: widget.selectedServiceIds.contains(items[i].id),
-                      onTap: () => widget.onToggleService(items[i]),
+            firstChild: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                for (var i = 0; i < items.length; i++) ...[
+                  _ServiceGroupRow(
+                    service: items[i],
+                    category: GroupedServicesAccordion.subCategoryKeyOf(
+                      items[i],
                     ),
-                    if (i < items.length - 1) SizedBox(height: 12.h),
-                  ],
+                    isSelected: widget.selectedServiceIds.contains(items[i].id),
+                    onTap: () => widget.onToggleService(items[i]),
+                  ),
+                  if (i < items.length - 1)
+                    Divider(
+                      height: 1,
+                      thickness: 1,
+                      indent: 14.w,
+                      endIndent: 14.w,
+                      color: AppColorConstants.dividerWarm,
+                    ),
                 ],
-              ),
+              ],
             ),
             secondChild: const SizedBox.shrink(),
           ),
@@ -288,50 +295,34 @@ class _GroupedServicesAccordionState extends State<GroupedServicesAccordion> {
   }
 }
 
-class _ServiceGroupCard extends StatelessWidget {
-  const _ServiceGroupCard({
+class _ServiceGroupRow extends StatelessWidget {
+  const _ServiceGroupRow({
     required this.service,
     required this.category,
-    required this.description,
     required this.isSelected,
     required this.onTap,
   });
 
   final SalonServiceItem service;
   final String category;
-  final String? description;
   final bool isSelected;
   final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
-    final bgColor = isSelected
-        ? _GroupedServicesAccordionState._selectedTint
-        : _GroupedServicesAccordionState._cardSurface;
-    final borderColor = isSelected
-        ? _GroupedServicesAccordionState._selectedBlue
-        : _GroupedServicesAccordionState._cardBorder;
     final priceLabel = service.price % 1 == 0
         ? '₹${service.price.toStringAsFixed(0)}'
         : '₹${service.price.toStringAsFixed(2)}';
+    final bgColor = isSelected
+        ? AppColorConstants.secondaryContainer.withValues(alpha: 0.35)
+        : AppColorConstants.cardSurface;
 
     return Material(
       color: bgColor,
-      borderRadius: BorderRadius.circular(14.r),
       child: InkWell(
         onTap: onTap,
-        borderRadius: BorderRadius.circular(14.r),
-        child: AnimatedContainer(
-          duration: const Duration(milliseconds: 160),
-          padding: EdgeInsets.symmetric(horizontal: 14.w, vertical: 12.h),
-          decoration: BoxDecoration(
-            color: bgColor,
-            borderRadius: BorderRadius.circular(14.r),
-            border: Border.all(
-              color: borderColor,
-              width: 1.r,
-            ),
-          ),
+        child: Padding(
+          padding: EdgeInsets.symmetric(horizontal: 14.w, vertical: 14.h),
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.center,
             children: [
@@ -350,98 +341,55 @@ class _ServiceGroupCard extends StatelessWidget {
                       ),
                     ),
                     SizedBox(height: 4.h),
-                    Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Icon(
-                          Icons.schedule_rounded,
-                          size: 13.r,
-                          color: AppColorConstants.textSecondary,
-                        ),
-                        SizedBox(width: 4.w),
-                        Flexible(
-                          child: Text(
-                            '$category · ${service.durationMinutes} min',
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: TextStyle(
-                              fontSize: AppFontSizes.caption.sp,
-                              color: AppColorConstants.textSecondary,
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                    if (description != null) ...[
-                      SizedBox(height: 4.h),
-                      Text(
-                        description!,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: TextStyle(
-                          fontSize: AppFontSizes.caption.sp,
-                          color: AppColorConstants.textSecondary,
-                        ),
+                    Text(
+                      '$priceLabel • ${service.durationMinutes} min • $category',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        fontSize: AppFontSizes.caption.sp,
+                        color: AppColorConstants.textSecondary,
                       ),
-                    ],
+                    ),
                   ],
                 ),
               ),
               SizedBox(width: 12.w),
-              Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.end,
-                children: [
-                  Text(
-                    priceLabel,
-                    style: TextStyle(
-                      fontSize: AppFontSizes.body.sp,
-                      fontWeight: FontWeight.w700,
-                      color: AppColorConstants.textPrimary,
-                    ),
+              AnimatedContainer(
+                duration: const Duration(milliseconds: 160),
+                padding: EdgeInsets.symmetric(horizontal: 14.w, vertical: 7.h),
+                decoration: BoxDecoration(
+                  color: isSelected
+                      ? AppColorConstants.primary
+                      : AppColorConstants.white,
+                  borderRadius: BorderRadius.circular(20.r),
+                  border: Border.all(
+                    color: AppColorConstants.primary,
+                    width: 1.r,
                   ),
-                  SizedBox(height: 6.h),
-                  AnimatedContainer(
-                    duration: const Duration(milliseconds: 160),
-                    padding: EdgeInsets.symmetric(
-                      horizontal: 11.w,
-                      vertical: 5.h,
-                    ),
-                    decoration: BoxDecoration(
-                      color: isSelected
-                          ? _GroupedServicesAccordionState._selectedBlue
-                          : AppColorConstants.white,
-                      borderRadius: BorderRadius.circular(20.r),
-                      border: Border.all(
-                        color: _GroupedServicesAccordionState._selectedBlue,
-                        width: 1.r,
+                ),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    if (isSelected) ...[
+                      Icon(
+                        Icons.check_rounded,
+                        size: 14.r,
+                        color: AppColorConstants.white,
+                      ),
+                      SizedBox(width: 4.w),
+                    ],
+                    Text(
+                      isSelected ? 'Added' : '+ Add',
+                      style: TextStyle(
+                        fontSize: AppFontSizes.caption.sp,
+                        fontWeight: FontWeight.w600,
+                        color: isSelected
+                            ? AppColorConstants.white
+                            : AppColorConstants.primary,
                       ),
                     ),
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        if (isSelected) ...[
-                          Icon(
-                            Icons.check_rounded,
-                            size: 13.r,
-                            color: AppColorConstants.white,
-                          ),
-                          SizedBox(width: 3.w),
-                        ],
-                        Text(
-                          isSelected ? 'Added' : '+ Add',
-                          style: TextStyle(
-                            fontSize: AppFontSizes.caption.sp,
-                            fontWeight: FontWeight.w700,
-                            color: isSelected
-                                ? AppColorConstants.white
-                                : _GroupedServicesAccordionState._selectedBlue,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ],
+                  ],
+                ),
               ),
             ],
           ),

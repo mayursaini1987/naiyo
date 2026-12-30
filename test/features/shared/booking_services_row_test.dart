@@ -43,7 +43,7 @@ void main() {
     addTearDown(tester.view.reset);
   }
 
-  testWidgets('CustomerBookingCard hides View all for a single short service',
+  testWidgets('CustomerBookingCard keeps single service plain without numbering',
       (WidgetTester tester) async {
     setMobileViewport(tester);
     final booking = const CustomerBookingItem(
@@ -78,11 +78,12 @@ void main() {
 
     expect(find.text('Service'), findsOneWidget);
     expect(find.text('Classic Scissor Cut'), findsOneWidget);
+    expect(find.text('1.'), findsNothing);
     expect(find.text('View all'), findsNothing);
   });
 
   testWidgets(
-      'CustomerBookingCard shows View all when services overflow and lists all services in sheet',
+      'CustomerBookingCard shows all multiple services in a numbered column',
       (WidgetTester tester) async {
     setMobileViewport(tester);
     final booking = CustomerBookingItem(
@@ -116,23 +117,23 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Services (6)'), findsOneWidget);
-    expect(find.text('View all'), findsOneWidget);
+    expect(find.text('View all'), findsNothing);
 
-    await tester.tap(find.text('View all'));
-    await tester.pumpAndSettle();
-
-    expect(find.text('Selected Services (6)'), findsOneWidget);
-    for (final service in manyServices) {
-      expect(find.text(service), findsOneWidget);
+    double? previousY;
+    for (var i = 0; i < manyServices.length; i++) {
+      expect(find.text('${i + 1}.'), findsOneWidget);
+      final serviceFinder = find.text(manyServices[i]);
+      expect(serviceFinder, findsOneWidget);
+      final currentY = tester.getTopLeft(serviceFinder).dy;
+      if (previousY != null) {
+        expect(currentY, greaterThan(previousY));
+      }
+      previousY = currentY;
     }
-
-    await tester.tap(find.text('Done'));
-    await tester.pumpAndSettle();
-    expect(find.text('Selected Services (6)'), findsNothing);
   });
 
   testWidgets(
-      'BookingRequestCard shows View all when services overflow and lists all services in sheet',
+      'BookingRequestCard shows all multiple services in a numbered column',
       (WidgetTester tester) async {
     setMobileViewport(tester);
     final booking = MerchantBooking(
@@ -159,15 +160,18 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Services (6)'), findsOneWidget);
-    expect(find.text('View all'), findsOneWidget);
+    expect(find.text('View all'), findsNothing);
 
-    await tester.tap(find.text('View all'));
-    await tester.pumpAndSettle();
-
-    expect(find.text('Selected Services (6)'), findsOneWidget);
-    expect(find.text('#NYO-3003'), findsNWidgets(2));
-    for (final service in manyServices) {
-      expect(find.text(service), findsOneWidget);
+    double? previousY;
+    for (var i = 0; i < manyServices.length; i++) {
+      expect(find.text('${i + 1}.'), findsOneWidget);
+      final serviceFinder = find.text(manyServices[i]);
+      expect(serviceFinder, findsOneWidget);
+      final currentY = tester.getTopLeft(serviceFinder).dy;
+      if (previousY != null) {
+        expect(currentY, greaterThan(previousY));
+      }
+      previousY = currentY;
     }
   });
 }

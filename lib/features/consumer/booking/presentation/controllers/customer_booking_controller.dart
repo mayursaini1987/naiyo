@@ -65,6 +65,8 @@ class CustomerBookingController extends GetxController {
   String? _preselectedServiceName;
   List<String> _preselectedServiceNames = const [];
   List<SalonServiceItem> _preselectedServices = const [];
+  String? _preselectedBarberId;
+  BarberProfile? _preselectedBarber;
   String _lastStudioId = '';
   String? _lastStudioName;
   bool? _lastIsVerified;
@@ -96,12 +98,15 @@ class CustomerBookingController extends GetxController {
       _preselectedServiceName = parsed.serviceName;
       _preselectedServiceNames = parsed.serviceNames;
       _preselectedServices = parsed.selectedServices;
+      _preselectedBarberId = parsed.barberId;
+      _preselectedBarber = parsed.barber;
       _applyPromoFromArg(parsed.promoCode);
       _lastArgsSignature = signature;
 
       final resolved = _resolveSelectedServices(options.value!.services);
       selectedServices.assignAll(resolved);
       selectedService.value = resolved.isNotEmpty ? resolved.first : null;
+      selectedBarber.value = _resolvePreselectedBarber(options.value!.barbers);
       return;
     }
 
@@ -116,6 +121,8 @@ class CustomerBookingController extends GetxController {
     List<String> serviceNames,
     List<SalonServiceItem> selectedServices,
     String? promoCode,
+    String? barberId,
+    BarberProfile? barber,
   }) _parseArguments(dynamic arg) {
     String studioId = '';
     String? studioName;
@@ -124,6 +131,8 @@ class CustomerBookingController extends GetxController {
     var serviceNames = <String>[];
     var preselectedServices = <SalonServiceItem>[];
     String? promoCode;
+    String? barberId;
+    BarberProfile? barber;
 
     if (arg is SalonStudio) {
       studioId = arg.id;
@@ -162,6 +171,17 @@ class CustomerBookingController extends GetxController {
           (arg['promoCode'] as String).trim().isNotEmpty) {
         promoCode = (arg['promoCode'] as String).trim().toUpperCase();
       }
+      if (arg['barber'] is BarberProfile) {
+        barber = arg['barber'] as BarberProfile;
+        if (barber.id.trim().isNotEmpty) {
+          barberId = barber.id.trim();
+        }
+      }
+      if (barberId == null &&
+          arg['barberId'] is String &&
+          (arg['barberId'] as String).trim().isNotEmpty) {
+        barberId = (arg['barberId'] as String).trim();
+      }
     }
 
     if (studioId.trim().isEmpty && Get.isRegistered<CustomerHomeController>()) {
@@ -182,6 +202,8 @@ class CustomerBookingController extends GetxController {
       serviceNames: serviceNames,
       selectedServices: preselectedServices,
       promoCode: promoCode,
+      barberId: barberId,
+      barber: barber,
     );
   }
 
@@ -194,11 +216,13 @@ class CustomerBookingController extends GetxController {
       List<String> serviceNames,
       List<SalonServiceItem> selectedServices,
       String? promoCode,
+      String? barberId,
+      BarberProfile? barber,
     }) parsed,
   ) {
     final ids = parsed.selectedServices.map((s) => s.id).join(',');
     final names = parsed.serviceNames.join(',');
-    return '${parsed.studioId}|${parsed.serviceName ?? ''}|$names|$ids|${parsed.promoCode ?? ''}';
+    return '${parsed.studioId}|${parsed.serviceName ?? ''}|$names|$ids|${parsed.promoCode ?? ''}|${parsed.barberId ?? ''}';
   }
 
   void _applyPromoFromArg(String? promoCode) {
@@ -214,6 +238,8 @@ class CustomerBookingController extends GetxController {
     _preselectedServiceName = parsed.serviceName;
     _preselectedServiceNames = parsed.serviceNames;
     _preselectedServices = parsed.selectedServices;
+    _preselectedBarberId = parsed.barberId;
+    _preselectedBarber = parsed.barber;
     _lastArgsSignature = _buildArgsSignature(parsed);
     _applyPromoFromArg(parsed.promoCode);
 
@@ -350,9 +376,25 @@ class CustomerBookingController extends GetxController {
               ? loaded.timeSlots[1]
               : loaded.timeSlots.first;
         }
-        selectedBarber.value = anyBarber;
+        selectedBarber.value = _resolvePreselectedBarber(loaded.barbers);
       },
     );
+  }
+
+  BarberProfile _resolvePreselectedBarber(List<BarberProfile> available) {
+    final targetId = _preselectedBarberId?.trim() ?? '';
+    if (targetId.isNotEmpty) {
+      final byId = available.where((b) => b.id == targetId);
+      if (byId.isNotEmpty) return byId.first;
+    }
+    final targetName = _preselectedBarber?.name.trim().toLowerCase() ?? '';
+    if (targetName.isNotEmpty) {
+      final byName = available.where(
+        (b) => b.name.trim().toLowerCase() == targetName,
+      );
+      if (byName.isNotEmpty) return byName.first;
+    }
+    return anyBarber;
   }
 
   void selectService(SalonServiceItem service) {

@@ -3,6 +3,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:naiyo/core/constants/app_color_constants.dart';
 import 'package:naiyo/core/constants/app_font_sizes.dart';
 import 'package:naiyo/core/services/booking_request_overlay_service.dart';
+import 'package:naiyo/features/shared/bookings/presentation/widgets/booking_services_row.dart';
 
 /// Modal popup card showing a new booking request with all booking details and
 /// required action buttons (Accept / Assign & Accept, Reject, Propose New Time).
@@ -32,11 +33,6 @@ class BookingRequestPopup extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final needsStylist = payload.needsStylistAssignment;
-    final serviceDisplay = payload.serviceCategory.trim().isNotEmpty &&
-            payload.serviceCategory.trim().toLowerCase() !=
-                payload.serviceName.trim().toLowerCase()
-        ? '${payload.serviceName} (${payload.serviceCategory.trim()})'
-        : payload.serviceName;
 
     return Dialog(
       backgroundColor: AppColorConstants.cardSurface,
@@ -179,10 +175,16 @@ class BookingRequestPopup extends StatelessWidget {
                   ),
                   child: Column(
                     children: [
-                      _PopupDetailRow(
-                        icon: Icons.content_cut_rounded,
-                        label: 'Service',
-                        value: serviceDisplay,
+                      BookingServicesRow(
+                        leadingIcon: Icons.content_cut_rounded,
+                        serviceName: payload.serviceName,
+                        serviceCategory: payload.serviceCategory,
+                        bookingCode: payload.bookingCode,
+                        valueStyle: TextStyle(
+                          fontSize: AppFontSizes.caption.sp,
+                          fontWeight: FontWeight.w700,
+                          color: AppColorConstants.textPrimary,
+                        ),
                       ),
                       Padding(
                         padding: EdgeInsets.symmetric(vertical: 8.h),

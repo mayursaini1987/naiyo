@@ -18,6 +18,8 @@ abstract final class AppRoutes {
   static const String customerShell = '/consumer';
   static const String customerLocation = '/consumer/location';
   static const String customerSalonDetail = '/consumer/salon-detail';
+  static const String customerSalonBarbers = '/consumer/salon-barbers';
+  static const String customerBarberProfile = '/consumer/barber-profile';
   static const String customerBooking = '/consumer/booking';
   static const String customerPaymentSuccess = '/consumer/booking/payment-success';
   static const String customerBookingTicket = '/consumer/booking/ticket';

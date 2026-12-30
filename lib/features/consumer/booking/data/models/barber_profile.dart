@@ -9,6 +9,10 @@ class BarberProfile {
     this.roleDesignation,
     this.specialty,
     this.avatarUrl,
+    this.experienceYears,
+    this.bio,
+    this.isOnFloor = false,
+    this.isVerified = false,
   });
 
   final String id;
@@ -19,4 +23,8 @@ class BarberProfile {
   final String? roleDesignation;
   final String? specialty;
   final String? avatarUrl;
+  final int? experienceYears;
+  final String? bio;
+  final bool isOnFloor;
+  final bool isVerified;
 }

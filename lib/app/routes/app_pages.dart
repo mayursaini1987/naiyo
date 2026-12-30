@@ -6,7 +6,9 @@ import 'package:naiyo/features/consumer/booking/presentation/views/booking_qr_ti
 import 'package:naiyo/features/consumer/booking/presentation/views/customer_booking_view.dart';
 import 'package:naiyo/features/consumer/booking/presentation/views/payment_success_view.dart';
 import 'package:naiyo/features/consumer/home/presentation/bindings/customer_home_binding.dart';
+import 'package:naiyo/features/consumer/home/presentation/views/barber_profile_view.dart';
 import 'package:naiyo/features/consumer/home/presentation/views/enter_location_view.dart';
+import 'package:naiyo/features/consumer/home/presentation/views/salon_barbers_view.dart';
 import 'package:naiyo/features/consumer/home/presentation/views/salon_detail_view.dart';
 import 'package:naiyo/features/consumer/membership/presentation/bindings/customer_membership_binding.dart';
 import 'package:naiyo/features/consumer/membership/presentation/views/customer_membership_view.dart';
@@ -136,6 +138,14 @@ abstract final class AppPages {
       name: AppRoutes.customerSalonDetail,
       page: SalonDetailView.new,
       binding: CustomerHomeBinding(),
+    ),
+    GetPage(
+      name: AppRoutes.customerSalonBarbers,
+      page: SalonBarbersView.new,
+    ),
+    GetPage(
+      name: AppRoutes.customerBarberProfile,
+      page: BarberProfileView.new,
     ),
     GetPage(
       name: AppRoutes.customerBooking,

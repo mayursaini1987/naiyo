@@ -8,8 +8,10 @@ import 'package:naiyo/core/widgets/booking_request_popup.dart';
 import 'package:naiyo/features/salon_merchant/bookings/data/models/merchant_booking.dart';
 import 'package:naiyo/features/salon_merchant/bookings/data/models/merchant_booking_status.dart';
 import 'package:naiyo/features/salon_merchant/bookings/presentation/controllers/merchant_bookings_controller.dart';
+import 'package:naiyo/features/salon_merchant/bookings/presentation/views/widgets/assign_stylist_sheet.dart';
 import 'package:naiyo/features/salon_merchant/shell/presentation/controllers/merchant_shell_controller.dart';
 import 'package:naiyo/features/shared/bookings/data/models/booking_request.dart';
+import 'package:naiyo/features/shared/bookings/presentation/widgets/booking_services_row.dart';
 
 /// Coordinates displaying [BookingRequestPopup] and executing its actions
 /// across foreground push arrivals, notification tray taps, and native
@@ -190,6 +192,10 @@ class BookingRequestPopupCoordinator extends GetxService {
         payload.serviceName.trim().isNotEmpty &&
         payload.serviceName.trim().toLowerCase() != 'booking request' &&
         payload.serviceName.trim() != payload.body.trim();
+    final matchedServices = parseBookingServiceNames(matched.serviceName);
+    final payloadServices = parseBookingServiceNames(payload.serviceName);
+    final shouldUseMatchedServices =
+        !hasRealService || matchedServices.length > payloadServices.length;
     final hasRealTime = payload.displayTimeLabel != 'See details';
 
     return BookingRequestNotificationPayload(
@@ -204,7 +210,9 @@ class BookingRequestPopupCoordinator extends GetxService {
       customerName: hasRealCustomer
           ? payload.customerName
           : matched.customerName,
-      serviceName: hasRealService ? payload.serviceName : matched.serviceName,
+      serviceName: shouldUseMatchedServices
+          ? matched.serviceName
+          : payload.serviceName,
       serviceCategory: payload.serviceCategory.trim().isNotEmpty
           ? payload.serviceCategory
           : (matched.serviceCategory ?? ''),
@@ -225,12 +233,34 @@ class BookingRequestPopupCoordinator extends GetxService {
 
   Future<void> _executeAccept(BookingRequestNotificationPayload payload) async {
     final booking = _resolveBooking(payload);
-    if (isAnyStylistSelection(booking.barberName) ||
-        !Get.isRegistered<MerchantBookingsController>()) {
-      await _openRequestsTabAndFocus(payload);
+    if (!Get.isRegistered<MerchantBookingsController>()) {
+      AppToast.error('Unable to accept booking request right now.');
       return;
     }
     final controller = Get.find<MerchantBookingsController>();
+    if (isAnyStylistSelection(booking.barberName)) {
+      final context = Get.context;
+      if (context == null) {
+        _deferredEvent = BookingRequestOverlayEvent(
+          payload: payload,
+          action: BookingRequestOverlayAction.accept,
+        );
+        return;
+      }
+      await showAssignStylistSheet(
+        context: context,
+        booking: booking,
+        loadStaff: controller.loadStaff,
+        loadBookings: controller.fetchLatestBookings,
+        onAssignAndAccept: (staff) => controller.acceptBooking(
+          booking.id,
+          barberId: staff.id,
+          barberName: staff.name,
+        ),
+        getErrorMessage: () => controller.errorMessage.value,
+      );
+      return;
+    }
     final ok = await controller.acceptBooking(booking.id);
     if (ok) {
       AppToast.success(
@@ -240,7 +270,6 @@ class BookingRequestPopupCoordinator extends GetxService {
       AppToast.error(
         controller.errorMessage.value ?? 'Unable to accept booking request.',
       );
-      await _openRequestsTabAndFocus(payload);
     }
   }
 
