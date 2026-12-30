@@ -4,6 +4,9 @@ import 'dart:convert';
 import 'package:flutter/widgets.dart';
 import 'package:get/get.dart';
 import 'package:naiyo/core/constants/app_constants.dart';
+import 'package:naiyo/core/network/api_client.dart';
+import 'package:naiyo/core/network/api_endpoints.dart';
+import 'package:naiyo/core/services/appointment_notification_scheduler.dart';
 import 'package:naiyo/core/services/storage_service.dart';
 import 'package:naiyo/core/widgets/upcoming_appointment_popup.dart';
 import 'package:naiyo/features/consumer/booking/data/models/customer_booking_item.dart';
@@ -16,25 +19,47 @@ import 'package:naiyo/features/salon_merchant/shell/presentation/controllers/mer
 
 /// Watches upcoming appointments for both consumer and merchant accounts and
 /// shows a detail popup 15 minutes before the next appointment starts.
+///
+/// Exact local notifications are scheduled **only** on the merchant's device;
+/// no local notifications are scheduled on the consumer's device. When a
+/// merchant reminder triggers, the merchant app notifies the server via
+/// [ApiEndpoints.bookingsSendReminder] so the server pushes the reminder to
+/// the consumer.
 class AppointmentReminderService extends GetxService
     with WidgetsBindingObserver {
   AppointmentReminderService({
     StorageService? storageService,
+    AppointmentNotificationScheduler? notificationScheduler,
+    ApiClient? apiClient,
     DateTime Function()? nowProvider,
     this.onShowPopup,
+    this.onTriggerConsumerReminder,
   }) : _storage = storageService,
+       _scheduler = notificationScheduler,
+       _api = apiClient,
        _now = nowProvider ?? DateTime.now;
 
   static const Duration reminderLeadTime = Duration(minutes: 15);
   static const Duration checkInterval = Duration(seconds: 30);
   static const String _storageKeyShownIds = 'naiyo_shown_appointment_reminders';
+  static const String _storageKeyScheduled =
+      'naiyo_scheduled_reminder_notifications';
+  static const String _storageKeyTriggeredConsumer =
+      'naiyo_triggered_consumer_reminders';
   static const int _maxStoredKeys = 100;
 
   final StorageService? _storage;
+  final AppointmentNotificationScheduler? _scheduler;
+  final ApiClient? _api;
   final DateTime Function() _now;
   final void Function(UpcomingAppointmentDetails details)? onShowPopup;
+  final Future<void> Function(UpcomingAppointmentDetails details)?
+  onTriggerConsumerReminder;
 
   final Set<String> _shownKeys = <String>{};
+  final Set<String> _triggeredConsumerKeys = <String>{};
+  final Map<int, String> _scheduledSignatures = <int, String>{};
+  final Set<int> _merchantScheduledIds = <int>{};
   List<CustomerBookingItem> _customerBookings = const <CustomerBookingItem>[];
   List<MerchantBooking> _merchantBookings = const <MerchantBooking>[];
 
@@ -42,11 +67,16 @@ class AppointmentReminderService extends GetxService
   bool _isMonitoring = false;
   bool _isPopupOpen = false;
   bool _loadedShownKeys = false;
+  bool _loadedScheduled = false;
+  bool _loadedTriggeredConsumer = false;
   bool _observerAttached = false;
 
   /// Starts periodic monitoring for the active session.
   void startMonitoring() {
     _loadShownKeys();
+    _loadScheduled();
+    _loadTriggeredConsumer();
+    unawaited(_scheduler?.initialize());
     if (!_observerAttached) {
       WidgetsBinding.instance.addObserver(this);
       _observerAttached = true;
@@ -62,7 +92,8 @@ class AppointmentReminderService extends GetxService
     checkAndShowReminder();
   }
 
-  /// Stops monitoring and clears cached bookings (call on logout).
+  /// Stops monitoring, cancels scheduled local notifications, and clears cached
+  /// bookings (call on logout).
   void clearSession() {
     _timer?.cancel();
     _timer = null;
@@ -72,18 +103,312 @@ class AppointmentReminderService extends GetxService
     _merchantBookings = const <MerchantBooking>[];
     _shownKeys.clear();
     _loadedShownKeys = false;
+    _triggeredConsumerKeys.clear();
+    _loadedTriggeredConsumer = false;
+    _cancelAllScheduledNotifications();
   }
 
-  /// Replaces cached consumer bookings and evaluates whether a reminder is due.
+  /// Replaces cached consumer bookings and evaluates whether an in-app
+  /// reminder popup is due. Consumer devices do **not** schedule local
+  /// notifications; they receive reminders triggered by the merchant app
+  /// via the server.
   void updateCustomerBookings(List<CustomerBookingItem> bookings) {
     _customerBookings = List<CustomerBookingItem>.unmodifiable(bookings);
     checkAndShowReminder();
   }
 
-  /// Replaces cached merchant bookings and evaluates whether a reminder is due.
+  /// Replaces cached merchant bookings, syncs exact local reminder
+  /// notifications, and evaluates whether an in-app reminder popup is due.
   void updateMerchantBookings(List<MerchantBooking> bookings) {
     _merchantBookings = List<MerchantBooking>.unmodifiable(bookings);
+    _syncMerchantScheduledNotifications(_merchantBookings);
     checkAndShowReminder();
+  }
+
+  /// Schedules or updates the exact 15-minute local reminder notification for
+  /// a merchant booking. Cancels it if the booking is no longer pending/upcoming.
+  Future<void> scheduleReminderForMerchantBooking(
+    MerchantBooking booking,
+  ) async {
+    final scheduler = _scheduler;
+    if (scheduler == null) return;
+    _loadScheduled();
+
+    final bookingId = _resolveBookingId(booking.id, booking.bookingCode);
+    final id = appointmentReminderNotificationId(
+      isMerchant: true,
+      bookingId: bookingId,
+    );
+    final isEligible =
+        booking.status == MerchantBookingStatus.upcoming ||
+        booking.status == MerchantBookingStatus.pending;
+    if (!isEligible) {
+      await _cancelScheduledId(id, isMerchant: true);
+      return;
+    }
+
+    final start = parseBookingStartTime(
+      scheduledAt: booking.scheduledAt,
+      dateLabel: booking.dateLabel,
+      timeSlot: booking.timeSlot,
+      dateTimeLabel: booking.timeLabel,
+      referenceTime: _now(),
+    );
+    if (start == null) {
+      await _cancelScheduledId(id, isMerchant: true);
+      return;
+    }
+
+    final details = UpcomingAppointmentDetails.fromMerchantBooking(
+      booking,
+      start,
+    );
+    final client = booking.customerName.trim();
+    final service = booking.serviceName.trim();
+    final title = 'Next client in 15 minutes';
+    final body = [
+      if (client.isNotEmpty) client,
+      if (service.isNotEmpty) service,
+      'at ${details.displayTime}',
+    ].join(' · ');
+
+    await _scheduleIfChanged(
+      id: id,
+      isMerchant: true,
+      appointmentStart: start,
+      title: title,
+      body: body,
+      details: details,
+    );
+  }
+
+  /// Cancels any scheduled exact 15-minute reminder notification for a
+  /// merchant booking.
+  Future<void> cancelReminderForBooking({
+    required String bookingId,
+    bool isMerchant = true,
+  }) async {
+    if (!isMerchant) return;
+    final trimmed = bookingId.trim();
+    if (trimmed.isEmpty) return;
+    _loadScheduled();
+    final id = appointmentReminderNotificationId(
+      isMerchant: true,
+      bookingId: trimmed,
+    );
+    await _cancelScheduledId(id);
+  }
+
+  /// Asks the server to send the 15-minute reminder notification to the
+  /// consumer for [details]. Only runs for merchant reminders and deduplicates
+  /// per `details.reminderKey`.
+  Future<bool> triggerConsumerReminder(
+    UpcomingAppointmentDetails details,
+  ) async {
+    if (!details.isMerchant) return false;
+    final customTrigger = onTriggerConsumerReminder;
+    final api = _api ??
+        (Get.isRegistered<ApiClient>() ? Get.find<ApiClient>() : null);
+    if (customTrigger == null && api == null) return false;
+
+    _loadTriggeredConsumer();
+    final key = details.reminderKey;
+    if (_triggeredConsumerKeys.contains(key)) return false;
+
+    _markTriggeredConsumer(key);
+
+    if (customTrigger != null) {
+      try {
+        await customTrigger(details);
+        return true;
+      } catch (error) {
+        _triggeredConsumerKeys.remove(key);
+        debugPrint('Failed to trigger consumer reminder ($key): $error');
+        return false;
+      }
+    }
+
+    try {
+      final result = await api!.post(
+        ApiEndpoints.bookingsSendReminder,
+        body: <String, dynamic>{
+          'bookingId': details.id,
+          'bookingCode': details.bookingCode,
+          'event': 'booking_reminder_15m',
+          'scheduledAt': details.scheduledAt.toUtc().toIso8601String(),
+          'minutesRemaining': details.minutesRemaining(_now()),
+        },
+      );
+      var ok = false;
+      result.fold(
+        onFailure: (failure) {
+          _triggeredConsumerKeys.remove(key);
+          debugPrint(
+            'Server consumer reminder failed (${details.id}): ${failure.message}',
+          );
+        },
+        onSuccess: (_) {
+          ok = true;
+        },
+      );
+      return ok;
+    } catch (error) {
+      _triggeredConsumerKeys.remove(key);
+      debugPrint('Server consumer reminder error (${details.id}): $error');
+      return false;
+    }
+  }
+
+  void _syncMerchantScheduledNotifications(List<MerchantBooking> bookings) {
+    if (_scheduler == null) return;
+    _loadScheduled();
+
+    final seenIds = <int>{};
+    for (final booking in bookings) {
+      final bookingId = _resolveBookingId(booking.id, booking.bookingCode);
+      final id = appointmentReminderNotificationId(
+        isMerchant: true,
+        bookingId: bookingId,
+      );
+      seenIds.add(id);
+      unawaited(scheduleReminderForMerchantBooking(booking));
+    }
+
+    final staleIds = _merchantScheduledIds
+        .where((id) => !seenIds.contains(id))
+        .toList();
+    for (final id in staleIds) {
+      unawaited(_cancelScheduledId(id));
+    }
+  }
+
+  Future<void> _scheduleIfChanged({
+    required int id,
+    required bool isMerchant,
+    required DateTime appointmentStart,
+    required String title,
+    required String body,
+    required UpcomingAppointmentDetails details,
+  }) async {
+    final scheduler = _scheduler;
+    if (scheduler == null || !isMerchant) return;
+
+    final reminderAt = appointmentStart.subtract(reminderLeadTime);
+    if (!reminderAt.isAfter(_now())) {
+      await _cancelScheduledId(id);
+      return;
+    }
+
+    final signature = '${details.reminderKey}|$title|$body';
+    if (_scheduledSignatures[id] == signature) return;
+
+    // Cancel any existing alarm for the same booking before scheduling the
+    // updated time/details.
+    if (_scheduledSignatures.containsKey(id)) {
+      await scheduler.cancelReminder(id);
+    }
+
+    await scheduler.scheduleReminder(
+      id: id,
+      scheduledAt: reminderAt,
+      title: title,
+      body: body,
+      payload: jsonEncode(details.toPushData()),
+    );
+
+    _scheduledSignatures[id] = signature;
+    _merchantScheduledIds.add(id);
+    _persistScheduled();
+  }
+
+  Future<void> _cancelScheduledId(int id, {bool isMerchant = true}) async {
+    if (!isMerchant) return;
+    final scheduler = _scheduler;
+    final wasTracked = _scheduledSignatures.remove(id) != null;
+    _merchantScheduledIds.remove(id);
+    if (wasTracked) {
+      _persistScheduled();
+      if (scheduler != null) {
+        await scheduler.cancelReminder(id);
+      }
+    }
+  }
+
+  void _cancelAllScheduledNotifications() {
+    _loadScheduled();
+    final ids = _scheduledSignatures.keys.toList();
+    _scheduledSignatures.clear();
+    _merchantScheduledIds.clear();
+    _loadedScheduled = false;
+    _persistScheduled();
+    if (ids.isNotEmpty && _scheduler != null) {
+      unawaited(_scheduler.cancelAllReminders(ids));
+    }
+  }
+
+  static String _resolveBookingId(String id, String fallbackCode) {
+    final trimmed = id.trim();
+    if (trimmed.isNotEmpty) return trimmed;
+    return fallbackCode.trim();
+  }
+
+  void _loadScheduled() {
+    if (_loadedScheduled) return;
+    _loadedScheduled = true;
+    final raw = _storage?.readString(_storageKeyScheduled);
+    if (raw == null || raw.trim().isEmpty) return;
+    try {
+      final decoded = jsonDecode(raw);
+      if (decoded is Map) {
+        decoded.forEach((key, value) {
+          final id = int.tryParse(key.toString());
+          if (id == null || value == null) return;
+          final sig = value.toString();
+          _scheduledSignatures[id] = sig;
+          _merchantScheduledIds.add(id);
+        });
+      }
+    } catch (_) {
+      // Ignore corrupted local cache.
+    }
+  }
+
+  void _persistScheduled() {
+    final storage = _storage;
+    if (storage == null) return;
+    final encoded = <String, String>{
+      for (final entry in _scheduledSignatures.entries)
+        entry.key.toString(): entry.value,
+    };
+    unawaited(storage.writeString(_storageKeyScheduled, jsonEncode(encoded)));
+  }
+
+  void _loadTriggeredConsumer() {
+    if (_loadedTriggeredConsumer) return;
+    _loadedTriggeredConsumer = true;
+    final raw = _storage?.readString(_storageKeyTriggeredConsumer);
+    if (raw == null || raw.trim().isEmpty) return;
+    try {
+      final decoded = jsonDecode(raw);
+      if (decoded is List) {
+        _triggeredConsumerKeys.addAll(decoded.map((e) => e.toString()));
+      }
+    } catch (_) {
+      // Ignore corrupted local cache.
+    }
+  }
+
+  void _markTriggeredConsumer(String key) {
+    _triggeredConsumerKeys.add(key);
+    final storage = _storage;
+    if (storage == null) return;
+    final list = _triggeredConsumerKeys.toList();
+    final trimmed = list.length > _maxStoredKeys
+        ? list.sublist(list.length - _maxStoredKeys)
+        : list;
+    unawaited(
+      storage.writeString(_storageKeyTriggeredConsumer, jsonEncode(trimmed)),
+    );
   }
 
   @override
@@ -204,12 +529,16 @@ class AppointmentReminderService extends GetxService
   }
 
   /// Displays the reminder popup for [details], deduplicating against already
-  /// shown reminders unless [force] is `true`.
+  /// shown reminders unless [force] is `true`. When a merchant reminder fires,
+  /// asks the server to send the reminder notification to the consumer.
   bool showReminderFromDetails(
     UpcomingAppointmentDetails details, {
     bool force = false,
   }) {
     _loadShownKeys();
+    if (details.isMerchant) {
+      unawaited(triggerConsumerReminder(details));
+    }
     if (_isPopupOpen) return false;
     if (!force && _shownKeys.contains(details.reminderKey)) return false;
 

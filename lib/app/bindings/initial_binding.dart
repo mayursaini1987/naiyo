@@ -1,8 +1,10 @@
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/widgets.dart';
+import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:get/get.dart';
 import 'package:naiyo/core/network/api_client.dart';
 import 'package:naiyo/core/network/dio_api_client.dart';
+import 'package:naiyo/core/services/appointment_notification_scheduler.dart';
 import 'package:naiyo/core/services/appointment_reminder_service.dart';
 import 'package:naiyo/core/services/booking_request_overlay_service.dart';
 import 'package:naiyo/core/services/booking_request_popup_coordinator.dart';
@@ -65,12 +67,31 @@ class InitialBinding extends Bindings {
         permanent: true,
       );
     }
+    // Skip auto-registering live HTTP transport inside widget tests unless a test injects one.
+    if (!Get.isRegistered<ApiClient>() && !_isWidgetTestBinding) {
+      Get.put<ApiClient>(
+        DioApiClient(
+          storageService: storage,
+          enableLogging: true,
+        ),
+        permanent: true,
+      );
+    }
+    final localNotifications = _isWidgetTestBinding
+        ? null
+        : FlutterLocalNotificationsPlugin();
     // Periodic reminder polling is skipped in widget tests so fake-async
     // timers are not left pending when the test tree is disposed.
     if (!Get.isRegistered<AppointmentReminderService>() &&
         !_isWidgetTestBinding) {
       Get.put<AppointmentReminderService>(
-        AppointmentReminderService(storageService: storage),
+        AppointmentReminderService(
+          storageService: storage,
+          apiClient: Get.isRegistered<ApiClient>() ? Get.find<ApiClient>() : null,
+          notificationScheduler: LocalAppointmentNotificationScheduler(
+            plugin: localNotifications,
+          ),
+        ),
         permanent: true,
       );
     }
@@ -91,16 +112,6 @@ class InitialBinding extends Bindings {
       Get.put<BookingRequestPopupCoordinator>(
         BookingRequestPopupCoordinator(
           overlayService: Get.find<BookingRequestOverlayService>(),
-        ),
-        permanent: true,
-      );
-    }
-    // Skip auto-registering live HTTP transport inside widget tests unless a test injects one.
-    if (!Get.isRegistered<ApiClient>() && !_isWidgetTestBinding) {
-      Get.put<ApiClient>(
-        DioApiClient(
-          storageService: storage,
-          enableLogging: true,
         ),
         permanent: true,
       );
@@ -128,6 +139,7 @@ class InitialBinding extends Bindings {
         PushNotificationService(
           storageService: storage,
           apiClient: Get.isRegistered<ApiClient>() ? Get.find<ApiClient>() : null,
+          localNotificationsPlugin: localNotifications,
           popupCoordinator: Get.isRegistered<BookingRequestPopupCoordinator>()
               ? Get.find<BookingRequestPopupCoordinator>()
               : null,

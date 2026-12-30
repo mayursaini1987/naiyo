@@ -200,6 +200,40 @@ class UpcomingAppointmentDetails {
       paymentMethod: paymentMethod.isNotEmpty ? paymentMethod : null,
     );
   }
+
+  /// Serializes this appointment into a payload compatible with [fromPushData]
+  /// and `PushNotificationService` reminder tap handling.
+  Map<String, dynamic> toPushData() {
+    return <String, dynamic>{
+      'event': 'booking_reminder_15m',
+      'role': isMerchant ? 'merchant' : 'consumer',
+      'bookingId': id,
+      'bookingCode': bookingCode,
+      'scheduledAt': scheduledAt.toUtc().toIso8601String(),
+      if (studioName != null && studioName!.trim().isNotEmpty)
+        'studioName': studioName!.trim(),
+      if (customerName != null && customerName!.trim().isNotEmpty)
+        'customerName': customerName!.trim(),
+      'serviceName': serviceName,
+      if (serviceCategory != null && serviceCategory!.trim().isNotEmpty)
+        'serviceCategory': serviceCategory!.trim(),
+      'barberName': barberName,
+      if (dateLabel != null && dateLabel!.trim().isNotEmpty)
+        'dateLabel': dateLabel!.trim(),
+      if (timeSlot != null && timeSlot!.trim().isNotEmpty)
+        'timeSlot': timeSlot!.trim(),
+      if (durationMinutes != null && durationMinutes! > 0)
+        'durationMinutes': durationMinutes.toString(),
+      if (address != null && address!.trim().isNotEmpty)
+        'address': address!.trim(),
+      if (chairLabel != null && chairLabel!.trim().isNotEmpty)
+        'chairLabel': chairLabel!.trim(),
+      'totalAmount': totalAmount.toStringAsFixed(2),
+      'isPaid': isPaid ? '1' : '0',
+      if (paymentMethod != null && paymentMethod!.trim().isNotEmpty)
+        'paymentMethod': paymentMethod!.trim(),
+    };
+  }
 }
 
 /// Modal popup shown 15 minutes before the next appointment starts, displaying

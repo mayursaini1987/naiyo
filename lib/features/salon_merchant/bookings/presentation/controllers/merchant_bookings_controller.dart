@@ -375,6 +375,12 @@ class MerchantBookingsController extends GetxController {
       onFailure: (failure) => errorMessage.value = failure.message,
       onSuccess: (created) {
         bookings.insert(0, created);
+        if (Get.isRegistered<AppointmentReminderService>()) {
+          unawaited(
+            Get.find<AppointmentReminderService>()
+                .scheduleReminderForMerchantBooking(created),
+          );
+        }
         ok = true;
       },
     );

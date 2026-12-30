@@ -28,6 +28,7 @@ abstract final class ApiEndpoints {
   static const String bookingsProposeTime = '/bookings/propose-time';
   static const String bookingsRespondProposal = '/bookings/proposal/respond';
   static const String bookingsRemind = '/bookings/remind';
+  static const String bookingsSendReminder = '/bookings/send-reminder';
   static const String bookingsReschedule = '/bookings/reschedule';
   static const String bookingsCancel = '/bookings/cancel';
   static const String bookingsStart = '/bookings/start';

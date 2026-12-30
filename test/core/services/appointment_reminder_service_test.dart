@@ -1,13 +1,73 @@
+import 'dart:convert';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:naiyo/core/constants/app_constants.dart';
+import 'package:naiyo/core/services/appointment_notification_scheduler.dart';
 import 'package:naiyo/core/services/appointment_reminder_service.dart';
 import 'package:naiyo/core/services/storage_service.dart';
 import 'package:naiyo/core/widgets/upcoming_appointment_popup.dart';
 import 'package:naiyo/features/consumer/booking/data/models/customer_booking_item.dart';
 import 'package:naiyo/features/salon_merchant/bookings/data/models/merchant_booking.dart';
 import 'package:naiyo/features/salon_merchant/bookings/data/models/merchant_booking_status.dart';
+
+class _ScheduledCall {
+  const _ScheduledCall({
+    required this.id,
+    required this.scheduledAt,
+    required this.title,
+    required this.body,
+    required this.payload,
+  });
+
+  final int id;
+  final DateTime scheduledAt;
+  final String title;
+  final String body;
+  final String payload;
+}
+
+class _FakeNotificationScheduler implements AppointmentNotificationScheduler {
+  final List<_ScheduledCall> scheduledCalls = <_ScheduledCall>[];
+  final List<int> cancelledIds = <int>[];
+  final Map<int, _ScheduledCall> active = <int, _ScheduledCall>{};
+
+  @override
+  Future<void> initialize() async {}
+
+  @override
+  Future<void> scheduleReminder({
+    required int id,
+    required DateTime scheduledAt,
+    required String title,
+    required String body,
+    required String payload,
+  }) async {
+    final call = _ScheduledCall(
+      id: id,
+      scheduledAt: scheduledAt,
+      title: title,
+      body: body,
+      payload: payload,
+    );
+    scheduledCalls.add(call);
+    active[id] = call;
+  }
+
+  @override
+  Future<void> cancelReminder(int id) async {
+    cancelledIds.add(id);
+    active.remove(id);
+  }
+
+  @override
+  Future<void> cancelAllReminders(Iterable<int> ids) async {
+    for (final id in ids) {
+      await cancelReminder(id);
+    }
+  }
+}
 
 void main() {
   group('AppointmentReminderService.parseBookingStartTime', () {
@@ -419,6 +479,243 @@ void main() {
       expect(details.durationMinutes, 60);
       expect(details.totalAmount, 1500);
       expect(details.isPaid, isFalse);
+    });
+  });
+
+  group('Exact local notification scheduling', () {
+    final now = DateTime(2026, 12, 30, 10, 0);
+
+    CustomerBookingItem consumerBooking({
+      required String id,
+      required DateTime scheduledAt,
+      CustomerBookingStatus status = CustomerBookingStatus.pending,
+      bool remindMe = true,
+    }) {
+      return CustomerBookingItem(
+        id: id,
+        serviceId: '#NYO-$id',
+        dateTimeLabel: '30 Dec 2026 - 11:00 AM',
+        studioId: 'st-1',
+        studioName: 'Royal Cuts',
+        address: '12 MG Road',
+        imageAsset: '',
+        serviceName: 'Classic Haircut',
+        serviceCategory: 'Hair',
+        barberName: 'Aarav',
+        dateLabel: '30 Dec 2026',
+        timeSlot: '11:00 AM',
+        totalAmount: 500,
+        remindMe: remindMe,
+        status: status,
+        isPaid: true,
+        paymentMethod: 'UPI',
+        scheduledAt: scheduledAt,
+        totalMinutes: 45,
+      );
+    }
+
+    MerchantBooking merchantBooking({
+      required String id,
+      required DateTime scheduledAt,
+      MerchantBookingStatus status = MerchantBookingStatus.upcoming,
+    }) {
+      return MerchantBooking(
+        id: id,
+        bookingCode: '#NYO-$id',
+        customerName: 'Riya Sharma',
+        serviceName: 'Hair Spa',
+        serviceCategory: 'Care',
+        barberName: 'Kabir',
+        timeLabel: '30 Dec 2026 - 12:00 PM',
+        dateLabel: '30 Dec 2026',
+        timeSlot: '12:00 PM',
+        scheduledAt: scheduledAt,
+        price: 1200,
+        status: status,
+        chairLabel: 'Chair 2',
+        totalMinutes: 60,
+        isPrepaid: false,
+      );
+    }
+
+    test('schedules deterministic distinct IDs for consumer and merchant', () {
+      final consumerId = appointmentReminderNotificationId(
+        isMerchant: false,
+        bookingId: 'bk-1',
+      );
+      final merchantId = appointmentReminderNotificationId(
+        isMerchant: true,
+        bookingId: 'bk-1',
+      );
+      expect(consumerId, isPositive);
+      expect(merchantId, isPositive);
+      expect(consumerId, isNot(equals(merchantId)));
+      expect(
+        consumerId,
+        equals(
+          appointmentReminderNotificationId(
+            isMerchant: false,
+            bookingId: 'bk-1',
+          ),
+        ),
+      );
+    });
+
+    test('consumer: does not schedule any local notifications', () async {
+      final storage = InMemoryStorageService();
+      await storage.writeString(AppConstants.keyUserRole, 'consumer');
+      final scheduler = _FakeNotificationScheduler();
+      final triggered = <UpcomingAppointmentDetails>[];
+      final service = AppointmentReminderService(
+        storageService: storage,
+        notificationScheduler: scheduler,
+        nowProvider: () => now,
+        onShowPopup: (_) {},
+        onTriggerConsumerReminder: (details) async => triggered.add(details),
+      );
+
+      final start = DateTime(2026, 12, 30, 11, 0);
+      final created = consumerBooking(
+        id: 'c-100',
+        scheduledAt: start,
+        status: CustomerBookingStatus.upcoming,
+      );
+      service.updateCustomerBookings([created]);
+      await Future<void>.delayed(Duration.zero);
+
+      expect(scheduler.scheduledCalls, isEmpty);
+      expect(scheduler.active, isEmpty);
+      expect(triggered, isEmpty);
+
+      service.onClose();
+    });
+
+    test('merchant: schedules on creation, updates on reschedule, cancels on status change/logout, and skips past alarms', () async {
+      final storage = InMemoryStorageService();
+      await storage.writeString(AppConstants.keyUserRole, 'merchant');
+      final scheduler = _FakeNotificationScheduler();
+      final service = AppointmentReminderService(
+        storageService: storage,
+        notificationScheduler: scheduler,
+        nowProvider: () => now,
+      );
+
+      final start = DateTime(2026, 12, 30, 12, 0);
+      final booking = merchantBooking(
+        id: 'm-100',
+        scheduledAt: start,
+        status: MerchantBookingStatus.pending,
+      );
+      await service.scheduleReminderForMerchantBooking(booking);
+
+      final expectedId = appointmentReminderNotificationId(
+        isMerchant: true,
+        bookingId: 'm-100',
+      );
+      expect(scheduler.scheduledCalls.length, 1);
+      expect(scheduler.active[expectedId], isNotNull);
+      expect(
+        scheduler.active[expectedId]!.scheduledAt,
+        start.subtract(const Duration(minutes: 15)),
+      );
+      expect(scheduler.active[expectedId]!.title, 'Next client in 15 minutes');
+      expect(scheduler.active[expectedId]!.body, contains('Riya Sharma'));
+
+      final decoded = jsonDecode(scheduler.active[expectedId]!.payload)
+          as Map<String, dynamic>;
+      final parsed = UpcomingAppointmentDetails.fromPushData(decoded);
+      expect(parsed, isNotNull);
+      expect(parsed!.id, 'm-100');
+      expect(parsed.customerName, 'Riya Sharma');
+      expect(parsed.isMerchant, isTrue);
+
+      // Re-scheduling identical booking is a no-op.
+      await service.scheduleReminderForMerchantBooking(booking);
+      expect(scheduler.scheduledCalls.length, 1);
+
+      // Rescheduling cancels old alarm and schedules at the new time - 15 min.
+      final newStart = DateTime(2026, 12, 30, 14, 30);
+      await service.scheduleReminderForMerchantBooking(
+        booking.copyWith(
+          scheduledAt: newStart,
+          timeSlot: '02:30 PM',
+          status: MerchantBookingStatus.upcoming,
+        ),
+      );
+      expect(scheduler.cancelledIds, contains(expectedId));
+      expect(scheduler.scheduledCalls.length, 2);
+      expect(
+        scheduler.active[expectedId]!.scheduledAt,
+        newStart.subtract(const Duration(minutes: 15)),
+      );
+
+      // Starting session (live) cancels reminder.
+      await service.scheduleReminderForMerchantBooking(
+        booking.copyWith(status: MerchantBookingStatus.live),
+      );
+      expect(scheduler.active[expectedId], isNull);
+
+      // Booking less than 15 mins away does not schedule a past alarm.
+      final tooSoon = merchantBooking(
+        id: 'm-soon',
+        scheduledAt: now.add(const Duration(minutes: 10)),
+        status: MerchantBookingStatus.upcoming,
+      );
+      await service.scheduleReminderForMerchantBooking(tooSoon);
+      expect(
+        scheduler.active.containsKey(
+          appointmentReminderNotificationId(
+            isMerchant: true,
+            bookingId: 'm-soon',
+          ),
+        ),
+        isFalse,
+      );
+
+      // Adding via updateMerchantBookings schedules it, and clearSession cancels all.
+      service.updateMerchantBookings([booking]);
+      await Future<void>.delayed(Duration.zero);
+      expect(scheduler.active[expectedId], isNotNull);
+
+      service.clearSession();
+      await Future<void>.delayed(Duration.zero);
+      expect(scheduler.active, isEmpty);
+
+      service.onClose();
+    });
+
+    test('merchant: triggers server consumer reminder once when 15-min reminder fires', () async {
+      final storage = InMemoryStorageService();
+      await storage.writeString(AppConstants.keyUserRole, 'merchant');
+      final triggered = <UpcomingAppointmentDetails>[];
+      final shown = <UpcomingAppointmentDetails>[];
+
+      final service = AppointmentReminderService(
+        storageService: storage,
+        nowProvider: () => now,
+        onShowPopup: shown.add,
+        onTriggerConsumerReminder: (details) async => triggered.add(details),
+      );
+
+      final due = merchantBooking(
+        id: 'm-due',
+        scheduledAt: now.add(const Duration(minutes: 12)),
+      );
+      service.updateMerchantBookings([due]);
+      await Future<void>.delayed(Duration.zero);
+
+      expect(shown.length, 1);
+      expect(triggered.length, 1);
+      expect(triggered.first.id, 'm-due');
+      expect(triggered.first.isMerchant, isTrue);
+
+      // Explicit tap / forced replay must not trigger the server a second time
+      // for the same booking and scheduled time.
+      service.showReminderFromDetails(triggered.first, force: true);
+      await Future<void>.delayed(Duration.zero);
+      expect(triggered.length, 1);
+
+      service.onClose();
     });
   });
 }

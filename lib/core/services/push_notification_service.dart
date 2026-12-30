@@ -10,6 +10,7 @@ import 'package:get/get.dart';
 import 'package:naiyo/core/constants/app_constants.dart';
 import 'package:naiyo/core/network/api_client.dart';
 import 'package:naiyo/core/network/api_endpoints.dart';
+import 'package:naiyo/core/services/appointment_notification_scheduler.dart';
 import 'package:naiyo/core/services/appointment_reminder_service.dart';
 import 'package:naiyo/core/services/booking_request_overlay_service.dart';
 import 'package:naiyo/core/services/booking_request_popup_coordinator.dart';
@@ -35,10 +36,13 @@ class PushNotificationService extends GetxService {
   PushNotificationService({
     required StorageService storageService,
     ApiClient? apiClient,
+    FlutterLocalNotificationsPlugin? localNotificationsPlugin,
     this._soundService,
     this._popupCoordinator,
   }) : _storage = storageService,
-       _api = apiClient;
+       _api = apiClient,
+       _localNotifications =
+           localNotificationsPlugin ?? FlutterLocalNotificationsPlugin();
 
   static const String androidChannelId = 'naiyo_bookings';
   static const String androidChannelName = 'Booking Updates';
@@ -74,8 +78,7 @@ class PushNotificationService extends GetxService {
   final ApiClient? _api;
   final BookingRequestSoundService? _soundService;
   final BookingRequestPopupCoordinator? _popupCoordinator;
-  final FlutterLocalNotificationsPlugin _localNotifications =
-      FlutterLocalNotificationsPlugin();
+  final FlutterLocalNotificationsPlugin _localNotifications;
 
   StreamSubscription<String>? _tokenRefreshSub;
   StreamSubscription<RemoteMessage>? _foregroundSub;
@@ -127,6 +130,16 @@ class PushNotificationService extends GetxService {
           >();
       await androidPlugin?.createNotificationChannel(_androidChannel);
       await androidPlugin?.createNotificationChannel(_bookingRequestChannel);
+      await androidPlugin?.createNotificationChannel(
+        const AndroidNotificationChannel(
+          LocalAppointmentNotificationScheduler.androidChannelId,
+          LocalAppointmentNotificationScheduler.androidChannelName,
+          description:
+              LocalAppointmentNotificationScheduler.androidChannelDescription,
+          importance: Importance.high,
+          playSound: true,
+        ),
+      );
 
       _foregroundSub = FirebaseMessaging.onMessage.listen(
         _handleForegroundMessage,
